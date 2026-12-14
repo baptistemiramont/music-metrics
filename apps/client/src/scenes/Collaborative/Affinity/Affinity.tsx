@@ -83,7 +83,7 @@ export default function Affinity() {
             Affinity <ITooltip content={content} />
           </div>
         }
-        subtitle="Compute the affinity you have with somebody using YourSpotify"
+        subtitle="Compute the affinity you have with somebody using Music Metrics"
       />
       <div className={s.content}>
         <div>

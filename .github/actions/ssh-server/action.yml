@@ -1,0 +1,37 @@
+name: Reach the server
+description: Loads the deploy key and trusts the server's host key, so that ssh and rsync reach it as "server"
+
+inputs:
+  ssh-private-key:
+    description: The deploy private key
+    required: true
+  server-ip:
+    description: The server's address
+    required: true
+  server-host-key:
+    description: The server's public host key, the only one ssh accepts
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Load the deploy key
+      uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+      with:
+        ssh-private-key: ${{ inputs.ssh-private-key }}
+
+    # The host key is stored under the "server" alias: a new address for the same server keeps it valid.
+    # Without it the deployment stops, rather than trusting whatever key the address presents.
+    - name: Trust the server's host key
+      shell: bash
+      env:
+        SERVER_IP: ${{ inputs.server-ip }}
+        SERVER_HOST_KEY: ${{ inputs.server-host-key }}
+      run: |
+        if [ -z "$SERVER_HOST_KEY" ]; then
+          echo "::error::The SERVER_HOST_KEY secret is missing"
+          exit 1
+        fi
+        mkdir -p ~/.ssh
+        printf 'server %s\n' "$SERVER_HOST_KEY" >> ~/.ssh/known_hosts
+        printf 'Host server\n  HostName %s\n  HostKeyAlias server\n  User ubuntu\n  StrictHostKeyChecking yes\n' "$SERVER_IP" >> ~/.ssh/config

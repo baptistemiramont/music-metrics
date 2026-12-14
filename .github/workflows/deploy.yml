@@ -1,0 +1,84 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - .github/ISSUE_TEMPLATE/**
+      - .github/FUNDING.yml
+  workflow_dispatch:
+
+# One deployment at a time, and none is cut off midway.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  deploy:
+    needs: checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Built on the runner rather than on the VPS, whose 2 CPUs serve other
+      # projects.
+      - name: Build the server image
+        run: docker build -f Dockerfile.server.production -t music-metrics-server:latest .
+
+      - name: Build the web image
+        run: docker build -f Dockerfile.client.production -t music-metrics-web:latest .
+
+      - name: Reach the server
+        uses: ./.github/actions/ssh-server
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+          server-ip: ${{ secrets.SERVER_IP }}
+          server-host-key: ${{ secrets.SERVER_HOST_KEY }}
+
+      # Sent over SSH: no registry, and no token to keep on the server.
+      - name: Load the images on the server
+        run: docker save music-metrics-server:latest music-metrics-web:latest | gzip | ssh server "gunzip | docker load"
+
+      # Docker Hub may refuse the VPS's anonymous pulls (429): the runner sends
+      # the database image the first time, and whenever compose.yml changes its
+      # tag.
+      - name: Load the database image if the server lacks it
+        run: |
+          if ! ssh server "docker image inspect mongo:8 > /dev/null 2>&1"; then
+            docker pull mongo:8
+            docker save mongo:8 | gzip | ssh server "gunzip | docker load"
+          fi
+
+      - name: Upload the deployment files
+        run: |
+          ssh server "mkdir -p ~/music-metrics"
+          rsync -rtv --delete --chmod=Fa-w --exclude=/.env deploy/ server:~/music-metrics/
+
+      - name: Write the server's environment
+        env:
+          ENV_VARS: ${{ secrets.ENV_VARS }}
+        run: |
+          if [ -z "$ENV_VARS" ]; then
+            echo "::error::The ENV_VARS secret is missing"
+            exit 1
+          fi
+          printf '%s\n' "$ENV_VARS" | ssh server "umask 077 && cat > ~/music-metrics/.env"
+
+      - name: Install the nginx site and its certificate
+        run: ssh server "sudo bash ~/music-metrics/install-site.sh"
+
+      - name: Start the services
+        run: ssh server "cd ~/music-metrics && docker compose up --detach --wait --wait-timeout 300 && docker image prune --force"
