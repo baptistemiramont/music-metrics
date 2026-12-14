@@ -5,13 +5,16 @@ allowBuilds:
   core-js-pure: true
 
 catalog:
-  '@eslint/json': 2.1.2
   '@rsbuild/core': 2.3.10
-  globals: 17.15.0
   typescript: 7.0.2
-  typescript-eslint: 8.75.0
-  oxfmt: 0.55.0
-  oxlint: 1.70.0
+  oxfmt: 0.82.0
+  oxlint: 1.97.0
+
+# migrate 2.1.0, its latest, still asks for minimatch 9, which has known
+# vulnerabilities. Only its command line scripts use it, with the same API in
+# 11.
+overrides:
+  migrate>minimatch: ^11.0.8
 
 minimumReleaseAgeExclude:
   - uuid@14.0.1

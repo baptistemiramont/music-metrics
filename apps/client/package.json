@@ -34,7 +34,6 @@
     "redux": "^5.0.1"
   },
   "devDependencies": {
-    "@babel/preset-react": "^8.1.5",
     "@rsbuild/core": "catalog:",
     "@rsbuild/plugin-babel": "^2.1.0",
     "@rsbuild/plugin-react": "^2.1.1",
