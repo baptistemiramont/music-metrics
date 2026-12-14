@@ -39,7 +39,6 @@
     "concurrently": "^10.1.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "ts-node": "^10.9.2",
     "typescript": "catalog:"
   }
 }
