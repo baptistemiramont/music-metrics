@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Drawer } from "@mui/material";
 import clsx from "clsx";
 import { useSelector } from "react-redux";
+import { DateFormatter } from "../../services/date";
+import { useKeptAt } from "../../services/offline";
 import { selectPublicToken } from "../../services/redux/modules/user/selector";
 import Text from "../Text";
 import s from "./index.module.css";
@@ -18,6 +20,7 @@ export default function Layout({ children }: LayoutProps) {
   const { siderAllowed, siderIsDrawer } = useSider();
 
   const publicToken = useSelector(selectPublicToken);
+  const keptAt = useKeptAt();
 
   const layoutContextValue = {
     openDrawer: () => setOpen(true),
@@ -40,6 +43,14 @@ export default function Layout({ children }: LayoutProps) {
             [s.content]: true,
             [s.contentdrawer]: siderAllowed && !siderIsDrawer,
           })}>
+          {keptAt !== null && (
+            <div className={s.offline}>
+              <Text size="normal">
+                Offline, showing stats from{" "}
+                {DateFormatter.listenedAt(new Date(keptAt))}
+              </Text>
+            </div>
+          )}
           {publicToken && (
             <div className={s.publictoken}>
               <Text size="normal">You are viewing as guest</Text>

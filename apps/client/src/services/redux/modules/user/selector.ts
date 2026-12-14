@@ -9,6 +9,10 @@ export const selectLoaded = createSelector(
   selectUserState,
   (state) => state.loaded,
 );
+export const selectUnreachable = createSelector(
+  selectUserState,
+  (state) => state.unreachable,
+);
 export const selectUser = createSelector(
   selectUserState,
   (state) => state.user,

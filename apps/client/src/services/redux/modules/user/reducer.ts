@@ -13,6 +13,8 @@ import { intervalDetailToRedux } from "./utils";
 
 interface UserReducer {
   loaded: boolean;
+  // Whether the API could not be reached to know who is logged in.
+  unreachable: boolean;
   user: User | null;
   intervalDetail: ReduxIntervalDetail;
   publicToken: string | null;
@@ -20,6 +22,7 @@ interface UserReducer {
 
 const initialState: UserReducer = {
   loaded: false,
+  unreachable: false,
   user: null,
   intervalDetail: intervalDetailToRedux(presetIntervals[0]),
   publicToken: null,
@@ -46,9 +49,16 @@ export default createReducer(initialState, (builder) => {
   builder.addCase(checkLogged.fulfilled, (state, { payload }) => {
     state.user = payload;
     state.loaded = true;
+    state.unreachable = false;
     if (state.user) {
       state.user.isGuest = !!api.publicToken;
     }
+  });
+
+  builder.addCase(checkLogged.rejected, (state) => {
+    state.user = null;
+    state.loaded = true;
+    state.unreachable = true;
   });
 
   builder.addCase(changeUsername.fulfilled, (state, { meta: { arg } }) => {

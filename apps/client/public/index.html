@@ -15,13 +15,21 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.spotifycdn.com https://*.scdn.co; connect-src 'self' http://127.0.0.1:8080/;" />
 
   <link rel="icon" href="<%= assetPrefix %>/favicon.ico" />
-  <link rel="apple-touch-icon" href="<%= assetPrefix %>/logo192.png" />
+  <link rel="apple-touch-icon" href="<%= assetPrefix %>/apple-touch-icon.png" />
   <link rel="manifest" href="<%= assetPrefix %>/manifest.json" crossorigin="use-credentials" />
   <script src="<%= assetPrefix %>/variables.js"></script>
 
   <title>Music Metrics</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#000000" />
+  <!-- Set to the dark or light setting of the user by App.tsx -->
+  <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <!-- No white flash before the app sets its colors, in dark mode -->
+  <meta name="color-scheme" content="light dark" />
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Music Metrics" />
 
   <meta name="title" content="Music Metrics">
   <meta name="description" content="Keep track of your Spotify listening habits with Music Metrics.">

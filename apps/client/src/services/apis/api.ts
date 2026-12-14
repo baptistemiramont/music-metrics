@@ -1,4 +1,5 @@
 import Axios from "axios";
+import { noteKeptAt } from "../offline";
 import { AdminAccount } from "../redux/modules/admin/reducer";
 import { ImporterState } from "../redux/modules/import/types";
 import { Playlist, PlaylistContext } from "../redux/modules/playlist/types";
@@ -27,7 +28,10 @@ const axios = Axios.create({
 
 // Add a response interceptor
 axios.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    noteKeptAt(response.headers);
+    return response;
+  },
   (error) => {
     if (error.response && error.response.status === 401) {
       window.location.pathname = "/login";

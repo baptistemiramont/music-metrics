@@ -26,6 +26,9 @@ services:
       API_ENDPOINT: https://music-metrics.baptistemiramont.fr/api
       CLIENT_ENDPOINT: https://music-metrics.baptistemiramont.fr
       TIMEZONE: Europe/Paris
+      # The login lasts a month, rather than the default hour: the installed
+      # app opens logged in. The token cannot be revoked before it expires.
+      COOKIE_VALIDITY_MS: 30d
     volumes:
       # The uploaded history files: an import resumed after a restart reads
       # them again.
