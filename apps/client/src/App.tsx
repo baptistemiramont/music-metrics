@@ -41,11 +41,16 @@ function App() {
   useDetectPointerType();
 
   useEffect(() => {
-    const vars =
-      dark === "dark" || (dark === "follow" && prefersDarkMode)
-        ? "dark-vars"
-        : "light-vars";
-    document.body.setAttribute("class", vars);
+    const isDark = dark === "dark" || (dark === "follow" && prefersDarkMode);
+    document.body.setAttribute("class", isDark ? "dark-vars" : "light-vars");
+    // The scrollbars, and the status bar of the installed app, follow the
+    // setting rather than the system.
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) =>
+        meta.setAttribute("content", isDark ? "#000000" : "#f2f3f6"),
+      );
   }, [dark, prefersDarkMode]);
 
   return (
