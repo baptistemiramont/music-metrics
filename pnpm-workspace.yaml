@@ -10,6 +10,12 @@ catalog:
   oxfmt: 0.82.0
   oxlint: 1.97.0
 
+# migrate 2.1.0, its latest, still asks for minimatch 9, which has known
+# vulnerabilities. Only its command line scripts use it, with the same API in
+# 11.
+overrides:
+  migrate>minimatch: ^11.0.8
+
 minimumReleaseAgeExclude:
   - uuid@14.0.1
 
