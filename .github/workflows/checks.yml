@@ -41,3 +41,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm --recursive typecheck
+
+      - name: Test
+        run: pnpm --filter @your_spotify/client test
