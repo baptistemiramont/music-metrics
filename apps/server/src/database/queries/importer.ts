@@ -34,5 +34,8 @@ export const setImporterStateCurrent = (id: string, current: number) =>
 export const getUserImporterState = async (userId: string) =>
   ImporterStateModel.find({ user: userId }).sort({ createdAt: -1 });
 
+export const getRunningImporterStates = () =>
+  ImporterStateModel.find<ImporterState>({ status: "progress" });
+
 export const fixRunningImportsAtStart = () =>
   ImporterStateModel.updateMany({ status: "progress" }, { status: "failure" });

@@ -3,7 +3,9 @@ import { Types } from "mongoose";
 import { getUserFromField } from "../../database";
 import {
   createImporterState,
+  fixRunningImportsAtStart,
   getImporterState,
+  getRunningImporterStates,
   setImporterStateStatus,
 } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
@@ -143,5 +145,24 @@ export async function runImporter<T extends ImporterStateType>(
     // until the server restarts.
     clearCache(userId);
     delete userImporters[userId];
+  }
+}
+
+// An import interrupted by a restart resumes where it stopped, as a retry from
+// the settings would. If it cannot, it stays failed and retryable there.
+export async function resumeImportsAtStart() {
+  const interrupted = await getRunningImporterStates();
+  await fixRunningImportsAtStart();
+  for (const state of interrupted) {
+    logger.info(
+      `Resuming the ${state.type} import interrupted by the restart (${state.current}/${state.total})`,
+    );
+    runImporter(
+      state._id.toString(),
+      state.type,
+      state.user.toString(),
+      state.metadata,
+      () => {},
+    ).catch(logger.error);
   }
 }
