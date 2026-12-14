@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { sign } from "jsonwebtoken";
+import { decode, sign } from "jsonwebtoken";
 import { z } from "zod";
 
 import {
@@ -28,10 +28,14 @@ function storeTokenInCookie(
   response: Response,
   token: string,
 ) {
+  // Kept until the token expires rather than until the browser closes, so
+  // that the installed app opens logged in.
+  const expiresAt = decode(token, { json: true })?.exp;
   response.cookie("token", token, {
     sameSite: "strict",
     httpOnly: true,
     secure: request.secure,
+    expires: expiresAt ? new Date(expiresAt * 1000) : undefined,
   });
 }
 
