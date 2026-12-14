@@ -202,6 +202,7 @@ export class QueuedHttpClient {
 
       const retryAfterMs = this.parseRetryAfterHeader(response);
       await this.sleep(retryAfterMs);
+      return;
     }
 
     const data = await response.json();
