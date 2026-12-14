@@ -1,0 +1,54 @@
+# Every pull request is assigned so it sends a notification. Vulnerability fixes land together in the
+# security group: one pull request, one deployment.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    assignees:
+      - baptistemiramont
+    groups:
+      # One pull request for the updates that keep the app's code as it is
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  # Keeps the actions pinned to a commit up to date
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/ssh-server
+    schedule:
+      interval: weekly
+    assignees:
+      - baptistemiramont
+    groups:
+      actions:
+        patterns:
+          - "*"
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  # The Node image of the Dockerfiles. The node-version of checks.yml follows it by hand.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    assignees:
+      - baptistemiramont
+
+  # The MongoDB image that deploy/compose.yml pins
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly
+    assignees:
+      - baptistemiramont
