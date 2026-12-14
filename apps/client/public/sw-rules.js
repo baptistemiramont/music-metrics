@@ -35,8 +35,8 @@ function keptKey(url, now = Date.now()) {
 }
 
 // The files index.html loads from its own origin: the scripts, the styles,
-// variables.js, the manifest and the icons. The service worker keeps them, and
-// forgets those of an older version.
+// variables.js, the manifest, the icons and the font. The service worker keeps
+// them, and forgets those of an older version.
 function shellAssets(html, origin) {
   const assets = new Set();
   for (const [, path] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
