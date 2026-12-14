@@ -25,6 +25,7 @@ import {
 } from "../misc";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
+import { waitForQuota } from "./quota";
 import { HistoryImporter, PrivacyImporterState } from "./types";
 
 const privacyFileSchema = z.array(
@@ -59,7 +60,7 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
 
   search = async (track: string, artist: string) => {
     const res = await retryPromise(
-      () => this.spotifyApi.search(track, artist),
+      () => waitForQuota(() => this.spotifyApi.search(track, artist)),
       10,
       30,
     );
@@ -229,12 +230,12 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
       );
       items.push({ track: item.track, played_at: content.endTime });
       if (items.length >= 20) {
-        await this.storeItems(this.userId, items);
+        await waitForQuota(() => this.storeItems(this.userId, items));
         items = [];
       }
     }
     if (items.length > 0) {
-      await this.storeItems(this.userId, items);
+      await waitForQuota(() => this.storeItems(this.userId, items));
       items = [];
     }
     return true;

@@ -1,3 +1,5 @@
+import { logger } from "../logger";
+
 export type RequestPriority = "normal" | "high";
 
 interface HttpClientRequestConfig {
@@ -27,6 +29,8 @@ interface QueueState {
   highPriorityQueue: QueueItem<any>[];
   normalPriorityQueue: QueueItem<any>[];
   isProcessingQueue: boolean;
+  // Timestamp until which a quota bucket must not be requested.
+  quotaBlockedUntil: Map<string, number>;
 }
 
 export class HttpError extends Error {
@@ -44,15 +48,40 @@ export class HttpError extends Error {
   }
 }
 
+export class QuotaExceededError extends Error {
+  public readonly bucket: string;
+  public readonly retryAt: Date;
+
+  constructor(bucket: string, retryAt: Date) {
+    super(
+      `Quota exceeded for /${bucket}, requests are paused until ${retryAt.toISOString()}`,
+    );
+    this.bucket = bucket;
+    this.retryAt = retryAt;
+  }
+}
+
 const DEFAULT_RETRY_429_MAX_ATTEMPTS = 5;
 const DEFAULT_RETRY_AFTER_MS = 1000;
+// A longer Retry-After is a quota, not a burst: waiting for it in the queue
+// would hold every other request back for hours.
+const MAX_QUEUE_WAIT_MS = 60 * 1000;
 
 function createQueueState(): QueueState {
   return {
     highPriorityQueue: [],
     normalPriorityQueue: [],
     isProcessingQueue: false,
+    quotaBlockedUntil: new Map(),
   };
+}
+
+function isQuotaExceeded(body: string) {
+  try {
+    return JSON.parse(body)?.error?.reason === "QUOTA_EXCEEDED";
+  } catch {
+    return false;
+  }
 }
 
 export class QueuedHttpClientFactory {
@@ -164,6 +193,15 @@ export class QueuedHttpClient {
       });
     }
 
+    const bucket = this.getQuotaBucket(url);
+    const blockedUntil = this.queueState.quotaBlockedUntil.get(bucket);
+    if (blockedUntil !== undefined) {
+      if (Date.now() < blockedUntil) {
+        throw new QuotaExceededError(bucket, new Date(blockedUntil));
+      }
+      this.queueState.quotaBlockedUntil.delete(bucket);
+    }
+
     const payload: RequestInit = {
       method: queueItem.config.method,
       headers: queueItem.config.headers,
@@ -186,6 +224,17 @@ export class QueuedHttpClient {
         });
       }
 
+      const retryAfterMs = this.parseRetryAfterHeader(response);
+
+      if (isQuotaExceeded(text) || retryAfterMs > MAX_QUEUE_WAIT_MS) {
+        const retryAt = new Date(Date.now() + retryAfterMs);
+        this.queueState.quotaBlockedUntil.set(bucket, retryAt.getTime());
+        logger.warn(
+          `Quota exceeded for /${bucket}, its requests are paused until ${retryAt.toISOString()}`,
+        );
+        throw new QuotaExceededError(bucket, retryAt);
+      }
+
       const maxAttempts =
         queueItem.config.retry429MaxAttempts ?? DEFAULT_RETRY_429_MAX_ATTEMPTS;
 
@@ -200,7 +249,6 @@ export class QueuedHttpClient {
       queueItem.retry429AttemptCount += 1;
       this.requeue(queueItem);
 
-      const retryAfterMs = this.parseRetryAfterHeader(response);
       await this.sleep(retryAfterMs);
       return;
     }
@@ -235,6 +283,15 @@ export class QueuedHttpClient {
       this.queueState.highPriorityQueue.shift() ??
       this.queueState.normalPriorityQueue.shift()
     );
+  }
+
+  // Spotify does not publish how its quota buckets group endpoints, so
+  // requests are grouped by the first segment of their path (artists, me...).
+  private getQuotaBucket(url: URL) {
+    const path = url.href.startsWith(this.baseURL)
+      ? url.href.slice(this.baseURL.length)
+      : url.pathname;
+    return path.split(/[/?]/).find(Boolean) ?? path;
   }
 
   private parseRetryAfterHeader(response: Response) {

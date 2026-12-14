@@ -7,7 +7,7 @@ import { SpotifyTrack } from "../../database/schemas/track";
 import { logger } from "../logger";
 import { chunk } from "../misc";
 import { spotifyProvider } from "../oauth/Provider";
-import { HttpError } from "./queueHttpClient";
+import { HttpError, QuotaExceededError } from "./queueHttpClient";
 
 export interface SpotifyMe {
   id: string;
@@ -116,7 +116,10 @@ export class SpotifyAPI {
       const client = await this.checkToken();
       const res = await client.get(`/tracks/${id}`);
       return res.data as SpotifyTrack;
-    } catch {
+    } catch (error) {
+      if (error instanceof QuotaExceededError) {
+        throw error;
+      }
       return undefined;
     }
   }
@@ -135,7 +138,10 @@ export class SpotifyAPI {
       const client = await this.checkToken();
       const res = await client.get(`/albums/${id}`);
       return res.data as SpotifyAlbum;
-    } catch {
+    } catch (error) {
+      if (error instanceof QuotaExceededError) {
+        throw error;
+      }
       return undefined;
     }
   }
@@ -154,7 +160,10 @@ export class SpotifyAPI {
       const client = await this.checkToken();
       const res = await client.get(`/artists/${id}`);
       return res.data as SpotifyArtist;
-    } catch {
+    } catch (error) {
+      if (error instanceof QuotaExceededError) {
+        throw error;
+      }
       return undefined;
     }
   }

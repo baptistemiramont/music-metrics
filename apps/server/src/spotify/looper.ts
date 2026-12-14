@@ -4,7 +4,7 @@ import { getCloseTrackId, getUser, getUserCount } from "../database";
 import { Infos } from "../database/schemas/info";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
-import { HttpError } from "../tools/apis/queueHttpClient";
+import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { logger } from "../tools/logger";
 import { retryPromise, wait } from "../tools/misc";
@@ -110,6 +110,10 @@ export const dbLoop = async () => {
           try {
             await loop(us);
           } catch (error) {
+            if (error instanceof QuotaExceededError) {
+              logger.warn(`[${us.username}]: ${error.message}`);
+              continue;
+            }
             logger.error(`[${us.username}]: Error during refresh`, error);
             if (error instanceof HttpError) {
               logger.info("Response of failed request", error.message);

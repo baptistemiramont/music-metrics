@@ -21,6 +21,7 @@ import {
   getTracks,
   storeTrackAlbumArtist,
 } from "../spotify/dbTools";
+import { QuotaExceededError } from "./apis/queueHttpClient";
 import { getWithDefault } from "./env";
 import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
@@ -58,11 +59,25 @@ export class Database {
 
   static async fixMissingTrackData() {
     await longWriteDbLock.lock();
+    try {
+      await Database.fetchMissingTrackData();
+    } catch (error) {
+      if (!(error instanceof QuotaExceededError)) {
+        throw error;
+      }
+      logger.warn(
+        `${error.message}, missing track data will be fixed at next startup`,
+      );
+    } finally {
+      longWriteDbLock.unlock();
+    }
+  }
+
+  private static async fetchMissingTrackData() {
     logger.info("Checking database for missing track data...");
     const user = await getAdminUser();
     if (!user) {
       logger.warn("No user is admin, cannot auto fix database");
-      longWriteDbLock.unlock();
       return;
     }
     const allInfos = await getInfosWithoutTracks();
@@ -94,7 +109,6 @@ export class Database {
       const total = allInfos.length + allTracks.length + allAlbums.length;
       logger.info(`Database fixed ${total} missing entries`);
     }
-    longWriteDbLock.unlock();
   }
 
   static async deletePossibleDuplicates() {

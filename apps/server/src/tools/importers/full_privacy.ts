@@ -20,6 +20,7 @@ import { logger } from "../logger";
 import { minOfArray, retryPromise } from "../misc";
 import { Unpack } from "../types";
 import { getFromCacheString, setToCacheString } from "./cache";
+import { waitForQuota } from "./quota";
 import { FullPrivacyImporterState, HistoryImporter } from "./types";
 
 const fullPrivacyFileSchema = z.array(
@@ -60,7 +61,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       return [];
     }
     const res = await retryPromise(
-      () => this.spotifyApi.getTracks(spotifyIds),
+      () => waitForQuota(() => this.spotifyApi.getTracks(spotifyIds)),
       10,
       30,
     );
@@ -250,13 +251,13 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
         items.push({ track: item.track, played_at: content.ts });
       }
       if (items.length >= 20) {
-        await this.storeItems(this.userId, items);
+        await waitForQuota(() => this.storeItems(this.userId, items));
         items = [];
       }
     }
     await this.checkIdsToSearch(idsToSearch, items, true);
     if (items.length > 0) {
-      await this.storeItems(this.userId, items);
+      await waitForQuota(() => this.storeItems(this.userId, items));
       items = [];
     }
     return true;
