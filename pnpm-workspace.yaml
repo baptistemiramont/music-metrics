@@ -10,8 +10,8 @@ catalog:
   globals: 17.15.0
   typescript: 7.0.2
   typescript-eslint: 8.75.0
-  oxfmt: 0.55.0
-  oxlint: 1.70.0
+  oxfmt: 0.82.0
+  oxlint: 1.97.0
 
 minimumReleaseAgeExclude:
   - uuid@14.0.1
