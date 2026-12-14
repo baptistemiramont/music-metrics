@@ -7,9 +7,10 @@ import {
 } from "../database";
 import { TrackModel, AlbumModel, ArtistModel } from "../database/Models";
 import { Album, SpotifyAlbum } from "../database/schemas/album";
-import { Artist } from "../database/schemas/artist";
+import { Artist, SpotifyArtist } from "../database/schemas/artist";
 import { Infos } from "../database/schemas/info";
 import { SpotifyTrack, Track } from "../database/schemas/track";
+import { QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
@@ -69,6 +70,107 @@ export const getArtists = async (userId: string, ids: string[]) => {
   return spotifyArtists;
 };
 
+const toIncompleteArtist = (artist: SpotifyArtist): Artist => ({
+  external_urls: artist.external_urls,
+  genres: [],
+  href: artist.href,
+  id: artist.id,
+  images: [],
+  name: artist.name,
+  type: artist.type,
+  uri: artist.uri,
+  incomplete: true,
+});
+
+// Artist images and genres take one request per artist. Past the Spotify
+// quota, artists are stored with what their tracks tell about them, and
+// completeArtists fills them in later: nothing waits for the quota to reset.
+const getArtistsOrIncomplete = async (
+  userId: string,
+  ids: string[],
+  spotifyTracks: SpotifyTrack[],
+) => {
+  const client = new SpotifyAPI(userId);
+  const artists: Artist[] = [];
+  const incompleteArtists: Artist[] = [];
+  let quotaExceeded = false;
+
+  for (const id of ids) {
+    if (!quotaExceeded) {
+      try {
+        const artist = await client.getArtist(id);
+        if (artist) {
+          logger.info(`Storing non existing artist ${artist.name}`);
+          artists.push(artist);
+        }
+        continue;
+      } catch (error) {
+        if (!(error instanceof QuotaExceededError)) {
+          throw error;
+        }
+        quotaExceeded = true;
+      }
+    }
+    const fromTrack = spotifyTracks
+      .flatMap((track) => track.artists)
+      .find((artist) => artist.id === id);
+    if (fromTrack) {
+      incompleteArtists.push(toIncompleteArtist(fromTrack));
+    }
+  }
+
+  if (incompleteArtists.length > 0) {
+    logger.info(
+      `Storing ${incompleteArtists.length} artists without images until the Spotify quota resets`,
+    );
+  }
+  Metrics.ingestedArtistsTotal.inc(
+    { user: userId },
+    artists.length + incompleteArtists.length,
+  );
+
+  return [...artists, ...incompleteArtists];
+};
+
+// Fills in a few incomplete artists at a time, so that the quota stays
+// available for what is being listened to.
+export const completeArtists = async (userId: string, max: number) => {
+  const incompleteArtists: Artist[] = await ArtistModel.find({
+    incomplete: true,
+  }).limit(max);
+  if (incompleteArtists.length === 0) {
+    return;
+  }
+
+  const client = new SpotifyAPI(userId);
+  let completed = 0;
+  for (const { id } of incompleteArtists) {
+    const artist = await client.getArtist(id);
+    if (!artist) {
+      // Spotify no longer returns it: it keeps what its tracks told about it.
+      await ArtistModel.updateOne({ id }, { $unset: { incomplete: 1 } });
+      continue;
+    }
+    await ArtistModel.updateOne(
+      { id },
+      {
+        $set: {
+          external_urls: artist.external_urls,
+          genres: artist.genres ?? [],
+          href: artist.href,
+          images: artist.images ?? [],
+          name: artist.name,
+          type: artist.type,
+          uri: artist.uri,
+        },
+        $unset: { incomplete: 1 },
+      },
+    );
+    completed += 1;
+  }
+  logger.info(`Completed ${completed} artists stored without images`);
+};
+
 // Search results and recently played items already hold full tracks and their
 // album: asking Spotify for them again would only spend quota.
 export const getTracksAlbumsArtists = async (
@@ -118,7 +220,7 @@ export const getTracksAlbumsArtists = async (
   const albums = toAlbums(userId, missingAlbums);
   const artists =
     missingArtistIds.length > 0
-      ? await getArtists(userId, missingArtistIds)
+      ? await getArtistsOrIncomplete(userId, missingArtistIds, missingTracks)
       : [];
 
   return { tracks, albums, artists };

@@ -1,6 +1,7 @@
 import { MongoServerSelectionError } from "mongodb";
 
 import { getCloseTrackId, getUser, getUserCount } from "../database";
+import { getAdminUser } from "../database/queries/tools";
 import { Infos } from "../database/schemas/info";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
@@ -8,7 +9,11 @@ import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { logger } from "../tools/logger";
 import { retryPromise, wait } from "../tools/misc";
-import { getTracksAlbumsArtists, storeIterationOfLoop } from "./dbTools";
+import {
+  completeArtists,
+  getTracksAlbumsArtists,
+  storeIterationOfLoop,
+} from "./dbTools";
 
 const RETRY = 10;
 
@@ -96,6 +101,23 @@ const loop = async (user: User) => {
 };
 
 const WAIT_MS = 120 * 1000;
+const ARTISTS_COMPLETED_PER_LOOP = 20;
+
+const completeIncompleteArtists = async () => {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return;
+  }
+  try {
+    await completeArtists(admin._id.toString(), ARTISTS_COMPLETED_PER_LOOP);
+  } catch (error) {
+    if (error instanceof QuotaExceededError) {
+      logger.debug(`Incomplete artists wait: ${error.message}`);
+      return;
+    }
+    logger.error("Could not complete artists", error);
+  }
+};
 
 export const dbLoop = async () => {
   // return;
@@ -125,6 +147,7 @@ export const dbLoop = async () => {
           }
         }
       }
+      await completeIncompleteArtists();
     } catch (error) {
       logger.error(error);
       if (error instanceof MongoServerSelectionError) {

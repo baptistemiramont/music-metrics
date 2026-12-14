@@ -11,6 +11,9 @@ export interface Artist {
   name: string;
   type: string;
   uri: string;
+  // Stored from a track while the Spotify quota was exceeded: no images nor
+  // genres yet.
+  incomplete?: boolean;
 }
 export type SpotifyArtist = Artist;
 
@@ -24,6 +27,7 @@ export const ArtistSchema = new Schema<Artist>(
     name: String,
     type: String,
     uri: String,
+    incomplete: Boolean,
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
