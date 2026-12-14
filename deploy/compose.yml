@@ -1,0 +1,82 @@
+# Production on the VPS, behind the host's nginx (site.nginx): /api/ goes to
+# the server, everything else to the web client. The deploy workflow builds
+# both images on the GitHub runner and loads them here: nothing is built on the
+# VPS. Development keeps using docker-compose-dev.yml.
+name: music-metrics
+
+services:
+  server:
+    image: music-metrics-server:latest
+    # Loaded by the deploy workflow, published nowhere.
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Bound to the loopback, for nginx only: 3000 and 3100 belong to other
+    # projects on the VPS.
+    ports:
+      - 127.0.0.1:3201:8080
+    # SPOTIFY_PUBLIC and SPOTIFY_SECRET, written by the deploy workflow from
+    # the ENV_VARS secret.
+    env_file: .env
+    environment:
+      # No "spotify" in the domain: the server warns that Google may then flag
+      # the whole parent domain as deceptive (upstream #254).
+      API_ENDPOINT: https://music-metrics.baptistemiramont.fr/api
+      CLIENT_ENDPOINT: https://music-metrics.baptistemiramont.fr
+      TIMEZONE: Europe/Paris
+    volumes:
+      # The uploaded history files: an import resumed after a restart reads
+      # them again.
+      - imports:/tmp/imports
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/global/preferences').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Migrations run before the server listens.
+      start_period: 60s
+    mem_limit: 768m
+
+  web:
+    image: music-metrics-web:latest
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3200:3000
+    environment:
+      API_ENDPOINT: https://music-metrics.baptistemiramont.fr/api
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    mem_limit: 256m
+
+  mongo:
+    # Sent by the deploy workflow when the VPS lacks it: Docker Hub may refuse
+    # the VPS's anonymous pulls (429).
+    image: mongo:8
+    restart: unless-stopped
+    # A bounded WiredTiger cache: by default it takes half of the host's
+    # memory, which other projects share.
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    volumes:
+      - db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    mem_limit: 1g
+
+volumes:
+  db:
+  imports:
