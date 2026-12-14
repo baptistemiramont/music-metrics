@@ -1,6 +1,7 @@
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import App from "./App";
+import { registerServiceWorker } from "./services/offline";
 import store from "./services/redux";
 import "./index.css";
 
@@ -12,3 +13,5 @@ root.render(
     <App />
   </Provider>,
 );
+
+registerServiceWorker();

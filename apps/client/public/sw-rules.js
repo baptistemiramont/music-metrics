@@ -1,0 +1,53 @@
+// The rules of the service worker (sw.js), kept apart so that the tests can
+// load them in Node.
+
+// The base of the API, with its trailing slash, so that /apiary is not in /api.
+function apiBase(apiEndpoint) {
+  return apiEndpoint.endsWith("/") ? apiEndpoint : `${apiEndpoint}/`;
+}
+
+// Whether a response of the API is kept for offline use: what the client
+// reads, but never the Spotify login, which goes through /oauth in full page
+// navigations.
+function isKeptRequest(method, url, apiEndpoint) {
+  const base = apiBase(apiEndpoint);
+  return (
+    method === "GET" && url.startsWith(base) && !url.startsWith(`${base}oauth/`)
+  );
+}
+
+// How close to the moment of the request the end of a period must be to mean
+// "now".
+const NOW_MARGIN_MS = 24 * 60 * 60 * 1000;
+
+// The key under which an API response is kept. The periods the client offers
+// end at the moment the page was loaded, so such an end is left out: the stat of
+// this month seen yesterday answers the same stat today, offline. Any other end,
+// as a custom period has, and any other start keep the periods apart.
+function keptKey(url, now = Date.now()) {
+  const kept = new URL(url);
+  const end = Date.parse(kept.searchParams.get("end") ?? "");
+  if (Math.abs(now - end) < NOW_MARGIN_MS) {
+    kept.searchParams.delete("end");
+  }
+  kept.searchParams.sort();
+  return kept.href;
+}
+
+// The files index.html loads from its own origin: the scripts, the styles,
+// variables.js, the manifest and the icons. The service worker keeps them, and
+// forgets those of an older version.
+function shellAssets(html, origin) {
+  const assets = new Set();
+  for (const [, path] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
+    const asset = new URL(path, origin);
+    if (asset.origin === origin) {
+      assets.add(asset.href);
+    }
+  }
+  return [...assets];
+}
+
+if (typeof module === "object") {
+  module.exports = { apiBase, isKeptRequest, keptKey, shellAssets };
+}

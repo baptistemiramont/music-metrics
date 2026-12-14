@@ -1,5 +1,10 @@
 import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
+import {
+  answeredFromKept,
+  isUnreachable,
+  keepResponsesOf,
+} from "../../../offline";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic } from "./selector";
@@ -16,12 +21,22 @@ export const checkLogged = myAsyncThunk<User | null, void>(
         } else {
           DateFormatter.setCurrentUsedDateFormat(data.user.settings.dateFormat);
         }
+        if (!answeredFromKept()) {
+          await keepResponsesOf(data.user._id);
+        }
         return data.user;
-      } else {
-        return null;
       }
+      if (answeredFromKept()) {
+        // Logged out when last online: the login would only send to Spotify,
+        // out of reach.
+        throw new Error("The server cannot be reached");
+      }
+      return null;
     } catch (e) {
       console.error(e);
+      if (isUnreachable(e) || answeredFromKept()) {
+        throw e;
+      }
     }
     return null;
   },
