@@ -3,39 +3,47 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 
   background-color: var(--content-background);
-  padding: 16px;
+  padding: 26px 28px 24px;
 }
 
 .left {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .texts {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .texts > h1 {
-  margin-bottom: 8px;
-}
-
-@media screen and (max-width: 900px) {
-  .texts > h1 {
-    margin-bottom: unset;
-  }
-
-  .root {
-    padding: 16px 8px;
-  }
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
 }
 
 .texts > span {
+  margin-top: 4px;
   color: var(--text-grey);
 }
 
+.period {
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 900px) {
+  .root {
+    gap: 8px;
+    padding: 18px 14px 16px;
+  }
+}
+
 .drawerbutton {
-  margin-right: 8px !important;
+  margin-right: 4px !important;
+  color: inherit !important;
 }

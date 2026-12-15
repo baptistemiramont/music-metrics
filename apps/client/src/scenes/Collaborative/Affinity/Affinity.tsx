@@ -88,7 +88,7 @@ export default function Affinity() {
       <div className={s.content}>
         <div>
           <div className={s.accountselection}>
-            <Text element="h2" className={s.section} size="big">
+            <Text element="h2" className={s.section} size="normal">
               Users
             </Text>
             {accounts.map((account) => (
@@ -109,11 +109,11 @@ export default function Affinity() {
             ))}
           </div>
           <div className={s.modeselection}>
-            <Text element="h2" className={s.section} size="big">
+            <Text element="h2" className={s.section} size="normal">
               Mode
             </Text>
             <Select
-              variant="standard"
+              size="small"
               value={mode}
               onChange={(ev) => setMode(ev.target.value as CollaborativeMode)}>
               <MenuItem value={CollaborativeMode.MINIMA}>Minima</MenuItem>
@@ -121,11 +121,11 @@ export default function Affinity() {
             </Select>
           </div>
           <div className={s.typeselection}>
-            <Text element="h2" className={s.section} size="big">
+            <Text element="h2" className={s.section} size="normal">
               Type
             </Text>
             <Select
-              variant="standard"
+              size="small"
               value={statType}
               onChange={(ev) => setStatType(ev.target.value)}>
               <MenuItem value="songs">Songs</MenuItem>
@@ -134,14 +134,14 @@ export default function Affinity() {
             </Select>
           </div>
           <div className={s.timeselection}>
-            <Text element="h2" className={s.section} size="big">
+            <Text element="h2" className={s.section} size="normal">
               Interval
             </Text>
             <IntervalSelector
               forceTiny
+              severalUsers
               value={dataInterval}
               onChange={setDataInterval}
-              selectType="standard"
             />
           </div>
           <Button

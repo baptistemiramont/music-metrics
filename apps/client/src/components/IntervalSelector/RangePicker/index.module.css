@@ -33,10 +33,21 @@
     border-right: unset;
     margin-right: unset;
   }
+
+  .presets > button {
+    flex-shrink: 0;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .calendarRoot {
+    width: 280px !important;
+    margin: 0 !important;
+  }
 }
 
 .outside {
-  color: grey;
+  color: var(--text-grey);
 }
 
 .day {
@@ -48,20 +59,19 @@
   border-radius: 0px;
 }
 
-.lonelyHovered {
-  color: var(--background) !important;
+.lonelyHovered,
+.between {
+  color: var(--on-primary) !important;
   background-color: var(--primary) !important;
+}
+
+.lonelyHovered {
   border-radius: 40px !important;
 }
 
 .hovering {
-  color: var(--background) !important;
-  background-color: rgba(var(--primary-tuple), 0.4) !important;
-}
-
-.between {
-  color: var(--background) !important;
-  background-color: var(--primary) !important;
+  color: var(--text-on-light) !important;
+  background-color: var(--selected) !important;
 }
 
 .start {

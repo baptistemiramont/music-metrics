@@ -1,6 +1,79 @@
-.radiogroup {
+.select {
+  width: 330px;
+  text-align: left;
+}
+
+.tiny {
+  width: auto;
+}
+
+.select > [role="combobox"] {
+  min-height: unset;
+  padding: 13px 42px 13px 14px !important;
+}
+
+.tiny > [role="combobox"] {
+  padding: 10px 38px 10px 14px !important;
+}
+
+.select > svg {
+  right: 12px;
+}
+
+.value {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+/* Two dates go on two lines next to the title of a page */
+.tiny .name {
+  max-width: 130px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.calendar {
+  font-size: 20px !important;
+  color: var(--text-grey);
+}
+
+.value > .calendar {
+  color: var(--primary);
+}
+
+.range {
+  margin-left: auto;
+  color: var(--text-grey);
+}
+
+.menu {
+  width: 330px;
+  margin-top: 8px;
+}
+
+.item {
+  gap: 10px;
+}
+
+.check {
+  font-size: 20px !important;
+  color: var(--primary);
+  visibility: hidden;
+}
+
+.checked {
+  visibility: visible;
+}
+
+.divider {
+  margin: 6px 10px !important;
 }
 
 .dialogcontent {
