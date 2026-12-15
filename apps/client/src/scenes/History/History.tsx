@@ -68,6 +68,7 @@ export default function History() {
                       <RightClickable index={index} onRightClick={setAnchor}>
                         <Track
                           listenedAt={new Date(item.played_at)}
+                          listenedFor={item.durationMs}
                           artists={item.track.full_artists}
                           album={item.track.full_album}
                           track={item.track}
