@@ -2,6 +2,10 @@
 # 3200 and the server under /api/ on 3201 (compose.yml). The deploy workflow
 # installs it with its certificate through install-site.sh.
 
+# The requests of each address to the API. A page sends about 15 of them when it
+# opens: the burst below leaves room for several at once.
+limit_req_zone $binary_remote_addr zone=music_metrics_api:10m rate=20r/s;
+
 server {
     listen 80;
     listen [::]:80;
@@ -36,6 +40,10 @@ server {
     client_max_body_size 1000m;
 
     location /api/ {
+        # Beyond it nginx answers 503, which the client takes for a server out of
+        # reach: it shows the stats last seen rather than the login.
+        limit_req zone=music_metrics_api burst=100 nodelay;
+
         # The trailing slash strips /api: the server answers at its root.
         proxy_pass http://127.0.0.1:3201/;
         proxy_set_header Host $host;
