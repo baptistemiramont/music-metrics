@@ -172,7 +172,7 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 apps/client/    Web client: pages in src/scenes, service worker in public/
 apps/server/    API, Spotify polling and imports
 apps/dev/       TypeScript, Oxlint and Oxfmt configuration shared by both
-deploy/         Production services, nginx site and its installation
+deploy/         Production services, nginx site, Docker daemon and their installation
 documents/      Importing past history, frequent questions
 .github/        Checks, deployment and Dependabot
 ```
@@ -184,6 +184,7 @@ Every pull request is linted, typechecked and goes through the tests. So does ev
 - The two images are built on the GitHub runner, which spares the server, and sent to it over SSH, without any registry.
 - The server's host key is checked against the `SERVER_HOST_KEY` secret, and the workflow gets a read-only token and actions pinned to a commit.
 - [`install-site.sh`](deploy/install-site.sh) sets up the [nginx site](deploy/site.nginx) and its certificate. A site nginx refuses is rolled back, and the deployment fails.
+- [`install-docker-daemon.sh`](deploy/install-docker-daemon.sh) configures the [Docker daemon](deploy/docker-daemon.json) that every project on the server shares: at most 30 MB of logs for each container, and containers that keep running while Docker restarts. The services of this app set the same log limit themselves.
 - The database outlives deployments, and an import in progress resumes after them.
 
 ## Documentation

@@ -81,5 +81,10 @@ jobs:
       - name: Install the nginx site and its certificate
         run: ssh server "sudo bash ~/music-metrics/install-site.sh"
 
+      # Shared by every project on the VPS. Docker restarts only when its
+      # configuration changed, and the containers keep running.
+      - name: Configure the Docker daemon
+        run: ssh server "sudo bash ~/music-metrics/install-docker-daemon.sh"
+
       - name: Start the services
         run: ssh server "cd ~/music-metrics && docker compose up --detach --wait --wait-timeout 300 && docker image prune --force"
