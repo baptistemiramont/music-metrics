@@ -7,7 +7,9 @@ import s from "./index.module.css";
 
 // The files of the account data the import reads.
 const isAccountDataFile = (name: string) =>
-  name.startsWith("StreamingHistory") || name.startsWith("Playlist");
+  name.startsWith("StreamingHistory") ||
+  name.startsWith("Playlist") ||
+  name.startsWith("YourLibrary");
 
 export default function Privacy() {
   const dispatch = useAppDispatch();
@@ -44,9 +46,10 @@ export default function Privacy() {
           here
         </a>
         . It usually takes a week for them to get back to you. Once received,
-        upload here your files beginning with <code>StreamingHistory</code>, and
-        the ones beginning with <code>Playlist</code> for the local files you
-        added to Spotify to be recognized.
+        upload here your files beginning with <code>StreamingHistory</code>, the
+        ones beginning with <code>Playlist</code> for the local files you added
+        to Spotify to be recognized, and <code>YourLibrary.json</code> for the
+        artists you told Spotify not to play to be tagged.
       </Text>
       <label htmlFor="contained-button-file">
         <input
@@ -58,7 +61,8 @@ export default function Privacy() {
           onChange={(ev) => setFiles(ev.target.files)}
         />
         <Button component="span">
-          Select your StreamingHistoryX.json and PlaylistX.json files
+          Select your StreamingHistoryX.json, PlaylistX.json and
+          YourLibrary.json files
         </Button>
       </label>
       {files &&
@@ -69,8 +73,9 @@ export default function Privacy() {
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
-          Some files do not begin with <code>StreamingHistory</code> or{" "}
-          <code>Playlist</code>, import might not work
+          Some files do not begin with <code>StreamingHistory</code>,{" "}
+          <code>Playlist</code> or <code>YourLibrary</code>, import might not
+          work
         </Text>
       )}
       {files && !wrongFiles && (
