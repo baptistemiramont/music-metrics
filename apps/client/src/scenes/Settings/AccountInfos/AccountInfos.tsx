@@ -1,4 +1,4 @@
-import { Input, Button } from "@mui/material";
+import { Button, OutlinedInput } from "@mui/material";
 import { useState } from "react";
 import TitleCard from "../../../components/TitleCard";
 import { changeUsername } from "../../../services/redux/modules/user/thunk";
@@ -37,7 +37,8 @@ export default function AccountInfos({
       />
       {!isPublic && (
         <form onSubmit={submit} className={s.root}>
-          <Input
+          <OutlinedInput
+            size="small"
             placeholder="Rename account..."
             fullWidth
             value={name}

@@ -20,6 +20,6 @@
 .playlistCover {
   height: 32px;
   width: 32px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-cover);
   margin-right: 8px;
 }

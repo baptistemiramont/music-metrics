@@ -26,7 +26,7 @@ export default function DateFormat() {
         left="Date format"
         right={
           <Select
-            variant="standard"
+            size="small"
             value={currentDateFormat}
             onChange={(ev) => handleChangeDateFormat(ev.target.value)}>
             <MenuItem value="default">Follow browser</MenuItem>

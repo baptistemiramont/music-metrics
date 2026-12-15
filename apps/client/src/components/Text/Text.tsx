@@ -3,7 +3,13 @@ import React, { HTMLElementType, ReactNode } from "react";
 import { HTMLTag, HTMLProps } from "../../services/types";
 import s from "./index.module.css";
 
-const sizes = { small: 12, normal: 16, big: 18, huge: 26, pagetitle: 32 };
+const sizes = {
+  small: 13,
+  normal: 16,
+  big: 18,
+  huge: 26,
+  pagetitle: "var(--page-title-size)",
+};
 
 export type TextProps<T extends HTMLTag> = HTMLProps<T> & {
   className?: string;
@@ -32,7 +38,7 @@ export default function Text<T extends HTMLElementType = "span">({
     {
       style: {
         fontSize: sizes[size],
-        fontWeight: weight,
+        fontWeight: weight && 600,
         color: greyed ? "var(--text-grey)" : undefined,
       },
       className: clsx(

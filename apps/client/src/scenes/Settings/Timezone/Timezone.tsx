@@ -30,7 +30,7 @@ export default function Timezone() {
         left="Timezone"
         right={
           <Select
-            variant="standard"
+            size="small"
             value={currentTimezone}
             onChange={(ev) => handleChangeTimezone(ev.target.value)}>
             <MenuItem value="follow">Default timezone</MenuItem>

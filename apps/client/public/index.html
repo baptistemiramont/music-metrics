@@ -18,9 +18,18 @@
   <link rel="apple-touch-icon" href="<%= assetPrefix %>/apple-touch-icon.png" />
   <link rel="manifest" href="<%= assetPrefix %>/manifest.json" crossorigin="use-credentials" />
   <script src="<%= assetPrefix %>/variables.js"></script>
-  <!-- The font of the title, listed here so that the service worker keeps it -->
+  <!-- The fonts of every page, listed here so that the service worker keeps them -->
+  <link rel="preload" href="<%= assetPrefix %>/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="<%= assetPrefix %>/fonts/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="<%= assetPrefix %>/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("<%= assetPrefix %>/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+    }
     @font-face {
       font-family: "IBM Plex Mono";
       font-style: normal;
@@ -28,13 +37,29 @@
       font-display: swap;
       src: url("<%= assetPrefix %>/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
     }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("<%= assetPrefix %>/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+    }
+    /* Loaded only for the names that need it */
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("<%= assetPrefix %>/fonts/ibm-plex-sans-latin-ext-wght-normal.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
   </style>
 
   <title>Music Metrics</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Set to the dark or light setting of the user by App.tsx -->
-  <meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f3f3f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
   <!-- No white flash before the app sets its colors, in dark mode -->
   <meta name="color-scheme" content="light dark" />
 

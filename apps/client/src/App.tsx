@@ -46,11 +46,12 @@ function App() {
     // The scrollbars, and the status bar of the installed app, follow the
     // setting rather than the system.
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    const ground = getComputedStyle(document.body)
+      .getPropertyValue("--content-background")
+      .trim();
     document
       .querySelectorAll('meta[name="theme-color"]')
-      .forEach((meta) =>
-        meta.setAttribute("content", isDark ? "#000000" : "#f2f3f6"),
-      );
+      .forEach((meta) => meta.setAttribute("content", ground));
   }, [dark, prefersDarkMode]);
 
   return (

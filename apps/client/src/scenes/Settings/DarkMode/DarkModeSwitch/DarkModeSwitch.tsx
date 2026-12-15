@@ -15,7 +15,7 @@ export default function DarkModeSwitch() {
 
   return (
     <Select
-      variant="standard"
+      size="small"
       value={dark}
       onChange={(ev) => changeDarkMode(ev.target.value as DarkModeType)}>
       <MenuItem value="follow">Follow system theme</MenuItem>

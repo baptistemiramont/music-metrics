@@ -3,16 +3,11 @@
 }
 
 .none {
-  color: grey;
+  color: var(--text-grey);
 }
 
 .search {
-  color: var(--text-on-light);
-  background-color: var(--input-background-color);
-}
-
-.search:hover {
-  background-color: var(--input-background-color-hover);
+  background-color: var(--content-background);
 }
 
 .artist {
@@ -24,7 +19,7 @@
 
 .artistcover {
   margin-right: 8px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-cover);
 }
 
 .unblacklist {
