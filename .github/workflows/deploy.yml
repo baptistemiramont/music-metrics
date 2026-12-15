@@ -6,6 +6,7 @@ on:
       - master
     paths-ignore:
       - "**.md"
+      - .github/readme/**
       - LICENSE
       - .github/ISSUE_TEMPLATE/**
       - .github/FUNDING.yml
