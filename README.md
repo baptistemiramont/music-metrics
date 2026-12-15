@@ -1,15 +1,41 @@
-![Build CI](https://github.com/Yooooomi/your_spotify/workflows/Nightly%20build%20CI/badge.svg)
-![Release CI](https://github.com/Yooooomi/your_spotify/workflows/Release%20CI/badge.svg)
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G)
-
-<p align='center'>
-  <img width="100%" src="https://user-images.githubusercontent.com/17204739/154752226-c2215a51-e20e-4ade-ac63-42c5abb25240.png">
+<p align="center">
+  <img width="96" src="apps/client/public/icon-192.png" alt="">
 </p>
 
-# Your Spotify
+# Music Metrics
 
-**YourSpotify** is a self-hosted application that tracks what you listen and offers you a dashboard to explore statistics about it!
-It's composed of a web server which polls the Spotify API every now and then and a web application on which you can explore your statistics.
+[![Deploy](https://github.com/baptistemiramont/music-metrics/actions/workflows/deploy.yml/badge.svg)](https://github.com/baptistemiramont/music-metrics/actions/workflows/deploy.yml)
+
+A self-hosted dashboard of everything you listen to on Spotify, running at [music-metrics.baptistemiramont.fr](https://music-metrics.baptistemiramont.fr).
+
+It is a fork of [**Your Spotify**](https://github.com/Yooooomi/your_spotify) by [Yooooomi](https://github.com/Yooooomi), who wrote the application: the server that polls the Spotify API, the web client and its statistics. This fork starts from its code of July 2026 and has been modified since December 2026. Fixes that stand on their own are proposed to the original project as pull requests, the rest lives here.
+
+# What this fork changes
+
+**Imports that survive the Spotify quotas.** Spotify now gives personal applications a small quota, and an import of several years of history runs into it.
+
+- An import that exceeds the quota pauses until it resets, then resumes where it stopped, without holding back the other requests.
+- Tracks and albums already returned by a search are stored as they are, instead of being requested again.
+- A request refused by the rate limit is sent again, instead of being rejected.
+- Artists are stored without their image when the quota is exceeded, and completed later.
+- An import interrupted by a restart of the server resumes by itself.
+- Two different tracks played within the same minute are both kept.
+
+**An application to install on a phone.** The client is a PWA: it installs with its own icon, opens offline with the statistics last seen online, and stays logged in across restarts of the browser for as long as `COOKIE_VALIDITY_MS` says.
+
+**Its own deployment.** Every change to the application pushed to `master` is linted and typechecked, goes through the tests of the client, then is built on the GitHub runner and sent to a VPS over SSH, without any registry. nginx and its certificate are set up by the same workflow ([deploy.yml](.github/workflows/deploy.yml), [deploy/](deploy)).
+
+**Dependencies kept up to date.** Dependabot follows the packages, the actions and the Docker images, and the toolchain runs on Node 26.
+
+# Proposed to Your Spotify
+
+Three fixes are open for review in the original project.
+
+| Pull request | What it fixes |
+| :--- | :--- |
+| [#647](https://github.com/Yooooomi/your_spotify/pull/647) | Different tracks played within a minute were seen as duplicates, and dropped by the import |
+| [#648](https://github.com/Yooooomi/your_spotify/pull/648) | A failed retry blocked any new import until the server restarted |
+| [#649](https://github.com/Yooooomi/your_spotify/pull/649) | Searched tracks and their albums were requested again, which used up the quota sooner |
 
 # Table of contents
 
@@ -28,58 +54,41 @@ It's composed of a web server which polls the Spotify API every now and then and
 - [FAQ](#faq)
 - [External guides](#external-guides)
 - [Contributing](#contributing)
-- [Sponsoring](#sponsoring)
+- [License](#license)
 
 # Prerequisites
 
 1. You have to own a Spotify application ID that you can create through their [dashboard](https://developer.spotify.com/dashboard/applications).
 2. You need to provide the **Server** environment the **public** AND **secret** key of the application (cf. [Installation](#installation)).
-3. You need to provide an **authorized** redirect URI to the `docker-compose` file.
+3. You need to authorize the redirect URI of your server in that application.
 
-> A tutorial is available at the end of this readme.
+> [Creating the Spotify application](#creating-the-spotify-application) goes through these steps.
 
 # Installation
 
 ## Using `docker-compose`
 
-Follow the [docker-compose-example.yml](https://github.com/Yooooomi/your_spotify/blob/master/docker-compose-example.yml) to host your application through docker.
+No image of this fork is published: [docker-compose-prod.yml](docker-compose-prod.yml) builds them from the sources.
+
+1. Clone this repository.
+2. Add the keys of your Spotify application to the `environment` of the `app` service:
 
 ```yml
-services:
-  server:
-    image: yooooomi/your_spotify_server
-    restart: always
-    ports:
-      - "8080:8080"
-    links:
-      - mongo
-    depends_on:
-      - mongo
-    environment:
-      API_ENDPOINT: http://localhost:8080 # This MUST be included as a valid URL in the spotify dashboard (see below)
-      CLIENT_ENDPOINT: http://localhost:3000
       SPOTIFY_PUBLIC: __your_spotify_client_id__
       SPOTIFY_SECRET: __your_spotify_secret__
-
-  web:
-    image: yooooomi/your_spotify_client
-    restart: always
-    ports:
-      - "3000:3000"
-    environment:
-      API_ENDPOINT: http://localhost:8080
-
-  mongo:
-    container_name: mongo
-    image: mongo:8
-    volumes:
-      - ./your_spotify_db:/data/db
-
 ```
+
+3. Build and start the services, then open `http://127.0.0.1:3000`:
+
+```sh
+docker compose -f docker-compose-prod.yml up --build --detach
+```
+
+The images of the original project, `yooooomi/your_spotify_server` and `yooooomi/your_spotify_client`, do not contain the changes listed above. To run them, follow the [README of Your Spotify](https://github.com/Yooooomi/your_spotify#readme).
 
 ## Installing locally (not recommended)
 
-You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/blob/master/LOCAL_INSTALL.md). Note that you will still have to do the steps below.
+[LOCAL_INSTALL.md](LOCAL_INSTALL.md) comes from the original project and is out of date: its commands still use yarn, while the packages are now installed with pnpm. You will still have to do the steps below.
 
 ## Environment
 
@@ -91,13 +100,13 @@ You can follow the instructions [here](https://github.com/Yooooomi/your_spotify/
 | SPOTIFY_SECRET        | REQUIRED | The secret key of your Spotify application (cf [Creating the Spotify Application](#creating-the-spotify-application)) |
 | TIMEZONE              | Europe/Paris | The timezone of your stats, only affects read requests since data is saved with UTC time |
 | MONGO_ENDPOINT        | mongodb://mongo:27017/your_spotify | The endpoint of the Mongo database, where **mongo** is the name of your service in the compose file |
-| PROMETHEUS_USERNAME             | _not defined_ | Prometheus basic auth username (see [here](https://github.com/Yooooomi/your_spotify/tree/master/apps/server#prometheus)) |
+| PROMETHEUS_USERNAME             | _not defined_ | Prometheus basic auth username (see [here](apps/server/README.md#prometheus)) |
 | PROMETHEUS_PASSWORD             | _not defined_ | Prometheus basic auth password |
-| LOG_LEVEL             | info | The log level, debug is useful if you encouter any bugs |
-| CORS                  | _not defined_ | List of comma-separated origin allowed (not required; defaults to CLIENT_ENDPOINT) |
+| LOG_LEVEL             | info | The log level, debug is useful if you encounter any bugs |
+| CORS                  | _not defined_ | Comma-separated list of allowed origins (not required; defaults to CLIENT_ENDPOINT) |
 | COOKIE_VALIDITY_MS    | 1h | Validity time of the authentication cookie, following [this pattern](https://github.com/vercel/ms) |
-| MAX_IMPORT_CACHE_SIZE | Infinite | The maximum element in the cache when importing data from an outside source, more cache means less requests to Spotify, resulting in faster imports |
-| MONGO_NO_ADMIN_RIGHTS | false | Do not ask for admin right on the Mongo database |
+| MAX_IMPORT_CACHE_SIZE | 100000 | The maximum number of elements in the cache when importing data from an outside source, more cache means fewer requests to Spotify, resulting in faster imports |
+| MONGO_NO_ADMIN_RIGHTS | false | Do not ask for admin rights on the Mongo database |
 | PORT                  | 8080 | The port of the server, **do not** modify if you're using docker |
 | FRAME_ANCESTORS       | _not defined_ | Sites allowed to frame the website, comma separated list of URLs (`i-want-a-security-vulnerability-and-want-to-allow-all-frame-ancestors` to allow every website) |
 
@@ -111,13 +120,13 @@ For example, a value of `origin1,origin2` will allow `origin1` and `origin2`.
 
 # Creating the Spotify Application
 
-For **YourSpotify** to work you need to provide a Spotify application **public** AND **secret** to the server environment.
+For **Music Metrics** to work you need to provide a Spotify application **public** AND **secret** to the server environment.
 To do so, you need to create a **Spotify application** [here](https://developer.spotify.com/dashboard/applications).
 
 1. Click on **Create app**.
 2. Fill out all the information.
 3. Set the redirect URI, corresponding to your **server** location on the internet (or your local network) adding the suffix **/oauth/spotify/callback** (**/api/oauth/spotify/callback** if using the [linuxserver](https://github.com/linuxserver/docker-your_spotify) image).
-- i.e: `http://localhost:8080/oauth/spotify/callback` or `http://home.mydomain.com/your_spotify_backend/oauth/spotify/callback`
+- i.e: `http://127.0.0.1:8080/oauth/spotify/callback` with the `docker-compose-prod.yml` of this repository, or `http://home.mydomain.com/your_spotify_backend/oauth/spotify/callback`
 4. Check **Web API**
 5. Check **I understand and agree**
 6. Hit **Settings** at the top right corner
@@ -130,9 +139,9 @@ To do so, you need to create a **Spotify application** [here](https://developer.
 
 # Importing past history
 
-By default, **YourSpotify** will only retrieve data for the past 24 hours once registered. This is a technical limitation. However, you can import previous data by two ways.
+By default, **Music Metrics** will only retrieve data for the past 24 hours once registered. This is a technical limitation. However, you can import previous data in two ways.
 
-The import process uses cache to limit requests to the Spotify API. By default, the cache size is unlimited, but you can limit is with the `MAX_IMPORT_CACHE_SIZE` env variable in the **server**.
+The import process uses cache to limit requests to the Spotify API. By default, the cache holds 100000 elements, and the `MAX_IMPORT_CACHE_SIZE` env variable of the **server** changes it.
 
 ## Supported import methods
 
@@ -158,23 +167,25 @@ The import process uses cache to limit requests to the Spotify API. By default, 
 
 ## Troubleshoot
 
-An import can fail:
-- If the server reboots.
-- If a request fails 10 times in a row.
+With the **Account data** method, an import fails if a request fails 10 times in a row. With the **Extended streaming history** method, a track that Spotify does not return is skipped.
 
-A failed import can be retried in the **Settings** page. Be sure to clean your failed imports if you do not want to retry it as it will remove the files used for it.
+Exceeding the Spotify quota only pauses an import, and the logs of the server say until when.
 
-It is safer to import data at account creation. Though **YourSpotify** detects duplicates, some may still be inserted.
+An import interrupted by a restart of the server resumes by itself, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [deploy/compose.yml](deploy/compose.yml) does, to keep them when the container is recreated.
+
+A failed import can be retried in the **Settings** page. Once cleaned there, it can no longer be retried.
+
+It is safer to import data at account creation. Though **Music Metrics** detects duplicates, some may still be inserted.
 
 # FAQ
 
 > How can I block new registrations?
 
-From an admin account, go to the **Settings** page and hit the **Disable new registrations** button.
+From an admin account, go to the **Settings** page and set **Allow new registrations** to **NO**.
 
 > Songs don't seem to synchronize anymore.
 
-This can happen if you revoked access on your Spotify account. To re-sync the songs, go to settings and hit the **Relog to Spotify** button.
+This can happen if you revoked access on your Spotify account. To re-sync the songs, go to settings and hit the **Relog** button, next to **Relog to Spotify**.
 
 > The web application is telling me it cannot retrieve global preferences.
 
@@ -186,13 +197,14 @@ Any user can set his proper timezone in the settings, it will be used for any co
 
 # External guides
 
-- [BreadNet](https://breadnet.co.uk/your-spotify-2022) installation tutorial
+- [BreadNet](https://breadnet.co.uk/your-spotify-2022) installation tutorial, for the original project
 
 # Contributing
 
-If you have any issue or any idea that could make the project better, feel free to open an [issue](https://github.com/Yooooomi/your_spotify/issues/new/choose). I'd love to hear about new ideas or bugs you are encountering.
+An issue that also happens with [Your Spotify](https://github.com/Yooooomi/your_spotify/issues) is better reported there, where its fix reaches everyone. What is specific to this fork goes into its own [issues](https://github.com/baptistemiramont/music-metrics/issues).
 
-# Sponsoring
+If the application is useful to you, consider [supporting its original author](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G).
 
-I work on this project on my spare time and try to fix issues as soon as I can. If you feel generous and think this project and my investment are worth a few cents, you can consider sponsoring it with the button on the right, many thanks.
+# License
 
+[GNU GPLv3](LICENSE), like the original project.
