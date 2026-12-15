@@ -1,20 +1,21 @@
 .category {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .categoryname {
-  margin-bottom: 8px;
-  margin-left: 8px;
-  opacity: 0.8;
+  margin-bottom: 4px;
+  margin-left: 12px;
+  color: var(--text-grey);
 }
 
 .link {
   display: flex;
   margin-bottom: 2px;
-  padding: 8px;
-  color: white;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--text-on-dark);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--radius);
   flex-direction: row;
   align-items: center;
   cursor: pointer;
@@ -27,22 +28,19 @@
 }
 
 .linkcontent > :first-child {
-  margin-right: 8px;
-  font-size: 1.25em;
-}
-
-.link > span {
-  margin-right: 8px;
-}
-
-.link:has(.active) {
-    background-color: var(--secondary-dark);
+  margin-right: 12px;
+  font-size: 1.35em;
 }
 
 .link:hover {
-  background-color: var(--secondary-dark-hover);
+  background-color: var(--background);
+}
+
+.link:has(.active) {
+  background-color: var(--hover);
 }
 
 .active {
   color: var(--accent) !important;
+  font-weight: 600 !important;
 }

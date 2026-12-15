@@ -1,17 +1,22 @@
 .input {
-  border: none;
-  font-size: unset;
-  outline: none;
-  background-color: var(--secondary-dark);
-  color: lightgrey;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-bottom: 24px;
+  color: var(--text-grey);
+  background-color: var(--background);
+  border: var(--content-border);
   border-radius: var(--radius);
-  padding: 8px;
-  margin-bottom: 32px;
-  width: 100%;
   cursor: pointer;
-  position: relative;
 }
 
 .input:hover {
-  background-color: var(--secondary-dark-hover);
+  background-color: var(--hover);
+}
+
+.label {
+  flex-grow: 1;
+  text-align: left;
 }

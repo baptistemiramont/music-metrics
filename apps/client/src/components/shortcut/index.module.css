@@ -1,10 +1,6 @@
 .root {
-  padding-left: 4px;
-  padding-right: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-title);
   background-color: var(--shortcut-background);
-  border-radius: 4px;
-}
-
-.absolute {
-  position: absolute;
+  border-radius: 6px;
 }
