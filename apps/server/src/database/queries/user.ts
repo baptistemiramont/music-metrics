@@ -349,6 +349,9 @@ export const setUserAdmin = (userId: string, admin: boolean) =>
 export const setUserPublicToken = (userId: string, token: string | null) =>
   UserModel.findByIdAndUpdate(userId, { publicToken: token });
 
+export const setUserBannedArtists = (userId: string, artistIds: string[]) =>
+  UserModel.findByIdAndUpdate(userId, { bannedArtists: artistIds });
+
 export const blacklistArtist = (userId: string, artistId: string) =>
   UserModel.findByIdAndUpdate(userId, {
     $push: { "settings.blacklistedArtists": artistId },

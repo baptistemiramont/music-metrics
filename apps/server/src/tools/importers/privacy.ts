@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   addTrackIdsToUser,
   getCloseTrackId,
+  setUserBannedArtists,
   storeFirstListenedAtIfLess,
 } from "../../database";
 import { setImporterStateCurrent } from "../../database/queries/importer";
@@ -16,6 +17,11 @@ import {
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
 import { SpotifyAPI } from "../apis/spotifyApi";
+import {
+  LibraryFile,
+  libraryFileSchema,
+  readBannedArtists,
+} from "../bannedArtists";
 import {
   getLocalPlays,
   isUntitled,
@@ -153,19 +159,32 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     const filesContent = files.map((f) => JSON.parse(f.toString()));
 
     const playlists: PlaylistFile[] = [];
+    const libraries: LibraryFile[] = [];
     const totalContent: PrivacyItem[] = [];
     for (const content of filesContent) {
       const playlistFile = playlistFileSchema.safeParse(content);
+      const libraryFile = libraryFileSchema.safeParse(content);
       if (playlistFile.success) {
         playlists.push(playlistFile.data);
-      } else {
+      } else if (libraryFile.success) {
+        libraries.push(libraryFile.data);
+      } else if (Array.isArray(content)) {
         totalContent.push(...content);
+      } else {
+        // Asked for along the history, a file read wrong must not stop it.
+        logger.warn("A file of the account data was not recognized, left out");
       }
     }
     this.localFiles = readLocalFiles(playlists);
 
     if (!(await this.initWithJSONContent(totalContent))) {
       return false;
+    }
+
+    // Now rather than after the history, whose search can last hours. Without a
+    // library, the artists banned before stay so.
+    if (libraries.length > 0) {
+      await setUserBannedArtists(this.userId, readBannedArtists(libraries));
     }
 
     return true;

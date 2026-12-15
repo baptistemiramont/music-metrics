@@ -25,6 +25,9 @@ export interface User {
   lastImport: string | null;
   publicToken: string | null;
   firstListenedAt?: Date;
+  // The artists the user told Spotify not to play, as the last account data
+  // imported lists them: they still count in the statistics.
+  bannedArtists: string[];
 }
 
 export const UserSchema = new Schema<User>(
@@ -63,6 +66,7 @@ export const UserSchema = new Schema<User>(
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },
     firstListenedAt: { type: Date },
+    bannedArtists: [{ type: String }],
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
