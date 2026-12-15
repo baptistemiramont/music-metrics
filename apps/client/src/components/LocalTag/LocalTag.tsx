@@ -1,9 +1,5 @@
-import s from "./index.module.css";
+import Tag from "../Tag";
 
 export default function LocalTag() {
-  return (
-    <span className={s.root} title="A file you added to Spotify yourself">
-      Local
-    </span>
-  );
+  return <Tag title="A file you added to Spotify yourself">Local</Tag>;
 }
