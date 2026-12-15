@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  getLocalPlays,
+  matchStoredPlays,
+  readLocalFiles,
+} from "../src/tools/localFiles.ts";
+
+// A playlist file of the account data, holding the local files of these URIs.
+const playlistFile = (...uris) => ({
+  playlists: [
+    {
+      name: "My playlist",
+      items: [
+        { track: { trackName: "On Spotify" }, localTrack: null },
+        ...uris.map((uri) => ({ track: null, localTrack: { uri } })),
+      ],
+    },
+  ],
+});
+
+describe("the local files of the playlists", () => {
+  it("are read from their URI", () => {
+    const file = playlistFile(
+      "spotify:local:The+Band:First+%26+Last:Caf%C3%A9+%3A+live:185",
+    );
+
+    assert.deepEqual(readLocalFiles([file]), [
+      {
+        uri: "spotify:local:The+Band:First+%26+Last:Caf%C3%A9+%3A+live:185",
+        artist: "The Band",
+        album: "First & Last",
+        title: "Café : live",
+        seconds: 185,
+      },
+    ]);
+  });
+
+  it("are read once, however many playlists hold them", () => {
+    const uri = "spotify:local:The+Band:Album:Song:185";
+
+    assert.equal(
+      readLocalFiles([playlistFile(uri, uri), playlistFile(uri)]).length,
+      1,
+    );
+  });
+
+  it("are read once, however their playlists write their accents", () => {
+    const files = readLocalFiles([
+      playlistFile("spotify:local:Ange%CC%80le:Album:Song:185"),
+      playlistFile("spotify:local:Ang%C3%A8le:Album:Song:185"),
+    ]);
+
+    assert.equal(files.length, 1);
+  });
+
+  it("have the accents Spotify writes, whatever the form of theirs", () => {
+    const [file] = readLocalFiles([
+      playlistFile("spotify:local:Ange%CC%80le:Album:Song:185"),
+    ]);
+
+    assert.equal(file.artist, "Angèle");
+  });
+
+  it("are left out when their URI cannot be read", () => {
+    const file = playlistFile(
+      "spotify:local:The+Band:Album::185",
+      "spotify:local:The+Band:Album:Song:",
+      "spotify:local:%E0%A4%A:Album:Song:185",
+      "spotify:track:5eX2gAn9bnCgMdi6aB4kOR",
+    );
+
+    assert.deepEqual(readLocalFiles([file]), []);
+  });
+});
+
+const localFile = (title, seconds) => ({
+  uri: `spotify:local:The+Band:Album:${title}:${seconds}`,
+  artist: "The Band",
+  album: "Album",
+  title,
+  seconds,
+});
+
+const untitled = (endTime, msPlayed) => ({
+  endTime,
+  artistName: "Unknown Artist",
+  trackName: "Unknown Track",
+  msPlayed,
+});
+
+describe("the plays Spotify leaves untitled", () => {
+  const song = localFile("Song", 185);
+
+  it("are of the local file that lasts as long", () => {
+    const plays = getLocalPlays(
+      [untitled("2026-01-02 10:30", 185_420)],
+      [song, localFile("Other", 200)],
+    );
+
+    assert.deepEqual(plays, [
+      {
+        playedAt: new Date("2026-01-02T10:30:00Z"),
+        msPlayed: 185_420,
+        file: song,
+      },
+    ]);
+  });
+
+  it("stay unidentified when no file lasts as long, or several do", () => {
+    const plays = getLocalPlays(
+      [untitled("2026-01-02 10:30", 90_000), untitled("2026-01-02 10:40", 200_010)],
+      [song, localFile("Other", 200), localFile("Another", 200)],
+    );
+
+    assert.deepEqual(
+      plays.map((play) => play.file),
+      [undefined, undefined],
+    );
+  });
+
+  it("count once when two files of the history hold them", () => {
+    const line = untitled("2026-01-02 10:30", 185_420);
+
+    assert.equal(getLocalPlays([line, { ...line }], [song]).length, 1);
+  });
+
+  it("are not the titled ones, nor those skipped within 30 seconds", () => {
+    const plays = getLocalPlays(
+      [
+        { ...untitled("2026-01-02 10:30", 185_420), trackName: "Song" },
+        untitled("2026-01-02 10:40", 29_999),
+      ],
+      [song],
+    );
+
+    assert.deepEqual(plays, []);
+  });
+});
+
+describe("the plays already stored", () => {
+  const at = (time) => new Date(`2026-01-02T${time}:00Z`);
+  const play = (id, time) => ({ id, playedAt: at(time) });
+  const stored = (_id, id, time) => ({ _id, id, played_at: at(time) });
+
+  const song = play("local-song", "10:30");
+  const unidentified = play("local-unidentified", "10:30");
+
+  it("are completed with the missing ones", () => {
+    const other = play("local-song", "10:40");
+
+    assert.deepEqual(
+      matchStoredPlays([song, other], [stored(1, "local-song", "10:30")]),
+      { missing: [other], corrections: [] },
+    );
+  });
+
+  it("are corrected when they were of the wrong track, not counted twice", () => {
+    assert.deepEqual(
+      matchStoredPlays([song], [stored(1, "homonym", "10:30")]),
+      { missing: [], corrections: [{ _id: 1, play: song }] },
+    );
+    assert.deepEqual(
+      matchStoredPlays([unidentified], [stored(1, "homonym", "10:30")]),
+      { missing: [], corrections: [{ _id: 1, play: unidentified }] },
+    );
+  });
+
+  it("are corrected once the playlists identify them", () => {
+    assert.deepEqual(
+      matchStoredPlays([song], [stored(1, "local-unidentified", "10:30")]),
+      { missing: [], corrections: [{ _id: 1, play: song }] },
+    );
+  });
+
+  it("are corrected when the playlists identify them as another file", () => {
+    assert.deepEqual(
+      matchStoredPlays([song], [stored(1, "local-other", "10:30")]),
+      { missing: [], corrections: [{ _id: 1, play: song }] },
+    );
+  });
+
+  it("stay identified when imported again without the playlists", () => {
+    assert.deepEqual(
+      matchStoredPlays([unidentified], [stored(1, "local-song", "10:30")]),
+      { missing: [], corrections: [] },
+    );
+  });
+
+  it("stand for one play each, when two end within the same minute", () => {
+    assert.deepEqual(
+      matchStoredPlays(
+        [unidentified, song],
+        [stored(1, "local-song", "10:30")],
+      ),
+      { missing: [unidentified], corrections: [] },
+    );
+  });
+});

@@ -16,6 +16,15 @@ import {
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
 import { SpotifyAPI } from "../apis/spotifyApi";
+import {
+  getLocalPlays,
+  isUntitled,
+  LocalFile,
+  MIN_PLAYED_MS,
+  PlaylistFile,
+  playlistFileSchema,
+  readLocalFiles,
+} from "../localFiles";
 import { logger } from "../logger";
 import {
   beforeParenthesis,
@@ -25,6 +34,7 @@ import {
 } from "../misc";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
+import { storeLocalPlays } from "./localPlays";
 import { waitForQuota } from "./quota";
 import { HistoryImporter, PrivacyImporterState } from "./types";
 
@@ -42,7 +52,12 @@ export type PrivacyItem = Unpack<z.infer<typeof privacyFileSchema>>;
 export class PrivacyImporter implements HistoryImporter<"privacy"> {
   private id: string;
 
+  private user: User;
+
   private userId: string;
+
+  // Of the playlists given along the history.
+  private localFiles: LocalFile[];
 
   private elements: PrivacyItem[] | null;
 
@@ -52,7 +67,9 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
 
   constructor(user: User) {
     this.id = "";
+    this.user = user;
     this.userId = user._id.toString();
+    this.localFiles = [];
     this.elements = null;
     this.currentItem = 0;
     this.spotifyApi = new SpotifyAPI(this.userId);
@@ -135,10 +152,17 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     const files = await Promise.all(filePaths.map((f) => readFile(f)));
     const filesContent = files.map((f) => JSON.parse(f.toString()));
 
-    const totalContent = filesContent.reduce<PrivacyItem[]>((acc, curr) => {
-      acc.push(...curr);
-      return acc;
-    }, []);
+    const playlists: PlaylistFile[] = [];
+    const totalContent: PrivacyItem[] = [];
+    for (const content of filesContent) {
+      const playlistFile = playlistFileSchema.safeParse(content);
+      if (playlistFile.success) {
+        playlists.push(playlistFile.data);
+      } else {
+        totalContent.push(...content);
+      }
+    }
+    this.localFiles = readLocalFiles(playlists);
 
     if (!(await this.initWithJSONContent(totalContent))) {
       return false;
@@ -192,8 +216,11 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.currentItem = i;
       const content = this.elements[i]!;
-      if (content.msPlayed < 30 * 1000) {
-        // If track was played for less than 30 seconds
+      if (isUntitled(content)) {
+        // Looked up by name, it would be taken for a track that bears it.
+        continue;
+      }
+      if (content.msPlayed < MIN_PLAYED_MS) {
         logger.info(
           `Track ${content.trackName} - ${content.artistName
           } was passed, only listened for ${Math.floor(
@@ -238,6 +265,12 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
       await waitForQuota(() => this.storeItems(this.userId, items));
       items = [];
     }
+    // Once the titled plays are stored, for the local files to join the artists
+    // and the albums they brought.
+    await storeLocalPlays(
+      this.user,
+      getLocalPlays(this.elements, this.localFiles),
+    );
     return true;
   };
 
