@@ -1,6 +1,6 @@
 {
-  "name": "@your_spotify/root",
-  "repository": "git@github.com:Yooooomi/your_spotify.git",
+  "name": "@music-metrics/root",
+  "repository": "git@github.com:baptistemiramont/music-metrics.git",
   "author": "Timothee <timothee.boussus@gmail.com>",
   "private": true
 }

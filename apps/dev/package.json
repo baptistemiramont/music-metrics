@@ -1,5 +1,5 @@
 {
-  "name": "@your_spotify/dev",
+  "name": "@music-metrics/dev",
   "private": true,
   "dependencies": {
     "oxfmt": "catalog:",
