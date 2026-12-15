@@ -73,6 +73,11 @@ Spotify now gives personal applications a small quota, and an import of several 
 - **Not under a stranger**: they used to count for a track of Spotify named `Unknown Track`, which could top the rankings.
 - **For the artist you choose**: a local artist can be linked to an artist of Spotify, whose plays theirs then add to.
 
+### Artists blocked on Spotify tagged
+
+- **Seen as blocked**: the artists you told Spotify not to play, which only the account data lists, read with a **Blocked** tag wherever they are named.
+- **Still counted**: their plays stay in the statistics, unlike the blacklist of the app.
+
 ### An app on the phone
 
 - **Installable**, with its own name, icon and colours.

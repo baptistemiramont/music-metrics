@@ -8,7 +8,11 @@ import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
-import { selectBlacklistedArtist } from "../../services/redux/modules/user/selector";
+import {
+  selectBannedArtist,
+  selectBlacklistedArtist,
+} from "../../services/redux/modules/user/selector";
+import BlockedTag from "../../components/BlockedTag";
 import IdealImage from "../../components/IdealImage";
 import ImageTwoLines from "../../components/ImageTwoLines";
 import InlineAlbum from "../../components/InlineAlbum";
@@ -27,6 +31,7 @@ interface ArtistStatsProps {
 
 export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
+  const banned = useSelector(selectBannedArtist(artistId));
 
   if (!stats) {
     return <CircularProgress />;
@@ -52,7 +57,12 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             blacklisted={blacklisted}
           />
         }
-        title={stats.artist.name}
+        title={
+          <>
+            {stats.artist.name}
+            {banned && <BlockedTag />}
+          </>
+        }
         subtitle={stats.artist.genres.join(", ")}
         hideInterval
       />

@@ -71,6 +71,12 @@ export const selectBlacklistedArtist = (artistId: string) =>
   createSelector(selectUser, (user) =>
     Boolean(user?.settings.blacklistedArtists?.find((art) => art === artistId)),
   );
+export const selectBannedArtists = createSelector(
+  selectUser,
+  (user) => user?.bannedArtists ?? [],
+);
+export const selectBannedArtist = (artistId: string) =>
+  createSelector(selectBannedArtists, (banned) => banned.includes(artistId));
 export const selectBlacklistedArtists = createSelector(
   selectUser,
   (user) => user?.settings.blacklistedArtists ?? [],

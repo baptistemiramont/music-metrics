@@ -14,6 +14,9 @@ import { CircularProgress } from "@mui/material";
 import { useKeyNavigation } from "../../../services/hooks/useKeyNavigation";
 import { useRef } from "react";
 import { useMobile } from "../../../services/hooks/hooks";
+import { useSelector } from "react-redux";
+import { selectBannedArtists } from "../../../services/redux/modules/user/selector";
+import BlockedTag from "../../BlockedTag";
 
 interface SearchPaperProps {
   loading: boolean;
@@ -47,6 +50,7 @@ export function SearchPaper({
   const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isMobile] = useMobile();
+  const bannedArtists = useSelector(selectBannedArtists);
 
   const resultCount =
     (tracks?.length ?? 0) + (albums?.length ?? 0) + (artists?.length ?? 0);
@@ -89,7 +93,12 @@ export function SearchPaper({
             <Section
               title="Artists"
               items={artists}
-              getContent={(item) => [item.name]}
+              getContent={(item) => [
+                <>
+                  {item.name}
+                  {bannedArtists.includes(item.id) && <BlockedTag />}
+                </>,
+              ]}
               getImages={(item) => item.images}
               onClick={onArtistClick}
             />

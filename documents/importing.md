@@ -18,7 +18,7 @@ The history of the last year, which Spotify takes up to 5 days to send.
 
 1. Request the **Account data** on the [privacy page](https://www.spotify.com/us/account/privacy/) of Spotify.
 2. In the **Settings** page of the app, choose the **Account data** method.
-3. Give it the files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, then start the import.
+3. Give it the files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, and `YourLibrary.json` for the artists you told Spotify not to play, then start the import.
 
 ### Local files
 
@@ -28,6 +28,13 @@ Spotify leaves out the title of the local files in this history: their plays all
 - **Importing the same files again corrects the past imports**, which used to store these plays under a track of Spotify named `Unknown Track`. Nothing is counted twice.
 - **A local artist can be linked to an artist of Spotify**, from the menu of their page: their files then count for that artist, on your past plays as on the next imports. The menu of the artist of Spotify lists the local artists linked to them, and unlinks them. As the tracks and the artists, a link is shared by the users of the server.
 - **A local file cannot be played from the app**, nor added to a playlist created from it.
+
+### Artists blocked on Spotify
+
+The artists you told Spotify not to play are listed in `YourLibrary.json`, and nowhere in the API of Spotify. Imported along the history, they read with a **Blocked** tag wherever they are named, and still count in the statistics as any other artist.
+
+- **The last `YourLibrary.json` imported is the one that counts**: an artist you no longer block on Spotify loses the tag at the next import of this file. An import without it leaves the tags as they were.
+- **The blacklist of the app is another thing**: it hides an artist from the statistics, which the tag never does.
 
 ## When an import stops
 
