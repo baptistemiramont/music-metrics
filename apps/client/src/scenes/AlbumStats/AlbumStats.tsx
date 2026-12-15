@@ -9,6 +9,7 @@ import InlineTrack from "../../components/InlineTrack";
 import TitleCard from "../../components/TitleCard";
 import Text from "../../components/Text";
 import ImageTwoLines from "../../components/ImageTwoLines";
+import { formatNumber } from "../../services/numbers";
 import { msToDuration } from "../../services/stats";
 import s from "./index.module.css";
 import AlbumRank from "./AlbumRank";
@@ -118,7 +119,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
                       />
                     }
                     first={<InlineTrack size="normal" track={track} />}
-                    second={`${count} times`}
+                    second={`${formatNumber(count)} times`}
                   />
                 </div>
               ))}

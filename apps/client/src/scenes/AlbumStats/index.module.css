@@ -56,12 +56,13 @@
 
 .context {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-start;
+  gap: 12px;
 }
 
 .context > * {
-  flex: 1;
+  flex: 1 1 200px;
 }
 
 .recentitem:not(:last-child) {
@@ -80,6 +81,8 @@
 
 .mlrank {
   width: 48px;
+  flex-shrink: 0;
+  font-family: var(--font-title);
 }
 
 .artists {

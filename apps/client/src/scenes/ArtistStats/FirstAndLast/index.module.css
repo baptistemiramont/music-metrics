@@ -1,7 +1,7 @@
 .cover {
   height: 48px;
   width: 48px;
-  border-radius: 6px;
+  border-radius: var(--radius-cover);
   object-fit: cover;
 }
 

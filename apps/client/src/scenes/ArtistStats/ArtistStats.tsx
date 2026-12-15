@@ -1,8 +1,10 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
+import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { ArtistStatsResponse } from "../../services/apis/api";
+import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
@@ -69,11 +71,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             spacing={2}
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Songs listened">
-                <Text element="strong" size="big">
-                  {stats.total.count}
-                </Text>
-              </TitleCard>
+              <KeyNumber title="Songs listened" value={stats.total.count} />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FirstAndLast
@@ -106,7 +104,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {bestPeriod.count} times (
+                      {formatNumber(bestPeriod.count)} times (
                       {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
                       of total time)
                     </Text>
@@ -120,7 +118,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {secondBestPeriod.count} times (
+                      {formatNumber(secondBestPeriod.count)} times (
                       {Math.floor(
                         (secondBestPeriod.count / secondBestPeriod.total) * 100,
                       )}
@@ -159,7 +157,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                         />
                       }
                       first={<InlineTrack track={ml.track} size="normal" />}
-                      second={`${ml.count} times`}
+                      second={`${formatNumber(ml.count)} times`}
                     />
                   </div>
                 ))}
@@ -182,7 +180,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                         />
                       }
                       first={<InlineAlbum album={ml.album} size="normal" />}
-                      second={`${ml.count} times`}
+                      second={`${formatNumber(ml.count)} times`}
                     />
                   </div>
                 ))}

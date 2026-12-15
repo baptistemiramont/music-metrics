@@ -48,11 +48,12 @@
 
 .context {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .context > * {
-  flex: 1;
+  flex: 1 1 200px;
 }
 
 .recentitem:not(:last-child) {

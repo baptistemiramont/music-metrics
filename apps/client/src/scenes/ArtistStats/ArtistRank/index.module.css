@@ -9,15 +9,15 @@
 }
 
 .before {
-  color: green;
+  color: var(--positive);
 }
 
 .after {
-  color: red;
+  color: var(--negative);
 }
 
 .actual {
-  font-weight: bold;
+  font-weight: 600;
   color: var(--text-on-light);
 }
 

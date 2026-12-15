@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div>
       <Header
-        title={`Welcome, ${user.username} 🎉`}
+        title={`Welcome, ${user.username}`}
         tinyTitle="Welcome"
         subtitle="Here is what happened for the period you chose on the right"
       />
@@ -31,10 +31,10 @@ export default function Home() {
           <Grid size={{ xs: 12, md: 12, lg: 4 }}>
             <SongsListened />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 4 }}>
             <TimeListened />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 4 }}>
             <ArtistsListened />
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 8 }}>
