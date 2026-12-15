@@ -1,6 +1,5 @@
 {
   "name": "@your_spotify/dev",
-  "version": "0.0.1",
   "private": true,
   "dependencies": {
     "oxfmt": "catalog:",
