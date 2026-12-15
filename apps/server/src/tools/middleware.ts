@@ -15,6 +15,7 @@ import { Metrics } from "./metrics";
 import {
   GlobalPreferencesRequest,
   LoggedRequest,
+  MountedRequest,
   OptionalLoggedRequest,
   SpotifyRequest,
 } from "./types";
@@ -211,6 +212,25 @@ export const notAlreadyImporting = async (
   next();
 };
 
+// Keeps where a router is mounted: Express forgets it as soon as a handler of
+// the router throws, before the request is measured.
+export const mountedAt =
+  (path: string) => (req: Request, _res: Response, next: NextFunction) => {
+    (req as MountedRequest).mountPath = path;
+    next();
+  };
+
+// The route as it is declared, and a single name for the addresses no route
+// answers. Every endpoint measured stays in memory until the server restarts:
+// the address itself would let requests fill it.
+const getEndpoint = (req: Request) => {
+  if (!req.route) {
+    return "other";
+  }
+  const { mountPath } = req as MountedRequest;
+  return mountPath === "/" ? req.route.path : mountPath + req.route.path;
+};
+
 const MEASURE_METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"];
 
 export const measureRequestDuration = (
@@ -221,10 +241,10 @@ export const measureRequestDuration = (
   if (!MEASURE_METHODS.includes(req.method)) {
     return next();
   }
-  const endpoint = req.path;
   const start = hrtime.bigint();
   res.on("finish", () => {
     const duration = Number(hrtime.bigint() - start);
+    const endpoint = getEndpoint(req);
     Metrics.httpRequestDurationNanoseconds
       .labels(req.method, endpoint, res.statusCode.toString())
       .set(duration);

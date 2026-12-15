@@ -4,6 +4,10 @@ import { GlobalPreferences } from "../database/schemas/globalPreference";
 import { User } from "../database/schemas/user";
 import { SpotifyAPI } from "./apis/spotifyApi";
 
+export interface MountedRequest extends Request {
+  mountPath: string;
+}
+
 export interface GlobalPreferencesRequest extends Request {
   globalPreferences: GlobalPreferences;
 }

@@ -19,7 +19,7 @@ import { router as trackRouter } from "./routes/track";
 import { get } from "./tools/env";
 import { ErrorTypeToHTTPCode, YourSpotifyError } from "./tools/errors/error";
 import { logger, LogLevelAccepts } from "./tools/logger";
-import { measureRequestDuration } from "./tools/middleware";
+import { measureRequestDuration, mountedAt } from "./tools/middleware";
 
 const app = express();
 const ALLOW_ALL_CORS =
@@ -91,16 +91,21 @@ app.use("/static", express.static(path.join(import.meta.dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.use("/", indexRouter);
-app.use("/oauth", oauthRouter);
-app.use("/spotify", spotifyRouter);
-app.use("/global", globalRouter);
-app.use("/artist", artistRouter);
-app.use("/album", albumRouter);
-app.use("/track", trackRouter);
-app.use("/search", searchRouter);
-app.use("/", importRouter);
-app.use("/", metricsRouter);
+const routers: [string, express.Router][] = [
+  ["/", indexRouter],
+  ["/oauth", oauthRouter],
+  ["/spotify", spotifyRouter],
+  ["/global", globalRouter],
+  ["/artist", artistRouter],
+  ["/album", albumRouter],
+  ["/track", trackRouter],
+  ["/search", searchRouter],
+  ["/", importRouter],
+  ["/", metricsRouter],
+];
+for (const [mountPath, router] of routers) {
+  app.use(mountPath, mountedAt(mountPath), router);
+}
 
 app.use((error: any, req: any, res: any, next: any) => {
   if (!error) {

@@ -156,7 +156,7 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 | Command | Description |
 | --- | --- |
 | `pnpm --recursive typecheck` | TypeScript over the client and the server |
-| `pnpm --filter @your_spotify/client test` | The tests of the client's offline rules |
+| `pnpm --recursive test` | The tests of the client and the server |
 | `pnpm --filter @your_spotify/client build` | Production build of the client, and of the server with `@your_spotify/server` |
 
 ## Project structure
