@@ -1,7 +1,6 @@
 import { Grid } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
-import History from "../../components/History";
 import ArtistsListened from "../../components/ImplementedCards/ArtistsListened";
 import BestArtist from "../../components/ImplementedCards/BestArtist";
 import BestSong from "../../components/ImplementedCards/BestSong";
@@ -48,9 +47,6 @@ export default function Home() {
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 4 }}>
             <BestSong />
-          </Grid>
-          <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-            <History />
           </Grid>
         </Grid>
       </div>

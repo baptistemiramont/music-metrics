@@ -15,7 +15,7 @@ import {
   SelectableContextProvider,
 } from "../../../components/Selectable/Selectable.context";
 import { RightClickable } from "../../../components/RightClickable/RightClickable";
-import { TrackSelectionPopup } from "../../../components/History/Track/TrackSelectionPopup";
+import { TrackSelectionPopup } from "../../../components/TrackSelectionPopup/TrackSelectionPopup";
 import Track from "./Track";
 import TrackHeader from "./Track/TrackHeader";
 import s from "./index.module.css";
