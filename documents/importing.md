@@ -18,7 +18,15 @@ The history of the last year, which Spotify takes up to 5 days to send.
 
 1. Request the **Account data** on the [privacy page](https://www.spotify.com/us/account/privacy/) of Spotify.
 2. In the **Settings** page of the app, choose the **Account data** method.
-3. Give it the files starting with `StreamingHistory`, then start the import.
+3. Give it the files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, then start the import.
+
+### Local files
+
+Spotify leaves out the title of the local files in this history: their plays all read `Unknown Track`, by `Unknown Artist`. The `Playlist` files hold the title and the duration of the local files of your playlists, so that a play as long as one of them, and only one, takes its title, its artist and its album. It then counts as any other track, with a **Local** tag, and for its artist on Spotify when you already listen to them there.
+
+- **A play cut short is not recognized**, nor is a file missing from your playlists: they read `Unidentified local file`, and count in the totals and the history but in no ranking. A play cut short may also last as long as another file, and be taken for it.
+- **Importing the same files again corrects the past imports**, which used to store these plays under a track of Spotify named `Unknown Track`. Nothing is counted twice.
+- **A local file cannot be played from the app**, nor added to a playlist created from it.
 
 ## When an import stops
 
