@@ -37,8 +37,8 @@ jobs:
       # not follow oxfmt yet.
       - name: Lint
         run: |
-          pnpm --filter @your_spotify/server exec oxlint -c ../dev/.oxlintrc.json .
-          pnpm --filter @your_spotify/client exec oxlint -c ../dev/.oxlintrc.json .
+          pnpm --filter @music-metrics/server exec oxlint -c ../dev/.oxlintrc.json .
+          pnpm --filter @music-metrics/client exec oxlint -c ../dev/.oxlintrc.json .
 
       - name: Typecheck
         run: pnpm --recursive typecheck

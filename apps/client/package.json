@@ -1,5 +1,5 @@
 {
-  "name": "@your_spotify/client",
+  "name": "@music-metrics/client",
   "private": true,
   "scripts": {
     "start": "rsbuild dev --host",
@@ -33,6 +33,7 @@
     "redux": "^5.0.1"
   },
   "devDependencies": {
+    "@music-metrics/dev": "workspace:*",
     "@rsbuild/core": "catalog:",
     "@rsbuild/plugin-babel": "^2.1.0",
     "@rsbuild/plugin-react": "^2.1.1",
@@ -41,7 +42,6 @@
     "@types/react-copy-to-clipboard": "^5.0.7",
     "@types/react-date-range": "^1.4.10",
     "@types/react-dom": "^19.3.0",
-    "@your_spotify/dev": "workspace:*",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"
