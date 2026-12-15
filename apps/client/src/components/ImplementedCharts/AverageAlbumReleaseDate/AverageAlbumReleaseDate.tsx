@@ -4,15 +4,15 @@ import { useAPI } from "../../../services/hooks/hooks";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import {
   buildXYData,
-  formatXAxisDateTooltip,
+  formatDateWithPrecisionToString,
   formatYAxisDate,
-  formatYAxisDateTooltip,
   useFormatXAxis,
 } from "../../../services/stats";
 import { DateId } from "../../../services/types";
 import ChartCard from "../../ChartCard";
+import ChartValue from "../../ChartCard/ChartValue";
 import Line from "../../charts/Line";
-import Tooltip from "../../Tooltip";
+import { useHighlight } from "../../charts/useHighlight";
 import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 
@@ -40,6 +40,7 @@ export default function AverageAlbumReleaseDate({
   );
 
   const formatX = useFormatXAxis(data);
+  const { highlighted, onHover } = useHighlight(data);
 
   if (!result) {
     return (
@@ -55,17 +56,25 @@ export default function AverageAlbumReleaseDate({
   }
 
   return (
-    <ChartCard title="Average album release date" className={className}>
+    <ChartCard
+      title="Average album release date"
+      className={className}
+      right={
+        highlighted && (
+          <ChartValue
+            label={formatDateWithPrecisionToString(
+              highlighted.dateWithPrecision,
+            )}
+            value={formatYAxisDate(highlighted.y)}
+          />
+        )
+      }>
       <Line
         data={data}
         xFormat={formatX}
         yFormat={formatYAxisDate}
-        customTooltip={
-          <Tooltip
-            title={formatXAxisDateTooltip}
-            value={formatYAxisDateTooltip}
-          />
-        }
+        highlighted={highlighted}
+        onHover={onHover}
       />
     </ChartCard>
   );

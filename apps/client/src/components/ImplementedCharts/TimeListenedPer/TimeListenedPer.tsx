@@ -1,19 +1,21 @@
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
+import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 import {
   buildXYData,
-  formatXAxisDateTooltip,
+  formatDateWithPrecisionToString,
   msToMinutes,
   useFormatXAxis,
 } from "../../../services/stats";
 import { DateId } from "../../../services/types";
 import Line from "../../charts/Line";
+import { useHighlight } from "../../charts/useHighlight";
 import ChartCard from "../../ChartCard";
+import ChartValue from "../../ChartCard/ChartValue";
 import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
-import Tooltip from "../../Tooltip";
 
 interface TimeListenedPerProps extends ImplementedChartProps {}
 
@@ -27,15 +29,13 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   );
 
   const data = buildXYData(
-    result?.map((r) => ({ _id: r._id as DateId, value: r.count })) ?? [],
+    result?.map((r) => ({ _id: r._id as DateId, value: msToMinutes(r.count) })) ?? [],
     interval.start,
     interval.end,
   );
 
   const formatX = useFormatXAxis(data);
-  const formatY = (value: number) => `${msToMinutes(value)}m`;
-  const tooltipValue = (_: any, value: any) =>
-    `${msToMinutes(value)} minutes listened`;
+  const { highlighted, onHover } = useHighlight(data);
 
   if (!result) {
     return (
@@ -48,14 +48,26 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   }
 
   return (
-    <ChartCard title="Time listened" className={className}>
+    <ChartCard
+      title="Time listened"
+      className={className}
+      right={
+        highlighted && (
+          <ChartValue
+            label={formatDateWithPrecisionToString(
+              highlighted.dateWithPrecision,
+            )}
+            value={`${formatNumber(highlighted.y)} min`}
+          />
+        )
+      }>
       <Line
         data={data}
         xFormat={formatX}
-        yFormat={formatY}
-        customTooltip={
-          <Tooltip title={formatXAxisDateTooltip} value={tooltipValue} />
-        }
+        yFormat={formatCompactNumber}
+        fromZero
+        highlighted={highlighted}
+        onHover={onHover}
       />
     </ChartCard>
   );

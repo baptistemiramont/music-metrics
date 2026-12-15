@@ -1,8 +1,10 @@
 import ChartCard from "../../../components/ChartCard";
 import Bar from "../../../components/charts/Bar";
-import Tooltip from "../../../components/Tooltip";
-
+import { useHighlight } from "../../../components/charts/useHighlight";
+import ChartValue from "../../../components/ChartCard/ChartValue";
 import { ArtistStatsResponse } from "../../../services/apis/api";
+import { DateFormatter } from "../../../services/date";
+import { formatNumber, formatPercent } from "../../../services/numbers";
 import { msToMinutes } from "../../../services/stats";
 
 interface DayRepartitionProps {
@@ -15,7 +17,6 @@ export default function DayRepartition({
   className,
 }: DayRepartitionProps) {
   const total = stats.reduce((acc, curr) => acc + curr.count, 0);
-  const totalDuration = stats.reduce((acc, curr) => acc + curr.duration, 0);
   const data = Array.from(Array(24).keys()).map((idx) => {
     const stat = stats.find((st) => st._id === idx);
 
@@ -27,27 +28,29 @@ export default function DayRepartition({
     };
   });
 
-  const tooltipTitle = ({ x }: any) => `${x}h`;
-  const tooltipValue = (payload: any, value: any) => (
-    <div>
-      {`${value}% of your listening`}
-      <br />
-      {`${payload.count} out of ${total} songs`}
-      <br />
-      {`${msToMinutes(payload.duration ?? 0)} out of ${msToMinutes(
-        totalDuration,
-      )} minutes`}
-      <br />
-    </div>
-  );
+  const { highlighted, onHover } = useHighlight(data);
 
   return (
-    <ChartCard title="Day repartition of your listening" className={className}>
+    <ChartCard
+      title="Day repartition of your listening"
+      className={className}
+      right={
+        highlighted && (
+          <ChartValue
+            label={DateFormatter.fromNumberToTime(highlighted.x)}
+            value={formatPercent(highlighted.y)}
+            detail={`${formatNumber(highlighted.count)} songs, ${formatNumber(
+              msToMinutes(highlighted.duration),
+            )} min`}
+          />
+        )
+      }>
       <Bar
         data={data}
-        customTooltip={
-          <Tooltip<typeof data> title={tooltipTitle} value={tooltipValue} />
-        }
+        xFormat={DateFormatter.fromNumberToHour}
+        yFormat={formatPercent}
+        highlighted={highlighted}
+        onHover={onHover}
       />
     </ChartCard>
   );

@@ -21,6 +21,9 @@ export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
 
 let currentUsedDateFormat: string | undefined = "en-US";
 
+const isLessThanADayOld = (date: Date) =>
+  Date.now() - date.getTime() < 1000 * 60 * 60 * 24;
+
 export const DateFormatter = {
   setCurrentUsedDateFormat(format: string) {
     if (format === "default") {
@@ -52,11 +55,42 @@ export const DateFormatter = {
       year: "numeric",
     }).format(date);
   },
+  toShortMonthString(date: Date) {
+    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      month: "short",
+    }).format(date);
+  },
+  toShortMonthStringYear(date: Date) {
+    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      month: "short",
+      year: "numeric",
+    }).format(date);
+  },
+  toShortRange(start: Date, end: Date) {
+    const thisYear = new Date().getFullYear();
+    const isThisYear =
+      start.getFullYear() === thisYear && end.getFullYear() === thisYear;
+    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      day: "numeric",
+      month: "short",
+      year: isThisYear ? undefined : "numeric",
+    })
+      .formatRange(start, end)
+      .replace(/\s*–\s*/, " to ");
+  },
   toDayMonth(date: Date) {
     return new Intl.DateTimeFormat(currentUsedDateFormat, {
       day: "2-digit",
       month: "2-digit",
     }).format(date);
+  },
+  fromNumberToTime(hour: number) {
+    const d = new Date();
+    d.setHours(hour, 0);
+    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(d);
   },
   toMonthYear(date: Date) {
     return new Intl.DateTimeFormat(currentUsedDateFormat, {
@@ -88,16 +122,15 @@ export const DateFormatter = {
       year: "numeric",
     }).format(date);
   },
-  toMonthString(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      month: "long",
-    }).format(date);
+  // Fits next to the title of a song on a phone
+  shortListenedAt(date: Date) {
+    if (isLessThanADayOld(date)) {
+      return DateFormatter.listenedAt(date);
+    }
+    return DateFormatter.toShortRange(date, date);
   },
   listenedAt(date: Date) {
-    const now = new Date();
-    const day = 1000 * 60 * 60 * 24;
-    const diff = now.getTime() - date.getTime();
-    if (diff < day) {
+    if (isLessThanADayOld(date)) {
       return new Intl.DateTimeFormat(currentUsedDateFormat, {
         hour: "2-digit",
         minute: "2-digit",

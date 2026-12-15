@@ -2,13 +2,14 @@ import { useSelector } from "react-redux";
 import {
   ResponsiveContainer,
   AreaChart,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip as ReTooltip,
   Area,
 } from "recharts";
 import { api } from "../../../services/apis/api";
-import { getColor } from "../../../services/colors";
+import { getColor, sortSeriesByWeight } from "../../../services/colors";
 import { useAPI } from "../../../services/hooks/hooks";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import {
@@ -18,7 +19,9 @@ import {
 } from "../../../services/stats";
 import { Artist, DateId } from "../../../services/types";
 import ChartCard from "../../ChartCard";
+import { axisProps, chartMargin, gridProps } from "../../charts/chartStyle";
 import Tooltip from "../../Tooltip";
+import SeriesValue from "../../Tooltip/SeriesValue";
 import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 
@@ -84,10 +87,11 @@ export default function ArtistListeningRepartition({
   })();
 
   const tooltipValue = (_: any, value: any, root: any) => (
-    <span style={{ color: root.color }}>
-      {allArtists[root.dataKey.toString()]?.name}:{" "}
-      {Math.floor(value * 1000) / 10}%
-    </span>
+    <SeriesValue
+      color={root.fill}
+      name={allArtists[root.dataKey.toString()]?.name}
+      value={`${Math.floor(value * 1000) / 10}%`}
+    />
   );
 
   const tooltipSorter = (a: any) => -a.payload[a.dataKey];
@@ -106,13 +110,21 @@ export default function ArtistListeningRepartition({
   return (
     <ChartCard title="Artist listening distribution" className={className}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data}>
+        <AreaChart data={data} margin={chartMargin}>
+          <CartesianGrid {...gridProps} />
           <XAxis
+            {...axisProps}
             dataKey="x"
             tickFormatter={formatX}
-            style={{ fontWeight: "bold" }}
+            padding={{ right: 20 }}
           />
-          <YAxis domain={[0, 1]} tickFormatter={formatYAxis} />
+          <YAxis
+            {...axisProps}
+            domain={[0, 1]}
+            ticks={[0, 0.25, 0.5, 0.75, 1]}
+            tickFormatter={formatYAxis}
+            width="auto"
+          />
           <ReTooltip
             content={
               <Tooltip
@@ -122,19 +134,23 @@ export default function ArtistListeningRepartition({
               />
             }
             wrapperStyle={{ zIndex: 1000 }}
-            contentStyle={{ background: "var(--background)" }}
+            cursor={{ stroke: "var(--text-on-light)", strokeWidth: 1 }}
             itemSorter={tooltipSorter}
           />
-          {Object.values(allArtists).map((art, idx) => (
-            <Area
-              type="monotone"
-              dataKey={art.id}
-              key={art.id}
-              stackId={-1}
-              stroke={getColor(idx)}
-              fill={getColor(idx)}
-            />
-          ))}
+          {sortSeriesByWeight(Object.keys(allArtists), data).map(
+            (artistId, idx) => (
+              <Area
+                type="monotone"
+                dataKey={artistId}
+                key={artistId}
+                stackId={-1}
+                stroke="var(--background)"
+                strokeWidth={1}
+                fill={getColor(idx)}
+                fillOpacity={1}
+              />
+            ),
+          )}
         </AreaChart>
       </ResponsiveContainer>
     </ChartCard>

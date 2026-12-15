@@ -1,6 +1,7 @@
 import React from "react";
 import {
   BarChart,
+  CartesianGrid,
   XAxis,
   Bar as RBar,
   Tooltip,
@@ -8,7 +9,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ContentType } from "recharts/types/component/Tooltip";
-import { getColor } from "../../../services/colors";
+import { getColor, sortSeriesByWeight } from "../../../services/colors";
+import { axisProps, chartMargin, gridProps } from "../chartStyle";
 
 export interface StackedBarProps {
   data: ({ x: number | string } & { [o: string]: number })[];
@@ -34,22 +36,29 @@ export default function Bar({
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data}>
+      <BarChart data={data} margin={chartMargin} barCategoryGap="13%">
+        <CartesianGrid {...gridProps} />
         <XAxis
+          {...axisProps}
           dataKey="x"
           tickFormatter={xFormat}
-          tick={customXTick}
-          style={{ fontWeight: "bold" }}
+          tick={customXTick ?? axisProps.tick}
         />
-        <YAxis tickFormatter={yFormat} width="auto" />
-        {Array.from(allKeys).map((k, index) => (
-          <RBar key={k} stackId="only" dataKey={k} fill={getColor(index)} />
+        <YAxis {...axisProps} tickFormatter={yFormat} width="auto" />
+        {sortSeriesByWeight(Array.from(allKeys), data).map((k, index) => (
+          <RBar
+            key={k}
+            stackId="only"
+            dataKey={k}
+            fill={getColor(index)}
+            stroke="var(--background)"
+            strokeWidth={1}
+          />
         ))}
         <Tooltip
           wrapperStyle={{ zIndex: 10 }}
-          contentStyle={{ backgroundColor: "var(--background)" }}
-          labelStyle={{ color: "var(--text-on-light)" }}
           content={customTooltip}
+          cursor={{ fill: "var(--hover)" }}
         />
       </BarChart>
     </ResponsiveContainer>

@@ -1,23 +1,36 @@
 .root {
-  padding: 8px;
-  background-color: var(--content-background);
-  border: solid 1px var(--primary) !important;
-  outline: none !important;
+  padding: 12px 14px;
+  font-size: 14px;
+  background-color: var(--background);
+  border: var(--content-border);
+  border-radius: var(--radius);
+  box-shadow: var(--hardshadow);
+  outline: none;
 }
 
 .title {
-  display: block;
-  margin-bottom: 16px;
-}
-
-.content {
-  display: block;
+  margin-bottom: 8px;
+  color: var(--text-grey);
 }
 
 .content > :not(:last-child) {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
-.contentItem {
-  display: block;
+.series {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.seriesvalue {
+  margin-left: auto;
+  padding-left: 12px;
 }

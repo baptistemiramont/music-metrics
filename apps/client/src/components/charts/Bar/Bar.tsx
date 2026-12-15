@@ -1,45 +1,66 @@
 import {
   BarChart,
+  BarShapeProps,
+  CartesianGrid,
   XAxis,
   Bar as RBar,
+  Rectangle,
   Tooltip,
   YAxis,
   ResponsiveContainer,
 } from "recharts";
-import { ContentType } from "recharts/types/component/Tooltip";
+import HoverReporter from "../HoverReporter";
+import { axisProps, chartMargin, gridProps } from "../chartStyle";
 
-interface BarProps {
-  data: { x: number | string; y: number }[];
+interface BarProps<D extends { x: number; y: number }> {
+  data: D[];
   customXTick?: React.ComponentProps<typeof XAxis>["tick"];
   xFormat?: React.ComponentProps<typeof XAxis>["tickFormatter"];
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
-  customTooltip?: ContentType<any, any>;
+  highlighted: D | undefined;
+  onHover: (x: number | undefined) => void;
 }
 
-export default function Bar({
+export default function Bar<D extends { x: number; y: number }>({
   data,
   xFormat,
   yFormat,
   customXTick,
-  customTooltip,
-}: BarProps) {
+  highlighted,
+  onHover,
+}: BarProps<D>) {
+  const renderBar = (props: BarShapeProps) => (
+    <Rectangle
+      {...props}
+      radius={[6, 6, 0, 0]}
+      fill={
+        data[props.index] === highlighted
+          ? "var(--primary)"
+          : "var(--chart-soft)"
+      }
+    />
+  );
+
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data}>
+      <BarChart data={data} margin={chartMargin} barCategoryGap="13%">
+        <CartesianGrid {...gridProps} />
         <XAxis
+          {...axisProps}
           dataKey="x"
           tickFormatter={xFormat}
-          tick={customXTick}
-          style={{ fontWeight: "bold" }}
+          tick={customXTick ?? axisProps.tick}
+          height={customXTick ? 46 : undefined}
         />
-        <YAxis dataKey="y" tickFormatter={yFormat} width="auto" />
-        <RBar dataKey="y" fill="var(--primary)" />
-        <Tooltip
-          wrapperStyle={{ zIndex: 10 }}
-          contentStyle={{ backgroundColor: "var(--background)" }}
-          labelStyle={{ color: "var(--text-on-light)" }}
-          content={customTooltip}
+        <YAxis
+          {...axisProps}
+          dataKey="y"
+          tickFormatter={yFormat}
+          width="auto"
         />
+        <Tooltip content={() => null} cursor={{ fill: "var(--hover)" }} />
+        <RBar dataKey="y" shape={renderBar} />
+        <HoverReporter onHover={onHover} />
       </BarChart>
     </ResponsiveContainer>
   );
