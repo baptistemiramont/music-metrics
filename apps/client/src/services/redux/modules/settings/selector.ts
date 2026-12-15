@@ -8,16 +8,6 @@ export const selectSettings = createSelector(
   (state) => state.settings,
 );
 
-export const selectVersion = createSelector(
-  selectSettingsState,
-  (state) => state.version,
-);
-
-export const selectUpdateAvailable = createSelector(
-  selectSettingsState,
-  (state) => state.update,
-);
-
 export const selectAffinityEnabled = createSelector(
   selectSettingsState,
   (state) => state.settings?.allowAffinity ?? false,

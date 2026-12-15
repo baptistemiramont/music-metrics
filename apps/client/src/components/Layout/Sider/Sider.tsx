@@ -2,9 +2,6 @@ import { useContext } from "react";
 import clsx from "clsx";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { SystemUpdateAlt as UpdateIcon } from "@mui/icons-material";
-
-import { Tooltip } from "@mui/material";
 import { useShareLink } from "../../../services/hooks/hooks";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { selectUser } from "../../../services/redux/modules/user/selector";
@@ -12,11 +9,6 @@ import { useAppDispatch } from "../../../services/redux/tools";
 import { LayoutContext } from "../LayoutContext";
 import SiderSearch from "../../SiderSearch";
 import { Album, Artist, Track } from "../../../services/types";
-import {
-  selectUpdateAvailable,
-  selectVersion,
-} from "../../../services/redux/modules/settings/selector";
-import Text from "../../Text";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 import SiderCategory from "./SiderCategory/SiderCategory";
 import SiderTitle from "./SiderTitle";
@@ -71,9 +63,6 @@ export default function Sider({ className, isDrawer }: SiderProps) {
 
   const toCopy = useShareLink();
 
-  const version = useSelector(selectVersion);
-  const updateAvailable = useSelector(selectUpdateAvailable);
-
   const links = useLinks();
 
   if (!user) {
@@ -105,25 +94,6 @@ export default function Sider({ className, isDrawer }: SiderProps) {
           />
         ))}
       </nav>
-      <div className={s.versionwrapper}>
-        {version && (
-          <Text noStyle className={s.version} size="small">
-            v{version}
-          </Text>
-        )}
-        {updateAvailable && (
-          <Tooltip title="An update is available">
-            <a
-              href="https://github.com/Yooooomi/your_spotify/releases"
-              target="_blank"
-              rel="noreferrer">
-              <Text onDark size="normal">
-                <UpdateIcon fontSize="small" color="info" />
-              </Text>
-            </a>
-          </Tooltip>
-        )}
-      </div>
     </div>
   );
 }
