@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { InfosModel } from "../Models";
 import {
   basicMatchUsers,
+  identifiedMatch,
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
   lightTrackLookupPipeline,
@@ -71,6 +72,7 @@ export const getCollaborativeBestSongs = (
         ),
       },
     },
+    identifiedMatch("_id"),
     {
       $addFields: fromPairs(
         users.map((user) => [
@@ -155,6 +157,7 @@ export const getCollaborativeBestAlbums = (
         ),
       },
     },
+    identifiedMatch("_id"),
     {
       $addFields: fromPairs(
         users.map((user) => [
@@ -238,6 +241,7 @@ export const getCollaborativeBestArtists = (
         ),
       },
     },
+    identifiedMatch("_id"),
     {
       $addFields: fromPairs(
         users.map((user) => [

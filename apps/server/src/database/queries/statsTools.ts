@@ -1,6 +1,7 @@
 import { PipelineStage, Types } from "mongoose";
 
 import { getWithDefault } from "../../tools/env";
+import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { Timesplit } from "../../tools/types";
 import { User } from "../schemas/user";
 
@@ -18,6 +19,17 @@ export const basicMatch = (
     },
   },
 ];
+
+// The unidentified local files are several songs, albums or artists under a
+// single id: they count in the totals, never in a ranking of what this field
+// holds.
+export const identified = (field = "id") => ({
+  [field]: { $ne: UNIDENTIFIED_LOCAL_ID },
+});
+
+export const identifiedMatch = (field: string) => ({
+  $match: identified(field),
+});
 
 export const basicMatchUsers = (
   userIds: string[] | Types.ObjectId[],
@@ -169,6 +181,7 @@ export const lightTrackLookupPipeline = (idField = "id") => ({
         album: 1,
         images: 1,
         duration_ms: 1,
+        is_local: 1,
       },
     },
   ],
