@@ -7,9 +7,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createRsbuild } from "@rsbuild/core";
 
-// Builds the application and listens, without its database: only the routes that
-// answer before reading it can be called.
-export async function startServer(env = {}) {
+// Builds a module of the application and imports it, for the modules Node
+// cannot import as they are: their own imports name no extension.
+export async function importBuilt(entry, env = {}) {
   Object.assign(process.env, {
     API_ENDPOINT: "https://music.example/api",
     CLIENT_ENDPOINT: "https://music.example",
@@ -19,29 +19,31 @@ export async function startServer(env = {}) {
     ...env,
   });
 
-  const build = await mkdtemp(join(tmpdir(), "music-metrics-"));
+  const distPath = await mkdtemp(join(tmpdir(), "music-metrics-"));
+  after(() => rm(distPath, { recursive: true }));
   const rsbuild = await createRsbuild({
     cwd: fileURLToPath(new URL("..", import.meta.url)),
     config: {
       logLevel: "error",
-      source: { entry: { app: "./src/app.ts" } },
-      output: {
-        target: "node",
-        distPath: build,
-        filename: { js: "[name].mjs" },
-      },
+      source: { entry: { module: entry } },
+      output: { target: "node", distPath, filename: { js: "[name].mjs" } },
       tools: { rspack: { output: { library: { type: "module" } } } },
     },
   });
   await rsbuild.build();
-  const { app } = await import(pathToFileURL(join(build, "app.mjs")));
+  return import(pathToFileURL(join(distPath, "module.mjs")));
+}
+
+// Builds the application and listens, without its database: only the routes that
+// answer before reading it can be called.
+export async function startServer(env = {}) {
+  const { app } = await importBuilt("./src/app.ts", env);
 
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
-  after(async () => {
+  after(() => {
     server.close();
     server.closeAllConnections();
-    await rm(build, { recursive: true });
   });
   return { server, url: `http://127.0.0.1:${server.address().port}` };
 }

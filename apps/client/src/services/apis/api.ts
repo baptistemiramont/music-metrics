@@ -145,7 +145,6 @@ export type AlbumStatsResponse = {
 export const api = {
   publicToken: null as string | null,
 
-  version: () => get<{ update: boolean; version: string }>("/version"),
   spotify: () => get("/oauth/spotify"),
   logout: () => axios.post("/logout"),
 

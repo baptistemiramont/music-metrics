@@ -1,64 +1,39 @@
 import assert from "node:assert/strict";
-import { on } from "node:events";
 import { describe, it } from "node:test";
 
-import { startServer } from "./server.mjs";
+import { importBuilt } from "./server.mjs";
 
-const { server, url } = await startServer({ NODE_ENV: "production" });
+const { limitPending } = await importBuilt("./src/tools/middleware.ts");
 
-// Stands for GitHub, which /version asks for the last release of the
-// application: it keeps every request waiting until githubAnswers is resolved.
-const realFetch = globalThis.fetch;
-const githubAnswers = Promise.withResolvers();
-globalThis.fetch = async (address, options) => {
-  if (new URL(address).hostname !== "api.github.com") {
-    return realFetch(address, options);
-  }
-  await githubAnswers.promise;
-  return Response.json([
-    { tag_name: "1.0.0", published_at: "2026-01-01T00:00:00Z" },
-  ]);
-};
-
-// Sends requests whose clients leave without waiting for the answer.
-async function sendAndLeave(path, count) {
-  const leaving = new AbortController();
-  const received = on(server, "request");
-  const requests = Array.from({ length: count }, () =>
-    realFetch(url + path, { signal: leaving.signal }),
-  );
-  for (let i = 0; i < count; i += 1) {
-    await received.next();
-  }
-  leaving.abort();
-  await Promise.allSettled(requests);
+// A route that waits for another service, which answers once answer() is
+// called.
+function waitingRoute() {
+  const answers = Promise.withResolvers();
+  const handler = limitPending(() => answers.promise);
+  return { answer: answers.resolve, call: () => handler({}, {}) };
 }
 
 describe("a route that waits for another service", () => {
-  it("refuses the requests beyond 20 pending ones, until they are answered", async (t) => {
-    t.after(githubAnswers.resolve);
-    await sendAndLeave("/version", 20);
+  it("refuses the requests beyond 20 pending ones, until they are answered", async () => {
+    const route = waitingRoute();
+    const pending = Array.from({ length: 20 }, route.call);
+    const refused = route.call();
 
-    const refused = await realFetch(`${url}/version`, {
-      signal: AbortSignal.timeout(2000),
-    });
-    assert.equal(refused.status, 503);
-    assert.equal((await refused.json()).code, "TOO_MANY_PENDING_REQUESTS");
-    assert.equal((await realFetch(`${url}/me`)).status, 200);
-
-    githubAnswers.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    assert.equal((await realFetch(`${url}/version`)).status, 200);
+    // Answered before the check: were it not refused, it would wait forever.
+    route.answer();
+    await assert.rejects(refused, { code: "TOO_MANY_PENDING_REQUESTS" });
+    await Promise.all(pending);
+    await route.call();
   });
 
-  it("answers 20 requests at once", async () => {
-    const responses = await Promise.all(
-      Array.from({ length: 20 }, () => realFetch(`${url}/version`)),
-    );
+  it("frees the place of a request that fails", async () => {
+    const handler = limitPending(async () => {
+      throw new Error("Spotify did not answer");
+    });
+    await Promise.allSettled(Array.from({ length: 20 }, () => handler({}, {})));
 
-    assert.deepEqual(
-      responses.map((response) => response.status),
-      Array(20).fill(200),
-    );
+    await assert.rejects(handler({}, {}), {
+      message: "Spotify did not answer",
+    });
   });
 });
