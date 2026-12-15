@@ -17,6 +17,12 @@ import {
   getRankOf,
   ItemType,
 } from "../database";
+import { getArtistsLinkedTo } from "../database/queries/localFiles";
+import {
+  linkLocalArtist,
+  unlinkLocalArtist,
+} from "../tools/importers/localPlays";
+import { isLocalId, UNIDENTIFIED_LOCAL_ID } from "../tools/localFiles";
 import { isLoggedOrGuest, logged, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
 
@@ -118,4 +124,54 @@ router.post("/unblacklist/:id", logged, async (req, res) => {
   await unblacklistArtist(user._id.toString(), id);
   await unblacklistByArtist(user._id.toString(), id);
   res.status(204).end();
+});
+
+// A local artist can be linked to a Spotify artist, but the unidentified one,
+// which holds several, cannot.
+const isLinkable = (id: string) =>
+  isLocalId(id) && id !== UNIDENTIFIED_LOCAL_ID;
+
+const link = z.object({ id: z.string(), artistId: z.string() });
+
+router.post("/link/:id/:artistId", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id, artistId } = validate(req.params, link);
+
+  const [[localArtist], [artist]] = await Promise.all([
+    getArtists([id]),
+    getArtists([artistId]),
+  ]);
+  if (!localArtist || !artist) {
+    res.status(404).end();
+    return;
+  }
+  if (!isLinkable(localArtist.id) || isLocalId(artist.id)) {
+    res.status(400).end();
+    return;
+  }
+  await linkLocalArtist(user, localArtist, artist.id);
+  res.status(204).end();
+});
+
+router.post("/unlink/:id", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+
+  const [localArtist] = await getArtists([id]);
+  if (!localArtist) {
+    res.status(404).end();
+    return;
+  }
+  if (!isLinkable(localArtist.id)) {
+    res.status(400).end();
+    return;
+  }
+  await unlinkLocalArtist(user, localArtist);
+  res.status(204).end();
+});
+
+router.get("/:id/linked", isLoggedOrGuest, async (req, res) => {
+  const { id } = validate(req.params, getArtistStats);
+
+  res.status(200).send(await getArtistsLinkedTo(id));
 });

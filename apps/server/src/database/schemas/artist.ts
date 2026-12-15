@@ -14,6 +14,9 @@ export interface Artist {
   // Stored from a track while the Spotify quota was exceeded: no images nor
   // genres yet.
   incomplete?: boolean;
+  // The Spotify artist a user linked this local one to: its files count for
+  // that artist.
+  linkedTo?: string;
 }
 export type SpotifyArtist = Artist;
 
@@ -28,6 +31,7 @@ export const ArtistSchema = new Schema<Artist>(
     type: String,
     uri: String,
     incomplete: Boolean,
+    linkedTo: { type: String, index: true },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
