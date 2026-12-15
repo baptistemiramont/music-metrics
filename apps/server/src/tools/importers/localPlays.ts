@@ -10,15 +10,26 @@ import {
   createTrackIfMissing,
   findAlbumOfArtist,
   findListenedArtistByName,
+  getLinksOf,
+  getLocalTracks,
   getStoredLocalPlays,
+  removeLinkOf,
+  setCreditsOfPlays,
+  setCreditsOfTrack,
+  setLinkOf,
 } from "../../database/queries/localFiles";
+import { Artist } from "../../database/schemas/artist";
 import { Infos } from "../../database/schemas/info";
 import { Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
+  artistNamesOf,
+  getArtistsOfFile,
+  isLocalId,
   LocalFile,
   LocalPlay,
   matchStoredPlays,
+  readUri,
   toLocalId,
   UNIDENTIFIED_LOCAL_ID,
 } from "../localFiles";
@@ -65,23 +76,25 @@ const createUnidentified = async () => {
 };
 
 // The plays of a local file count for its artist on Spotify, when the user
-// already listens to them there.
-async function getArtistIds(userId: string, artist: string) {
-  if (!artist) {
-    return [await createUnidentified()];
+// already listens to them there or linked its local artist to them.
+async function getArtistIds(userId: string, tag: string) {
+  const names = tag ? [...new Set([tag, ...artistNamesOf(tag)])] : [];
+  const listened = new Map<string, string>();
+  for (const name of names) {
+    const found = await findListenedArtistByName(userId, name);
+    if (found) {
+      listened.set(name, found.id);
+    }
   }
-  const found = await findListenedArtistByName(userId, artist);
-  if (found) {
-    return [found.id];
+  const artists = getArtistsOfFile(tag, listened, await getLinksOf(names));
+  for (const { id, name } of artists) {
+    if (id === UNIDENTIFIED_LOCAL_ID) {
+      await createUnidentified();
+    } else if (isLocalId(id)) {
+      await createLocalArtist(id, name);
+    }
   }
-  const ids: string[] = [];
-  for (const name of artist.split(", ")) {
-    const known = await findListenedArtistByName(userId, name);
-    ids.push(
-      known?.id ?? (await createLocalArtist(toLocalId("artist", name), name)),
-    );
-  }
-  return ids;
+  return artists.map(({ id }) => id);
 }
 
 async function getAlbumId(album: string, artistIds: string[]) {
@@ -139,6 +152,22 @@ async function getOrCreateTrack(
   });
 }
 
+// The album and the artists the plays of a track are credited to.
+const creditsOf = (
+  user: User,
+  { artists, album }: Pick<Track, "artists" | "album">,
+) => {
+  const [primaryArtistId = ""] = artists;
+  return {
+    albumId: album,
+    primaryArtistId,
+    artistIds: [...artists],
+    ...(user.settings.blacklistedArtists.includes(primaryArtistId)
+      ? { blacklistedBy: "artist" as const }
+      : {}),
+  };
+};
+
 export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
   const userId = user._id.toString();
   const { missing, corrections } = matchStoredPlays(
@@ -153,17 +182,11 @@ export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
     const track =
       tracks.get(play.id) ?? (await getOrCreateTrack(userId, play.file));
     tracks.set(play.id, track);
-    const [primaryArtistId = ""] = track.artists;
     return {
       id: track.id,
-      albumId: track.album,
-      primaryArtistId,
-      artistIds: [...track.artists],
+      ...creditsOf(user, track),
       durationMs: play.msPlayed,
       played_at: play.playedAt,
-      ...(user.settings.blacklistedArtists.includes(primaryArtistId)
-        ? { blacklistedBy: "artist" }
-        : {}),
     };
   };
 
@@ -186,4 +209,36 @@ export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
   logger.info(
     `${localPlays.length} plays of local files, ${identified} of them identified: ${missing.length} added, ${corrections.length} corrected`,
   );
+}
+
+// Credits the files of a local artist as an import would now: on their tracks,
+// which every user shares, and on the plays of this user only.
+async function recreditFilesOf(user: User, localArtist: Artist) {
+  const userId = user._id.toString();
+  for (const track of await getLocalTracks()) {
+    const file = readUri(track.uri);
+    if (!file || !artistNamesOf(file.artist).includes(localArtist.name)) {
+      continue;
+    }
+    const artists = await getArtistIds(userId, file.artist);
+    const credits = { artists, album: await getAlbumId(file.album, artists) };
+    await setCreditsOfTrack(track.id, credits);
+    await setCreditsOfPlays(userId, track.id, creditsOf(user, credits));
+  }
+}
+
+// The files of the local artist count for this Spotify artist from now on.
+export async function linkLocalArtist(
+  user: User,
+  localArtist: Artist,
+  artistId: string,
+) {
+  await setLinkOf(localArtist.id, artistId);
+  await recreditFilesOf(user, localArtist);
+}
+
+// The files of the local artist count where an import puts them again.
+export async function unlinkLocalArtist(user: User, localArtist: Artist) {
+  await removeLinkOf(localArtist.id);
+  await recreditFilesOf(user, localArtist);
 }

@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  getArtistsOfFile,
   getLocalPlays,
   matchStoredPlays,
   readLocalFiles,
+  toLocalId,
 } from "../src/tools/localFiles.ts";
 
 // A playlist file of the account data, holding the local files of these URIs.
@@ -196,5 +198,65 @@ describe("the plays already stored", () => {
       ),
       { missing: [unidentified], corrections: [] },
     );
+  });
+});
+
+describe("the artists a local file counts for", () => {
+  const listened = new Map([
+    ["Earth, Wind & Fire", "spotify-ewf"],
+    ["Daft Punk", "spotify-daft-punk"],
+  ]);
+  const local = (name) => ({ id: toLocalId("artist", name), name });
+
+  it("are the artist the user listens to under the whole name", () => {
+    assert.deepEqual(
+      getArtistsOfFile("Earth, Wind & Fire", listened, new Map()),
+      [{ id: "spotify-ewf", name: "Earth, Wind & Fire" }],
+    );
+  });
+
+  it("are each artist the name lists, listened to or local", () => {
+    assert.deepEqual(
+      getArtistsOfFile("Daft Punk, The Weeknd", listened, new Map()),
+      [{ id: "spotify-daft-punk", name: "Daft Punk" }, local("The Weeknd")],
+    );
+  });
+
+  it("are the Spotify artist a local one is linked to", () => {
+    const links = new Map([["The Weeknd", "spotify-the-weeknd"]]);
+
+    assert.deepEqual(
+      getArtistsOfFile("Daft Punk, The Weeknd", listened, links),
+      [
+        { id: "spotify-daft-punk", name: "Daft Punk" },
+        { id: "spotify-the-weeknd", name: "The Weeknd" },
+      ],
+    );
+  });
+
+  it("are the linked artist rather than a homonym listened to since", () => {
+    const links = new Map([["Earth", "spotify-ewf"]]);
+    const homonym = new Map([["Earth", "spotify-earth"]]);
+
+    assert.deepEqual(getArtistsOfFile("Earth", homonym, links), [
+      { id: "spotify-ewf", name: "Earth" },
+    ]);
+  });
+
+  it("are the linked artist once, when two names are linked to it", () => {
+    const links = new Map([
+      ["Earth", "spotify-ewf"],
+      ["Wind & Fire", "spotify-ewf"],
+    ]);
+
+    assert.deepEqual(getArtistsOfFile("Earth, Wind & Fire", new Map(), links), [
+      { id: "spotify-ewf", name: "Earth" },
+    ]);
+  });
+
+  it("are the unidentified artist when the file names none", () => {
+    assert.deepEqual(getArtistsOfFile("", listened, new Map()), [
+      { id: "local-unidentified", name: "" },
+    ]);
   });
 });

@@ -53,7 +53,7 @@ const decode = (part: string) =>
 
 // spotify:local:artist:album:title:seconds, where only the title and the
 // seconds are always there.
-function readUri(uri: string): LocalFile | undefined {
+export function readUri(uri: string): LocalFile | undefined {
   const match = /^spotify:local:([^:]*):([^:]*):([^:]+):(\d+)$/.exec(uri);
   if (!match) {
     return undefined;
@@ -70,6 +70,43 @@ function readUri(uri: string): LocalFile | undefined {
   } catch {
     return undefined;
   }
+}
+
+// The artist tag of a file lists its artists separated by commas.
+export const artistNamesOf = (tag: string) => tag.split(", ");
+
+// An artist a local file counts for: its name only matters to a local one.
+export interface ArtistOfFile {
+  id: string;
+  name: string;
+}
+
+// The artist tag of a file names an artist the user listens to on Spotify, or
+// lists several separated by commas. What a name stands for is the id of the
+// Spotify artist the user listens to under it, given in `listened`, or the one
+// a user linked its local artist to, given in `links`.
+export function getArtistsOfFile(
+  tag: string,
+  listened: Map<string, string>,
+  links: Map<string, string>,
+): ArtistOfFile[] {
+  if (!tag) {
+    return [{ id: UNIDENTIFIED_LOCAL_ID, name: "" }];
+  }
+  // The link a user chose outweighs a homonym they listened to since.
+  const standsFor = (name: string) => links.get(name) ?? listened.get(name);
+  const whole = standsFor(tag);
+  if (whole) {
+    return [{ id: whole, name: tag }];
+  }
+  const artists = new Map<string, ArtistOfFile>();
+  for (const name of artistNamesOf(tag)) {
+    const id = standsFor(name) ?? toLocalId("artist", name);
+    if (!artists.has(id)) {
+      artists.set(id, { id, name });
+    }
+  }
+  return [...artists.values()];
 }
 
 export function readLocalFiles(playlistFiles: PlaylistFile[]): LocalFile[] {

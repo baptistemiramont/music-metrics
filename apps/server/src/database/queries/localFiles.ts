@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-import { LOCAL_ID, UNTITLED } from "../../tools/localFiles";
+import { LOCAL_ID, toLocalId, UNTITLED } from "../../tools/localFiles";
 import { AlbumModel, ArtistModel, InfosModel, TrackModel } from "../Models";
 import { Album } from "../schemas/album";
 import { Artist } from "../schemas/artist";
@@ -21,19 +21,23 @@ export const getStoredLocalPlays = async (userId: string) => {
   });
 };
 
+// A play is blocked or not by what it is set to, never by what it was.
+const toPlayUpdate = <Info extends Pick<Infos, "blacklistedBy">>({
+  blacklistedBy,
+  ...info
+}: Info) =>
+  blacklistedBy
+    ? { $set: { ...info, blacklistedBy } }
+    : { $set: info, $unset: { blacklistedBy: 1 } };
+
 export const correctPlay = (
   infoId: Types.ObjectId,
-  { blacklistedBy, ...info }: Omit<Infos, "owner">,
-) =>
-  InfosModel.updateOne(
-    { _id: infoId },
-    blacklistedBy
-      ? { $set: { ...info, blacklistedBy } }
-      : { $set: info, $unset: { blacklistedBy: 1 } },
-  );
+  info: Omit<Infos, "owner">,
+) => InfosModel.updateOne({ _id: infoId }, toPlayUpdate(info));
 
-// The artist of Spotify with this name that the user listens to, the most
-// listened when several have it: the others may be homonyms.
+// The artist of Spotify with this name that the user listens to there, the
+// most listened when several have it: the others may be homonyms. The local
+// files linked to an artist do not make them listened to there.
 export const findListenedArtistByName = async (
   userId: string,
   name: string,
@@ -46,6 +50,7 @@ export const findListenedArtistByName = async (
     {
       $match: {
         owner: new Types.ObjectId(userId),
+        id: { $not: LOCAL_ID },
         primaryArtistId: { $in: artists.map((artist) => artist.id) },
       },
     },
@@ -83,3 +88,47 @@ export const createTrackIfMissing = async (
   );
   return TrackModel.findOne({ id: track.id }).orFail();
 };
+
+// The Spotify artists that the local artists of these names are linked to.
+export const getLinksOf = async (names: string[]) => {
+  const linked = await ArtistModel.find({
+    id: { $in: names.map((name) => toLocalId("artist", name)) },
+    linkedTo: { $exists: true },
+  });
+  return new Map(linked.map(({ name, linkedTo }) => [name, linkedTo ?? ""]));
+};
+
+export const setLinkOf = (localArtistId: string, artistId: string) =>
+  ArtistModel.updateOne(
+    { id: localArtistId },
+    { $set: { linkedTo: artistId } },
+  );
+
+export const removeLinkOf = (localArtistId: string) =>
+  ArtistModel.updateOne({ id: localArtistId }, { $unset: { linkedTo: 1 } });
+
+export const getArtistsLinkedTo = (artistId: string) =>
+  ArtistModel.find({ linkedTo: artistId });
+
+// The tracks of the local files, whoever listened to them: the unidentified
+// one aside, which has no URI.
+export const getLocalTracks = () =>
+  TrackModel.find({ id: LOCAL_ID, uri: { $exists: true } });
+
+export const setCreditsOfTrack = (
+  id: string,
+  { artists, album }: Pick<Track, "artists" | "album">,
+) => TrackModel.updateOne({ id }, { $set: { artists, album } });
+
+export const setCreditsOfPlays = (
+  userId: string,
+  trackId: string,
+  credits: Pick<
+    Infos,
+    "albumId" | "primaryArtistId" | "artistIds" | "blacklistedBy"
+  >,
+) =>
+  InfosModel.updateMany(
+    { owner: new Types.ObjectId(userId), id: trackId },
+    toPlayUpdate(credits),
+  );
