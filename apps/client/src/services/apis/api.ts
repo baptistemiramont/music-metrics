@@ -397,6 +397,11 @@ export const api = {
   blacklistArtist: (artistId: string) => post(`/artist/blacklist/${artistId}`),
   unblacklistArtist: (artistId: string) =>
     post(`/artist/unblacklist/${artistId}`),
+  linkLocalArtist: (artistId: string, toArtistId: string) =>
+    post(`/artist/link/${artistId}/${toArtistId}`),
+  unlinkLocalArtist: (artistId: string) => post(`/artist/unlink/${artistId}`),
+  getLinkedLocalArtists: (artistId: string) =>
+    get<Artist[]>(`/artist/${artistId}/linked`),
   getLongestSessions: (start: Date, end: Date) =>
     get<
       {
