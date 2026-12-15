@@ -1,6 +1,9 @@
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { Artist, HTMLTag } from "../../services/types";
 import { hasPage } from "../../services/localFiles";
+import { selectBannedArtist } from "../../services/redux/modules/user/selector";
+import BlockedTag from "../BlockedTag";
 import Text from "../Text";
 import { TextProps } from "../Text/Text";
 import s from "./index.module.css";
@@ -13,6 +16,8 @@ export default function InlineArtist<T extends HTMLTag = "div">({
   artist,
   ...other
 }: InlineArtistProps<T>) {
+  const banned = useSelector(selectBannedArtist(artist.id));
+
   return (
     <Text title={artist.name} {...other}>
       {hasPage(artist) ? (
@@ -22,6 +27,7 @@ export default function InlineArtist<T extends HTMLTag = "div">({
       ) : (
         artist.name
       )}
+      {banned && <BlockedTag />}
     </Text>
   );
 }

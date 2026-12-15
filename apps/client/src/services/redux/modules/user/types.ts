@@ -23,6 +23,8 @@ export interface User {
   };
   publicToken: string | null;
   firstListenedAt: string;
+  // The artists the user told Spotify not to play, which still count.
+  bannedArtists: string[] | undefined;
   isGuest: boolean;
 }
 

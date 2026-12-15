@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { enterClicks } from "../../../../services/html";
 import { SpotifyImage } from "../../../../services/types";
 import IdealImage from "../../../IdealImage";
@@ -8,7 +9,7 @@ interface SectionProps<T extends { id: string }> {
   title: string;
   items: Array<T> | undefined;
   onClick: (item: T) => void;
-  getContent: (item: T) => [title: string, subtitle?: string];
+  getContent: (item: T) => [title: ReactNode, subtitle?: string];
   getImages: (item: T) => Array<SpotifyImage>;
 }
 
