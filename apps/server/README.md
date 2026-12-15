@@ -34,6 +34,8 @@ You can access various prometheus metrics through `/metrics`:
 - **ingested_albums_total**: Total number of ingested albums from Spotify API
 - **ingested_artists_total**: Total number of ingested artists from Spotify API
 
+The `endpoint` label of the HTTP metrics is the route as it is declared, such as `/artist/:id/stats`, or `other` when no route answers the request, as for the files under `/static`.
+
 You will need to define to environment variable in the server:
 
 - **PROMETHEUS_USERNAME**: the basic auth username expected by the server to authorize the request
@@ -78,6 +80,7 @@ Handles Spotify OAuth callback.
 **Response:**
 
 - Redirects to client application
+- `503`: Error with code "TOO_MANY_PENDING_REQUESTS", when 20 logins are already waiting for Spotify
 
 #### `GET /oauth/spotify/me`
 

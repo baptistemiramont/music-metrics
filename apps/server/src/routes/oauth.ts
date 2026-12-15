@@ -13,6 +13,7 @@ import { SpotifyMe } from "../tools/apis/spotifyApi";
 import { get, getWithDefault } from "../tools/env";
 import { logger } from "../tools/logger";
 import {
+  limitPending,
   logged,
   validate,
   withGlobalPreferences,
@@ -71,55 +72,63 @@ router.get("/spotify", async (req, res) => {
 
 const spotifyCallback = z.object({ code: z.string(), state: z.string() });
 
-router.get("/spotify/callback", withGlobalPreferences, async (req, res) => {
-  const { query, globalPreferences } = req as GlobalPreferencesRequest;
-  const { code, state } = validate(query, spotifyCallback);
+router.get(
+  "/spotify/callback",
+  withGlobalPreferences,
+  limitPending(async (req, res) => {
+    const { query, globalPreferences } = req as GlobalPreferencesRequest;
+    const { code, state } = validate(query, spotifyCallback);
 
-  try {
-    const cookie = spotifyCallbackOAuthCookie.parse(
-      req.cookies[OAUTH_COOKIE_NAME],
-    );
-
-    if (state !== cookie.state) {
-      throw new Error("State does not match");
-    }
-
-    const infos = await spotifyProvider.exchangeCode(code, cookie.state);
-
-    const client = spotifyProvider.getHttpClient(infos.accessToken);
-    const { data: spotifyMe } = await client.get<SpotifyMe>("/me", {
-      priority: "high",
-    });
-    let user = await getUserFromField("spotifyId", spotifyMe.id, false);
-    if (!user) {
-      if (!globalPreferences.allowRegistrations) {
-        return res.redirect(`${get("CLIENT_ENDPOINT")}/registrations-disabled`);
-      }
-      const nbUsers = await getUserCount();
-      user = await createUser(
-        spotifyMe.display_name,
-        spotifyMe.id,
-        nbUsers === 0,
+    try {
+      const cookie = spotifyCallbackOAuthCookie.parse(
+        req.cookies[OAUTH_COOKIE_NAME],
       );
+
+      if (state !== cookie.state) {
+        throw new Error("State does not match");
+      }
+
+      const infos = await spotifyProvider.exchangeCode(code, cookie.state);
+
+      const client = spotifyProvider.getHttpClient(infos.accessToken);
+      const { data: spotifyMe } = await client.get<SpotifyMe>("/me", {
+        priority: "high",
+      });
+      let user = await getUserFromField("spotifyId", spotifyMe.id, false);
+      if (!user) {
+        if (!globalPreferences.allowRegistrations) {
+          return res.redirect(
+            `${get("CLIENT_ENDPOINT")}/registrations-disabled`,
+          );
+        }
+        const nbUsers = await getUserCount();
+        user = await createUser(
+          spotifyMe.display_name,
+          spotifyMe.id,
+          nbUsers === 0,
+        );
+      }
+      await storeInUser("_id", user._id, infos);
+      const privateData = await getPrivateData();
+      if (!privateData?.jwtPrivateKey) {
+        throw new Error("No private data found, cannot sign JWT");
+      }
+      const token = sign(
+        { userId: user._id.toString() },
+        privateData.jwtPrivateKey,
+        {
+          expiresIn: getWithDefault("COOKIE_VALIDITY_MS", "1h") as `${number}`,
+        },
+      );
+      storeTokenInCookie(req, res, token);
+    } catch (e) {
+      logger.error(e);
+    } finally {
+      res.clearCookie(OAUTH_COOKIE_NAME);
     }
-    await storeInUser("_id", user._id, infos);
-    const privateData = await getPrivateData();
-    if (!privateData?.jwtPrivateKey) {
-      throw new Error("No private data found, cannot sign JWT");
-    }
-    const token = sign(
-      { userId: user._id.toString() },
-      privateData.jwtPrivateKey,
-      { expiresIn: getWithDefault("COOKIE_VALIDITY_MS", "1h") as `${number}` },
-    );
-    storeTokenInCookie(req, res, token);
-  } catch (e) {
-    logger.error(e);
-  } finally {
-    res.clearCookie(OAUTH_COOKIE_NAME);
-  }
-  return res.redirect(get("CLIENT_ENDPOINT"));
-});
+    return res.redirect(get("CLIENT_ENDPOINT"));
+  }),
+);
 
 router.get("/spotify/me", logged, withHttpClient, async (req, res) => {
   const { client } = req as SpotifyRequest;
