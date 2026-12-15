@@ -3,9 +3,10 @@ name: Deploy
 on:
   push:
     branches:
-      - master
+      - main
     paths-ignore:
       - "**.md"
+      - .github/readme/**
       - LICENSE
       - .github/ISSUE_TEMPLATE/**
       - .github/FUNDING.yml
