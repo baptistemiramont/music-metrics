@@ -35,7 +35,7 @@ export function StatMeasurement() {
         left="Stat measurement"
         right={
           <Select
-            variant="standard"
+            size="small"
             value={statMeasurement}
             onChange={(ev) => handleChangeStatMeasurement(ev.target.value)}>
             {units.map((unit) => (

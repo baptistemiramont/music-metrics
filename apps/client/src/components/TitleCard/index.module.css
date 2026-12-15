@@ -1,16 +1,12 @@
 .root {
   background-color: var(--background);
   box-shadow: var(--shadow) !important;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   border: var(--content-border);
 }
 
-.noborder {
-  border: unset;
-}
-
 .container {
-  padding: 16px 20px;
+  padding: var(--card-padding);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -23,11 +19,9 @@
 .title {
   display: flex;
   align-items: center;
-  padding-bottom: 16px;
-}
-
-.title > :last-child {
-  margin-left: auto;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
 }
 
 .content {

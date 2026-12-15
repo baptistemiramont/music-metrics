@@ -22,12 +22,12 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  background-color: #1BD760;
-  color: white;
-  height: 40px;
-  border-radius: 20px;
-  padding: 0px 58px;
-  font-weight: bold;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  height: 48px;
+  border-radius: 12px;
+  padding: 0px 48px;
+  font-weight: 600;
   margin-top: 12px;
 }
 

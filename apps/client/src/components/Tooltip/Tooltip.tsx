@@ -47,7 +47,7 @@ export default function Tooltip<DataTypeArray extends Array<unknown>>({
         {payload
           ?.filter((p) => p.value || !dontShowNullValues)
           .map((p) => (
-            <div key={p.dataKey?.toString()} className={s.contentItem}>
+            <div key={p.dataKey?.toString()}>
               {value(
                 p.payload as any,
                 p.value,

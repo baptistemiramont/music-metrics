@@ -6,6 +6,9 @@ export const trackGrid = {
   title: { unit: commonUnits.mainTitle, key: "title" },
   album: { unit: commonUnits.secondaryTitle, key: "album" },
   duration: { unit: commonUnits.duration, key: "duration" },
-  listened: { unit: commonUnits.date, key: "listened" },
+  listened: (isMobile: boolean) => ({
+    unit: isMobile ? "max-content" : commonUnits.date,
+    key: "listened",
+  }),
   option: { unit: commonUnits.options, key: "option" },
 } as const;

@@ -8,11 +8,7 @@ export default function RelogToSpotify() {
     <TitleCard title="Miscellaneous">
       <SettingLine
         left="Relog to Spotify"
-        right={
-          <Button>
-            <a href={getSpotifyLogUrl()}>Relog</a>
-          </Button>
-        }
+        right={<Button href={getSpotifyLogUrl()}>Relog</Button>}
       />
     </TitleCard>
   );

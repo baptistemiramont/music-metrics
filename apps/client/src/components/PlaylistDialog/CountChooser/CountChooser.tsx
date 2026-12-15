@@ -3,7 +3,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Input,
+  OutlinedInput,
 } from "@mui/material";
 import { useState } from "react";
 import s from "./index.module.css";
@@ -52,7 +52,7 @@ export default function CountChooser({ value, setValue }: CountChooserProps) {
         </Select>
       </FormControl>
       {inputType === "custom" && (
-        <Input
+        <OutlinedInput
           className={s.input}
           datatype="number"
           placeholder="Custom amount"

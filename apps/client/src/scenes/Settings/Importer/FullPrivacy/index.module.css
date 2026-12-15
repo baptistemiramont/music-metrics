@@ -9,14 +9,14 @@
 }
 
 .alert {
-  color: orange;
+  color: var(--warning);
   font-weight: bold;
   margin: 16px 0px;
   display: block;
 }
 
 .noalert {
-  color: green;
+  color: var(--positive);
   font-weight: bold;
   margin: 16px 0px;
   display: block;

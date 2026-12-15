@@ -15,24 +15,3 @@ export function Shortcut({ sequence }: ShortcutProps) {
     </div>
   );
 }
-
-interface AbsoluteShortcutProps extends ShortcutProps {
-  left?: number;
-  right?: number;
-  top?: number;
-  bottom?: number;
-}
-
-export function AbsoluteShortcut({
-  bottom,
-  left,
-  right,
-  sequence,
-  top,
-}: AbsoluteShortcutProps) {
-  return (
-    <div className={s.absolute} style={{ left, right, top, bottom }}>
-      <Shortcut sequence={sequence} />
-    </div>
-  );
-}

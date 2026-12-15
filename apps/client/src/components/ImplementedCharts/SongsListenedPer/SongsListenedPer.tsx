@@ -1,16 +1,18 @@
 import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
+import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import {
   buildXYData,
-  formatXAxisDateTooltip,
+  formatDateWithPrecisionToString,
   useFormatXAxis,
 } from "../../../services/stats";
 import { DateId } from "../../../services/types";
 import ChartCard from "../../ChartCard";
+import ChartValue from "../../ChartCard/ChartValue";
 import Line from "../../charts/Line";
-import Tooltip from "../../Tooltip";
+import { useHighlight } from "../../charts/useHighlight";
 import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 
@@ -32,7 +34,7 @@ export default function SongsListenedPer({ className }: SongsListenedPerProps) {
   );
 
   const formatX = useFormatXAxis(data);
-  const tooltipValue = (_: any, value: any) => `${value} songs`;
+  const { highlighted, onHover } = useHighlight(data);
 
   if (!result) {
     return (
@@ -45,13 +47,26 @@ export default function SongsListenedPer({ className }: SongsListenedPerProps) {
   }
 
   return (
-    <ChartCard title="Songs listened" className={className}>
+    <ChartCard
+      title="Songs listened"
+      className={className}
+      right={
+        highlighted && (
+          <ChartValue
+            label={formatDateWithPrecisionToString(
+              highlighted.dateWithPrecision,
+            )}
+            value={`${formatNumber(highlighted.y)} songs`}
+          />
+        )
+      }>
       <Line
         data={data}
         xFormat={formatX}
-        customTooltip={
-          <Tooltip title={formatXAxisDateTooltip} value={tooltipValue} />
-        }
+        yFormat={formatCompactNumber}
+        fromZero
+        highlighted={highlighted}
+        onHover={onHover}
       />
     </ChartCard>
   );

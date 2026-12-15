@@ -72,6 +72,12 @@ Spotify now gives personal applications a small quota, and an import of several 
 - **Works offline**: it opens with the statistics last seen online, and says when they date from.
 - **Stays logged in** when the browser restarts, for as long as `COOKIE_VALIDITY_MS` says.
 
+### Its own look
+
+- **Softer themes**: a dark grey instead of black, a light grey instead of white, and rounded cards.
+- **One accent**, the citron of the logo, which turns olive on the light theme to stay readable.
+- **The period in a single menu**, with the dates each choice covers.
+
 ### Proposed to Your Spotify
 
 The fixes that stand on their own are proposed to the original project, where they reach everyone. These are open for review:
@@ -185,7 +191,7 @@ An issue that also happens with Your Spotify is better reported [there](https://
 ## Credits
 
 - [Your Spotify](https://github.com/Yooooomi/your_spotify), by [Yooooomi](https://github.com/Yooooomi) and [its contributors](https://github.com/Yooooomi/your_spotify/graphs/contributors). If the app is useful to you, consider [supporting its author](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G).
-- [IBM Plex Mono](https://github.com/IBM/plex) typeface by IBM, under the SIL Open Font License ([licence](apps/client/public/fonts/IBM-Plex-Mono-LICENSE.txt)).
+- [IBM Plex](https://github.com/IBM/plex) Mono and Sans typefaces by IBM, under the SIL Open Font License (licences of [Mono](apps/client/public/fonts/IBM-Plex-Mono-LICENSE.txt) and [Sans](apps/client/public/fonts/IBM-Plex-Sans-LICENSE.txt)).
 
 ## Licence
 

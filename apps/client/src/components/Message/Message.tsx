@@ -17,8 +17,8 @@ interface AlertProps {
 
 function Alert({ message, level, onClose, ref }: AlertProps) {
   return (
-    <div ref={ref} className={clsx({ [s.alert]: true, [s[level]]: true })}>
-      <Text onDark size="normal">
+    <div ref={ref} className={clsx(s.alert, s[level])}>
+      <Text size="normal">
         {message}
       </Text>
       <IconButton size="small" onClick={onClose}>

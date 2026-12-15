@@ -63,13 +63,15 @@ export default function LongestSession({
           {totalDuration} ({tracks.length} songs)
         </Text>
       </AccordionSummary>
-      <AccordionDetails>
+      <AccordionDetails className={s.details}>
         {tracks.map((track, index) => {
           const artist = artists[track.primaryArtistId];
           const fullTrack = fullTracks[track.id];
           return (
             <div key={track._id} className={clsx("play-button-holder", s.line)}>
-              <Text size="normal">#{index + 1}</Text>
+              <Text size="normal" greyed className="number">
+                #{index + 1}
+              </Text>
               <ImageTwoLines
                 image={
                   <PlayButton

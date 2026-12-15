@@ -4,7 +4,7 @@
 }
 
 .importertype {
-  color: grey;
+  color: var(--text-grey);
   font-style: italic;
   margin-left: 8px;
 }

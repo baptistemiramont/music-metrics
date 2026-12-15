@@ -9,17 +9,13 @@ import {
   selectRawIntervalDetail,
   selectStatMeasurement,
 } from "../../../services/redux/modules/user/selector";
-import Tooltip from "../../Tooltip";
-import { TitleFormatter } from "../../Tooltip/Tooltip";
+import ChartValue from "../../ChartCard/ChartValue";
+import { useHighlight } from "../../charts/useHighlight";
 import { DateFormatter } from "../../../services/date";
+import { formatNumber, formatPercent } from "../../../services/numbers";
 import { msToMinutes } from "../../../services/stats";
 
 interface ListeningRepartitionProps extends ImplementedChartProps {}
-
-const formatYAxis = (value: any) => `${value}%`;
-
-const tooltipTitle: TitleFormatter<unknown[]> = ({ x }) =>
-  DateFormatter.fromNumberToHour(x);
 
 export default function ListeningRepartition({
   className,
@@ -41,24 +37,12 @@ export default function ListeningRepartition({
     };
   });
 
-  const tooltipValue = (payload: any, value: any) => {
-    if (measurement === "number") {
-      return (
-        <div>
-          {`${value}% of your daily listening`}
-          <br />
-          {`${payload.count} out of ${total} songs`}
-        </div>
-      );
-    }
-    return (
-      <div>
-        {`${value}% of your daily listening`}
-        <br />
-        {`${msToMinutes(payload.count)} out of ${msToMinutes(total)} minutes`}
-      </div>
-    );
-  };
+  const { highlighted, onHover } = useHighlight(data);
+
+  const formatCount = (count: number) =>
+    measurement === "number"
+      ? `${formatNumber(count)} songs`
+      : `${formatNumber(msToMinutes(count))} min`;
 
   if (!result) {
     return (
@@ -70,12 +54,24 @@ export default function ListeningRepartition({
   }
 
   return (
-    <ChartCard className={className} title="Listening distribution over day">
+    <ChartCard
+      className={className}
+      title="Listening distribution over day"
+      right={
+        highlighted && (
+          <ChartValue
+            label={DateFormatter.fromNumberToTime(highlighted.x)}
+            value={formatPercent(highlighted.y)}
+            detail={formatCount(highlighted.count)}
+          />
+        )
+      }>
       <Bar
         data={data}
         xFormat={DateFormatter.fromNumberToHour}
-        yFormat={formatYAxis}
-        customTooltip={<Tooltip title={tooltipTitle} value={tooltipValue} />}
+        yFormat={formatPercent}
+        highlighted={highlighted}
+        onHover={onHover}
       />
     </ChartCard>
   );

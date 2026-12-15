@@ -1,12 +1,27 @@
 .rowwrapper {
   display: grid;
   width: 100%;
-  grid-gap: 8px;
+  grid-gap: 12px;
   align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.rowwrapper.header {
+  padding-top: 0;
+}
+
+.rowwrapper.header > * {
+  font-size: 14px !important;
+  color: var(--text-grey);
 }
 
 .wrapper {
   width: 100%;
   display: grid;
-  row-gap: 8px;
+}
+
+.wrapper > :last-child .rowwrapper,
+.wrapper > .rowwrapper:last-child {
+  border-bottom: none;
 }

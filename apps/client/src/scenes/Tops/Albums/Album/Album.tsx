@@ -1,8 +1,10 @@
 import { Fragment } from "react";
 import s from "./index.module.css";
+import { formatNumber } from "../../../../services/numbers";
 import { msToDuration } from "../../../../services/stats";
 import { Artist, Album as AlbumType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
+import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
@@ -29,14 +31,14 @@ export default function Album({
   totalCount,
   rank,
 }: AlbumProps) {
-  const [isMobile, _, isDesktop] = useMobile();
+  const [isMobile] = useMobile();
   const albumGrid = useAlbumGrid();
 
   const columns: ColumnDescription[] = [
     {
       ...albumGrid.rank,
       node: (
-        <Text size="normal" element="strong" className={s.mlrank}>
+        <Text size="normal" element="strong" className="number">
           #{rank}
         </Text>
       ),
@@ -59,7 +61,7 @@ export default function Album({
       node: (
         <div className={s.names}>
           <div>
-            <InlineAlbum size="normal" album={album} />
+            <InlineAlbum size="normal" weight="bold" album={album} />
           </div>
           <div className="subtitle">
             {artists.map((art, k, a) => (
@@ -75,33 +77,19 @@ export default function Album({
     {
       ...albumGrid.count,
       node: (
-        <Text size="normal" className={isMobile ? "right" : undefined}>
-          {count}
-          {!isMobile && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((count / totalCount) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={formatNumber(count)}
+          share={count / totalCount}
+        />
       ),
     },
     {
       ...albumGrid.total,
       node: !isMobile && (
-        <Text size="normal" className="center">
-          {msToDuration(duration)}
-          {isDesktop && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((duration / totalDuration) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={msToDuration(duration)}
+          share={duration / totalDuration}
+        />
       ),
     },
   ];

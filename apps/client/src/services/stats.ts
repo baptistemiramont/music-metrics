@@ -224,7 +224,7 @@ export const formatDateWithPrecisionToSimpleString = ({
     return DateFormatter.toDayMonth(date);
   }
   if (precision === Precision.month) {
-    return DateFormatter.toMonthString(date);
+    return DateFormatter.toShortMonthString(date);
   }
   if (precision === Precision.year) {
     return DateFormatter.toYear(date);
@@ -278,9 +278,6 @@ export const formatYAxisDate = (value: number) => {
   d.setFullYear(year);
   return DateFormatter.toMonthStringYear(d);
 };
-
-export const formatYAxisDateTooltip: ValueFormatter<unknown[]> = (_, value) =>
-  formatYAxisDate(value);
 
 export const formatXAxisDateTooltip: TitleFormatter<
   { dateWithPrecision: DateWithPrecision }[]

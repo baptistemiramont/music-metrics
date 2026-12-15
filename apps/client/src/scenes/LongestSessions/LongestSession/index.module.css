@@ -1,9 +1,21 @@
 .accordion {
-  border: 1px solid var(--hover);
+  background-color: transparent !important;
 }
 
-.accordion:not(:first-of-type) {
-  margin-top: -1px;
+.accordion:not(:last-of-type) {
+  border-bottom: 1px solid var(--divider);
+}
+
+.accordion::before {
+  display: none;
+}
+
+.accordion > h3 > button {
+  padding: 0;
+}
+
+.details {
+  padding: 8px 0 !important;
 }
 
 .line {

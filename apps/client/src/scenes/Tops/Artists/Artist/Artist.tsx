@@ -1,6 +1,8 @@
+import { formatNumber } from "../../../../services/numbers";
 import { msToDuration } from "../../../../services/stats";
 import { Artist as ArtistType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
+import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
@@ -25,7 +27,7 @@ export default function Artist({
   totalCount,
   rank,
 }: ArtistProps) {
-  const [isMobile, isTablet, isDesktop] = useMobile();
+  const [isMobile, isTablet] = useMobile();
   const artistGrid = useArtistGrid();
 
   const genres = artist.genres.join(", ");
@@ -34,7 +36,7 @@ export default function Artist({
     {
       ...artistGrid.rank,
       node: (
-        <Text size="normal" element="strong" className={s.mlrank}>
+        <Text size="normal" element="strong" className="number">
           #{rank}
         </Text>
       ),
@@ -56,14 +58,14 @@ export default function Artist({
       ...artistGrid.title,
       node: (
         <Text size="normal" className="otext">
-          <InlineArtist size="normal" artist={artist} />
+          <InlineArtist size="normal" weight="bold" artist={artist} />
         </Text>
       ),
     },
     {
       ...artistGrid.genres,
       node: !isTablet && (
-        <Text size="normal" className="otext" title={genres}>
+        <Text size="normal" greyed className="otext" title={genres}>
           {genres}
         </Text>
       ),
@@ -71,36 +73,22 @@ export default function Artist({
     {
       ...artistGrid.count,
       node: (
-        <Text size="normal" className={isMobile ? "right" : undefined}>
-          {count}
-          {!isMobile && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((count / totalCount) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={formatNumber(count)}
+          share={count / totalCount}
+        />
       ),
     },
     {
       ...artistGrid.total,
       node: !isMobile && (
-        <Text size="normal" className="center">
-          {msToDuration(duration)}
-          {isDesktop && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((duration / totalDuration) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={msToDuration(duration)}
+          share={duration / totalDuration}
+        />
       ),
     },
   ];
 
-  return <GridRowWrapper className={s.row} columns={columns} />;
+  return <GridRowWrapper columns={columns} />;
 }

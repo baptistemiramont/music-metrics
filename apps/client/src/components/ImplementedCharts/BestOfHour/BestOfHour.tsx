@@ -9,9 +9,11 @@ import ChartCard from "../../ChartCard";
 import StackedBar from "../../charts/StackedBar";
 import { StackedBarProps } from "../../charts/StackedBar/StackedBar";
 import Tooltip from "../../Tooltip";
+import SeriesValue from "../../Tooltip/SeriesValue";
 import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 import { DateFormatter } from "../../../services/date";
+import { formatPercent } from "../../../services/numbers";
 
 interface BestOfHourProps extends ImplementedChartProps { }
 
@@ -88,9 +90,11 @@ export default function BestOfHour({ className }: BestOfHourProps) {
       return null;
     }
     return (
-      <span style={{ color: root.color }}>
-        {value}% of {getElementName(found, root.dataKey.toString())}
-      </span>
+      <SeriesValue
+        color={root.color}
+        name={getElementName(found, root.dataKey.toString())}
+        value={formatPercent(value)}
+      />
     );
   };
 
@@ -107,23 +111,22 @@ export default function BestOfHour({ className }: BestOfHourProps) {
     <ChartCard
       title={`Best ${element} for hour of day`}
       right={
-        <div style={{ position: "absolute", right: 16 }}>
-          <Select
-            value={element}
-            onChange={(ev) => setElement(ev.target.value as Element)}
-            variant="standard">
-            {Object.values(Element).map((elem) => (
-              <MenuItem key={elem} value={elem}>
-                {elem}
-              </MenuItem>
-            ))}
-          </Select>
-        </div>
+        <Select
+          size="small"
+          value={element}
+          onChange={(ev) => setElement(ev.target.value as Element)}>
+          {Object.values(Element).map((elem) => (
+            <MenuItem key={elem} value={elem}>
+              {elem}
+            </MenuItem>
+          ))}
+        </Select>
       }
       className={className}>
       <StackedBar
         data={data}
         xFormat={DateFormatter.fromNumberToHour}
+        yFormat={formatPercent}
         customTooltip={<Tooltip title={tooltipTitle} value={tooltipValue} />}
       />
     </ChartCard>

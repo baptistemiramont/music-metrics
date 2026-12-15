@@ -1,7 +1,6 @@
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
-import s from "./index.module.css";
 import { useTrackGrid } from "./TrackGrid";
 
 export default function TrackHeader() {
@@ -10,6 +9,7 @@ export default function TrackHeader() {
   const trackGrid = useTrackGrid();
 
   const columns = [
+    { ...trackGrid.rank, node: <div /> },
     { ...trackGrid.cover, node: <div aria-label="cover" /> },
     {
       ...trackGrid.title,
@@ -38,21 +38,20 @@ export default function TrackHeader() {
     {
       ...trackGrid.count,
       node: (
-        <div className={s.count}>
-          <Text element="div" size="normal">
-            Count
-          </Text>
-        </div>
+        <Text
+          element="div"
+          size="normal"
+          className={isMobile ? "right" : undefined}>
+          Count
+        </Text>
       ),
     },
     {
       ...trackGrid.total,
       node: !isMobile && (
-        <div className={s.total}>
-          <Text element="div" size="normal">
-            Total
-          </Text>
-        </div>
+        <Text element="div" size="normal">
+          Total
+        </Text>
       ),
     },
     {
@@ -61,5 +60,5 @@ export default function TrackHeader() {
     },
   ];
 
-  return <GridRowWrapper columns={columns} className={s.header} />;
+  return <GridRowWrapper header columns={columns} />;
 }

@@ -1,3 +1,4 @@
+import { Search } from "@mui/icons-material";
 import { Popover } from "@mui/material";
 import clsx from "clsx";
 import { useRef, useState } from "react";
@@ -7,7 +8,7 @@ import { Album, Artist, Track } from "../../services/types";
 import { useRegisterShortcut } from "../../services/shortcuts";
 import s from "./index.module.css";
 import { SearchPaper } from "./searchPaper/searchPaper";
-import { AbsoluteShortcut } from "../shortcut/shortcut";
+import { Shortcut } from "../shortcut/shortcut";
 import { compact } from "../../services/tools";
 
 interface SiderSearchProps {
@@ -70,10 +71,9 @@ export default function SiderSearch({
         className={clsx(s.input, inputClassname)}
         role="button"
         onClick={() => setOpen(true)}>
-        Search...
-        {showShortcut && (
-          <AbsoluteShortcut sequence="Meta+k" right={8} top={8} />
-        )}
+        <Search fontSize="small" />
+        <span className={s.label}>Search</span>
+        {showShortcut && <Shortcut sequence="Meta+k" />}
       </div>
 
       <div
@@ -98,7 +98,6 @@ export default function SiderSearch({
           slotProps={{
             paper: {
               style: {
-                borderRadius: 20,
                 overflow: "hidden",
                 width: "min(600px, 95vw)",
               },

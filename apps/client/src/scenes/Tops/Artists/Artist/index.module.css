@@ -1,11 +1,4 @@
-.row {
-  height: 48px;  
-}
-
-.header {
-  margin-bottom: 16px;
-}
-
 .cover {
-  border-radius: var(--radius);
+  border-radius: var(--radius-cover);
+  object-fit: cover;
 }

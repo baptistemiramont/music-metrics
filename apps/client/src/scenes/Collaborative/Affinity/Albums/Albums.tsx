@@ -1,4 +1,5 @@
 import { CircularProgress } from "@mui/material";
+import clsx from "clsx";
 import { useSelector } from "react-redux";
 import { useParams, useSearchParams } from "react-router-dom";
 import Header from "../../../../components/Header";
@@ -82,7 +83,10 @@ export default function Albums() {
 
           return (
             <div key={res.album.id} className={s.album}>
-              <Text element="strong" className={s.ranking} size="normal">
+              <Text
+                element="strong"
+                className={clsx("number", s.ranking)}
+                size="normal">
                 #{index + 1}
               </Text>
               <IdealImage
@@ -92,7 +96,7 @@ export default function Albums() {
                 className={s.albumimage}
               />
               <div className={s.albumname}>
-                <Text element="div" size="normal">
+                <Text element="div" size="normal" weight="bold">
                   {res.album.name}
                 </Text>
                 <Text className={s.artist} size="normal">

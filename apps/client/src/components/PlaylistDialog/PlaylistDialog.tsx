@@ -1,6 +1,6 @@
 import {
   FormControl,
-  Input,
+  OutlinedInput,
   InputLabel,
   MenuItem,
   Select,
@@ -103,7 +103,7 @@ export default function PlaylistDialog() {
         </Tabs>
       </Box>
       <TabPanel index={0} value={tab}>
-        <Input
+        <OutlinedInput
           fullWidth
           placeholder="Name of the playlist..."
           value={playlistName}

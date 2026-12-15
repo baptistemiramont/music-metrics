@@ -1,15 +1,12 @@
 import { useSelector } from "react-redux";
-import clsx from "clsx";
-import { Skeleton } from "@mui/material";
 import { api } from "../../../services/apis/api";
 import { useAPI } from "../../../services/hooks/hooks";
-import { Timesplit } from "../../../services/types";
-import TitleCard from "../../TitleCard";
-import { ImplementedCardProps } from "../types";
-import s from "../index.module.css";
-import { getLastPeriod, getPercentMore } from "../../../services/stats";
+import { formatNumber } from "../../../services/numbers";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
-import Text from "../../Text";
+import { getLastPeriod } from "../../../services/stats";
+import { Timesplit } from "../../../services/types";
+import KeyNumber from "../KeyNumber";
+import { ImplementedCardProps } from "../types";
 
 interface SongsListenedProps extends ImplementedCardProps {}
 
@@ -29,51 +26,14 @@ export default function SongsListened({ className }: SongsListenedProps) {
     Timesplit.all,
   );
 
-  if (!result || !resultOld) {
-    return (
-      <TitleCard title="Songs listened" className={className} fade>
-        <div className={s.root}>
-          <Text size="big">
-            <Skeleton width={50} />
-          </Text>
-          <Text size="normal">
-            <Skeleton width={200} />
-          </Text>
-        </div>
-      </TitleCard>
-    );
-  }
-
-  const count = result[0]?.count ?? 0;
-  const oldCount = resultOld[0]?.count ?? 0;
-
-  const different = result[0]?.differents ?? 0;
-
-  const percentMore = getPercentMore(oldCount, count);
-
   return (
-    <TitleCard title="Songs listened" className={className} fade>
-      <div className={s.root}>
-        <div className={s.twonumbers}>
-          <Text size="huge">{count}</Text>
-          <Text size="small">{different} diff.</Text>
-        </div>
-        <Text size="normal">
-          <Text
-            size="normal"
-            element="strong"
-            className={clsx({
-              [s.more]: percentMore >= 0,
-              [s.less]: percentMore < 0,
-            })}>
-            {Math.abs(percentMore)}%
-          </Text>
-          <Text element="span" size="normal">
-            &nbsp;
-            {percentMore < 0 ? "less" : "more"} than last {unit}
-          </Text>
-        </Text>
-      </div>
-    </TitleCard>
+    <KeyNumber
+      vivid
+      title="Songs listened"
+      className={className}
+      value={result && (result[0]?.count ?? 0)}
+      previous={{ value: resultOld && (resultOld[0]?.count ?? 0), unit }}
+      legend={`${formatNumber(result?.[0]?.differents ?? 0)} different`}
+    />
   );
 }

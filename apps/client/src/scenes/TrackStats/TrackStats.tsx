@@ -1,7 +1,9 @@
 import { CircularProgress, Grid } from "@mui/material";
 import Header from "../../components/Header";
+import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { TrackStatsResponse } from "../../services/apis/api";
+import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineArtist from "../../components/InlineArtist";
@@ -69,11 +71,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Times listened">
-                <Text element="strong" size="big">
-                  {stats.total.count}
-                </Text>
-              </TitleCard>
+              <KeyNumber title="Times listened" value={stats.total.count} />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FirstAndLast
@@ -92,7 +90,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {bestPeriod.count} times (
+                      {formatNumber(bestPeriod.count)} times (
                       {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
                       of total time)
                     </Text>
@@ -106,7 +104,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {secondBestPeriod.count} times (
+                      {formatNumber(secondBestPeriod.count)} times (
                       {Math.floor(
                         (secondBestPeriod.count / secondBestPeriod.total) * 100,
                       )}

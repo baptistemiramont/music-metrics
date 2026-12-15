@@ -13,7 +13,7 @@
 .sticky {
   display: block;
   padding-bottom: 8px;
-  background-color: white;
+  background-color: var(--background);
 }
 
 .result {
@@ -22,7 +22,7 @@
   justify-content: flex-start;
   gap: 8px;
   font-size: 18px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
   overflow: hidden;
   outline: none;
@@ -37,7 +37,7 @@
 }
 
 .cover {
-  border-radius: 6px;
+  border-radius: var(--radius-cover);
 }
 
 .texts {

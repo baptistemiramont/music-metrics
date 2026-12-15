@@ -2,25 +2,40 @@
   box-shadow: var(--shadow) !important;
   background-color: var(--background) !important;
   border: var(--content-border) !important;
+  border-radius: var(--radius-card) !important;
   position: relative;
-}
-
-.noborder {
-  border: none;
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-padding);
 }
 
 .title {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 16px;
+  gap: 4px 16px;
+  margin-bottom: 22px;
 }
 
 .content {
   position: relative;
-  height: 92%;
-  padding-bottom: 32px;
-  padding-left: 12px;
-  padding-right: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-grey);
+}
+
+.value > strong {
+  font-family: var(--font-title);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--text-on-light);
 }

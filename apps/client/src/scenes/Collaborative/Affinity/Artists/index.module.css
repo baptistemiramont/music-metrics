@@ -7,42 +7,52 @@
 }
 
 .content {
-  margin-top: 32px !important;
-  width: 60%;
-  margin: auto;
-}
-
-@media screen and (max-width: 1250px) {
-  .content {
-    width: 95%;
-  }
+  margin: var(--page-padding);
+  padding: 8px var(--card-padding);
+  background-color: var(--background);
+  border: var(--content-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 
 .artist {
   display: flex;
   flex-direction: row;
-  padding: 8px;
+  gap: 4px;
+  padding: 9px 0;
   align-items: center;
 }
 
+.artist:not(:last-child) {
+  border-bottom: 1px solid var(--divider);
+}
+
 .ranking {
-  width: 32px;
-  margin-right: 8px;
+  width: 40px;
   flex-shrink: 0;
 }
 
 .artistimage {
   height: 48px;
   width: 48px;
+  flex-shrink: 0;
   margin-right: 8px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-cover);
 }
 
 .artistname {
   flex-grow: 1;
+  min-width: 0;
 }
 
 .enjoyed {
   flex-shrink: 0;
+}
+
+@media screen and (max-width: 960px) {
+  .enjoyed {
+    width: 100px;
+    text-align: right;
+  }
 }
 

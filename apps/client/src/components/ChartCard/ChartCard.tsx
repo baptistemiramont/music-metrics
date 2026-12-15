@@ -10,7 +10,6 @@ interface ChartCardProps {
   title: string;
   right?: React.ReactNode;
   children: React.ReactNode;
-  noBorder?: boolean;
 }
 
 function ChartCard({
@@ -19,14 +18,13 @@ function ChartCard({
   title,
   right,
   children,
-  noBorder,
 }: ChartCardProps) {
   return (
     <Paper
       ref={ref}
-      className={clsx(s.root, className, { [s.noborder]: noBorder })}>
+      className={clsx(s.root, className)}>
       <div className={s.title}>
-        <Text size="big" weight="bold">
+        <Text element="h3" size="normal">
           {title}
         </Text>
         {right}

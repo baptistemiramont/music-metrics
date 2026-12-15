@@ -1,14 +1,14 @@
 .popper {
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   box-shadow: var(--hardshadow);
-  border-radius: 6px;
+  border: var(--content-border);
+  border-radius: var(--radius-card);
   z-index: 1;
   background-color: var(--background);
 }
 
 .destructive {
-  color: rgb(242, 93, 93) !important;
-  font-weight: normal;
+  color: var(--negative) !important;
 }

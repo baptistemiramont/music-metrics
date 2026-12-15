@@ -103,7 +103,10 @@ export default function Songs() {
             <div
               key={res.track.id}
               className={clsx("play-button-holder", s.track)}>
-              <Text element="strong" className={s.ranking} size="normal">
+              <Text
+                element="strong"
+                className={clsx("number", s.ranking)}
+                size="normal">
                 #{index + 1}
               </Text>
               <PlayButton
@@ -113,7 +116,7 @@ export default function Songs() {
               />
               <div className={s.trackname}>
                 <Text element="div" size="normal">
-                  <InlineTrack track={res.track} size="normal" />
+                  <InlineTrack track={res.track} size="normal" weight="bold" />
                 </Text>
                 <Text className={s.artist} size="normal">
                   <InlineArtist artist={res.artist} size="normal" />
