@@ -55,7 +55,7 @@ The screenshots show invented artists and listens.
 
 ## What this fork changes
 
-It starts from the code of Your Spotify of July 2026 and has been modified since December 2026.
+It starts from the code of Your Spotify of July 2026 and has been modified since December 2026. It has no version number: what runs is `main`, so the app no longer shows the version of Your Spotify nor tells of its releases.
 
 ### Imports that survive the Spotify quotas
 
