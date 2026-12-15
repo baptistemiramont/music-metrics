@@ -44,5 +44,15 @@ export function useInfiniteScroll<T>(
     setTimeout(() => ref.current?.(true), 0);
   }, [interval]);
 
+  // InfiniteScroll asks for more when the end of the list comes into view. On a
+  // tall screen the first items leave it in view, and nothing would ask again.
+  useEffect(() => {
+    const fillsScreen =
+      document.documentElement.scrollHeight > window.innerHeight * 1.5;
+    if (items.length > 0 && hasMore && !fillsScreen) {
+      ref.current();
+    }
+  }, [items.length, hasMore]);
+
   return { items, hasMore, onNext: ref.current };
 }
