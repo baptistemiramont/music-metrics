@@ -67,6 +67,11 @@ Spotify now gives personal applications a small quota, and an import of several 
 - **Restarts**: an import interrupted by a restart of the server resumes by itself.
 - **No lost listens**: two different tracks played within the same minute are both kept, and a request refused by the rate limit is sent again.
 
+### Local files counted
+
+- **Under their own title**: the files added to Spotify by hand, which the account data leaves untitled, take the title of the file as long in the playlists, with a **Local** tag.
+- **Not under a stranger**: they used to count for a track of Spotify named `Unknown Track`, which could top the rankings.
+
 ### An app on the phone
 
 - **Installable**, with its own name, icon and colours.

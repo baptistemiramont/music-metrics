@@ -1,3 +1,4 @@
+import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
@@ -7,6 +8,7 @@ import {
   getGroupingByTimeSplit,
   getTrackSortType,
   getTrackSumType,
+  identifiedMatch,
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
   lightTrackLookupPipeline,
@@ -29,6 +31,7 @@ export const getMostListenedSongs = async (
 ) => {
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    identifiedMatch("id"),
     {
       $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
     },
@@ -93,6 +96,7 @@ export const getMostListenedArtist = async (
 ) => {
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    identifiedMatch("primaryArtistId"),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -236,6 +240,8 @@ export const albumDateRatio = async (
       },
     },
     { $unwind: "$album" },
+    // The albums of local files have no release date.
+    { $match: { "album.release_date": { $nin: [null, ""] } } },
     {
       $group: {
         _id: getGroupingByTimeSplit(timeSplit, "_id"),
@@ -277,6 +283,7 @@ export const featRatio = async (
   // unnecessary — compute the artist count from the denormalized field.
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    identifiedMatch("primaryArtistId"),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -341,6 +348,7 @@ export const differentArtistsPer = async (
 ) => {
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    identifiedMatch("primaryArtistId"),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -413,6 +421,7 @@ export const getBestArtistsPer = async (
   // `tracks` lookup is unnecessary.
   const res = await InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
+    identifiedMatch("primaryArtistId"),
     {
       $project: {
         ...getGroupByDateProjection(user.settings.timezone),
@@ -488,6 +497,7 @@ export const getBest = (
     {
       $facet: {
         infos: [
+          identifiedMatch("_id"),
           { $sort: { [getTrackSortType(user)]: -1, _id: 1 } },
           { $skip: offset },
           { $limit: nb },
@@ -553,7 +563,17 @@ export const getBestOfHour = async (
       $project: {
         hour: "$_id",
         total: "$total",
-        items: { $slice: ["$items", 20] },
+        items: {
+          $slice: [
+            {
+              $filter: {
+                input: "$items",
+                cond: { $ne: ["$$this.itemId", UNIDENTIFIED_LOCAL_ID] },
+              },
+            },
+            20,
+          ],
+        },
       },
     },
     {
@@ -692,6 +712,7 @@ export const getRankOf = async (
 ) => {
   const res = await InfosModel.aggregate([
     { $match: { owner: user._id } },
+    identifiedMatch(itemType.field.slice(1)),
     { $group: { _id: itemType.field, count: { $sum: 1 } } },
     { $sort: { count: -1, _id: 1 } },
     { $group: { _id: 1, array: { $push: { id: "$_id", count: "$count" } } } },

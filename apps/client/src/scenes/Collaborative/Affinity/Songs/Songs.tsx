@@ -112,6 +112,7 @@ export default function Songs() {
               <PlayButton
                 id={res.track.id}
                 covers={res.album.images}
+                isLocal={res.track.is_local}
                 className={s.trackimage}
               />
               <div className={s.trackname}>

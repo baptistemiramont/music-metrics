@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { hasPage } from "../../services/localFiles";
 import { HTMLTag, Track, TrackWithAlbum } from "../../services/types";
+import LocalTag from "../LocalTag";
 import Text, { TextProps } from "../Text/Text";
 import s from "./index.module.css";
 
@@ -13,9 +15,14 @@ export default function InlineTrack<T extends HTMLTag = "div">({
 }: InlineTrackProps<T>) {
   return (
     <Text title={track.name} {...other}>
-      <Link to={`/song/${track.id}`} className={s.root}>
-        {track.name}
-      </Link>
+      {hasPage(track) ? (
+        <Link to={`/song/${track.id}`} className={s.root}>
+          {track.name}
+        </Link>
+      ) : (
+        track.name
+      )}
+      {track.is_local && <LocalTag />}
     </Text>
   );
 }

@@ -5,6 +5,10 @@ import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import s from "./index.module.css";
 
+// The files of the account data the import reads.
+const isAccountDataFile = (name: string) =>
+  name.startsWith("StreamingHistory") || name.startsWith("Playlist");
+
 export default function Privacy() {
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
@@ -24,7 +28,7 @@ export default function Privacy() {
       return false;
     }
     return Array.from(Array(files.length).keys()).some(
-      (i) => !files.item(i)?.name.startsWith("StreamingHistory"),
+      (i) => !isAccountDataFile(files.item(i)?.name ?? ""),
     );
   })();
 
@@ -40,7 +44,9 @@ export default function Privacy() {
           here
         </a>
         . It usually takes a week for them to get back to you. Once received,
-        upload here your files beginning with <code>StreamingHistory</code>.
+        upload here your files beginning with <code>StreamingHistory</code>, and
+        the ones beginning with <code>Playlist</code> for the local files you
+        added to Spotify to be recognized.
       </Text>
       <label htmlFor="contained-button-file">
         <input
@@ -52,7 +58,7 @@ export default function Privacy() {
           onChange={(ev) => setFiles(ev.target.files)}
         />
         <Button component="span">
-          Select your StreamingHistoryX.json files
+          Select your StreamingHistoryX.json and PlaylistX.json files
         </Button>
       </label>
       {files &&
@@ -63,8 +69,8 @@ export default function Privacy() {
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
-          Some file do not being with <code>StreamingHistory</code>, import
-          might not work
+          Some files do not begin with <code>StreamingHistory</code> or{" "}
+          <code>Playlist</code>, import might not work
         </Text>
       )}
       {files && !wrongFiles && (

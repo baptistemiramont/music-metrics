@@ -17,6 +17,8 @@ import s from "./index.module.css";
 
 interface TrackProps {
   listenedAt?: Date;
+  // How long it was played, which a local file may not tell otherwise.
+  listenedFor: number;
   track: TrackType;
   artists: Artist[];
   album?: Album;
@@ -27,13 +29,20 @@ export default function Track({
   album,
   artists,
   listenedAt,
+  listenedFor,
 }: TrackProps) {
   const [isMobile, isTablet] = useMobile();
 
   const columns = [
     {
       ...trackGrid.cover,
-      node: <PlayButton id={track.id} covers={album?.images ?? []} />,
+      node: (
+        <PlayButton
+          id={track.id}
+          covers={album?.images ?? []}
+          isLocal={track.is_local}
+        />
+      ),
     },
     {
       ...trackGrid.title,
@@ -66,7 +75,7 @@ export default function Track({
       ...trackGrid.duration,
       node: !isMobile && (
         <Text size="normal" className="number">
-          {msToDuration(track.duration_ms)}
+          {msToDuration(listenedFor)}
         </Text>
       ),
     },

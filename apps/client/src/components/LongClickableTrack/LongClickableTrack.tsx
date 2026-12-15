@@ -16,6 +16,11 @@ export default function LongClickableTrack({
   const [isOpen, open, close] = useBooleanState();
   const divProps = useLongPress(open);
 
+  // Nothing can be asked of Spotify about a local file.
+  if (track.is_local) {
+    return children;
+  }
+
   return (
     <>
       {cloneElement(children, divProps)}

@@ -11,6 +11,7 @@ import ImageTwoLines from "../../components/ImageTwoLines";
 import IdealImage from "../../components/IdealImage";
 import InlineAlbum from "../../components/InlineAlbum";
 import { DateFormatter } from "../../services/date";
+import LocalTag from "../../components/LocalTag";
 import FirstAndLast from "./FirstAndLast";
 import TrackRank from "./TrackRank/TrackRank";
 import s from "./index.module.css";
@@ -38,7 +39,12 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             alt="Album"
           />
         }
-        title={stats.track.name}
+        title={
+          <>
+            {stats.track.name}
+            {stats.track.is_local && <LocalTag />}
+          </>
+        }
         subtitle={<InlineArtist artist={stats.artist} size="normal" />}
         hideInterval
       />
