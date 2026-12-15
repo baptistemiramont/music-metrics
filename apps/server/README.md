@@ -80,6 +80,7 @@ Handles Spotify OAuth callback.
 **Response:**
 
 - Redirects to client application
+- `503`: Error with code "TOO_MANY_PENDING_REQUESTS", when 20 logins are already waiting for Spotify
 
 #### `GET /oauth/spotify/me`
 

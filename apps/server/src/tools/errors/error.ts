@@ -5,6 +5,7 @@ export const ErrorTypeToHTTPCode = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   UNKNOWN: 500,
+  UNAVAILABLE: 503,
 } as const;
 
 export class YourSpotifyError extends Error {

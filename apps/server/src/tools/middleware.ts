@@ -255,6 +255,33 @@ export const measureRequestDuration = (
   next();
 };
 
+class TooManyPendingRequestsError extends YourSpotifyError {
+  type = "UNAVAILABLE" as const;
+  code = "TOO_MANY_PENDING_REQUESTS";
+}
+
+const MAX_PENDING_REQUESTS = 20;
+
+// For the routes open to anyone that wait for another service: each request
+// stays in memory until its turn comes, even once its client is gone, so those
+// beyond the limit are refused.
+export const limitPending = (
+  handler: (req: Request, res: Response) => Promise<unknown>,
+) => {
+  let pending = 0;
+  return async (req: Request, res: Response) => {
+    if (pending >= MAX_PENDING_REQUESTS) {
+      throw new TooManyPendingRequestsError();
+    }
+    pending += 1;
+    try {
+      await handler(req, res);
+    } finally {
+      pending -= 1;
+    }
+  };
+};
+
 class AffinityNotAllowedError extends YourSpotifyError {
   type = "UNAUTHORIZED" as const;
   code = "AFFINITY_NOT_ALLOWED";
