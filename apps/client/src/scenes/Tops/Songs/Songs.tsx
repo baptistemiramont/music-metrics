@@ -47,7 +47,6 @@ export default function Songs() {
         />
         <div className={s.content}>
           <TitleCard
-            noBorder
             title="Top songs"
             right={<AddToPlaylist context={context} />}>
             <SelectableContextProvider

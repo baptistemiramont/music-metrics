@@ -11,7 +11,6 @@ interface TitleCardProps {
   fade?: boolean;
   right?: React.ReactNode;
   noPadding?: boolean;
-  noBorder?: boolean;
   info?: string;
 }
 
@@ -23,20 +22,19 @@ export default function TitleCard({
   fade,
   right,
   noPadding,
-  noBorder,
   info,
 }: TitleCardProps) {
   return (
-    <div className={clsx(s.root, className, { [s.noborder]: noBorder })}>
+    <div className={clsx(s.root, className)}>
       <div className={clsx(s.container, { [s.nopadding]: noPadding })}>
         <div className={s.title}>
           <div className={s.left}>
-            <Text element="h3" size="big">
+            <Text element="h3" size="normal">
               {title}
             </Text>
             <ITooltip content={info} />
           </div>
-          <div>{right}</div>
+          {right}
         </div>
         <div className={clsx(s.content, { fade }, contentClassName)}>
           {children}

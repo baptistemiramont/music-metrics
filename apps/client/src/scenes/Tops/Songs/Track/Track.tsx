@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import clsx from "clsx";
+import { formatNumber } from "../../../../services/numbers";
 import { msToDuration } from "../../../../services/stats";
 import { Artist, Album, Track as TrackType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import InlineTrack from "../../../../components/InlineTrack";
+import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
 import PlayButton from "../../../../components/PlayButton";
 import TrackOptions from "../../../../components/TrackOptions";
@@ -27,7 +29,7 @@ interface TrackProps {
 }
 
 export default function Track(props: TrackProps) {
-  const [isMobile, isTablet, isDesktop] = useMobile();
+  const [isMobile, isTablet] = useMobile();
   const trackGrid = useTrackGrid();
 
   const {
@@ -46,7 +48,7 @@ export default function Track(props: TrackProps) {
     {
       ...trackGrid.rank,
       node: (
-        <Text size="normal" element="strong" className={s.mlrank}>
+        <Text size="normal" element="strong" className="number">
           #{rank}
         </Text>
       ),
@@ -61,7 +63,12 @@ export default function Track(props: TrackProps) {
       ...trackGrid.title,
       node: (
         <div className={clsx("otext", s.names)}>
-          <InlineTrack element="div" track={track} size="normal" />
+          <InlineTrack
+            element="div"
+            track={track}
+            size="normal"
+            weight="bold"
+          />
           <div className="subtitle">
             {artists.map((art, k, a) => (
               <Fragment key={art.id}>
@@ -87,7 +94,7 @@ export default function Track(props: TrackProps) {
     {
       ...trackGrid.duration,
       node: !isMobile && (
-        <Text element="div" size="normal">
+        <Text element="div" size="normal" className="number">
           {msToDuration(track.duration_ms)}
         </Text>
       ),
@@ -95,36 +102,19 @@ export default function Track(props: TrackProps) {
     {
       ...trackGrid.count,
       node: (
-        <Text
-          element="div"
-          size="normal"
-          className={isMobile ? "right" : undefined}>
-          {count}
-          {!isMobile && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((count / totalCount) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={formatNumber(count)}
+          share={count / totalCount}
+        />
       ),
     },
     {
       ...trackGrid.total,
       node: !isMobile && (
-        <Text element="div" className="center" size="normal">
-          {msToDuration(duration)}
-          {isDesktop && (
-            <>
-              {" "}
-              <Text size="normal">
-                ({Math.floor((duration / totalDuration) * 10000) / 100}%)
-              </Text>
-            </>
-          )}
-        </Text>
+        <ValueWithShare
+          value={msToDuration(duration)}
+          share={duration / totalDuration}
+        />
       ),
     },
     { ...trackGrid.options, node: !isMobile && <TrackOptions track={track} /> },
@@ -134,7 +124,7 @@ export default function Track(props: TrackProps) {
     <LongClickableTrack track={track}>
       <GridRowWrapper
         columns={columns}
-        className={clsx("play-button-holder", s.row)}
+        className="play-button-holder"
       />
     </LongClickableTrack>
   );

@@ -25,7 +25,7 @@ export default function Artists() {
         subtitle="Here are the artists you listened to the most"
       />
       <div className={s.content}>
-        <TitleCard title="Top artists" noBorder>
+        <TitleCard title="Top artists">
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}

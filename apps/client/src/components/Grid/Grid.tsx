@@ -11,17 +11,19 @@ export interface ColumnDescription {
 
 interface GridRowWrapperProps extends HTMLProps<"div"> {
   columns: ColumnDescription[];
+  header?: boolean;
 }
 
 export function GridRowWrapper({
   ref,
   columns,
+  header,
   className,
   ...other
 }: GridRowWrapperProps) {
   return (
     <div
-      className={clsx(s.rowwrapper, className)}
+      className={clsx(s.rowwrapper, { [s.header]: header }, className)}
       {...other}
       ref={ref}
       style={{

@@ -1,11 +1,14 @@
 import Text from "../../Text";
 import { GridRowWrapper } from "../../Grid";
 import { useMobile } from "../../../services/hooks/hooks";
-import s from "./index.module.css";
 import { trackGrid } from "./TrackGrid";
 
 export default function TrackHeader() {
   const [isMobile, isTablet] = useMobile();
+
+  if (isMobile) {
+    return null;
+  }
 
   const columns = [
     { ...trackGrid.cover, node: <div /> },
@@ -16,14 +19,14 @@ export default function TrackHeader() {
     },
     {
       ...trackGrid.duration,
-      node: !isMobile && <Text size="normal">Duration</Text>,
+      node: <Text size="normal">Duration</Text>,
     },
     {
-      ...trackGrid.listened,
-      node: !isMobile && <Text size="normal">Listened at</Text>,
+      ...trackGrid.listened(isMobile),
+      node: <Text size="normal">Listened at</Text>,
     },
-    { ...trackGrid.option, node: !isMobile && <div className="center" /> },
+    { ...trackGrid.option, node: <div className="center" /> },
   ];
 
-  return <GridRowWrapper className={s.header} columns={columns} />;
+  return <GridRowWrapper header columns={columns} />;
 }

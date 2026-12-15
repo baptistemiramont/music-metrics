@@ -39,7 +39,12 @@ export default function Track({
       ...trackGrid.title,
       node: (
         <div className={clsx("otext", s.names)}>
-          <InlineTrack track={track} size="normal" element="div" />
+          <InlineTrack
+            track={track}
+            size="normal"
+            weight="bold"
+            element="div"
+          />
           <div className="subtitle">
             {artists.map((art, k, a) => (
               <Fragment key={art.id}>
@@ -60,13 +65,19 @@ export default function Track({
     {
       ...trackGrid.duration,
       node: !isMobile && (
-        <Text size="normal">{msToDuration(track.duration_ms)}</Text>
+        <Text size="normal" className="number">
+          {msToDuration(track.duration_ms)}
+        </Text>
       ),
     },
     {
-      ...trackGrid.listened,
-      node: listenedAt && !isMobile && (
-        <Text size="normal">{DateFormatter.listenedAt(listenedAt)}</Text>
+      ...trackGrid.listened(isMobile),
+      node: listenedAt && (
+        <Text size="normal" className="number">
+          {isMobile
+            ? DateFormatter.shortListenedAt(listenedAt)
+            : DateFormatter.listenedAt(listenedAt)}
+        </Text>
       ),
     },
     { ...trackGrid.option, node: !isMobile && <TrackOptions track={track} /> },
@@ -75,7 +86,7 @@ export default function Track({
   return (
     <LongClickableTrack track={track}>
       <GridRowWrapper
-        className={clsx("play-button-holder", s.row)}
+        className="play-button-holder"
         columns={columns}
       />
     </LongClickableTrack>
