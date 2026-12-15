@@ -1,6 +1,8 @@
 import {
   Home,
   HomeOutlined,
+  History,
+  HistoryOutlined,
   BarChart,
   BarChartOutlined,
   MusicNote,
@@ -32,6 +34,12 @@ export function useLinks() {
       label: "General",
       items: [
         { label: "Home", link: "/", icon: <HomeOutlined />, iconOn: <Home /> },
+        {
+          label: "History",
+          link: "/history",
+          icon: <HistoryOutlined />,
+          iconOn: <History />,
+        },
         {
           label: "Longest sessions",
           link: "/sessions",

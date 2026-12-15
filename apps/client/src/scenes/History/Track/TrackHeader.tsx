@@ -1,5 +1,5 @@
-import Text from "../../Text";
-import { GridRowWrapper } from "../../Grid";
+import Text from "../../../components/Text";
+import { GridRowWrapper } from "../../../components/Grid";
 import { useMobile } from "../../../services/hooks/hooks";
 import { trackGrid } from "./TrackGrid";
 

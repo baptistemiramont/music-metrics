@@ -10,6 +10,7 @@ import Wrapper from "./components/Wrapper";
 import Login from "./scenes/Account/Login";
 import AllStats from "./scenes/AllStats";
 import ArtistStats from "./scenes/ArtistStats";
+import History from "./scenes/History";
 import Home from "./scenes/Home";
 import Logout from "./scenes/Logout";
 import Settings from "./scenes/Settings";
@@ -69,6 +70,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <Home />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/history"
+                  element={
+                    <PrivateRoute>
+                      <History />
                     </PrivateRoute>
                   }
                 />
