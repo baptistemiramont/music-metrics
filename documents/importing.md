@@ -26,6 +26,7 @@ Spotify leaves out the title of the local files in this history: their plays all
 
 - **A play cut short is not recognized**, nor is a file missing from your playlists: they read `Unidentified local file`, and count in the totals and the history but in no ranking. A play cut short may also last as long as another file, and be taken for it.
 - **Importing the same files again corrects the past imports**, which used to store these plays under a track of Spotify named `Unknown Track`. Nothing is counted twice.
+- **A local artist can be linked to an artist of Spotify**, from the menu of their page: their files then count for that artist, on your past plays as on the next imports. The menu of the artist of Spotify lists the local artists linked to them, and unlinks them. As the tracks and the artists, a link is shared by the users of the server.
 - **A local file cannot be played from the app**, nor added to a playlist created from it.
 
 ## When an import stops

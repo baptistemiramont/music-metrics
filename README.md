@@ -71,6 +71,7 @@ Spotify now gives personal applications a small quota, and an import of several 
 
 - **Under their own title**: the files added to Spotify by hand, which the account data leaves untitled, take the title of the file as long in the playlists, with a **Local** tag.
 - **Not under a stranger**: they used to count for a track of Spotify named `Unknown Track`, which could top the rankings.
+- **For the artist you choose**: a local artist can be linked to an artist of Spotify, whose plays theirs then add to.
 
 ### An app on the phone
 
