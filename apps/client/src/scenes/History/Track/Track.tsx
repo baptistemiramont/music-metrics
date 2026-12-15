@@ -33,7 +33,13 @@ export default function Track({
   const columns = [
     {
       ...trackGrid.cover,
-      node: <PlayButton id={track.id} covers={album?.images ?? []} />,
+      node: (
+        <PlayButton
+          id={track.id}
+          covers={album?.images ?? []}
+          isLocal={track.is_local}
+        />
+      ),
     },
     {
       ...trackGrid.title,

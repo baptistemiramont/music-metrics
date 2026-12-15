@@ -77,6 +77,7 @@ export default function LongestSession({
                   <PlayButton
                     id={track.id}
                     covers={artists[track.primaryArtistId]?.images ?? []}
+                    isLocal={fullTrack?.is_local}
                   />
                 }
                 first={

@@ -23,7 +23,7 @@ export default function TrackOptions({ track }: TrackOptionsProps) {
     open();
   };
 
-  if (isGuest) {
+  if (isGuest || track.is_local) {
     return <div className={s.guest} />;
   }
 

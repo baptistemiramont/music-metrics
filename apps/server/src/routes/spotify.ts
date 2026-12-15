@@ -27,6 +27,7 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
+import { isLocalId } from "../tools/localFiles";
 import { logger } from "../tools/logger";
 import {
   affinityAllowed,
@@ -50,7 +51,7 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
   try {
     const track = await getTrackBySpotifyId(id);
 
-    if (!track) {
+    if (!track || track.is_local) {
       res.status(400).end();
       return;
     }
@@ -477,6 +478,13 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       playlistName = `Music Metrics Playlist • ${DateFormatter.toDayMonthYear(user.settings.dateFormat, new Date())}`;
     }
     spotifyIds = uniq(body.songIds);
+  }
+  // Spotify cannot add a local file to a playlist, and would refuse the tracks
+  // sent along.
+  spotifyIds = spotifyIds.filter((id) => !isLocalId(id));
+  if (spotifyIds.length === 0) {
+    res.status(400).send({ code: "NO_SPOTIFY_TRACKS" });
+    return;
   }
   if (body.playlistId) {
     await client.addToPlaylist(body.playlistId, spotifyIds);
