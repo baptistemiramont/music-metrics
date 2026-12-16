@@ -142,7 +142,8 @@ describe("the plays Spotify leaves untitled", () => {
 });
 
 describe("the plays already stored", () => {
-  const at = (time) => new Date(`2026-01-02T${time}:00Z`);
+  const at = (time) =>
+    new Date(`2026-01-02T${time.length > 5 ? time : `${time}:00`}Z`);
   const play = (id, time) => ({ id, playedAt: at(time) });
   const stored = (_id, id, time) => ({ _id, id, played_at: at(time) });
 
@@ -197,6 +198,82 @@ describe("the plays already stored", () => {
         [stored(1, "local-song", "10:30")],
       ),
       { missing: [unidentified], corrections: [] },
+    );
+  });
+
+  it("stand for the play that ended within a minute of them", () => {
+    const later = play("local-song", "10:30:45");
+
+    assert.deepEqual(
+      matchStoredPlays([later], [stored(1, "local-song", "10:30")]),
+      { missing: [], corrections: [] },
+    );
+    assert.deepEqual(
+      matchStoredPlays([later], [stored(1, "local-unidentified", "10:30")]),
+      { missing: [], corrections: [{ _id: 1, play: later }] },
+    );
+  });
+
+  it("stand for no play that ended a minute away or more", () => {
+    const later = play("local-song", "10:31");
+
+    assert.deepEqual(
+      matchStoredPlays([later], [stored(1, "local-song", "10:30")]),
+      { missing: [later], corrections: [] },
+    );
+  });
+
+  it("stay identified when the play of the next minute is imported unidentified", () => {
+    assert.deepEqual(
+      matchStoredPlays(
+        [unidentified, play("local-other", "10:31")],
+        [stored(1, "local-song", "10:30"), stored(2, "local-unidentified", "10:31")],
+      ).corrections.map(({ _id }) => _id),
+      [2],
+    );
+  });
+
+  it("stand for the plays in the order they were played, whatever the order they are given in", () => {
+    const first = play("local-song", "10:30:00");
+    const second = play("local-other", "10:30:55");
+
+    assert.deepEqual(
+      matchStoredPlays(
+        [second, first],
+        [
+          stored(1, "local-unidentified", "10:29:58"),
+          stored(2, "local-unidentified", "10:31:50"),
+        ],
+      ),
+      {
+        missing: [],
+        corrections: [
+          { _id: 1, play: first },
+          { _id: 2, play: second },
+        ],
+      },
+    );
+  });
+
+  it("stand each for the play of their minute, when several end within a minute", () => {
+    const first = play("local-song", "10:30:50");
+    const second = play("local-other", "10:31:40");
+
+    assert.deepEqual(
+      matchStoredPlays(
+        [first, second],
+        [
+          stored(2, "local-unidentified", "10:31"),
+          stored(1, "local-unidentified", "10:30"),
+        ],
+      ),
+      {
+        missing: [],
+        corrections: [
+          { _id: 1, play: first },
+          { _id: 2, play: second },
+        ],
+      },
     );
   });
 });
