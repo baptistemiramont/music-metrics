@@ -76,6 +76,7 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(tracks);
 });
 
+// The period of a statistic: from start to end, or to now.
 const interval = z.object({
   start: z.preprocess(toDate, z.date()),
   end: z.preprocess(
@@ -84,13 +85,8 @@ const interval = z.object({
   ),
 });
 
-const intervalPerSchema = z.object({
-  start: z.preprocess(toDate, z.date()),
-  end: z.preprocess(
-    toDate,
-    z.date().default(() => new Date()),
-  ),
-  timeSplit: z.nativeEnum(Timesplit).default(Timesplit.day),
+const intervalPerSchema = interval.extend({
+  timeSplit: z.enum(Timesplit).default(Timesplit.day),
 });
 
 router.get("/listened_to", isLoggedOrGuest, async (req, res) => {
@@ -177,12 +173,7 @@ router.get("/best_artists_per", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-const intervalPerSchemaNbOffset = z.object({
-  start: z.preprocess(toDate, z.date()),
-  end: z.preprocess(
-    toDate,
-    z.date().default(() => new Date()),
-  ),
+const intervalPerSchemaNbOffset = interval.extend({
   nb: z.preprocess(toNumber, z.number().min(1).max(30)),
   offset: z.preprocess(toNumber, z.number().min(0).default(0)),
 });
@@ -220,12 +211,10 @@ router.get("/top/albums", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-const collaborativeSchema = intervalPerSchema.merge(
-  z.object({
-    otherIds: z.array(z.string()).min(1),
-    mode: z.nativeEnum(CollaborativeMode),
-  }),
-);
+const collaborativeSchema = intervalPerSchema.extend({
+  otherIds: z.array(z.string()).min(1),
+  mode: z.enum(CollaborativeMode),
+});
 
 function normalizeOtherIdsQuery(query: any) {
   if (query["otherIds[]"]) {
@@ -364,28 +353,16 @@ const createPlaylistBase = z.object({
 
 const createPlaylistFromTop = z.object({
   type: z.literal("top"),
-  interval: z.object({
-    start: z.preprocess(toDate, z.date()),
-    end: z.preprocess(
-      toDate,
-      z.date().default(() => new Date()),
-    ),
-  }),
+  interval,
   nb: z.number(),
 });
 
 const createPlaylistFromAffinity = z.object({
   type: z.literal("affinity"),
-  interval: z.object({
-    start: z.preprocess(toDate, z.date()),
-    end: z.preprocess(
-      toDate,
-      z.date().default(() => new Date()),
-    ),
-  }),
+  interval,
   nb: z.number(),
   userIds: z.array(z.string()),
-  mode: z.nativeEnum(CollaborativeMode),
+  mode: z.enum(CollaborativeMode),
 });
 
 const createPlaylistFromSpecific = z.object({
@@ -400,10 +377,10 @@ const createPlaylistFromArtistTop = z.object({
 });
 
 const createPlaylist = z.discriminatedUnion("type", [
-  createPlaylistBase.merge(createPlaylistFromTop),
-  createPlaylistBase.merge(createPlaylistFromSpecific),
-  createPlaylistBase.merge(createPlaylistFromAffinity),
-  createPlaylistBase.merge(createPlaylistFromArtistTop),
+  createPlaylistBase.extend(createPlaylistFromTop.shape),
+  createPlaylistBase.extend(createPlaylistFromSpecific.shape),
+  createPlaylistBase.extend(createPlaylistFromAffinity.shape),
+  createPlaylistBase.extend(createPlaylistFromArtistTop.shape),
 ]);
 
 router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
