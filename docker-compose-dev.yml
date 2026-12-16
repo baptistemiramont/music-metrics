@@ -4,7 +4,7 @@ services:
     restart: always
     build:
       context: .
-      dockerfile: Dockerfile.server
+      target: server-dev
       args:
         NODE_ENV: development
     volumes:
@@ -33,7 +33,7 @@ services:
     restart: always
     build:
       context: .
-      dockerfile: Dockerfile.client
+      target: web-dev
       args:
         NODE_ENV: development
     volumes:

@@ -4,7 +4,7 @@ services:
     restart: always
     build:
       context: .
-      dockerfile: Dockerfile.server.production
+      target: server
       args:
         NODE_ENV: production
     links:
@@ -33,7 +33,7 @@ services:
     restart: always
     build:
       context: .
-      dockerfile: Dockerfile.client.production
+      target: web
       args:
         NODE_ENV: production
     ports:

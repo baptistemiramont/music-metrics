@@ -37,7 +37,7 @@ updates:
         patterns:
           - "*"
 
-  # The Node image of the Dockerfiles. The node-version of checks.yml follows it by hand.
+  # The Node image of the Dockerfile. The node-version of checks.yml follows it by hand.
   - package-ecosystem: docker
     directory: /
     schedule:

@@ -37,10 +37,10 @@ jobs:
       # Built on the runner rather than on the VPS, whose 2 CPUs serve other
       # projects.
       - name: Build the server image
-        run: docker build -f Dockerfile.server.production -t music-metrics-server:latest .
+        run: docker build --target server -t music-metrics-server:latest .
 
       - name: Build the web image
-        run: docker build -f Dockerfile.client.production -t music-metrics-web:latest .
+        run: docker build --target web -t music-metrics-web:latest .
 
       - name: Reach the server
         uses: ./.github/actions/ssh-server
