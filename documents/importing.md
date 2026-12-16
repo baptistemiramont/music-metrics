@@ -12,6 +12,8 @@ The whole history since the creation of the Spotify account, which Spotify takes
 2. In the **Settings** page of the app, choose the **Extended streaming history** method.
 3. Give it the files starting with `Streaming_History_Audio_`, then start the import.
 
+The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again.
+
 ### Local files
 
 A play of a local file whose line holds the URI the `Playlist` files give it, `spotify:local:` followed by its artist, its album, its title and its duration, counts under that title, that artist and that album, as in the account data below. No export has shown such a line yet: a play whose line holds neither URI nor title is skipped, as the plays Spotify lost the title of.

@@ -5,11 +5,12 @@ import { z } from "zod";
 import {
   addTrackIdsToUser,
   getCloseTrackId,
+  getTracks as getStoredTracks,
   storeFirstListenedAtIfLess,
 } from "../../database";
 import { setImporterStateCurrent } from "../../database/queries/importer";
 import { Infos } from "../../database/schemas/info";
-import { RecentlyPlayedTrack } from "../../database/schemas/track";
+import { SpotifyTrack, Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
   getTracksAlbumsArtists,
@@ -20,6 +21,7 @@ import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
 import { minOfArray, retryPromise } from "../misc";
 import { Unpack } from "../types";
+import { compact } from "../utils";
 import { getFromCacheString, setToCacheString } from "./cache";
 import { storeLocalPlays } from "./localPlays";
 import { waitForQuota } from "./quota";
@@ -36,6 +38,43 @@ const fullPrivacyFileSchema = z.array(
 );
 
 export type FullPrivacyItem = Unpack<z.infer<typeof fullPrivacyFileSchema>>;
+
+// What a listen takes of its track, returned by Spotify or already stored.
+type ListenedTrack = Pick<
+  Infos,
+  "id" | "albumId" | "artistIds" | "durationMs"
+> & { name: string };
+
+interface Listen {
+  track: ListenedTrack;
+  played_at: string;
+}
+
+const addListens = (
+  listens: Listen[],
+  track: ListenedTrack,
+  playedAts: string[],
+) => {
+  for (const playedAt of playedAts) {
+    listens.push({ track, played_at: playedAt });
+  }
+};
+
+const fromSpotify = (track: SpotifyTrack): ListenedTrack => ({
+  id: track.id,
+  name: track.name,
+  albumId: track.album.id,
+  artistIds: track.artists.map((artist) => artist.id),
+  durationMs: track.duration_ms,
+});
+
+const fromStored = (track: Track): ListenedTrack => ({
+  id: track.id,
+  name: track.name,
+  albumId: track.album,
+  artistIds: Array.from(track.artists),
+  durationMs: track.duration_ms,
+});
 
 export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
   private id: string;
@@ -73,12 +112,17 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     return res;
   };
 
-  storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
+  // As soon as Spotify returns them: a listen then needs no more than the ids
+  // of its track, which a stored track gives as well.
+  storeTracks = async (spotifyTracks: SpotifyTrack[]) => {
     const { tracks, albums, artists } = await getTracksAlbumsArtists(
-      userId,
-      items.map((it) => it.track),
+      this.userId,
+      spotifyTracks,
     );
     await storeTrackAlbumArtist({ tracks, albums, artists });
+  };
+
+  storeListens = async (items: Listen[]) => {
     const finalInfos: Omit<Infos, "owner">[] = [];
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i]!;
@@ -95,22 +139,20 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
           Math.abs(e.played_at.getTime() - date.getTime()) <= 60 * 1000,
       );
       if (duplicate.length > 0 || currentImportDuplicate) {
-        logger.info(
-          `${item.track.name} - ${item.track.artists[0]?.name} was duplicate`,
-        );
+        logger.info(`${item.track.name} was duplicate`);
         continue;
       }
-      const [primaryArtist] = item.track.artists;
-      if (!primaryArtist) {
+      const [primaryArtistId] = item.track.artistIds;
+      if (!primaryArtistId) {
         continue;
       }
       finalInfos.push({
         played_at: date,
         id: item.track.id,
-        primaryArtistId: primaryArtist.id,
-        albumId: item.track.album.id,
-        artistIds: item.track.artists.map((e) => e.id),
-        durationMs: item.track.duration_ms,
+        primaryArtistId,
+        albumId: item.track.albumId,
+        artistIds: item.track.artistIds,
+        durationMs: item.track.durationMs,
       });
     }
     await setImporterStateCurrent(this.id, this.currentItem + 1);
@@ -169,18 +211,29 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     return null;
   };
 
-  checkIdsToSearch = async (
+  resolvePendingListens = async (
     idsToSearch: Record<string, string[]>,
-    items: RecentlyPlayedTrack[],
+    items: Listen[],
     force = false,
   ) => {
     const ids = Object.keys(idsToSearch);
     if (ids.length < 45 && !force) {
       return idsToSearch;
     }
-    const searchedItems = await this.search(ids);
+    // Stored by an earlier import or by the polling, a track costs no request.
+    const storedTracks: Track[] = await getStoredTracks(ids);
+    const storedIds = new Set(storedTracks.map((track) => track.id));
+    for (const track of storedTracks) {
+      addListens(items, fromStored(track), idsToSearch[track.id] ?? []);
+    }
+    const missingIds = ids.filter((id) => !storedIds.has(id));
+    logger.info(
+      `${storedTracks.length} tracks already stored, ${missingIds.length} asked to Spotify`,
+    );
+    const searchedItems = await this.search(missingIds);
+    await waitForQuota(() => this.storeTracks(compact(searchedItems)));
     for (const [index, searchedItem] of searchedItems.entries()) {
-      const id = ids[index];
+      const id = missingIds[index];
       if (!id) {
         continue;
       }
@@ -197,9 +250,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
         exists: true,
         track: searchedItem,
       });
-      playedAt.forEach((pa) => {
-        items.push({ track: searchedItem, played_at: pa });
-      });
+      addListens(items, fromSpotify(searchedItem), playedAt);
       logger.info(
         `Adding ${searchedItem.name} - ${searchedItem.artists[0]?.name} from data`,
       );
@@ -210,7 +261,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
 
   run = async (id: string) => {
     this.id = id;
-    let items: RecentlyPlayedTrack[] = [];
+    let items: Listen[] = [];
     // Id of song to played_at
     let idsToSearch: Record<string, string[]> = {};
     if (!this.elements) {
@@ -256,18 +307,18 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
         const arrayOfPlayedAt = idsToSearch[spotifyId] ?? [];
         arrayOfPlayedAt.push(content.ts);
         idsToSearch[spotifyId] = arrayOfPlayedAt;
-        idsToSearch = await this.checkIdsToSearch(idsToSearch, items);
+        idsToSearch = await this.resolvePendingListens(idsToSearch, items);
       } else if (item.exists) {
-        items.push({ track: item.track, played_at: content.ts });
+        items.push({ track: fromSpotify(item.track), played_at: content.ts });
       }
       if (items.length >= 20) {
-        await waitForQuota(() => this.storeItems(this.userId, items));
+        await this.storeListens(items);
         items = [];
       }
     }
-    await this.checkIdsToSearch(idsToSearch, items, true);
+    await this.resolvePendingListens(idsToSearch, items, true);
     if (items.length > 0) {
-      await waitForQuota(() => this.storeItems(this.userId, items));
+      await this.storeListens(items);
       items = [];
     }
     // Once the tracks are stored, for the local files to join the artists and
