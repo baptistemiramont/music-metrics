@@ -100,7 +100,12 @@ const loop = async (user: User) => {
   );
 };
 
-const WAIT_MS = 120 * 1000;
+// How often the listens are retrieved, and the incomplete artists completed.
+// Spotify returns the last 50 listens, hours of music: every 10 minutes misses
+// none of them while requests go through, for a fifth of the requests of the
+// former 2 minutes, under which the Spotify quota of /me once ran out for 14
+// hours.
+const LOOP_INTERVAL_MS = 10 * 60 * 1000;
 const ARTISTS_COMPLETED_PER_LOOP = 20;
 
 const completeIncompleteArtists = async () => {
@@ -155,6 +160,6 @@ export const dbLoop = async () => {
         process.exit(1);
       }
     }
-    await wait(WAIT_MS);
+    await wait(LOOP_INTERVAL_MS);
   }
 };

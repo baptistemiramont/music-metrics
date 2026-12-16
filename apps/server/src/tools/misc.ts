@@ -1,3 +1,4 @@
+import { QuotaExceededError } from "./apis/queueHttpClient";
 import { logger } from "./logger";
 
 export const wait = (ms: number) =>
@@ -289,6 +290,10 @@ export const retryPromise = async <T>(
       const res = await fn();
       return res;
     } catch (e) {
+      // The quota lasts for hours: a retry in a few seconds is refused again.
+      if (e instanceof QuotaExceededError) {
+        throw e;
+      }
       lastError = e;
       logger.error(
         `Retrying crashed promise, ${i + 1}/${max}${

@@ -57,10 +57,11 @@ The screenshots show invented artists and listens.
 
 It starts from the code of Your Spotify of July 2026 and has been modified since December 2026. It has no version number: what runs is `main`, so the app no longer shows the version of Your Spotify nor tells of its releases.
 
-### Imports that survive the Spotify quotas
+### Living with the Spotify quotas
 
-Spotify now gives personal applications a small quota, and an import of several years of history runs into it.
+Spotify now gives personal applications a small quota, which an import of several years of history runs into. It once ran out for 14 hours while the listens were retrieved every 2 minutes, and no listen of that day came in until then.
 
+- **Listens retrieved every 10 minutes**, rather than 2, for a fifth of the requests: a listen shows up to 10 minutes after it is played. Spotify returns the last 50, hours of music, so none is missed while requests go through. The incomplete artists are completed at the same pace.
 - **The import waits**: past the quota, it pauses until the reset and resumes where it stopped, without holding back the other requests.
 - **Fewer requests**: the tracks and albums a search already returned are stored as they are, instead of being requested again.
 - **Artists completed later**: past the quota, they are stored without their image, which comes once requests are allowed again.
