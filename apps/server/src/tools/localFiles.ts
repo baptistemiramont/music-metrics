@@ -172,6 +172,36 @@ export function getLocalPlays(
   return [...plays.values()];
 }
 
+export const isLocalUri = (uri: string | null) =>
+  uri?.startsWith("spotify:local:") ?? false;
+
+// A line of the extended streaming history, where a local file would keep the
+// URI the playlists give it: no export has shown it yet.
+export interface ExtendedHistoryLine {
+  ts: string;
+  ms_played: number;
+  spotify_track_uri: string | null;
+}
+
+// The plays of local files the extended streaming history names by their URI.
+// One whose URI cannot be read stays unidentified.
+export function getLocalPlaysOfExtendedHistory(
+  history: ExtendedHistoryLine[],
+): LocalPlay[] {
+  const plays = new Map<string, LocalPlay>();
+  for (const { ts, ms_played, spotify_track_uri: uri } of history) {
+    if (!uri || !isLocalUri(uri) || ms_played < MIN_PLAYED_MS) {
+      continue;
+    }
+    plays.set(`${ts} ${ms_played}`, {
+      playedAt: new Date(ts),
+      msPlayed: ms_played,
+      file: readUri(uri),
+    });
+  }
+  return [...plays.values()];
+}
+
 interface IdentifiedPlay {
   id: string;
   playedAt: Date;

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   getArtistsOfFile,
   getLocalPlays,
+  getLocalPlaysOfExtendedHistory,
   matchStoredPlays,
   readLocalFiles,
   toLocalId,
@@ -136,6 +137,79 @@ describe("the plays Spotify leaves untitled", () => {
       ],
       [song],
     );
+
+    assert.deepEqual(plays, []);
+  });
+});
+
+// A line of the extended streaming history, as Spotify writes every play.
+const extendedLine = (ts, msPlayed, uri) => ({
+  ts,
+  ms_played: msPlayed,
+  spotify_track_uri: uri,
+  master_metadata_track_name: null,
+  master_metadata_album_artist_name: null,
+});
+
+describe("the local plays of the extended streaming history", () => {
+  it("are of the local file their URI names", () => {
+    const uri = "spotify:local:The+Band:Album:Caf%C3%A9:185";
+
+    assert.deepEqual(
+      getLocalPlaysOfExtendedHistory([
+        extendedLine("2026-01-02T10:30:45Z", 185_420, uri),
+      ]),
+      [
+        {
+          playedAt: new Date("2026-01-02T10:30:45Z"),
+          msPlayed: 185_420,
+          file: {
+            uri,
+            artist: "The Band",
+            album: "Album",
+            title: "Café",
+            seconds: 185,
+          },
+        },
+      ],
+    );
+  });
+
+  it("count once when two files of the history hold them", () => {
+    const line = extendedLine(
+      "2026-01-02T10:30:45Z",
+      185_420,
+      "spotify:local:The+Band:Album:Song:185",
+    );
+
+    assert.equal(getLocalPlaysOfExtendedHistory([line, { ...line }]).length, 1);
+  });
+
+  it("stay unidentified when their URI cannot be read", () => {
+    const plays = getLocalPlaysOfExtendedHistory([
+      extendedLine("2026-01-02T10:30:45Z", 185_420, "spotify:local:::185"),
+    ]);
+
+    assert.deepEqual(
+      plays.map((play) => play.file),
+      [undefined],
+    );
+  });
+
+  it("are not the tracks of Spotify, the plays without a URI, nor those skipped within 30 seconds", () => {
+    const plays = getLocalPlaysOfExtendedHistory([
+      extendedLine(
+        "2026-01-02T10:30:45Z",
+        185_420,
+        "spotify:track:5eX2gAn9bnCgMdi6aB4kOR",
+      ),
+      extendedLine("2026-01-02T10:35:00Z", 185_420, null),
+      extendedLine(
+        "2026-01-02T10:40:00Z",
+        29_999,
+        "spotify:local:The+Band:Album:Song:185",
+      ),
+    ]);
 
     assert.deepEqual(plays, []);
   });
