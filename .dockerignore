@@ -1,0 +1,9 @@
+# The Dockerfile copies what it needs by name. These stay out of the context
+# sent to the builder all the same: the history, the worktrees, what the host
+# installed and built, and the secrets of the .env files.
+.git
+.worktrees
+.env
+.env.*
+**/node_modules
+apps/*/build

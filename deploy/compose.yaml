@@ -1,7 +1,7 @@
 # Production on the VPS, behind the host's nginx (site.nginx): /api/ goes to
 # the server, everything else to the web client. The deploy workflow builds
 # both images on the GitHub runner and loads them here: nothing is built on the
-# VPS. Development keeps using docker-compose-dev.yml.
+# VPS. compose.yaml, at the root, runs the app from the sources elsewhere.
 name: music-metrics
 
 # At most 30 MB of logs for each container: the default of the VPS's daemon

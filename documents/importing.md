@@ -46,7 +46,7 @@ The artists you told Spotify not to play are listed in `YourLibrary.json`, and n
 ## When an import stops
 
 - **The Spotify quota is exceeded**: the import pauses until it resets, then resumes by itself. The logs of the server say until when.
-- **The server restarts**: the import resumes where it stopped, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`deploy/compose.yml`](../deploy/compose.yml) does, to keep them when the container is recreated.
+- **The server restarts**: the import resumes where it stopped, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`compose.yaml`](../compose.yaml) does, to keep them when the container is recreated.
 - **A request keeps failing**: with the account data, the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there. With the extended streaming history, a track that Spotify does not return is skipped.
 
 Imports keep the tracks they looked up in memory, to request each of them only once. `MAX_IMPORT_CACHE_SIZE` limits how many.

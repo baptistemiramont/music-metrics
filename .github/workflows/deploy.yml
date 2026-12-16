@@ -10,6 +10,9 @@ on:
       - LICENSE
       - .github/ISSUE_TEMPLATE/**
       - .github/FUNDING.yml
+      # Self-hosting and development: the VPS runs deploy/compose.yaml
+      - compose.yaml
+      - compose.dev.yaml
   workflow_dispatch:
 
 # One deployment at a time, and none is cut off midway.
@@ -37,10 +40,10 @@ jobs:
       # Built on the runner rather than on the VPS, whose 2 CPUs serve other
       # projects.
       - name: Build the server image
-        run: docker build -f Dockerfile.server.production -t music-metrics-server:latest .
+        run: docker build --target server -t music-metrics-server:latest .
 
       - name: Build the web image
-        run: docker build -f Dockerfile.client.production -t music-metrics-web:latest .
+        run: docker build --target web -t music-metrics-web:latest .
 
       - name: Reach the server
         uses: ./.github/actions/ssh-server
@@ -54,8 +57,8 @@ jobs:
         run: docker save music-metrics-server:latest music-metrics-web:latest | gzip | ssh server "gunzip | docker load"
 
       # Docker Hub may refuse the VPS's anonymous pulls (429): the runner sends
-      # the database image the first time, and whenever compose.yml changes its
-      # tag.
+      # the database image the first time, and whenever deploy/compose.yaml
+      # changes its tag.
       - name: Load the database image if the server lacks it
         run: |
           if ! ssh server "docker image inspect mongo:8 > /dev/null 2>&1"; then
