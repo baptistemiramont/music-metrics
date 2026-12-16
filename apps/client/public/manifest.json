@@ -4,16 +4,8 @@
   "name": "Music Metrics",
   "description": "Keep track of your Spotify listening habits with Music Metrics.",
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "/icon-512.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
     {
       "src": "/icon-maskable-512.png",
       "type": "image/png",

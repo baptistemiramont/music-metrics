@@ -37,7 +37,11 @@ describe("the colors of the series", () => {
   const data = [{ x: 0, a: 1, b: 5 }, { x: 1, a: 2, c: 4 }, { x: 2 }];
 
   it("go to the series that weigh the most", () => {
-    assert.deepEqual(sortSeriesByWeight(["a", "b", "c"], data), ["b", "c", "a"]);
+    assert.deepEqual(sortSeriesByWeight(["a", "b", "c"], data), [
+      "b",
+      "c",
+      "a",
+    ]);
   });
 
   it("are all different, then the same grey", () => {

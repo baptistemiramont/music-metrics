@@ -253,7 +253,8 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
       }
       if (content.msPlayed < MIN_PLAYED_MS) {
         logger.info(
-          `Track ${content.trackName} - ${content.artistName
+          `Track ${content.trackName} - ${
+            content.artistName
           } was passed, only listened for ${Math.floor(
             content.msPlayed / 1000,
           )} seconds`,

@@ -25,7 +25,9 @@ export default function BestSong({ className }: BestSongProps) {
       image={getImage(res?.album)}
       imageAlt="Your best song"
       name={res ? <InlineTrack size="huge" track={res.track} /> : "No data"}
-      subtitle={res && <InlineArtist size="normal" artist={res.artist} noStyle />}
+      subtitle={
+        res && <InlineArtist size="normal" artist={res.artist} noStyle />
+      }
       stats={[
         { label: "Times listened", value: res?.count ?? 0 },
         {

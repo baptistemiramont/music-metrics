@@ -17,10 +17,7 @@ export default function TrackHeader() {
       ...trackGrid.album,
       node: !isTablet && <Text size="normal">Album name</Text>,
     },
-    {
-      ...trackGrid.duration,
-      node: <Text size="normal">Duration</Text>,
-    },
+    { ...trackGrid.duration, node: <Text size="normal">Duration</Text> },
     {
       ...trackGrid.listened(isMobile),
       node: <Text size="normal">Listened at</Text>,

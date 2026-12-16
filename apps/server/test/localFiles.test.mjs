@@ -113,7 +113,10 @@ describe("the plays Spotify leaves untitled", () => {
 
   it("stay unidentified when no file lasts as long, or several do", () => {
     const plays = getLocalPlays(
-      [untitled("2026-01-02 10:30", 90_000), untitled("2026-01-02 10:40", 200_010)],
+      [
+        untitled("2026-01-02 10:30", 90_000),
+        untitled("2026-01-02 10:40", 200_010),
+      ],
       [song, localFile("Other", 200), localFile("Another", 200)],
     );
 
@@ -301,7 +304,10 @@ describe("the plays already stored", () => {
     assert.deepEqual(
       matchStoredPlays(
         [unidentified, play("local-other", "10:31")],
-        [stored(1, "local-song", "10:30"), stored(2, "local-unidentified", "10:31")],
+        [
+          stored(1, "local-song", "10:30"),
+          stored(2, "local-unidentified", "10:31"),
+        ],
       ).corrections.map(({ _id }) => _id),
       [2],
     );

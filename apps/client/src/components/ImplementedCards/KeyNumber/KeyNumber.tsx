@@ -49,8 +49,8 @@ function Comparison({ value, oldValue, unit }: ComparisonProps) {
       ) : (
         <ArrowDownward className={s.less} />
       )}
-      {formatNumber(Math.abs(percentMore))}%{" "}
-      {percentMore > 0 ? "more" : "less"} than last {unit}
+      {formatNumber(Math.abs(percentMore))}% {percentMore > 0 ? "more" : "less"}{" "}
+      than last {unit}
     </div>
   );
 }

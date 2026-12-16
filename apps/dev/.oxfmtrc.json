@@ -7,7 +7,7 @@
   "printWidth": 80,
   "semi": true,
   "singleQuote": false,
-  "sortImports": true,
+  "sortImports": false,
   "trailingComma": "all",
   "useTabs": false,
   "tabWidth": 2,

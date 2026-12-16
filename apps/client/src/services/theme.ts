@@ -33,10 +33,7 @@ export const useTheme = () => {
     darkMode === "dark" || (darkMode === "follow" && prefersDarkMode);
 
   const theme = createTheme({
-    palette: {
-      mode: isDark ? "dark" : "light",
-      ...(isDark ? dark : light),
-    },
+    palette: { mode: isDark ? "dark" : "light", ...(isDark ? dark : light) },
     typography: {
       fontFamily: "var(--font)",
       button: { textTransform: "none", fontWeight: 600 },
@@ -55,9 +52,7 @@ export const useTheme = () => {
         },
       },
       MuiTabs: {
-        styleOverrides: {
-          indicator: { height: 3, borderRadius: 3 },
-        },
+        styleOverrides: { indicator: { height: 3, borderRadius: 3 } },
       },
       MuiPaper: { styleOverrides: { root: { backgroundImage: "unset" } } },
       MuiPopover: { styleOverrides: { paper: popup } },

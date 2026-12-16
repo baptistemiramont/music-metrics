@@ -72,7 +72,9 @@ export default function Sider({ className, isDrawer }: SiderProps) {
   return (
     // The sider is dark in both themes, as the white points of the logo need
     <div
-      className={clsx(s.root, "dark-vars", className, { [s.drawer]: isDrawer })}>
+      className={clsx(s.root, "dark-vars", className, {
+        [s.drawer]: isDrawer,
+      })}>
       <div className={s.title}>
         <SiderTitle />
       </div>

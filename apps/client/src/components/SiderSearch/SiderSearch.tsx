@@ -96,12 +96,7 @@ export default function SiderSearch({
           transformOrigin={{ horizontal: "center", vertical: "top" }}
           anchorOrigin={{ horizontal: "center", vertical: "top" }}
           slotProps={{
-            paper: {
-              style: {
-                overflow: "hidden",
-                width: "min(600px, 95vw)",
-              },
-            },
+            paper: { style: { overflow: "hidden", width: "min(600px, 95vw)" } },
           }}>
           <SearchPaper
             tracks={filteredResults.tracks}

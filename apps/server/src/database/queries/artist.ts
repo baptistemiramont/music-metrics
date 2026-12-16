@@ -11,10 +11,7 @@ export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
 
 export const searchArtist = (str: string) =>
-  ArtistModel.find({
-    name: { $regex: new RegExp(str, "i") },
-    ...identified(),
-  });
+  ArtistModel.find({ name: { $regex: new RegExp(str, "i") }, ...identified() });
 
 export const getArtistInfos = (artistId: string) => [
   {

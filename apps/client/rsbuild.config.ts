@@ -5,7 +5,7 @@ import { pluginBabel } from "@rsbuild/plugin-babel";
 export default defineConfig({
   html: { template: "./public/index.html" },
   output: { distPath: "./build" },
-  performance: { chunkSplit: { strategy: "all-in-one" }, },
+  performance: { chunkSplit: { strategy: "all-in-one" } },
   plugins: [
     pluginReact({ fastRefresh: true }),
     pluginBabel({

@@ -14,10 +14,7 @@ export const getStoredLocalPlays = async (userId: string) => {
   const homonyms = await TrackModel.find({ name: UNTITLED.trackName });
   return InfosModel.find({
     owner: new Types.ObjectId(userId),
-    $or: [
-      { id: LOCAL_ID },
-      { id: { $in: homonyms.map((track) => track.id) } },
-    ],
+    $or: [{ id: LOCAL_ID }, { id: { $in: homonyms.map((track) => track.id) } }],
   });
 };
 

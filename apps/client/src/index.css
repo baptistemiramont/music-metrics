@@ -49,8 +49,9 @@ strong {
 }
 
 :root {
-  --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    'Roboto', 'Helvetica Neue', sans-serif;
+  --font:
+    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+    "Helvetica Neue", sans-serif;
   /* The font of the logo, for the titles and the numbers */
   --font-title: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --track-options: 34px;
