@@ -16,10 +16,12 @@ import {
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
 import { SpotifyAPI } from "../apis/spotifyApi";
+import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
 import { minOfArray, retryPromise } from "../misc";
 import { Unpack } from "../types";
 import { getFromCacheString, setToCacheString } from "./cache";
+import { storeLocalPlays } from "./localPlays";
 import { waitForQuota } from "./quota";
 import { FullPrivacyImporterState, HistoryImporter } from "./types";
 
@@ -38,6 +40,8 @@ export type FullPrivacyItem = Unpack<z.infer<typeof fullPrivacyFileSchema>>;
 export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
   private id: string;
 
+  private user: User;
+
   private userId: string;
 
   private elements: FullPrivacyItem[] | null;
@@ -48,6 +52,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
 
   constructor(user: User) {
     this.id = "";
+    this.user = user;
     this.userId = user._id.toString();
     this.elements = null;
     this.currentItem = 0;
@@ -215,6 +220,11 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       this.currentItem = i;
       logger.info(`Importing... (${i}/${this.elements.length})`);
       const content = this.elements[i]!;
+      if (isLocalUri(content.spotify_track_uri)) {
+        // Spotify does not know a local file: its URI names it instead of an
+        // id, and its plays are stored once the tracks are.
+        continue;
+      }
       if (
         !content.spotify_track_uri ||
         !content.master_metadata_track_name ||
@@ -260,6 +270,9 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       await waitForQuota(() => this.storeItems(this.userId, items));
       items = [];
     }
+    // Once the tracks are stored, for the local files to join the artists and
+    // the albums they brought.
+    await storeLocalPlays(this.user, getLocalPlaysOfExtendedHistory(this.elements));
     return true;
   };
 

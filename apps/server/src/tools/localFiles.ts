@@ -172,6 +172,36 @@ export function getLocalPlays(
   return [...plays.values()];
 }
 
+export const isLocalUri = (uri: string | null) =>
+  uri?.startsWith("spotify:local:") ?? false;
+
+// A line of the extended streaming history, where a local file would keep the
+// URI the playlists give it: no export has shown it yet.
+export interface ExtendedHistoryLine {
+  ts: string;
+  ms_played: number;
+  spotify_track_uri: string | null;
+}
+
+// The plays of local files the extended streaming history names by their URI.
+// One whose URI cannot be read stays unidentified.
+export function getLocalPlaysOfExtendedHistory(
+  history: ExtendedHistoryLine[],
+): LocalPlay[] {
+  const plays = new Map<string, LocalPlay>();
+  for (const { ts, ms_played, spotify_track_uri: uri } of history) {
+    if (!uri || !isLocalUri(uri) || ms_played < MIN_PLAYED_MS) {
+      continue;
+    }
+    plays.set(`${ts} ${ms_played}`, {
+      playedAt: new Date(ts),
+      msPlayed: ms_played,
+      file: readUri(uri),
+    });
+  }
+  return [...plays.values()];
+}
+
 interface IdentifiedPlay {
   id: string;
   playedAt: Date;
@@ -183,19 +213,33 @@ interface StoredPlay {
   played_at: Date;
 }
 
+// The account data writes the minute a play ended at, the extended streaming
+// history its second: the same play ends less than a minute apart in both.
+const SAME_PLAY_MS = 60 * 1000;
+
+// The stored plays go in slots as long as that: a play is the same as one of
+// its slot or of the slots on either side.
+const slotOf = (date: Date) => Math.floor(date.getTime() / SAME_PLAY_MS);
+
 // Compares the plays of local files to the ones of an earlier import: stored
 // under their track, under another file or no title, or under the homonym the
-// search of Spotify used to find. Each stored play stands for one play at most.
+// search of Spotify used to find. Each stored play stands for one play at most:
+// in the order they were played, each play takes the earliest stored one that
+// ended less than a minute apart.
 export function matchStoredPlays<
   Play extends IdentifiedPlay,
   Stored extends StoredPlay,
 >(plays: Play[], stored: Stored[]) {
-  // The stored plays that stand for none yet, by the time they were played at.
+  // The stored plays that stand for none yet, by the slot they were played at,
+  // the earliest first.
   const unmatchedStored = new Map<number, Stored[]>();
-  for (const candidate of stored) {
-    const time = candidate.played_at.getTime();
-    unmatchedStored.set(time, [
-      ...(unmatchedStored.get(time) ?? []),
+  const byTime = [...stored].sort(
+    (a, b) => a.played_at.getTime() - b.played_at.getTime(),
+  );
+  for (const candidate of byTime) {
+    const slot = slotOf(candidate.played_at);
+    unmatchedStored.set(slot, [
+      ...(unmatchedStored.get(slot) ?? []),
       candidate,
     ]);
   }
@@ -209,21 +253,30 @@ export function matchStoredPlays<
   ) =>
     candidates.filter((play) => {
       const time = play.playedAt.getTime();
-      const sameTime = unmatchedStored.get(time) ?? [];
-      const found = sameTime.find((candidate) => standsFor(candidate, play));
+      const slot = slotOf(play.playedAt);
+      const found = [slot - 1, slot, slot + 1]
+        .flatMap((around) => unmatchedStored.get(around) ?? [])
+        .find(
+          (candidate) =>
+            Math.abs(candidate.played_at.getTime() - time) < SAME_PLAY_MS &&
+            standsFor(candidate, play),
+        );
       if (!found) {
         return true;
       }
+      const foundSlot = slotOf(found.played_at);
       unmatchedStored.set(
-        time,
-        sameTime.filter((candidate) => candidate !== found),
+        foundSlot,
+        (unmatchedStored.get(foundSlot) ?? []).filter(
+          (candidate) => candidate !== found,
+        ),
       );
       onMatch?.(found, play);
       return false;
     });
 
   const notUnderTheirTrack = withoutStored(
-    plays,
+    [...plays].sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime()),
     (candidate, play) => candidate.id === play.id,
   );
   // An unidentified play does not replace a file identified before.
