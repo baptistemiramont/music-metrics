@@ -8,7 +8,10 @@ import {
   getTracks as getStoredTracks,
   storeFirstListenedAtIfLess,
 } from "../../database";
-import { setImporterStateCurrent } from "../../database/queries/importer";
+import {
+  getAccountDataPeriods,
+  setImporterStateCurrent,
+} from "../../database/queries/importer";
 import { Infos } from "../../database/schemas/info";
 import { SpotifyTrack, Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
@@ -24,6 +27,7 @@ import { Unpack } from "../types";
 import { compact } from "../utils";
 import { getFromCacheString, setToCacheString } from "./cache";
 import { storeLocalPlays } from "./localPlays";
+import { isWithinPeriods } from "./period";
 import { waitForQuota } from "./quota";
 import { FullPrivacyImporterState, HistoryImporter } from "./types";
 
@@ -267,6 +271,18 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     if (!this.elements) {
       return false;
     }
+    const accountData = await getAccountDataPeriods(this.userId);
+    if (accountData.periods.length > 0) {
+      logger.info(
+        `Leaving out the listens of ${accountData.periods.length} account data imports`,
+      );
+    }
+    if (accountData.withoutPeriod > 0) {
+      // Finished before their period was kept: their files are gone.
+      logger.warn(
+        `${accountData.withoutPeriod} account data imports kept no period: the listens they share with this history may count twice`,
+      );
+    }
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.currentItem = i;
       logger.info(`Importing... (${i}/${this.elements.length})`);
@@ -291,6 +307,10 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
             content.ms_played / 1000,
           )} seconds`,
         );
+        continue;
+      }
+      if (isWithinPeriods(accountData.periods, new Date(content.ts))) {
+        // Already imported from the account data (see PrivacyImporterState).
         continue;
       }
       const spotifyId = FullPrivacyImporter.idFromSpotifyURI(

@@ -12,7 +12,7 @@ The whole history since the creation of the Spotify account, which Spotify takes
 2. In the **Settings** page of the app, choose the **Extended streaming history** method.
 3. Give it the files starting with `Streaming_History_Audio_`, then start the import.
 
-The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again.
+Imported after the account data, it leaves out the period the account data covers: their search may have found another release of a track than the one the extended history names, and the same listen would then count twice. The local files are the exception, as their plays are matched to the ones already stored. The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again.
 
 ### Local files
 
