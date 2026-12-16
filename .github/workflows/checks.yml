@@ -33,12 +33,9 @@ jobs:
       - name: Install the dependencies
         run: pnpm install --frozen-lockfile
 
-      # oxlint alone, without the oxfmt check of `pnpm lint`: the code base does
-      # not follow oxfmt yet.
+      # oxlint, then the oxfmt check.
       - name: Lint
-        run: |
-          pnpm --filter @music-metrics/server exec oxlint -c ../dev/.oxlintrc.json .
-          pnpm --filter @music-metrics/client exec oxlint -c ../dev/.oxlintrc.json .
+        run: pnpm --recursive lint
 
       - name: Typecheck
         run: pnpm --recursive typecheck

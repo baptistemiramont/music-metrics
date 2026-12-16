@@ -1,0 +1,3 @@
+# Read by oxfmt. variables.sh rewrites some tags of index.html with sed, which
+# expects each of them on a single line: the formatter would split them.
+public/index.html

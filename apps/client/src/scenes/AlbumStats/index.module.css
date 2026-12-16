@@ -33,27 +33,6 @@
   }
 }
 
-.songslistened {
-  font-size: 1.4em;
-}
-
-.bestperiod {
-  display: flex;
-  flex-direction: column;
-}
-
-.bestperiod:not(:last-child) {
-  margin-bottom: 16px;
-}
-
-.bestperiod > strong {
-  font-size: 1.4em;
-}
-
-.bestperiod > span {
-  color: var(--text-grey);
-}
-
 .context {
   display: flex;
   flex-wrap: wrap;
@@ -63,10 +42,6 @@
 
 .context > * {
   flex: 1 1 200px;
-}
-
-.recentitem:not(:last-child) {
-  margin-bottom: 8px;
 }
 
 .ml {

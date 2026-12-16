@@ -12,17 +12,9 @@ interface ChartCardProps {
   children: React.ReactNode;
 }
 
-function ChartCard({
-  ref,
-  className,
-  title,
-  right,
-  children,
-}: ChartCardProps) {
+function ChartCard({ ref, className, title, right, children }: ChartCardProps) {
   return (
-    <Paper
-      ref={ref}
-      className={clsx(s.root, className)}>
+    <Paper ref={ref} className={clsx(s.root, className)}>
       <div className={s.title}>
         <Text element="h3" size="normal">
           {title}

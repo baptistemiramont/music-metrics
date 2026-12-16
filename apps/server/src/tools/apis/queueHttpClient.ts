@@ -9,7 +9,6 @@ interface HttpClientRequestConfig {
   params?: Record<string, string>;
   headers?: Record<string, string>;
   priority?: RequestPriority;
-  retry429MaxAttempts?: number;
 }
 
 interface HttpClientResponse<T> {
@@ -61,7 +60,7 @@ export class QuotaExceededError extends Error {
   }
 }
 
-const DEFAULT_RETRY_429_MAX_ATTEMPTS = 5;
+const RETRY_429_MAX_ATTEMPTS = 5;
 const DEFAULT_RETRY_AFTER_MS = 1000;
 // A longer Retry-After is a quota, not a burst: waiting for it in the queue
 // would hold every other request back for hours.
@@ -138,28 +137,12 @@ export class QueuedHttpClient {
     return this.request<T>({ ...config, method: "get", url });
   }
 
-  delete<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
-    return this.request<T>({ ...config, method: "delete", url });
-  }
-
-  head<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
-    return this.request<T>({ ...config, method: "head", url });
-  }
-
-  options<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
-    return this.request<T>({ ...config, method: "options", url });
-  }
-
   post<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
     return this.request<T>({ ...config, method: "post", url });
   }
 
   put<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
     return this.request<T>({ ...config, method: "put", url });
-  }
-
-  patch<T = any>(url: string, config?: Partial<HttpClientRequestConfig>) {
-    return this.request<T>({ ...config, method: "patch", url });
   }
 
   private processQueue() {
@@ -235,10 +218,7 @@ export class QueuedHttpClient {
         throw new QuotaExceededError(bucket, retryAt);
       }
 
-      const maxAttempts =
-        queueItem.config.retry429MaxAttempts ?? DEFAULT_RETRY_429_MAX_ATTEMPTS;
-
-      if (queueItem.retry429AttemptCount >= maxAttempts) {
+      if (queueItem.retry429AttemptCount >= RETRY_429_MAX_ATTEMPTS) {
         throw new HttpError({
           status: response.status,
           statusText: response.statusText,
@@ -300,16 +280,12 @@ export class QueuedHttpClient {
       return DEFAULT_RETRY_AFTER_MS;
     }
 
-    const retryAfterValue = Array.isArray(retryAfter)
-      ? retryAfter[0]
-      : retryAfter;
-
-    const retryAfterAsNumber = Number(retryAfterValue);
+    const retryAfterAsNumber = Number(retryAfter);
     if (!Number.isNaN(retryAfterAsNumber)) {
       return Math.max(0, retryAfterAsNumber * 1000);
     }
 
-    const retryAtTimestamp = Date.parse(retryAfterValue);
+    const retryAtTimestamp = Date.parse(retryAfter);
     if (Number.isNaN(retryAtTimestamp)) {
       return DEFAULT_RETRY_AFTER_MS;
     }

@@ -23,7 +23,7 @@ export function GridRowWrapper({
 }: GridRowWrapperProps) {
   return (
     <div
-      className={clsx(s.rowwrapper, { [s.header]: header }, className)}
+      className={clsx(s.rowwrapper, header && s.header, className)}
       {...other}
       ref={ref}
       style={{

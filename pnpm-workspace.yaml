@@ -16,9 +16,6 @@ catalog:
 overrides:
   migrate>minimatch: ^11.0.8
 
-minimumReleaseAgeExclude:
-  - uuid@14.0.1
-
 onlyBuiltDependencies:
   - core-js
   - unrs-resolver

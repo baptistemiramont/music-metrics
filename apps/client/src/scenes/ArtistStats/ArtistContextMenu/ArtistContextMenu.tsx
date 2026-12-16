@@ -7,7 +7,7 @@ import { api } from "../../../services/apis/api";
 import {
   useConditionalAPI,
   useIsGuest,
-  useSheetState,
+  useBooleanState,
 } from "../../../services/hooks/hooks";
 import { hasPage, isLocal } from "../../../services/localFiles";
 import { compact, conditionalEntry } from "../../../services/tools";
@@ -26,8 +26,8 @@ export default function ArtistContextMenu({
   blacklisted,
 }: ArtistContextMenuProps) {
   const navigate = useNavigate();
-  const [open, setOpen, setClosed] = useSheetState();
-  const [linking, setLinking, setNotLinking] = useSheetState();
+  const [open, setOpen, setClosed] = useBooleanState();
+  const [linking, setLinking, setNotLinking] = useBooleanState();
   const isGuest = useIsGuest();
   const local = isLocal({ id: artistId });
   const [linked] = useConditionalAPI(

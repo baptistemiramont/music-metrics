@@ -24,9 +24,4 @@ export interface PrivacyImporterState extends BaseImporterState {
   metadata: string[];
 }
 
-export interface FullPrivacyImporterState extends BaseImporterState {
-  type: ImporterStateType.fullPrivacy;
-  metadata: string[];
-}
-
 export type ImporterState = PrivacyImporterState;

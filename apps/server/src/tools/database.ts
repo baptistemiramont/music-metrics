@@ -25,8 +25,7 @@ import { QuotaExceededError } from "./apis/queueHttpClient";
 import { getWithDefault } from "./env";
 import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
-import { uniq } from "./misc";
-import { compact } from "./utils";
+import { compact, uniq } from "./arrays";
 
 export class Database {
   static async detectUpgrade() {

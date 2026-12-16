@@ -11,10 +11,7 @@ export const getTracks = (tracksId: string[]) =>
   TrackModel.find({ id: { $in: tracksId } });
 
 export const searchTrack = (str: string) =>
-  TrackModel.find({
-    name: { $regex: new RegExp(str, "i") },
-    ...identified(),
-  })
+  TrackModel.find({ name: { $regex: new RegExp(str, "i") }, ...identified() })
     .populate("full_album")
     .populate("full_artists");
 

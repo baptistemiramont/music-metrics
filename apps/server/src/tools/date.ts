@@ -1,5 +1,3 @@
-export const pad = (value: number) => value.toString().padStart(2, "0");
-
 function getIntlDateFormat(format: string) {
   if (format === "default") {
     return undefined;

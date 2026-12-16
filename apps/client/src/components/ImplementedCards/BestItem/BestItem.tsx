@@ -39,10 +39,10 @@ export default function BestItem({
           <img className={s.image} src={image} alt={imageAlt} />
         )}
         <div className={s.names}>
-          <div className={s.name}>{loading ? <Skeleton width={120} /> : name}</div>
-          {!loading && subtitle && (
-            <div className={s.subtitle}>{subtitle}</div>
-          )}
+          <div className={s.name}>
+            {loading ? <Skeleton width={120} /> : name}
+          </div>
+          {!loading && subtitle && <div className={s.subtitle}>{subtitle}</div>}
         </div>
       </div>
       <dl className={s.stats}>

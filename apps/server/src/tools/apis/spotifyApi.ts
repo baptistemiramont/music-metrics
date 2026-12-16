@@ -5,7 +5,7 @@ import { SpotifyAlbum } from "../../database/schemas/album";
 import { SpotifyArtist } from "../../database/schemas/artist";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { logger } from "../logger";
-import { chunk } from "../misc";
+import { chunk } from "../arrays";
 import { spotifyProvider } from "../oauth/Provider";
 import { HttpError, QuotaExceededError } from "./queueHttpClient";
 

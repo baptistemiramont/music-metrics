@@ -62,9 +62,12 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
                       key={index}
                       variant="text"
                       disabled={item.disabled}
+                      // index.module.css has no .item, and no .normal for the
+                      // items without a style: those keys turn into the class
+                      // "undefined" the buttons have always carried.
                       className={clsx({
-                        [s.item]: true,
-                        [s[item.style ?? "normal"]]: true,
+                        [String(s.item)]: true,
+                        [String(s[item.style ?? "normal"])]: true,
                       })}
                       onClick={() => internClick(index)}>
                       {item.label}

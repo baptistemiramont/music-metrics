@@ -6,9 +6,7 @@ interface SettingsReducer {
   settings: GlobalPreferences | null;
 }
 
-const initialState: SettingsReducer = {
-  settings: null,
-};
+const initialState: SettingsReducer = { settings: null };
 
 export default createReducer(initialState, (builder) => {
   builder.addCase(getSettings.fulfilled, (state, { payload }) => {
