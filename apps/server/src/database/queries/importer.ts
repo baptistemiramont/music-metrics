@@ -3,6 +3,8 @@ import {
   ImporterStateFromType,
   ImporterStateStatus,
   ImporterStateType,
+  ImportPeriod,
+  PrivacyImporterState,
 } from "../../tools/importers/types";
 import { ImporterStateModel } from "../Models";
 
@@ -30,6 +32,23 @@ export const setImporterStateMetadata = <T extends ImporterState["metadata"]>(
 
 export const setImporterStateCurrent = (id: string, current: number) =>
   ImporterStateModel.findByIdAndUpdate(id, { current });
+
+export const setImporterStatePeriod = (id: string, period: ImportPeriod) =>
+  ImporterStateModel.findByIdAndUpdate(id, { period });
+
+// A failed import keeps its listens and may be retried. Once cleaned, its files
+// are gone and the rest of its period would never be imported.
+export const getAccountDataPeriods = async (userId: string) => {
+  const states = await ImporterStateModel.find<PrivacyImporterState>({
+    user: userId,
+    type: "privacy",
+    status: { $ne: "failure-removed" },
+  });
+  return {
+    periods: states.flatMap((state) => (state.period ? [state.period] : [])),
+    withoutPeriod: states.filter((state) => !state.period).length,
+  };
+};
 
 export const getUserImporterState = async (userId: string) =>
   ImporterStateModel.find({ user: userId }).sort({ createdAt: -1 });

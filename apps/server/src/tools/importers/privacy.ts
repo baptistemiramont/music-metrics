@@ -8,7 +8,10 @@ import {
   setUserBannedArtists,
   storeFirstListenedAtIfLess,
 } from "../../database";
-import { setImporterStateCurrent } from "../../database/queries/importer";
+import {
+  setImporterStateCurrent,
+  setImporterStatePeriod,
+} from "../../database/queries/importer";
 import { Infos } from "../../database/schemas/info";
 import { RecentlyPlayedTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
@@ -41,6 +44,7 @@ import {
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { storeLocalPlays } from "./localPlays";
+import { periodOfAccountData } from "./period";
 import { waitForQuota } from "./quota";
 import { HistoryImporter, PrivacyImporterState } from "./types";
 
@@ -231,6 +235,14 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     let items: RecentlyPlayedTrack[] = [];
     if (!this.elements) {
       return false;
+    }
+    // On every run, so that an import started before the period was kept gets
+    // it when it resumes.
+    const period = periodOfAccountData(
+      this.elements.map((element) => element.endTime),
+    );
+    if (period) {
+      await setImporterStatePeriod(id, period);
     }
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.currentItem = i;

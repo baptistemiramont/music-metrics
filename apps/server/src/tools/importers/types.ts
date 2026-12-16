@@ -25,9 +25,19 @@ export interface BaseImporterState {
   total: number;
   status: ImporterStateStatus;
 }
+// From the first listen of the files to the end of the minute of their last.
+export interface ImportPeriod {
+  start: Date;
+  end: Date;
+}
+
 export interface PrivacyImporterState extends BaseImporterState {
   type: "privacy";
   metadata: string[];
+  // Of the account data, which the extended history then leaves out: the
+  // search of the account data may find another release of a track than the
+  // one the extended history names, whose listens would be counted twice.
+  period?: ImportPeriod;
 }
 
 export interface FullPrivacyImporterState extends BaseImporterState {
