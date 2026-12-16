@@ -118,4 +118,4 @@ app.use((error: any, req: any, res: any, next: any) => {
   return res.status(500).send(error);
 });
 
-export { app };
+export { app, routers };
