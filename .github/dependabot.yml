@@ -45,10 +45,17 @@ updates:
     assignees:
       - baptistemiramont
 
-  # The MongoDB image that deploy/compose.yaml pins
+  # The MongoDB image that compose.yaml and deploy/compose.yaml pin
   - package-ecosystem: docker-compose
-    directory: /deploy
+    directories:
+      - /
+      - /deploy
     schedule:
       interval: weekly
     assignees:
       - baptistemiramont
+    # One pull request for both files, so that they keep the same version
+    groups:
+      mongo:
+        patterns:
+          - mongo

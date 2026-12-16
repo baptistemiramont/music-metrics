@@ -10,6 +10,9 @@ on:
       - LICENSE
       - .github/ISSUE_TEMPLATE/**
       - .github/FUNDING.yml
+      # Self-hosting and development: the VPS runs deploy/compose.yaml
+      - compose.yaml
+      - compose.dev.yaml
   workflow_dispatch:
 
 # One deployment at a time, and none is cut off midway.

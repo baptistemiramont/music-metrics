@@ -1,0 +1,79 @@
+# Self-hosting, built from the sources: `docker compose up --build --detach`.
+# The Spotify keys, and any variable of the README, go in a .env file beside
+# this one, which git ignores. compose.dev.yaml extends these services for
+# development, and deploy/compose.yaml runs the production on the VPS. Its
+# health checks and its imports volume are repeated here by hand: the VPS
+# receives the deploy folder alone.
+
+# Both the server and the web client call the server at this address.
+x-api-endpoint: &api-endpoint ${API_ENDPOINT:-http://127.0.0.1:8080}
+
+services:
+  server:
+    build:
+      context: .
+      target: server
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - 8080:8080
+    env_file: .env
+    environment:
+      # The address of the server MUST be in the redirect URIs of the Spotify
+      # application, followed by /oauth/spotify/callback.
+      API_ENDPOINT: *api-endpoint
+      CLIENT_ENDPOINT: ${CLIENT_ENDPOINT:-http://127.0.0.1:3000}
+    volumes:
+      # The uploaded history files: an import resumed after a restart reads
+      # them again.
+      - imports:/tmp/imports
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/global/preferences').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Migrations run before the server listens.
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    environment:
+      API_ENDPOINT: *api-endpoint
+      FRAME_ANCESTORS: ${FRAME_ANCESTORS:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      # Each check starts mongosh, whose connections fill the log of mongod:
+      # every 2 seconds until it is healthy, for its first minute, then every
+      # minute.
+      interval: 60s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
+
+volumes:
+  db:
+  imports:

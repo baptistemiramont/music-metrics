@@ -125,17 +125,17 @@ Requirements: Docker with Compose, and a Spotify account.
     - set its redirect URI to `http://127.0.0.1:8080/oauth/spotify/callback`, the address of the server followed by `/oauth/spotify/callback`;
     - in **User Management**, add the Spotify accounts that will use the app. The one that created the application does not need it.
 
-2. Clone this repository, then add the two keys of the application to the `environment` of the `app` service, in [`docker-compose-prod.yml`](docker-compose-prod.yml):
-
-    ```yml
-    SPOTIFY_PUBLIC: __your_spotify_client_id__
-    SPOTIFY_SECRET: __your_spotify_secret__
-    ```
-
-3. Build and start the services:
+2. Clone this repository, then write the two keys of the application in a `.env` file at its root, which git ignores:
 
     ```sh
-    docker compose -f docker-compose-prod.yml up --build --detach
+    SPOTIFY_PUBLIC=__your_spotify_client_id__
+    SPOTIFY_SECRET=__your_spotify_secret__
+    ```
+
+3. Build and start the services of [`compose.yaml`](compose.yaml):
+
+    ```sh
+    docker compose up --build --detach
     ```
 
     The app runs at [http://127.0.0.1:3000](http://127.0.0.1:3000). The first account to log in is the administrator.
@@ -144,7 +144,7 @@ Spotify only gives the listens of the last 24 hours: [import your history](docum
 
 ### Configuration
 
-The server reads these variables, except `FRAME_ANCESTORS`, which the web client reads along with `API_ENDPOINT`:
+The server reads these variables, except `FRAME_ANCESTORS`, which the web client reads along with `API_ENDPOINT`. They go in the `.env` file, where `compose.yaml` finds them. When it leaves out `API_ENDPOINT` and `CLIENT_ENDPOINT`, they are `http://127.0.0.1:8080` and `http://127.0.0.1:3000`:
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -162,6 +162,14 @@ The server reads these variables, except `FRAME_ANCESTORS`, which the web client
 | `LOG_LEVEL` | `info` | `debug` helps to understand an issue |
 | `PROMETHEUS_USERNAME`, `PROMETHEUS_PASSWORD` | none | Credentials of the [metrics](apps/server/README.md#prometheus) |
 
+### Development
+
+```sh
+docker compose -f compose.dev.yaml up --build
+```
+
+Starts the client and the server with the same `.env`, reloading the sources as they change, and the database on `127.0.0.1:27017`. [`compose.dev.yaml`](compose.dev.yaml) extends the services of `compose.yaml`, and the [`Dockerfile`](Dockerfile) builds the images of both.
+
 ### Checks
 
 With Node.js 26 and pnpm 10, `pnpm install` then:
@@ -175,12 +183,15 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 ## Project structure
 
 ```text
-apps/client/    Web client: pages in src/scenes, service worker in public/
-apps/server/    API, Spotify polling and imports
-apps/dev/       TypeScript, Oxlint and Oxfmt configuration shared by both
-deploy/         Production services, nginx site, Docker daemon and their installation
-documents/      Importing past history, frequent questions
-.github/        Checks, deployment and Dependabot
+apps/client/       Web client: pages in src/scenes, service worker in public/
+apps/server/       API, Spotify polling and imports
+apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both
+deploy/            Production services, nginx site, Docker daemon and their installation
+documents/         Importing past history, frequent questions
+.github/           Checks, deployment and Dependabot
+compose.yaml       Self-hosting from the sources
+compose.dev.yaml   Development, extending compose.yaml
+Dockerfile         Images of the server and the web client, for development and production
 ```
 
 ## Deployment

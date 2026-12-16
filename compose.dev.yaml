@@ -1,0 +1,41 @@
+# Development: `docker compose -f compose.dev.yaml up --build`. Each service
+# extends the one of compose.yaml, and adds what development needs: the
+# development images, which reload the mounted sources, the debug logs, and
+# the database reachable from the host.
+
+services:
+  server:
+    extends:
+      file: compose.yaml
+      service: server
+    build:
+      target: server-dev
+    environment:
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/server/src:/app/apps/server/src
+
+  web:
+    extends:
+      file: compose.yaml
+      service: web
+    build:
+      target: web-dev
+    volumes:
+      - ./apps/client/src:/app/apps/client/src
+      - ./apps/client/public:/app/apps/client/public
+
+  mongo:
+    extends:
+      file: compose.yaml
+      service: mongo
+    # Out of the terminal, where its connections would drown the logs of the
+    # app: `docker compose logs mongo` shows them.
+    attach: false
+    ports:
+      - 127.0.0.1:27017:27017
+
+# The volumes of compose.yaml, which extends does not bring along.
+volumes:
+  db:
+  imports:
