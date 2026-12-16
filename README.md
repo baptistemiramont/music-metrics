@@ -66,6 +66,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **Fewer requests**: the tracks and albums a search already returned are stored as they are, instead of being requested again.
 - **Artists completed later**: past the quota, they are stored without their image, which comes once requests are allowed again.
 - **Restarts**: an import interrupted by a restart of the server resumes by itself.
+- **Login refused**: past the quota, Spotify refuses the profile a login needs. The login page says until when, instead of sending back to Spotify in a loop with **Remember me**.
 - **No lost listens**: two different tracks played within the same minute are both kept, and a request refused by the rate limit is sent again.
 
 ### Local files counted
