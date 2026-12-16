@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
-import { ArtistStatsResponse } from "../../services/apis/api";
+import { api, ArtistStatsResponse } from "../../services/apis/api";
 import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
@@ -19,7 +19,8 @@ import InlineAlbum from "../../components/InlineAlbum";
 import { DateFormatter } from "../../services/date";
 import ArtistContextMenu from "./ArtistContextMenu";
 import FirstAndLast from "./FirstAndLast";
-import ArtistRank from "./ArtistRank/ArtistRank";
+import InlineArtist from "../../components/InlineArtist";
+import ItemRank from "../../components/ItemRank";
 import DayRepartition from "./DayRepartition";
 import s from "./index.module.css";
 import { MostListenedTracksContextMenuButton } from "./mostListenedTracksContextMenuButton/mostListenedTracksContextMenuButton";
@@ -68,7 +69,15 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
       />
       <div className={s.content}>
         <div className={s.header}>
-          <ArtistRank artistId={artistId} />
+          <ItemRank
+            id={artistId}
+            getRank={api.getArtistRank}
+            getItems={api.getArtists}
+            loadingLabel="Artist rank is loading"
+            renderItem={(artist) => (
+              <InlineArtist size="normal" artist={artist!} noStyle />
+            )}
+          />
         </div>
         <Grid
           container

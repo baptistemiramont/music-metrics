@@ -2,7 +2,7 @@ import { CircularProgress, Grid } from "@mui/material";
 import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
-import { TrackStatsResponse } from "../../services/apis/api";
+import { api, TrackStatsResponse } from "../../services/apis/api";
 import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
@@ -13,7 +13,8 @@ import InlineAlbum from "../../components/InlineAlbum";
 import { DateFormatter } from "../../services/date";
 import LocalTag from "../../components/LocalTag";
 import FirstAndLast from "./FirstAndLast";
-import TrackRank from "./TrackRank/TrackRank";
+import InlineTrack from "../../components/InlineTrack";
+import ItemRank from "../../components/ItemRank";
 import s from "./index.module.css";
 
 interface TrackStatsProps {
@@ -50,7 +51,15 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
       />
       <div className={s.content}>
         <div className={s.header}>
-          <TrackRank trackId={trackId} />
+          <ItemRank
+            id={trackId}
+            getRank={api.getTrackRank}
+            getItems={api.getTrackDetails}
+            loadingLabel="Song rank is loading"
+            renderItem={(track) =>
+              track ? <InlineTrack track={track} noStyle size="normal" /> : null
+            }
+          />
         </div>
         <Grid
           container
