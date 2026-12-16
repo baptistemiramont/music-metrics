@@ -20,7 +20,7 @@ import {
   SpotifyRequest,
 } from "./types";
 
-export class ValidationError extends YourSpotifyError {
+class ValidationError extends YourSpotifyError {
   type = "MALFORMED" as const;
 
   constructor(validationError: Error) {
@@ -135,16 +135,6 @@ export const optionalLoggedOrGuest = async (
   next: NextFunction,
 ) => {
   const user = await baselogged(req, true);
-  (req as OptionalLoggedRequest).user = user;
-  next();
-};
-
-export const optionalLogged = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  const user = await baselogged(req, false);
   (req as OptionalLoggedRequest).user = user;
   next();
 };

@@ -1,11 +1,6 @@
 import { logLevel } from "./env";
 
-export const LogLevelToNumber = {
-  debug: 0,
-  info: 1,
-  warn: 2,
-  error: 3,
-} as const;
+const LogLevelToNumber = { debug: 0, info: 1, warn: 2, error: 3 } as const;
 type LogLevel = keyof typeof LogLevelToNumber;
 
 export function LogLevelAccepts(wantedLogLevel: LogLevel) {

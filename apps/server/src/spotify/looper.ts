@@ -125,8 +125,6 @@ const completeIncompleteArtists = async () => {
 };
 
 export const dbLoop = async () => {
-  // return;
-
   while (true) {
     try {
       const nbUsers = await getUserCount();

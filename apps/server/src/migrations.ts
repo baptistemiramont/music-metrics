@@ -7,7 +7,7 @@ import { logger } from "./tools/logger";
 
 type Callback = (err: any, data: any) => void;
 
-export class MongoDbStore {
+class MongoDbStore {
   load = async (fn: Callback) => {
     await connect();
     const data = await MigrationModel.findOne({});

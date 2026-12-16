@@ -18,7 +18,7 @@ export function startServer() {
       throw error;
     }
 
-    const bind = typeof port === "string" ? `Pipe ${port}` : `Port ${port}`;
+    const bind = `Port ${port}`;
 
     // handle specific listen errors with friendly messages
     switch (error.code) {

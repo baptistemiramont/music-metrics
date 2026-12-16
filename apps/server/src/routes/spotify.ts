@@ -28,7 +28,6 @@ import {
 } from "../database/queries/collaborative";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import { isLocalId } from "../tools/localFiles";
-import { logger } from "../tools/logger";
 import {
   affinityAllowed,
   isLoggedOrGuest,
@@ -48,23 +47,13 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
   const { client } = req as SpotifyRequest;
   const { id } = validate(req.body, playSchema);
 
-  try {
-    const track = await getTrackBySpotifyId(id);
-
-    if (!track || track.is_local) {
-      res.status(400).end();
-      return;
-    }
-    await client.playTrack(track.uri);
-    res.status(200).end();
-  } catch (e) {
-    if (e.response) {
-      logger.error(e.response.data);
-      res.status(400).send(e.response.data.error);
-      return;
-    }
-    throw e;
+  const track = await getTrackBySpotifyId(id);
+  if (!track || track.is_local) {
+    res.status(400).end();
+    return;
   }
+  await client.playTrack(track.uri);
+  res.status(200).end();
 });
 
 const gethistorySchema = z.object({
@@ -238,7 +227,7 @@ const collaborativeSchema = intervalPerSchema.merge(
   }),
 );
 
-export function normalizeOtherIdsQuery(query: any) {
+function normalizeOtherIdsQuery(query: any) {
   if (query["otherIds[]"]) {
     query.otherIds = Array.isArray(query["otherIds[]"])
       ? query["otherIds[]"]

@@ -133,8 +133,6 @@ router.get(
 router.get("/spotify/me", logged, withHttpClient, async (req, res) => {
   const { client } = req as SpotifyRequest;
 
-  console.log("WYTFUDGZJDGHZAKJHDKJZHZDKJHAZJKDHZAJKDHJKAHZ");
-
   try {
     const me = await client.me();
     res.status(200).send(me);

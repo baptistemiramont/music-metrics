@@ -11,7 +11,7 @@ export const searchAlbum = (str: string) =>
     ...identified(),
   }).populate("full_artists");
 
-export const getAlbumInfos = (albumId: string) => [
+const getAlbumInfos = (albumId: string) => [
   {
     $lookup: {
       from: "tracks",
