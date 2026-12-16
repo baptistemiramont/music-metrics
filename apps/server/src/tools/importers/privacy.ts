@@ -35,12 +35,9 @@ import {
   readLocalFiles,
 } from "../localFiles";
 import { logger } from "../logger";
-import {
-  beforeParenthesis,
-  minOfArray,
-  removeDiacritics,
-  retryPromise,
-} from "../misc";
+import { minOfArray } from "../arrays";
+import { retryPromise } from "../retry";
+import { beforeParenthesis, removeDiacritics } from "./searchTerms";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { storeLocalPlays } from "./localPlays";

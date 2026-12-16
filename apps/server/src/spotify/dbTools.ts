@@ -15,8 +15,7 @@ import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
-import { minOfArray, uniqBy } from "../tools/misc";
-import { compact } from "../tools/utils";
+import { compact, minOfArray, uniqBy } from "../tools/arrays";
 
 const toTracks = (userId: string, spotifyTracks: SpotifyTrack[]) => {
   const tracks = spotifyTracks.map<Track>((track) => {

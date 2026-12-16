@@ -22,9 +22,9 @@ import {
 import { SpotifyAPI } from "../apis/spotifyApi";
 import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
-import { minOfArray, retryPromise } from "../misc";
+import { retryPromise } from "../retry";
 import { Unpack } from "../types";
-import { compact } from "../utils";
+import { compact, minOfArray } from "../arrays";
 import { getFromCacheString, setToCacheString } from "./cache";
 import { storeLocalPlays } from "./localPlays";
 import { isWithinPeriods } from "./period";

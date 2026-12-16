@@ -35,7 +35,7 @@ import {
   validate,
   withHttpClient,
 } from "../tools/middleware";
-import { uniq } from "../tools/misc";
+import { uniq } from "../tools/arrays";
 import { SpotifyRequest, LoggedRequest, Timesplit } from "../tools/types";
 import { toDate, toNumber } from "../tools/zod";
 

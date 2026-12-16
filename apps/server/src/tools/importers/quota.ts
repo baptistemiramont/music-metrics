@@ -1,6 +1,6 @@
 import { QuotaExceededError } from "../apis/queueHttpClient";
 import { logger } from "../logger";
-import { wait } from "../misc";
+import { wait } from "../retry";
 
 const RESUME_MARGIN_MS = 5 * 1000;
 // A single timer would not count the time the computer spends asleep and

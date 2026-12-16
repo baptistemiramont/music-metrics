@@ -8,7 +8,7 @@ import { User } from "../database/schemas/user";
 import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { logger } from "../tools/logger";
-import { retryPromise, wait } from "../tools/misc";
+import { retryPromise, wait } from "../tools/retry";
 import {
   completeArtists,
   getTracksAlbumsArtists,
