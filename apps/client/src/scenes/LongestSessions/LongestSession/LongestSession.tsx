@@ -11,7 +11,8 @@ import {
   DateFormatter,
   intervalToHoursAndMinutes,
 } from "../../../services/date";
-import { useLoadArtists } from "../../../services/hooks/artist";
+import { api } from "../../../services/apis/api";
+import { useLoadByIds } from "../../../services/hooks/hooks";
 import { Track, TrackInfo } from "../../../services/types";
 import s from "./index.module.css";
 
@@ -30,7 +31,7 @@ export default function LongestSession({
       return acc;
     }, new Set<string>()),
   ];
-  const { loaded, artists } = useLoadArtists(artistIds);
+  const { loaded, items: artists } = useLoadByIds(artistIds, api.getArtists);
   const [expanded, setExpanded] = useState(false);
 
   const totalDuration = (() => {

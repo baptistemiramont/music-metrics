@@ -64,6 +64,38 @@ export function useConditionalAPI<
   return [value, loading];
 }
 
+// Loads the items of the given ids, all of them again as soon as one is
+// missing. fetchByIds is meant to be a method of api, the same on every render.
+export function useLoadByIds<T extends { id: string }>(
+  ids: string[],
+  fetchByIds: (ids: string[]) => Promise<{ data: T[] }>,
+) {
+  const [items, setItems] = useState<Record<string, T>>({});
+
+  const loaded = ids.length === 0 || ids.every((id) => id in items);
+
+  useEffect(() => {
+    async function fetchItems() {
+      if (!loaded && ids.length > 0) {
+        try {
+          const { data } = await fetchByIds(ids);
+          setItems(
+            data.reduce<Record<string, T>>((acc, curr) => {
+              acc[curr.id] = curr;
+              return acc;
+            }, {}),
+          );
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+    fetchItems();
+  }, [fetchByIds, items, ids, loaded]);
+
+  return { items, loaded };
+}
+
 export function useShareLink() {
   const user = useSelector(selectUser);
   const interval = useSelector(selectIntervalDetail);
