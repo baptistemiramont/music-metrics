@@ -12,6 +12,10 @@ The whole history since the creation of the Spotify account, which Spotify takes
 2. In the **Settings** page of the app, choose the **Extended streaming history** method.
 3. Give it the files starting with `Streaming_History_Audio_`, then start the import.
 
+### Local files
+
+A play of a local file whose line holds the URI the `Playlist` files give it, `spotify:local:` followed by its artist, its album, its title and its duration, counts under that title, that artist and that album, as in the account data below. No export has shown such a line yet: a play whose line holds neither URI nor title is skipped, as the plays Spotify lost the title of.
+
 ## Account data
 
 The history of the last year, which Spotify takes up to 5 days to send.
@@ -26,6 +30,7 @@ Spotify leaves out the title of the local files in this history: their plays all
 
 - **A play cut short is not recognized**, nor is a file missing from your playlists: they read `Unidentified local file`, and count in the totals and the history but in no ranking. A play cut short may also last as long as another file, and be taken for it.
 - **Importing the same files again corrects the past imports**, which used to store these plays under a track of Spotify named `Unknown Track`. Nothing is counted twice.
+- **Both exports count a play once**: the account data writes the minute a play ended at, the extended streaming history its second, so a play ending less than a minute apart from one already imported is the same.
 - **A local artist can be linked to an artist of Spotify**, from the menu of their page: their files then count for that artist, on your past plays as on the next imports. The menu of the artist of Spotify lists the local artists linked to them, and unlinks them. As the tracks and the artists, a link is shared by the users of the server.
 - **A local file cannot be played from the app**, nor added to a playlist created from it.
 
