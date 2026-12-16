@@ -200,15 +200,6 @@ export function queryToIntervalDetail(
   return toReturn ?? presetIntervals[0];
 }
 
-export function useQueryToRawIntervalDetail(prefix: string) {
-  const [query] = useSearchParams();
-  const user = useSelector(selectUser);
-  return getRawIntervalDetail(
-    queryToIntervalDetail(query, prefix),
-    user ?? undefined,
-  );
-}
-
 export function useOldestListenedAtFromUsers(
   userIds: string[],
   prefix: string,

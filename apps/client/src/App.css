@@ -1,9 +1,3 @@
-.default-chart {
-  position: relative;
-  height: 700px;
-  width: 100%;
-}
-
 .otext {
   overflow: hidden;
   text-overflow: ellipsis;

@@ -32,11 +32,6 @@
   gap: 8px;
 }
 
-.question {
-  margin-left: 8px;
-  color: var(--text-grey);
-}
-
 .accountselection {
   margin-bottom: 24px;
 }

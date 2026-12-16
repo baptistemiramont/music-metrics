@@ -65,5 +65,3 @@ export function uniq<T>(array: T[]) {
 }
 
 export function noop() {}
-
-export const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
