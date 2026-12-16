@@ -19,6 +19,7 @@ import {
   withGlobalPreferences,
   withHttpClient,
 } from "../tools/middleware";
+import { loginFailureUrl } from "../tools/oauth/failure";
 import { spotifyProvider } from "../tools/oauth/Provider";
 import { GlobalPreferencesRequest, SpotifyRequest } from "../tools/types";
 
@@ -77,9 +78,11 @@ router.get(
   withGlobalPreferences,
   limitPending(async (req, res) => {
     const { query, globalPreferences } = req as GlobalPreferencesRequest;
-    const { code, state } = validate(query, spotifyCallback);
 
+    let redirectUrl = get("CLIENT_ENDPOINT");
     try {
+      // Without a code when the access is refused on Spotify.
+      const { code, state } = validate(query, spotifyCallback);
       const cookie = spotifyCallbackOAuthCookie.parse(
         req.cookies[OAUTH_COOKIE_NAME],
       );
@@ -123,10 +126,11 @@ router.get(
       storeTokenInCookie(req, res, token);
     } catch (e) {
       logger.error(e);
+      redirectUrl = loginFailureUrl(e);
     } finally {
       res.clearCookie(OAUTH_COOKIE_NAME);
     }
-    return res.redirect(get("CLIENT_ENDPOINT"));
+    return res.redirect(redirectUrl);
   }),
 );
 
