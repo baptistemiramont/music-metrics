@@ -209,7 +209,6 @@ Every pull request is linted, typechecked and goes through the tests. So does ev
 - [Importing past history](documents/importing.md): the two methods, and what to do when an import stops
 - [Frequent questions](documents/faq.md)
 - [API routes and Prometheus metrics](apps/server/README.md)
-- [Local installation without Docker](LOCAL_INSTALL.md), from the original project and out of date: its commands still use yarn, while the packages are now installed with pnpm
 
 An issue that also happens with Your Spotify is better reported [there](https://github.com/Yooooomi/your_spotify/issues), where its fix reaches everyone. What is specific to this fork goes into its own [issues](https://github.com/baptistemiramont/music-metrics/issues).
 
