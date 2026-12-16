@@ -1,5 +1,5 @@
 # music-metrics.baptistemiramont.fr, on the host's nginx: the web client on
-# 3200 and the server under /api/ on 3201 (compose.yml). The deploy workflow
+# 3200 and the server under /api/ on 3201 (compose.yaml). The deploy workflow
 # installs it with its certificate through install-site.sh.
 
 # The requests of each address to the API. A page sends about 15 of them when it

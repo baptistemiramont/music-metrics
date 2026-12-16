@@ -45,7 +45,7 @@ updates:
     assignees:
       - baptistemiramont
 
-  # The MongoDB image that deploy/compose.yml pins
+  # The MongoDB image that deploy/compose.yaml pins
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule:

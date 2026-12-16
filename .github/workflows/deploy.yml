@@ -54,8 +54,8 @@ jobs:
         run: docker save music-metrics-server:latest music-metrics-web:latest | gzip | ssh server "gunzip | docker load"
 
       # Docker Hub may refuse the VPS's anonymous pulls (429): the runner sends
-      # the database image the first time, and whenever compose.yml changes its
-      # tag.
+      # the database image the first time, and whenever deploy/compose.yaml
+      # changes its tag.
       - name: Load the database image if the server lacks it
         run: |
           if ! ssh server "docker image inspect mongo:8 > /dev/null 2>&1"; then
