@@ -18,8 +18,7 @@ export function getAtLeastImage(images: SpotifyImage[], size: number) {
   );
 }
 
-export const getApiEndpoint = () =>
-  (window as any as { API_ENDPOINT: string }).API_ENDPOINT;
+export const getApiEndpoint = () => window.API_ENDPOINT;
 
 export const getSpotifyLogUrl = () => `${getApiEndpoint()}/oauth/spotify`;
 

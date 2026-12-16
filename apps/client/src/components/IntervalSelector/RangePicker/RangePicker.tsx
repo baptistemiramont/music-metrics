@@ -75,23 +75,25 @@ function Day({
       type="button"
       onClick={() => onClick(date)}
       onMouseEnter={() => onHover(date)}
-      className={clsx("no-button", s.day, {
-        [s.outside]: outsideCurrentMonth,
-        [s.lonelyHovered]:
-          isBeingHovered &&
-          (hasNoValue || (hasBothValue && !isBetweenBothValues)),
-        [s.hovering]: isBeingHovered,
-        [s.between]:
-          isBetweenBothValues || (!hasBothValue && isBetweenStartAndHover),
-        [s.start]:
-          (hasBothValue && isStart) ||
+      className={clsx(
+        "no-button",
+        s.day,
+        outsideCurrentMonth && s.outside,
+        isBeingHovered &&
+          (hasNoValue || (hasBothValue && !isBetweenBothValues)) &&
+          s.lonelyHovered,
+        isBeingHovered && s.hovering,
+        (isBetweenBothValues || (!hasBothValue && isBetweenStartAndHover)) &&
+          s.between,
+        ((hasBothValue && isStart) ||
           (!hasBothValue && isBeingHovered && isBeforeStart) ||
-          (!hasBothValue && isStart && hoveringIsAfterStart),
-        [s.end]:
-          (hasBothValue && isEnd) ||
+          (!hasBothValue && isStart && hoveringIsAfterStart)) &&
+          s.start,
+        ((hasBothValue && isEnd) ||
           (!hasBothValue && isBeingHovered && isAfterStart) ||
-          (!hasBothValue && isStart && hoveringIsBeforeStart),
-      })}>
+          (!hasBothValue && isStart && hoveringIsBeforeStart)) &&
+          s.end,
+      )}>
       {date.getDate()}
     </button>
   );

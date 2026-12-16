@@ -21,7 +21,7 @@ import {
 } from "../types";
 
 const axios = Axios.create({
-  baseURL: (window as any as { API_ENDPOINT: string }).API_ENDPOINT,
+  baseURL: window.API_ENDPOINT,
   withCredentials: true,
 });
 

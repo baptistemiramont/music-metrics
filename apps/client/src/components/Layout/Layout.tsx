@@ -39,10 +39,10 @@ export default function Layout({ children }: LayoutProps) {
           {siderAllowed && !siderIsDrawer && <Sider />}
         </section>
         <section
-          className={clsx({
-            [s.content]: true,
-            [s.contentdrawer]: siderAllowed && !siderIsDrawer,
-          })}>
+          className={clsx(
+            s.content,
+            siderAllowed && !siderIsDrawer && s.contentdrawer,
+          )}>
           {keptAt !== null && (
             <div className={s.offline}>
               <Text size="normal">

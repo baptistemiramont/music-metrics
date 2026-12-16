@@ -64,7 +64,7 @@ export default function KeyNumber({
   legend,
   vivid,
 }: KeyNumberProps) {
-  const cardClassName = clsx(s.root, className, { [s.vivid]: vivid });
+  const cardClassName = clsx(s.root, className, vivid && s.vivid);
 
   if (value === null || previous?.value === null) {
     return (
