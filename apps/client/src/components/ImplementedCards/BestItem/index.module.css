@@ -87,6 +87,15 @@
   display: none;
 }
 
+/* A card too narrow for a long name beside the full picture: a smaller one
+   leaves the name room, rather than cutting it in the middle of a word */
+@container (max-width: 340px) {
+  .image {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 /* Half a phone wide: the picture on top of the name, the short labels */
 @container (max-width: 260px) {
   .item {
