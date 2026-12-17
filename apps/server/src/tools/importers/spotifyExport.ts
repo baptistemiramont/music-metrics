@@ -35,8 +35,7 @@ export abstract class SpotifyExportImporter<
 
   protected elements: Item[] | null = null;
 
-  // The index of the element read last, from which an interrupted import
-  // resumes.
+  // The index of the element read last.
   protected currentItem = 0;
 
   private spotifyApi: SpotifyAPI;
@@ -73,9 +72,14 @@ export abstract class SpotifyExportImporter<
 
   // The import moves on once the batch is stored: stopped in between, it
   // stores the batch again, and its listens are then left out as duplicates.
-  protected storeBatch = async (listens: Listen[]) => {
+  // An interrupted import resumes from the first element whose listens are not
+  // stored yet, the one after the element read last unless told otherwise.
+  protected storeBatch = async (
+    listens: Listen[],
+    resumeFrom = this.currentItem + 1,
+  ) => {
     await storeListens(this.userId, listens);
-    await setImporterStateCurrent(this.id, this.currentItem + 1);
+    await setImporterStateCurrent(this.id, resumeFrom);
   };
 
   protected initWithJSONContent = (content: unknown[]) => {
