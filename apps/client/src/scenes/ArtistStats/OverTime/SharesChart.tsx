@@ -17,7 +17,7 @@ import {
   chartMargin,
   gridProps,
 } from "../../../components/charts/chartStyle";
-import { TimelineCount } from "../../../services/apis/api";
+import { TimelineCount } from "../../../services/apis/artists";
 import { formatPercent } from "../../../services/numbers";
 import { Measure, shares } from "../../../services/timeline";
 import s from "./index.module.css";

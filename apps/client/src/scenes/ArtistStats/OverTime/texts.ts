@@ -1,4 +1,4 @@
-import { ArtistWeeks, DeepDive, Era } from "../../../services/apis/api";
+import { ArtistWeeks, DeepDive, Era } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { isOngoing } from "../../../services/timeline";
 

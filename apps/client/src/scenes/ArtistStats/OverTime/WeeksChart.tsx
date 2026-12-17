@@ -1,7 +1,7 @@
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
-import { ArtistWeeks, Era } from "../../../services/apis/api";
+import { ArtistWeeks, Era } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 import { startsEra, weekRows } from "../../../services/timeline";

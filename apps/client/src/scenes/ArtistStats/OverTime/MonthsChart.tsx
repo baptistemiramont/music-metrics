@@ -2,7 +2,7 @@ import { ReferenceArea } from "recharts";
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
-import { ArtistTimelineResponse } from "../../../services/apis/api";
+import { ArtistTimelineResponse } from "../../../services/apis/artists";
 import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 import { Measure, monthRows } from "../../../services/timeline";
 import Scroll from "./Scroll";
