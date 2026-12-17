@@ -1,0 +1,66 @@
+.disclaimer {
+  margin-bottom: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.warning {
+  display: block;
+  color: var(--warning);
+  margin-top: 8px;
+}
+
+.subtitle {
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0px;
+}
+
+.groups {
+  max-height: 480px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.group {
+  padding: 8px 0px;
+  border-top: var(--content-border);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.line > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line > :last-child {
+  flex-shrink: 0;
+}
+
+/* Aligned on the text of the primary version, past its cover */
+.version {
+  padding-left: 56px;
+  margin-top: 4px;
+}
+
+.button {
+  margin-top: 16px !important;
+  text-align: right;
+}

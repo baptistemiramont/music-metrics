@@ -99,10 +99,11 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **One accent**, the citron of the logo, which turns olive on the light theme to stay readable.
 - **The period in a single menu**, with the dates each choice covers.
 
-### Taken from another fork
+### From TheTastyHanuta's fork
 
-These come from the [fork of Your Spotify by TheTastyHanuta](https://github.com/TheTastyHanuta/your_spotify), adapted to this one:
+[TheTastyHanuta's fork](https://github.com/TheTastyHanuta/your_spotify) of Your Spotify adds statistics and fixes of its own. Some of them are taken here, adapted to this fork:
 
+- **A song counted once**: its single, its album track and its compilations share an ISRC, and count as one song with all their listens. New listens join the song as they come, and an album page counts the listens played from that album. Admins merge the versions stored before from **Settings → Admin**, after looking at the songs it will merge. Spotify is asked about 50 versions at once, every 30 seconds, where the fork asks about them one by one.
 - **Eras and deep dives**: an artist's page shows the months they led your listening, and the weeks you played them far more than usual.
 
 ### Proposed to Your Spotify
@@ -203,8 +204,9 @@ apps/client/       Web client: pages in src/scenes, service worker in public/
 apps/server/       API, Spotify polling and imports
 apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both
 deploy/            Production services, nginx site, Docker daemon and their installation
-documents/         Importing past history, frequent questions
+documents/         Importing past history, frequent questions, decisions in adr/
 .github/           Checks, deployment and Dependabot
+CONTEXT.md         Words of the domain: listen, song, version
 compose.yaml       Self-hosting from the sources
 compose.dev.yaml   Development, extending compose.yaml
 Dockerfile         Images of the server and the web client, for development and production
@@ -225,13 +227,15 @@ Every pull request is linted, typechecked and goes through the tests. So does ev
 - [Importing past history](documents/importing.md): the two methods, and what to do when an import stops
 - [Frequent questions](documents/faq.md)
 - [API routes and Prometheus metrics](apps/server/README.md)
+- [Words of the domain](CONTEXT.md): a listen, a song and its versions
+- [Decisions](documents/adr/): why they were taken, for the ones that are hard to undo
 
 An issue that also happens with Your Spotify is better reported [there](https://github.com/Yooooomi/your_spotify/issues), where its fix reaches everyone. What is specific to this fork goes into its own [issues](https://github.com/baptistemiramont/music-metrics/issues).
 
 ## Credits
 
 - [Your Spotify](https://github.com/Yooooomi/your_spotify), by [Yooooomi](https://github.com/Yooooomi) and [its contributors](https://github.com/Yooooomi/your_spotify/graphs/contributors). If the app is useful to you, consider [supporting its author](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G).
-- The [fork of Your Spotify by TheTastyHanuta](https://github.com/TheTastyHanuta/your_spotify), for the features [taken from it](#taken-from-another-fork).
+- [TheTastyHanuta's fork](https://github.com/TheTastyHanuta/your_spotify) of Your Spotify, by [TheTastyHanuta](https://github.com/TheTastyHanuta), from which [some features](#from-thetastyhanutas-fork) are taken.
 - [IBM Plex](https://github.com/IBM/plex) Mono and Sans typefaces by IBM, under the SIL Open Font License (licences of [Mono](apps/client/public/fonts/IBM-Plex-Mono-LICENSE.txt) and [Sans](apps/client/public/fonts/IBM-Plex-Sans-LICENSE.txt)).
 
 ## Licence

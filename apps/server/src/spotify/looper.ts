@@ -54,7 +54,7 @@ const loop = async (user: User) => {
   }
 
   const spotifyTracks = items.map((e) => e.track);
-  const { tracks, albums, artists } = await getTracksAlbumsArtists(
+  const { tracks, albums, artists, primaryIdOf } = await getTracksAlbumsArtists(
     user._id.toString(),
     spotifyTracks,
   );
@@ -62,12 +62,8 @@ const loop = async (user: User) => {
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i]!;
     const date = new Date(item.played_at);
-    const duplicate = await getCloseTrackId(
-      user._id.toString(),
-      item.track.id,
-      date,
-      30,
-    );
+    const id = primaryIdOf(item.track.id);
+    const duplicate = await getCloseTrackId(user._id.toString(), id, date, 30);
     if (duplicate.length === 0) {
       const isBlacklisted = user.settings.blacklistedArtists.find(
         (a) => a === item.track.artists[0]?.id,
@@ -82,7 +78,7 @@ const loop = async (user: User) => {
         albumId: item.track.album.id,
         primaryArtistId: primaryArtist.id,
         artistIds: item.track.artists.map((e) => e.id),
-        id: item.track.id,
+        id,
         ...(isBlacklisted ? { blacklistedBy: "artist" } : {}),
       });
     }
