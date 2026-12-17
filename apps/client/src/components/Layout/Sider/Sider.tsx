@@ -10,6 +10,7 @@ import { LayoutContext } from "../LayoutContext";
 import SiderSearch from "../../SiderSearch";
 import { Album, Artist, Track } from "../../../services/types";
 import { useNavigate } from "../../../services/hooks/useNavigate";
+import { isInTabBar } from "../../../services/tabs";
 import SiderCategory from "./SiderCategory/SiderCategory";
 import SiderTitle from "./SiderTitle";
 import s from "./index.module.css";
@@ -63,7 +64,15 @@ export default function Sider({ className, isDrawer }: SiderProps) {
 
   const toCopy = useShareLink();
 
-  const links = useLinks();
+  // The drawer opens from the tab bar, which already holds some pages
+  const links = useLinks().map((category) =>
+    isDrawer
+      ? {
+          ...category,
+          items: category.items.filter((item) => !isInTabBar(item.link)),
+        }
+      : category,
+  );
 
   if (!user) {
     return null;

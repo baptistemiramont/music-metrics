@@ -3,7 +3,10 @@
   overflow-y: scroll;
   background-color: var(--sider-background);
   color: var(--text-on-dark);
-  padding: 22px 14px;
+  /* Under the notch and above the home indicator of a phone, the page
+     covering the whole screen (viewport-fit=cover in index.html) */
+  padding: 22px 14px calc(22px + env(safe-area-inset-bottom))
+    calc(14px + env(safe-area-inset-left));
 }
 
 .root::-webkit-scrollbar {

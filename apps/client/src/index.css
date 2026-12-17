@@ -62,6 +62,7 @@ strong {
   --page-title-size: 34px;
   --card-padding: 22px;
   --header-image-size: 60px;
+  --tab-bar-height: 56px;
 
   /* The citron of the logo, too light to be read on white: the light theme
      draws with the olive of its --primary instead */

@@ -56,7 +56,9 @@
   </style>
 
   <title>Music Metrics</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Covers the whole screen, under the home indicator of an iPhone too: the
+       tab bar and the page keep clear of it with the safe-area insets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- Set to the dark or light setting of the user by App.tsx -->
   <meta name="theme-color" content="#f3f3f2" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />

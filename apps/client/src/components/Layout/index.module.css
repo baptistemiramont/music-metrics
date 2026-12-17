@@ -13,18 +13,27 @@
   text-align: center;
 }
 
+/* The sider reaches under the notch of a phone held sideways, while the
+   content keeps clear of it, the page covering the whole screen
+   (viewport-fit=cover in index.html) */
 .sider {
   position: fixed;
-  width: 250px;
+  width: calc(250px + env(safe-area-inset-left));
   z-index: 1;
 }
 
 .content {
   width: 100%;
   position: relative;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background-color: var(--content-background);
 }
 
 .contentdrawer {
-  padding-left: 250px;
+  padding-left: calc(250px + env(safe-area-inset-left));
+}
+
+/* The end of the page, an infinite list above all, stays above the tab bar */
+.contenttabbar {
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 }
