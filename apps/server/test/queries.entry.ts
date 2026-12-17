@@ -1,5 +1,6 @@
 // Built as a single module by the tests of the queries: the models they fill
-// must be the ones the queries read, connected by the same mongoose.
+// must be the ones the queries read, connected by the same mongoose, and the
+// cache an importer reads the one the tests fill.
 export { connect, disconnect, Types } from "mongoose";
 export {
   AlbumModel,
@@ -20,10 +21,16 @@ export {
   getCollaborativeBestSongs,
 } from "../src/database/queries/collaborative";
 export {
+  createImporterState,
+  getImporterState,
+} from "../src/database/queries/importer";
+export {
   getBest,
   getMostListenedArtist,
   getMostListenedSongs,
   getRankOf,
   ItemType,
 } from "../src/database/queries/stats";
+export { clearCache, setToCacheString } from "../src/tools/importers/cache";
+export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export { storeListens } from "../src/tools/importers/listens";

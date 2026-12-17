@@ -128,6 +128,10 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
     let items: Listen[] = [];
     // Id of song to played_at
     let idsToSearch: Record<string, string[]> = {};
+    // The first element whose listens wait in idsToSearch for their version,
+    // from which an interrupted import resumes, or they would never be stored.
+    // Their versions are found all at once, when idsToSearch is emptied.
+    let firstPending: number | undefined;
     if (!this.elements) {
       return false;
     }
@@ -188,7 +192,11 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
         const arrayOfPlayedAt = idsToSearch[spotifyId] ?? [];
         arrayOfPlayedAt.push(content.ts);
         idsToSearch[spotifyId] = arrayOfPlayedAt;
+        firstPending ??= i;
         idsToSearch = await this.resolvePendingListens(idsToSearch, items);
+        if (Object.keys(idsToSearch).length === 0) {
+          firstPending = undefined;
+        }
       } else if (item.exists) {
         items.push({
           track: fromSpotify(item.track),
@@ -196,7 +204,7 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
         });
       }
       if (items.length >= 20) {
-        await this.storeBatch(items);
+        await this.storeBatch(items, firstPending);
         items = [];
       }
     }
