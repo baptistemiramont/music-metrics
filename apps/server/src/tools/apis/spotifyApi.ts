@@ -9,6 +9,14 @@ import { chunk } from "../misc";
 import { spotifyProvider } from "../oauth/Provider";
 import { HttpError, QuotaExceededError } from "./queueHttpClient";
 
+const SEVERAL_TRACKS_MAX = 50;
+
+// What Spotify answers to an id or an endpoint it does not serve, unlike a
+// failure that asking again later can get through
+const REFUSAL_STATUSES = [400, 403, 404];
+const isRefusal = (error: unknown): error is HttpError =>
+  error instanceof HttpError && REFUSAL_STATUSES.includes(error.status);
+
 export interface SpotifyMe {
   id: string;
   display_name: string;
@@ -131,6 +139,48 @@ export class SpotifyAPI {
       tracks.push(track);
     }
     return tracks;
+  }
+
+  // Up to 50 tracks for a single request: Spotify restored this endpoint to
+  // personal apps in December 2026. Should it refuse it again, or refuse an id
+  // of the batch, the tracks are asked one by one. A track Spotify does not
+  // have is undefined; any other failure, an outage of Spotify for one, is
+  // thrown, so that the tracks are asked again later rather than counted as
+  // missing.
+  async getSeveralTracks(spotifyIds: string[]) {
+    const tracks: (SpotifyTrack | undefined)[] = [];
+    for (const ids of chunk(spotifyIds, SEVERAL_TRACKS_MAX)) {
+      try {
+        const client = await this.checkToken();
+        const res = await client.get(`/tracks?ids=${ids.join(",")}`);
+        const found = (res.data as { tracks: (SpotifyTrack | null)[] }).tracks;
+        tracks.push(...ids.map((_, index) => found[index] ?? undefined));
+      } catch (error) {
+        if (!isRefusal(error)) {
+          throw error;
+        }
+        logger.warn(
+          `Spotify refused ${ids.length} tracks at once (${error.status}), asking them one by one`,
+        );
+        for (const id of ids) {
+          tracks.push(await this.getTrackOrRefusal(id));
+        }
+      }
+    }
+    return tracks;
+  }
+
+  private async getTrackOrRefusal(id: string) {
+    try {
+      const client = await this.checkToken();
+      const res = await client.get(`/tracks/${id}`);
+      return res.data as SpotifyTrack;
+    } catch (error) {
+      if (isRefusal(error)) {
+        return undefined;
+      }
+      throw error;
+    }
   }
 
   async getAlbum(id: string) {

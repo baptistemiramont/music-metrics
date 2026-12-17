@@ -32,6 +32,11 @@ const userImporters: { [userId: string]: HistoryImporter<any> } = {};
 export function canUserImport(userId: string) {
   return !(userId in userImporters);
 }
+
+// The ISRC lookups give way to imports, which need the quota more
+export function isAnyImportRunning() {
+  return Object.keys(userImporters).length > 0;
+}
 export async function cleanupImport(existingStateId: string) {
   const importState = await getImporterState(existingStateId);
   if (!importState) {

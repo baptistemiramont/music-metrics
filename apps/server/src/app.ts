@@ -16,6 +16,7 @@ import { router as oauthRouter } from "./routes/oauth";
 import { router as searchRouter } from "./routes/search";
 import { router as spotifyRouter } from "./routes/spotify";
 import { router as trackRouter } from "./routes/track";
+import { router as versionsRouter } from "./routes/versions";
 import { get } from "./tools/env";
 import { ErrorTypeToHTTPCode, YourSpotifyError } from "./tools/errors/error";
 import { logger, LogLevelAccepts } from "./tools/logger";
@@ -99,6 +100,7 @@ const routers: [string, express.Router][] = [
   ["/artist", artistRouter],
   ["/album", albumRouter],
   ["/track", trackRouter],
+  ["/versions", versionsRouter],
   ["/search", searchRouter],
   ["/", importRouter],
   ["/", metricsRouter],

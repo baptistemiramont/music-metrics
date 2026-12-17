@@ -9,6 +9,7 @@
   - [User Management](#user-management)
     - [Account](#account)
     - [Admin](#admin)
+    - [Versions](#versions)
   - [Spotify Integration](#spotify-integration)
     - [Playback](#playback)
     - [Playlist Management](#playlist-management)
@@ -177,6 +178,86 @@ Delete user account (requires admin).
 - `204`: Success
 - `404`: User not found
 - `500`: Error
+
+### Versions
+
+The versions of a song (single, album track, compilation) share its ISRC. New listens of a version already known count under the primary version of its song. The versions stored before are merged from these routes, which all require admin rights: they change the statistics of every account.
+
+#### `GET /versions/merge`
+
+The ISRC lookups and the last merge.
+
+**Response:**
+
+```json
+{
+  "lookups": {
+    "state": "not-started" | "running" | "paused" | "user-missing",
+    "quotaUntil": "2026-12-17T10:00:00.000Z",
+    "found": number,
+    "none": number,
+    "remaining": number
+  },
+  "merging": boolean,
+  "lastMerge": { "at": "2026-12-17T09:00:00.000Z", "versionsMerged": number, "listensMoved": number }
+}
+```
+
+`found` counts the versions Spotify gave an ISRC for, `none` those it gave none, `remaining` those left to look up. `quotaUntil` is set while the lookups wait for the Spotify quota.
+
+#### `POST /versions/merge/lookups/start`
+
+Starts the ISRC lookups, or resumes them, with the account of this admin. They ask Spotify about 50 versions every 30 seconds, and give way to imports.
+
+**Response:**
+
+- `204`: Success
+
+#### `POST /versions/merge/lookups/pause`
+
+Pauses the lookups until an admin starts them again, also across restarts.
+
+**Response:**
+
+- `204`: Success
+
+#### `GET /versions/merge/plan`
+
+The songs that would be merged now, the most listened first.
+
+**Response:**
+
+```json
+{
+  "groups": [
+    {
+      "isrc": "GBAYE0000001",
+      "primary": { "id": "...", "name": "...", "artist": "...", "album": "...", "albumImages": [], "listens": 40 },
+      "versions": [{ "id": "...", "name": "...", "artist": "...", "album": "...", "albumImages": [], "listens": 10 }]
+    }
+  ],
+  "versionsToMerge": number,
+  "listensToMove": number,
+  "isrcsToStore": number
+}
+```
+
+#### `POST /versions/merge`
+
+Merges the groups shown by the plan, as the plan gave them: the listens of each version move to the primary version and keep their listened album. A group that found another version since it was shown, or whose primary version changed with new listens, is left for the next plan. The ISRCs found for a single version are stored.
+
+**Body:**
+
+```json
+{
+  "groups": [{ "isrc": "GBAYE0000001", "primaryId": "...", "versionIds": ["..."] }]
+}
+```
+
+**Response:**
+
+- `200`: `{ "versionsMerged": number, "listensMoved": number }`
+- `409`: `{ "code": "MERGE_RUNNING" }`, another merge is running
 
 ## Spotify Integration
 
