@@ -474,20 +474,6 @@ Get listening distribution by hour of day.
 
 - `200`: Distribution of listening time by hour
 
-#### `GET /spotify/best_artists_per`
-
-Get top artists per time unit.
-
-**Query Parameters:**
-
-- `start`: date - Start date
-- `end`: date - End date (defaults to current time)
-- `timeSplit`: string - Time unit for grouping (day, week, month, year)
-
-**Response:**
-
-- `200`: Top artists for each time unit
-
 ### Top Items
 
 #### `GET /spotify/top/songs`

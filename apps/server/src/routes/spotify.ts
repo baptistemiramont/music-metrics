@@ -12,7 +12,6 @@ import {
   featRatio,
   differentArtistsPer,
   getDayRepartition,
-  getBestArtistsPer,
   getLongestListeningSession,
   getBest,
   ItemType,
@@ -136,8 +135,6 @@ router.get("/time_per_hour_of_day", isLoggedOrGuest, async (req, res) => {
   const result = await getDayRepartition(user, start, end);
   res.status(200).send(result);
 });
-
-statsPerTimesplitRoute("/best_artists_per", getBestArtistsPer);
 
 const intervalPerSchemaNbOffset = interval.extend({
   nb: z.preprocess(toNumber, z.number().min(1).max(30)),

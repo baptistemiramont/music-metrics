@@ -441,67 +441,6 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
   return res;
 };
 
-export const getBestArtistsPer = async (
-  user: User,
-  start: Date,
-  end: Date,
-  timeSplit = Timesplit.day,
-) => {
-  // infos already carries `artistIds` and `durationMs`, so the per-play
-  // `tracks` lookup is unnecessary.
-  const res = await InfosModel.aggregate([
-    ...basicMatch(user._id, start, end),
-    ...rankedCreditedArtists(user),
-    {
-      $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
-        artistIds: 1,
-        durationMs: 1,
-      },
-    },
-    {
-      $group: {
-        _id: { ...getGroupingByTimeSplit(timeSplit), art: "$artistIds" },
-        count: { $sum: getTrackSumType(user, "$durationMs") },
-      },
-    },
-    { $sort: { count: -1, "_id.art": 1 } },
-    {
-      $group: {
-        _id: getGroupingByTimeSplit(timeSplit, "_id"),
-        artists: { $push: "$_id.art" },
-        counts: { $push: "$count" },
-      },
-    },
-    {
-      $project: {
-        _id: 1,
-        artists: { $slice: ["$artists", user.settings.nbElements] },
-        counts: { $slice: ["$counts", user.settings.nbElements] },
-      },
-    },
-    { $unwind: { path: "$artists", includeArrayIndex: "artIdx" } },
-    {
-      $lookup: {
-        from: "artists",
-        localField: "artists",
-        foreignField: "id",
-        as: "artists",
-      },
-    },
-    { $unwind: "$artists" },
-    {
-      $group: {
-        _id: getGroupingByTimeSplit(timeSplit, "_id"),
-        artists: { $push: "$artists" },
-        counts: { $push: { $arrayElemAt: ["$counts", "$artIdx"] } },
-      },
-    },
-    ...sortByTimeSplit(timeSplit, "_id"),
-  ]);
-  return res;
-};
-
 export const getBest = (
   itemType: ItemType,
   user: User,
