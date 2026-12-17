@@ -1,3 +1,5 @@
+import type { Direction } from "./gestures";
+
 // The pages the tab bar holds on mobile, the rest of the menu being in the
 // drawer that More opens. Their labels and icons are in TabBar.tsx, to keep
 // this file free of JSX for the tests.
@@ -31,4 +33,22 @@ export function activeTab(pathname: string): TabKey | null {
     return null;
   }
   return "more";
+}
+
+function tabIndex(pathname: string) {
+  const active = activeTab(pathname);
+  return tabs.findIndex((tab) => tab.key === active);
+}
+
+// The tab a swipe leads to from a page, in the order of the tab bar: none
+// past its ends, More being no page, nor from a page out of the tab bar.
+export function neighbourTab(
+  pathname: string,
+  direction: Direction,
+): string | null {
+  const index = tabIndex(pathname);
+  if (index === -1 || direction === 0) {
+    return null;
+  }
+  return tabs[index + direction]?.link ?? null;
 }

@@ -12,6 +12,7 @@ import Text from "../Text";
 import s from "./index.module.css";
 import Sider from "./Sider";
 import TabBar from "./TabBar";
+import { useTabSwipe } from "./Gestures/useTabSwipe";
 import { LayoutContext } from "./LayoutContext";
 import { useSider } from "./useSider";
 
@@ -27,6 +28,8 @@ export default function Layout({ children }: LayoutProps) {
   const user = useSelector(selectUser);
   const tabBarShown = siderAllowed && siderIsDrawer && user !== null;
   const keptAt = useKeptAt();
+
+  useTabSwipe(tabBarShown);
 
   const layoutContextValue = {
     openDrawer: () => setOpen(true),

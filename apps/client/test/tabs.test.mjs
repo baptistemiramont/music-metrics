@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { activeTab } from "../src/services/tabs.ts";
+import { activeTab, neighbourTab } from "../src/services/tabs.ts";
 
 describe("the active tab of the tab bar, on mobile", () => {
   it("is the tab of a page the tab bar holds", () => {
@@ -26,5 +26,26 @@ describe("the active tab of the tab bar, on mobile", () => {
 
   it("is the same with a trailing slash", () => {
     assert.equal(activeTab("/top/songs/"), "songs");
+  });
+});
+
+describe("the tab a swipe leads to", () => {
+  it("is the neighbour in the order of the tab bar", () => {
+    assert.equal(neighbourTab("/top/songs", 1), "/top/artists");
+    assert.equal(neighbourTab("/top/songs", -1), "/");
+  });
+
+  it("is none past the ends of the row, More being no page", () => {
+    assert.equal(neighbourTab("/", -1), null);
+    assert.equal(neighbourTab("/top/albums", 1), null);
+  });
+
+  it("is none from a page out of the tab bar", () => {
+    assert.equal(neighbourTab("/history", 1), null);
+    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1), null);
+  });
+
+  it("is none without a swipe", () => {
+    assert.equal(neighbourTab("/top/songs", 0), null);
   });
 });
