@@ -2,17 +2,11 @@ import { readFile, unlink } from "fs/promises";
 
 import { z } from "zod";
 
-import {
-  addTrackIdsToUser,
-  getCloseTrackId,
-  setUserBannedArtists,
-  storeFirstListenedAtIfLess,
-} from "../../database";
+import { setUserBannedArtists } from "../../database";
 import {
   setImporterStateCurrent,
   setImporterStatePeriod,
 } from "../../database/queries/importer";
-import { Infos } from "../../database/schemas/info";
 import { RecentlyPlayedTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
@@ -35,11 +29,11 @@ import {
   readLocalFiles,
 } from "../localFiles";
 import { logger } from "../logger";
-import { minOfArray } from "../arrays";
 import { retryPromise } from "../retry";
 import { beforeParenthesis, removeDiacritics } from "./searchTerms";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
+import { fromSpotify, storeListens } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { periodOfAccountData } from "./period";
 import { waitForQuota } from "./quota";
@@ -91,6 +85,8 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
     return res;
   };
 
+  // The import moves on once the batch is stored: stopped in between, it
+  // stores the batch again, and its listens are then left out as duplicates.
   storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
     const { tracks, albums, artists, primaryIdOf } =
       await getTracksAlbumsArtists(
@@ -98,50 +94,17 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
         items.map((it) => it.track),
       );
     await storeTrackAlbumArtist({ tracks, albums, artists });
-    const finalInfos: Omit<Infos, "owner">[] = [];
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i]!;
-      const date = new Date(`${item.played_at}Z`);
-      const id = primaryIdOf(item.track.id);
-      const duplicate = await getCloseTrackId(
-        this.userId.toString(),
-        id,
-        date,
-        60,
-      );
-      const currentImportDuplicate = finalInfos.find(
-        (e) =>
-          e.id === id &&
-          Math.abs(e.played_at.getTime() - date.getTime()) <= 60 * 1000,
-      );
-      if (duplicate.length > 0 || currentImportDuplicate) {
-        logger.info(
-          `${item.track.name} - ${item.track.artists[0]?.name} was duplicate`,
-        );
-        continue;
-      }
-      const [primaryArtist] = item.track.artists;
-      if (!primaryArtist) {
-        continue;
-      }
-      finalInfos.push({
-        played_at: date,
-        id,
-        primaryArtistId: primaryArtist.id,
-        albumId: item.track.album.id,
-        artistIds: item.track.artists.map((e) => e.id),
-        durationMs: item.track.duration_ms,
-      });
-    }
+    // Under the song its ISRC names, even for a version stored before its ISRC
+    // was known, which the database does not merge yet.
+    await storeListens(
+      this.userId,
+      items.map((item) => ({
+        track: { ...fromSpotify(item.track), id: primaryIdOf(item.track.id) },
+        // The minute of the account data is in UTC, which it does not say.
+        playedAt: new Date(`${item.played_at}Z`),
+      })),
+    );
     await setImporterStateCurrent(this.id, this.currentItem + 1);
-    await addTrackIdsToUser(this.userId.toString(), finalInfos);
-    const min = minOfArray(finalInfos, (info) => info.played_at.getTime());
-    if (min) {
-      const minInfo = finalInfos[min.minIndex];
-      if (minInfo) {
-        await storeFirstListenedAtIfLess(this.userId, minInfo.played_at);
-      }
-    }
   };
 
   initWithJSONContent = async (content: any[]) => {

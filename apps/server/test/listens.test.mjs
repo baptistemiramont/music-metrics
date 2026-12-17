@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { importQueries, withoutDatabase } from "./database.mjs";
+
+const queries = await importQueries();
+
+// A listen of this version, played at this time, as an importer gives it.
+const listenOf = (id, playedAt, artistIds = ["singer", "rapper"]) => ({
+  track: { id, name: id, albumId: "album", artistIds, durationMs: 180_000 },
+  playedAt: new Date(playedAt),
+});
+
+describe("the listens an import stores", { skip: withoutDatabase }, () => {
+  const { InfosModel, TrackModel, Types, UserModel, storeListens } =
+    queries ?? {};
+
+  // Each test on an account of its own, which no other test fills.
+  const newAccount = async () => {
+    const account = await UserModel.create({
+      username: "listener",
+      spotifyId: new Types.ObjectId().toString(),
+      settings: { dateFormat: "default" },
+    });
+    return account._id.toString();
+  };
+
+  const storedListensOf = async (account) =>
+    (await InfosModel.find({ owner: account }).sort({ played_at: 1 })).map(
+      ({ id, played_at }) => ({ id, playedAt: played_at.toISOString() }),
+    );
+
+  before(async () => {
+    await TrackModel.insertMany(
+      [{ id: "song" }, { id: "remaster", mergedInto: "song" }].map(
+        (version) => ({
+          name: version.id,
+          album: "album",
+          artists: ["singer", "rapper"],
+          duration_ms: 180_000,
+          ...version,
+        }),
+      ),
+    );
+  });
+
+  it("are stored with what they take of their song, for their account", async () => {
+    const account = await newAccount();
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("other-song", "2026-03-01T12:03:00Z", ["another-singer"]),
+    ]);
+
+    const stored = await InfosModel.find(
+      { owner: account },
+      { owner: 0, __v: 0 },
+    )
+      .sort({ played_at: 1 })
+      .lean();
+    assert.deepEqual(
+      stored.map(({ _id, ...listen }) => listen),
+      [
+        {
+          id: "song",
+          played_at: new Date("2026-03-01T12:00:00Z"),
+          primaryArtistId: "singer",
+          albumId: "album",
+          artistIds: ["singer", "rapper"],
+          durationMs: 180_000,
+        },
+        {
+          id: "other-song",
+          played_at: new Date("2026-03-01T12:03:00Z"),
+          primaryArtistId: "another-singer",
+          albumId: "album",
+          artistIds: ["another-singer"],
+          durationMs: 180_000,
+        },
+      ],
+    );
+    const { tracks } = await UserModel.findById(account).select("+tracks");
+    assert.deepEqual(
+      tracks.map(String),
+      stored.map(({ _id }) => String(_id)),
+    );
+  });
+
+  it("count a version merged into another song under its primary version, on the album listened", async () => {
+    const account = await newAccount();
+    const listen = listenOf("remaster", "2026-03-01T12:00:00Z");
+
+    await storeListens(account, [
+      { ...listen, track: { ...listen.track, albumId: "remasters" } },
+    ]);
+
+    const stored = await InfosModel.find({ owner: account }).lean();
+    assert.deepEqual(
+      stored.map(({ id, albumId }) => ({ id, albumId })),
+      [{ id: "song", albumId: "remasters" }],
+    );
+  });
+
+  it("leave out one less than a minute from a stored listen of the same song", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:00:00Z")]);
+
+    await storeListens(account, [listenOf("remaster", "2026-03-01T12:00:59Z")]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+    ]);
+  });
+
+  it("keep one a minute from a stored listen of the same song", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:00:00Z")]);
+
+    await storeListens(account, [listenOf("song", "2026-03-01T12:01:00Z")]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:01:00.000Z" },
+    ]);
+  });
+
+  it("leave out one less than a minute from a listen of the same song stored with it", async () => {
+    const account = await newAccount();
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("remaster", "2026-03-01T12:00:59Z"),
+    ]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+    ]);
+  });
+
+  it("keep one a minute from a listen of the same song stored with it", async () => {
+    const account = await newAccount();
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("song", "2026-03-01T12:01:00Z"),
+    ]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:01:00.000Z" },
+    ]);
+  });
+
+  it("leave out the listens of a song that credits no artist", async () => {
+    const account = await newAccount();
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("nobody-s-song", "2026-03-01T12:03:00Z", []),
+    ]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+    ]);
+  });
+
+  it("date the first listen of the account back to the earliest of them", async () => {
+    const account = await newAccount();
+    const firstListenedAt = async () =>
+      (await UserModel.findById(account)).firstListenedAt?.toISOString();
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-02T12:00:00Z"),
+      listenOf("other-song", "2026-03-01T12:00:00Z"),
+    ]);
+    assert.equal(await firstListenedAt(), "2026-03-01T12:00:00.000Z");
+
+    await storeListens(account, [listenOf("song", "2026-03-05T12:00:00Z")]);
+    assert.equal(await firstListenedAt(), "2026-03-01T12:00:00.000Z");
+
+    await storeListens(account, [listenOf("song", "2026-02-01T12:00:00Z")]);
+    assert.equal(await firstListenedAt(), "2026-02-01T12:00:00.000Z");
+  });
+});
