@@ -1,96 +1,88 @@
-import mongoose from "mongoose";
+import { PipelineStage, Types } from "mongoose";
 
 import { InfosModel, UserModel } from "../Models";
+import { ItemType } from "./stats";
 import {
   basicMatchUsers,
-  identifiedMatch,
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
   lightTrackLookupPipeline,
-  unrankedArtists,
 } from "./statsTools";
-
-function fromPairs<K extends string, V>(pairs: [K, V][]) {
-  return pairs.reduce<Record<K, V>>(
-    (acc, [key, value]) => {
-      acc[key] = value;
-      return acc;
-    },
-    {} as Record<K, V>,
-  );
-}
 
 export enum CollaborativeMode {
   AVERAGE = "average",
   MINIMA = "minima",
 }
 
-export const getCollaborativeBestSongs = (
-  _users: string[],
+// The items the accounts share most, ranked by the share of its listens each
+// account gives them: the average of the shares, or the smallest one. The
+// details are the stages that complete an item.
+const getCollaborativeBest = async (
+  itemType: ItemType,
+  userIds: string[],
   start: Date,
   end: Date,
   mode: CollaborativeMode,
   limit: number,
+  details: PipelineStage[],
 ) => {
-  const users = _users.map((u) => new mongoose.Types.ObjectId(u));
+  const owners = userIds.map((id) => new Types.ObjectId(id));
+  const match = basicMatchUsers(owners, start, end);
+  const accounts = await UserModel.find({ _id: { $in: owners } });
+  // A field for each account, named after its id.
+  const perAccount = (
+    field: (owner: Types.ObjectId, id: string) => [string, unknown],
+  ) =>
+    Object.fromEntries(owners.map((owner) => field(owner, owner.toString())));
+  const percents = owners.map((owner) => `$percent_${owner.toString()}`);
+
+  // The listens of each account in the period, which its shares are taken
+  // of. Counted apart: pushing every listen into a single array to count them
+  // goes over the 100 MB MongoDB lets a $push hold, on a long history.
+  const totals = await InfosModel.aggregate<{
+    _id: Types.ObjectId;
+    count: number;
+  }>([{ $match: match }, { $group: { _id: "$owner", count: { $sum: 1 } } }]);
+  const totalOf = (owner: Types.ObjectId) =>
+    totals.find(({ _id }) => _id.equals(owner))?.count ?? 0;
+
   return InfosModel.aggregate([
-    { $match: basicMatchUsers(_users, start, end) },
+    { $match: match },
+    ...itemType.rows,
+    // Each account leaves out the items it ranks nowhere, from its own rows.
     {
-      $addFields: fromPairs(
-        users.map((user) => [
-          user.toString(),
-          { $cond: [{ $eq: ["$owner", user] }, 1, 0] },
-        ]),
-      ),
+      $match: {
+        $or: accounts.map((account) => ({
+          owner: account._id,
+          [itemType.field.slice(1)]: { $nin: itemType.unranked(account) },
+        })),
+      },
     },
     {
       $group: {
-        _id: null,
-        data: { $push: "$$ROOT" },
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $sum: `$${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    { $unwind: "$data" },
-    {
-      $group: {
-        _id: "$data.id",
-        ...fromPairs(
-          users.map((user) => [
-            user.toString(),
-            { $sum: `$data.${user.toString()}` },
-          ]),
-        ),
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $first: `$total_${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    identifiedMatch("_id"),
-    {
-      $addFields: fromPairs(
-        users.map((user) => [
-          `percent_${user.toString()}`,
-          { $divide: [`$${user.toString()}`, `$total_${user.toString()}`] },
+        _id: itemType.field,
+        ...perAccount((owner, id) => [
+          id,
+          { $sum: { $cond: [{ $eq: ["$owner", owner] }, 1, 0] } },
         ]),
-      ),
+      },
+    },
+    {
+      $addFields: perAccount((owner, id) => [
+        `total_${id}`,
+        { $literal: totalOf(owner) },
+      ]),
+    },
+    {
+      $addFields: perAccount((_, id) => [
+        `percent_${id}`,
+        { $divide: [`$${id}`, `$total_${id}`] },
+      ]),
     },
     {
       $addFields: {
-        average_percents: {
-          $divide: [
-            { $sum: users.map((user) => `$percent_${user.toString()}`) },
-            users.length,
-          ],
-        },
-        minima: { $min: users.map((user) => `$percent_${user.toString()}`) },
+        average_percents: { $divide: [{ $sum: percents }, owners.length] },
+        minima: { $min: percents },
       },
     },
     {
@@ -100,6 +92,18 @@ export const getCollaborativeBestSongs = (
       },
     },
     { $limit: limit },
+    ...details,
+  ]);
+};
+
+export const getCollaborativeBestSongs = (
+  userIds: string[],
+  start: Date,
+  end: Date,
+  mode: CollaborativeMode,
+  limit: number,
+) =>
+  getCollaborativeBest(ItemType.track, userIds, start, end, mode, limit, [
     { $lookup: lightTrackLookupPipeline("_id") },
     { $unwind: "$track" },
     { $lookup: lightAlbumLookupPipeline() },
@@ -107,178 +111,30 @@ export const getCollaborativeBestSongs = (
     { $lookup: lightArtistLookupPipeline() },
     { $unwind: "$artist" },
   ]);
-};
 
+// The albums are the ones listened, which a merged version keeps.
 export const getCollaborativeBestAlbums = (
-  _users: string[],
+  userIds: string[],
   start: Date,
   end: Date,
   mode: CollaborativeMode,
-) => {
-  const users = _users.map((u) => new mongoose.Types.ObjectId(u));
-  return InfosModel.aggregate([
-    { $match: basicMatchUsers(_users, start, end) },
-    {
-      $addFields: fromPairs(
-        users.map((user) => [
-          user.toString(),
-          { $cond: [{ $eq: ["$owner", user] }, 1, 0] },
-        ]),
-      ),
-    },
-    {
-      $group: {
-        _id: null,
-        data: { $push: "$$ROOT" },
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $sum: `$${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    { $unwind: "$data" },
-    { $lookup: lightTrackLookupPipeline("data.id") },
-    { $unwind: "$track" },
-    {
-      $group: {
-        // The album listened, which a merged version keeps
-        _id: "$data.albumId",
-        ...fromPairs(
-          users.map((user) => [
-            user.toString(),
-            { $sum: `$data.${user.toString()}` },
-          ]),
-        ),
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $first: `$total_${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    identifiedMatch("_id"),
-    {
-      $addFields: fromPairs(
-        users.map((user) => [
-          `percent_${user.toString()}`,
-          { $divide: [`$${user.toString()}`, `$total_${user.toString()}`] },
-        ]),
-      ),
-    },
-    {
-      $addFields: {
-        average_percents: {
-          $divide: [
-            { $sum: users.map((user) => `$percent_${user.toString()}`) },
-            users.length,
-          ],
-        },
-        minima: { $min: users.map((user) => `$percent_${user.toString()}`) },
-      },
-    },
-    {
-      $sort: {
-        [mode === CollaborativeMode.AVERAGE ? "average_percents" : "minima"]:
-          -1,
-      },
-    },
-    { $limit: 50 },
+) =>
+  getCollaborativeBest(ItemType.album, userIds, start, end, mode, 50, [
     { $lookup: lightAlbumLookupPipeline("_id") },
     { $unwind: "$album" },
     { $lookup: lightArtistLookupPipeline("album.artists") },
     { $unwind: "$artist" },
   ]);
-};
 
-export const getCollaborativeBestArtists = async (
-  _users: string[],
+// A listen counts for each credited artist of its song, but the ones its
+// account blacklisted.
+export const getCollaborativeBestArtists = (
+  userIds: string[],
   start: Date,
   end: Date,
   mode: CollaborativeMode,
-) => {
-  const users = _users.map((u) => new mongoose.Types.ObjectId(u));
-  const accounts = await UserModel.find({ _id: { $in: users } });
-  return InfosModel.aggregate([
-    { $match: basicMatchUsers(_users, start, end) },
-    {
-      $addFields: fromPairs(
-        users.map((user) => [
-          user.toString(),
-          { $cond: [{ $eq: ["$owner", user] }, 1, 0] },
-        ]),
-      ),
-    },
-    {
-      $group: {
-        _id: null,
-        data: { $push: "$$ROOT" },
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $sum: `$${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    { $unwind: "$data" },
-    // A listen counts for each credited artist of its song, but the ones its
-    // account ranks nowhere.
-    { $unwind: "$data.artistIds" },
-    {
-      $match: {
-        $or: accounts.map((account) => ({
-          "data.owner": account._id,
-          "data.artistIds": { $nin: unrankedArtists(account) },
-        })),
-      },
-    },
-    {
-      $group: {
-        _id: "$data.artistIds",
-        ...fromPairs(
-          users.map((user) => [
-            user.toString(),
-            { $sum: `$data.${user.toString()}` },
-          ]),
-        ),
-        ...fromPairs(
-          users.map((user) => [
-            `total_${user.toString()}`,
-            { $first: `$total_${user.toString()}` },
-          ]),
-        ),
-      },
-    },
-    {
-      $addFields: fromPairs(
-        users.map((user) => [
-          `percent_${user.toString()}`,
-          { $divide: [`$${user.toString()}`, `$total_${user.toString()}`] },
-        ]),
-      ),
-    },
-    {
-      $addFields: {
-        average_percents: {
-          $divide: [
-            { $sum: users.map((user) => `$percent_${user.toString()}`) },
-            users.length,
-          ],
-        },
-        minima: { $min: users.map((user) => `$percent_${user.toString()}`) },
-      },
-    },
-    {
-      $sort: {
-        [mode === CollaborativeMode.AVERAGE ? "average_percents" : "minima"]:
-          -1,
-      },
-    },
-    { $limit: 50 },
+) =>
+  getCollaborativeBest(ItemType.artist, userIds, start, end, mode, 50, [
     { $lookup: lightArtistLookupPipeline("_id", false) },
     { $unwind: "$artist" },
   ]);
-};
