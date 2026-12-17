@@ -22,7 +22,7 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
   const { Types, UserModel } = queries ?? {};
   const { cleanupImport, createImporterState, deleteUser } = queries ?? {};
   const { getImporterState, getUserImporterState } = queries ?? {};
-  const { longWriteDbLock, runImporter } = queries ?? {};
+  const { longWriteDbLock, removeLeftImportFiles, runImporter } = queries ?? {};
 
   let directory;
   before(async () => {
@@ -148,6 +148,45 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
 
       assert.equal(started, false);
       assert.equal(await UserModel.findById(userId), null);
+    });
+  });
+
+  describe("left by earlier versions", () => {
+    it("are removed for the imports cleaned up and of the deleted accounts", async () => {
+      const living = await newAccount();
+      const failed = await importOf(living, "failure");
+      const running = await importOf(living, "progress");
+      const cleaned = await importOf(living, "failure-removed");
+      const deleted = await newAccount();
+      const ofDeleted = await importOf(deleted, "failure");
+      await UserModel.deleteOne({ _id: deleted });
+      // Without account nor files: written by no version, but read without
+      // stopping the migration.
+      const incomplete = await createImporterState(undefined, {
+        type: "privacy",
+        current: 0,
+        total: 0,
+        status: "failure",
+      });
+
+      await removeLeftImportFiles();
+
+      assert.deepEqual(
+        await Promise.all(
+          [failed, running, cleaned, ofDeleted].map(({ files }) =>
+            onDisk(files),
+          ),
+        ),
+        [
+          [true, true],
+          [true, true],
+          [false, false],
+          [false, false],
+        ],
+      );
+      assert.equal((await getUserImporterState(living)).length, 3);
+      assert.equal((await getUserImporterState(deleted)).length, 0);
+      assert.equal(await getImporterState(incomplete._id.toString()), null);
     });
   });
 });

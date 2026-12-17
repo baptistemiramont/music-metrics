@@ -99,7 +99,7 @@ export async function cleanupImport(existingStateId: string) {
 export const removeImportFiles = (states: ImporterState[]) =>
   Promise.all(
     states
-      .flatMap((state) => state.metadata)
+      .flatMap((state) => state.metadata ?? [])
       .map((file) => rm(file, { force: true })),
   );
 
