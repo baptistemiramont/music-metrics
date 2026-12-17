@@ -448,5 +448,3 @@ export const api = {
       groups,
     }),
 };
-
-export const DEFAULT_ITEMS_TO_LOAD = 20;
