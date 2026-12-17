@@ -1,4 +1,9 @@
 import { Timesplit } from "../../tools/types";
+import {
+  MAX_MERGE_CHAIN,
+  primaryIdOf,
+  StoredVersion,
+} from "../../tools/versions";
 import { InfosModel, TrackModel } from "../Models";
 import { User } from "../schemas/user";
 import {
@@ -69,6 +74,48 @@ export const getTrackRecentHistory = async (user: User, trackId: string) =>
     .sort({ played_at: -1 });
 
 export const getTrackBySpotifyId = (id: string) => TrackModel.findOne({ id });
+
+// The stored versions with these ids or ISRCs, and the versions they are
+// merged into down to the end of each chain, for resolveVersions.
+export const getStoredVersions = async (ids: string[], isrcs: string[]) => {
+  const stored = await TrackModel.find(
+    {
+      $or: [
+        { id: { $in: ids } },
+        ...(isrcs.length > 0
+          ? [{ isrc: { $in: isrcs }, mergedInto: { $exists: false } }]
+          : []),
+      ],
+    },
+    { _id: 0, id: 1, isrc: 1, mergedInto: 1 },
+  ).lean<StoredVersion[]>();
+  const byId = new Map(stored.map((version) => [version.id, version]));
+  let toFollow = stored.flatMap((version) => version.mergedInto ?? []);
+  for (let step = 0; step < MAX_MERGE_CHAIN && toFollow.length > 0; step += 1) {
+    const next = await TrackModel.find(
+      { id: { $in: toFollow.filter((id) => !byId.has(id)) } },
+      { _id: 0, id: 1, isrc: 1, mergedInto: 1 },
+    ).lean<StoredVersion[]>();
+    for (const version of next) {
+      byId.set(version.id, version);
+    }
+    toFollow = next.flatMap((version) => version.mergedInto ?? []);
+  }
+  return [...byId.values()];
+};
+
+// The primary version each of these stored versions counts under, the id
+// itself for one not stored
+export const getPrimaryIds = async (ids: string[]) => {
+  const stored = await getStoredVersions(ids, []);
+  const storedById = new Map(stored.map((version) => [version.id, version]));
+  return new Map(
+    ids.map((id) => {
+      const version = storedById.get(id);
+      return [id, version ? primaryIdOf(version, storedById) : id];
+    }),
+  );
+};
 
 export const checkBlacklistConsistency = () =>
   InfosModel.updateMany(

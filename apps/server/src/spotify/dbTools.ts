@@ -6,17 +6,20 @@ import {
   storeFirstListenedAtIfLess,
 } from "../database";
 import { TrackModel, AlbumModel, ArtistModel } from "../database/Models";
+import { getStoredVersions } from "../database/queries/track";
 import { Album, SpotifyAlbum } from "../database/schemas/album";
 import { Artist, SpotifyArtist } from "../database/schemas/artist";
 import { Infos } from "../database/schemas/info";
 import { SpotifyTrack, Track } from "../database/schemas/track";
 import { QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
+import { isrcOf } from "../tools/isrc";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
 import { minOfArray, uniqBy } from "../tools/misc";
 import { compact } from "../tools/utils";
+import { resolveVersions, StoredVersion } from "../tools/versions";
 
 const toTracks = (userId: string, spotifyTracks: SpotifyTrack[]) => {
   const tracks = spotifyTracks.map<Track>((track) => {
@@ -171,30 +174,96 @@ export const completeArtists = async (userId: string, max: number) => {
   logger.info(`Completed ${completed} artists stored without images`);
 };
 
+// A stored version played again tells its ISRC, which spares looking it up.
+// Only a version counted under itself takes it: one counted under another
+// song shares that song's ISRC, which only the merge moves.
+const storeIsrcsOfStoredVersions = async (
+  spotifyTracks: SpotifyTrack[],
+  stored: StoredVersion[],
+  primaryIdById: Map<string, string>,
+) => {
+  const storedById = new Map(stored.map((version) => [version.id, version]));
+  const updates = uniqBy(spotifyTracks, (track) => track.id).flatMap(
+    (track) => {
+      const isrc = isrcOf(track);
+      const version = storedById.get(track.id);
+      if (
+        !isrc ||
+        !version ||
+        version.isrc ||
+        version.mergedInto ||
+        primaryIdById.get(track.id) !== track.id
+      ) {
+        return [];
+      }
+      return [
+        {
+          updateOne: {
+            // Checked again on write: a merge since the read may have
+            // merged it
+            filter: {
+              id: track.id,
+              isrc: { $exists: false },
+              mergedInto: { $exists: false },
+            },
+            update: { $set: { isrc } },
+          },
+        },
+      ];
+    },
+  );
+  if (updates.length === 0) {
+    return;
+  }
+  try {
+    await TrackModel.bulkWrite(updates, { ordered: false });
+  } catch (error) {
+    logger.warn("Could not store the ISRC of stored versions", error);
+  }
+};
+
 // Search results and recently played items already hold full tracks and their
-// album: asking Spotify for them again would only spend quota.
+// album: asking Spotify for them again would only spend quota. A version of a
+// song already stored counts under the primary version of that song, and is
+// stored as one of its versions.
 export const getTracksAlbumsArtists = async (
   userId: string,
   spotifyTracks: SpotifyTrack[],
 ) => {
-  const ids = spotifyTracks.map((track) => track.id);
-  const storedTracks: Track[] = await TrackModel.find({ id: { $in: ids } });
+  const played = spotifyTracks.map((track) => ({
+    id: track.id,
+    isrc: isrcOf(track),
+  }));
+  const stored = await getStoredVersions(
+    compact(played.map((version) => version.id)),
+    [...new Set(compact(played.map((version) => version.isrc)))],
+  );
+  const { primaryIdById, newIds, mergedVersions } = resolveVersions(
+    played,
+    stored,
+  );
+  const primaryIdOf = (id: string) => primaryIdById.get(id) ?? id;
+  await storeIsrcsOfStoredVersions(spotifyTracks, stored, primaryIdById);
+
+  const toStore = new Set([...newIds, ...mergedVersions.keys()]);
   const missingTracks = uniqBy(
-    spotifyTracks.filter(
-      (track) =>
-        !storedTracks.find(
-          (stored) => stored.id.toString() === track.id.toString(),
-        ),
-    ),
+    spotifyTracks.filter((track) => toStore.has(track.id)),
     (track) => track.id,
   );
 
   if (missingTracks.length === 0) {
     logger.info("No missing tracks, passing...");
-    return { tracks: [], albums: [], artists: [] };
+    return { tracks: [], albums: [], artists: [], primaryIdOf };
   }
 
-  const tracks = toTracks(userId, missingTracks);
+  const tracks = toTracks(userId, missingTracks).map((track, index) => {
+    const mergedInto = mergedVersions.get(track.id);
+    if (mergedInto) {
+      return { ...track, mergedInto };
+    }
+    const isrc = isrcOf(missingTracks[index]);
+    return isrc ? { ...track, isrc } : track;
+  });
   const relatedArtists = [...new Set(tracks.flatMap((e) => e.artists))];
   const relatedAlbums = uniqBy(
     missingTracks.map((track) => track.album),
@@ -223,7 +292,48 @@ export const getTracksAlbumsArtists = async (
       ? await getArtistsOrIncomplete(userId, missingArtistIds, missingTracks)
       : [];
 
-  return { tracks, albums, artists };
+  return { tracks, albums, artists, primaryIdOf };
+};
+
+const DUPLICATE_KEY = 11000;
+
+const insertIgnoringDuplicates = async (tracks: Track[]) => {
+  try {
+    await TrackModel.insertMany(tracks, { ordered: false });
+  } catch (error) {
+    const writeErrors = (error as { writeErrors?: { code?: number }[] })
+      .writeErrors;
+    const onlyDuplicates =
+      (error as { code?: number }).code === DUPLICATE_KEY ||
+      (writeErrors !== undefined &&
+        writeErrors.every((writeError) => writeError.code === DUPLICATE_KEY));
+    if (!onlyDuplicates) {
+      throw error;
+    }
+  }
+};
+
+// An import and the polling can store the same song at once: the unique id
+// refuses the second copy of a version, and the first one counts. A new
+// version of a song the other one stored meanwhile is refused for its ISRC:
+// stored without it, its listens still join a track, and the ISRC lookups
+// find it a version to merge.
+const insertTracks = async (tracks: Track[]) => {
+  await insertIgnoringDuplicates(tracks);
+  const stored = new Set(
+    await TrackModel.distinct("id", {
+      id: { $in: tracks.map((track) => track.id) },
+    }),
+  );
+  const refused = tracks.filter((track) => !stored.has(track.id));
+  if (refused.length > 0) {
+    logger.warn(
+      `${refused.length} tracks stored meanwhile under their ISRC, stored without it`,
+    );
+    await insertIgnoringDuplicates(
+      refused.map(({ isrc: _isrc, ...track }) => track),
+    );
+  }
 };
 
 export async function storeTrackAlbumArtist({
@@ -236,7 +346,7 @@ export async function storeTrackAlbumArtist({
   artists?: Artist[];
 }) {
   if (tracks) {
-    await TrackModel.create(uniqBy(tracks, (item) => item.id));
+    await insertTracks(uniqBy(tracks, (item) => item.id));
   }
   if (albums) {
     await AlbumModel.create(uniqBy(albums, (item) => item.id));

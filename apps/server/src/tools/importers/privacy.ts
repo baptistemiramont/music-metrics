@@ -95,24 +95,26 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
   };
 
   storeItems = async (userId: string, items: RecentlyPlayedTrack[]) => {
-    const { tracks, albums, artists } = await getTracksAlbumsArtists(
-      userId,
-      items.map((it) => it.track),
-    );
+    const { tracks, albums, artists, primaryIdOf } =
+      await getTracksAlbumsArtists(
+        userId,
+        items.map((it) => it.track),
+      );
     await storeTrackAlbumArtist({ tracks, albums, artists });
     const finalInfos: Omit<Infos, "owner">[] = [];
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i]!;
       const date = new Date(`${item.played_at}Z`);
+      const id = primaryIdOf(item.track.id);
       const duplicate = await getCloseTrackId(
         this.userId.toString(),
-        item.track.id,
+        id,
         date,
         60,
       );
       const currentImportDuplicate = finalInfos.find(
         (e) =>
-          e.id === item.track.id &&
+          e.id === id &&
           Math.abs(e.played_at.getTime() - date.getTime()) <= 60 * 1000,
       );
       if (duplicate.length > 0 || currentImportDuplicate) {
@@ -127,7 +129,7 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
       }
       finalInfos.push({
         played_at: date,
-        id: item.track.id,
+        id,
         primaryArtistId: primaryArtist.id,
         albumId: item.track.album.id,
         artistIds: item.track.artists.map((e) => e.id),
