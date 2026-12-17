@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - "**.md"
       - .github/readme/**
+      - apps/dev/screenshots/**
       - LICENSE
       - .github/ISSUE_TEMPLATE/**
       - .github/FUNDING.yml
