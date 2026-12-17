@@ -197,12 +197,20 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 
 The tests of the queries of the server fill the MongoDB database that `MONGO_TEST_ENDPOINT` names, and drop it once done: `mongodb://127.0.0.1:27017/music-metrics-test` beside the development compose, never the database of the app. Without it, they are skipped.
 
+### Screenshots
+
+```sh
+pnpm --filter @music-metrics/dev screenshots
+```
+
+Takes the screenshots of this readme again, in light and dark, on invented artists and listens. It builds the app, fills a disposable MongoDB in Docker, starts the server logged in without Spotify and shoots its pages with Chrome, or the browser at `CHROME_PATH`.
+
 ## Project structure
 
 ```text
 apps/client/       Web client: pages in src/scenes, service worker in public/
 apps/server/       API, Spotify polling and imports
-apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both
+apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both, screenshots of the readme
 deploy/            Production services, nginx site, Docker daemon and their installation
 documents/         Importing past history, frequent questions, decisions in adr/
 .github/           Checks, deployment and Dependabot

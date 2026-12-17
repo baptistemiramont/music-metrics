@@ -1,8 +1,15 @@
 {
   "name": "@music-metrics/dev",
   "private": true,
+  "scripts": {
+    "screenshots": "node screenshots/index.mjs",
+    "lint": "oxlint -c .oxlintrc.json screenshots && oxfmt -c .oxfmtrc.json --check screenshots",
+    "lint:fix": "oxlint -c .oxlintrc.json --fix screenshots && oxfmt -c .oxfmtrc.json screenshots"
+  },
   "dependencies": {
+    "mongodb": "^7.10.0",
     "oxfmt": "catalog:",
-    "oxlint": "catalog:"
+    "oxlint": "catalog:",
+    "playwright-core": "^1.66.0"
   }
 }
