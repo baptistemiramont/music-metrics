@@ -26,3 +26,4 @@ export {
   getRankOf,
   ItemType,
 } from "../src/database/queries/stats";
+export { storeListens } from "../src/tools/importers/listens";

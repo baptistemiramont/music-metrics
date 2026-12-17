@@ -1,0 +1,113 @@
+import { unlink } from "fs/promises";
+
+import { z } from "zod";
+
+import { setImporterStateCurrent } from "../../database/queries/importer";
+import { SpotifyTrack } from "../../database/schemas/track";
+import { User } from "../../database/schemas/user";
+import {
+  getTracksAlbumsArtists,
+  storeTrackAlbumArtist,
+} from "../../spotify/dbTools";
+import { SpotifyAPI } from "../apis/spotifyApi";
+import { logger } from "../logger";
+import { retryPromise } from "../retry";
+import { Listen, storeListens } from "./listens";
+import { waitForQuota } from "./quota";
+import {
+  HistoryImporter,
+  ImporterStateFromType,
+  ImporterStateType,
+} from "./types";
+
+// The listens of the files Spotify exports on request, the account data or
+// the extended streaming history: their tracks are asked to Spotify, and
+// their listens stored a batch at a time.
+export abstract class SpotifyExportImporter<
+  T extends ImporterStateType,
+  Item,
+> implements HistoryImporter<T> {
+  protected id = "";
+
+  protected user: User;
+
+  protected userId: string;
+
+  protected elements: Item[] | null = null;
+
+  // The index of the element read last, from which an interrupted import
+  // resumes.
+  protected currentItem = 0;
+
+  private spotifyApi: SpotifyAPI;
+
+  private fileSchema: z.ZodType<Item[]>;
+
+  constructor(user: User, fileSchema: z.ZodType<Item[]>) {
+    this.user = user;
+    this.userId = user._id.toString();
+    this.spotifyApi = new SpotifyAPI(this.userId);
+    this.fileSchema = fileSchema;
+  }
+
+  abstract run: (id: string) => Promise<boolean>;
+
+  // Reads the elements out of the content of the files.
+  protected abstract initWithFiles: (filePaths: string[]) => Promise<boolean>;
+
+  // A request that keeps failing fails the import after 10 attempts in a
+  // row, while a spent quota is waited for.
+  protected askSpotify = <R>(request: (api: SpotifyAPI) => Promise<R>) =>
+    retryPromise(() => waitForQuota(() => request(this.spotifyApi)), 10, 30);
+
+  // As soon as Spotify returns them: a listen then needs no more than the ids
+  // of its version, which a stored version gives as well. Gives the primary
+  // version each one counts under, its ISRC included.
+  protected storeTracks = (spotifyTracks: SpotifyTrack[]) =>
+    waitForQuota(async () => {
+      const { tracks, albums, artists, primaryIdOf } =
+        await getTracksAlbumsArtists(this.userId, spotifyTracks);
+      await storeTrackAlbumArtist({ tracks, albums, artists });
+      return primaryIdOf;
+    });
+
+  // The import moves on once the batch is stored: stopped in between, it
+  // stores the batch again, and its listens are then left out as duplicates.
+  protected storeBatch = async (listens: Listen[]) => {
+    await storeListens(this.userId, listens);
+    await setImporterStateCurrent(this.id, this.currentItem + 1);
+  };
+
+  protected initWithJSONContent = (content: unknown[]) => {
+    const value = this.fileSchema.safeParse(content);
+    if (value.success) {
+      this.elements = value.data;
+      return true;
+    }
+    logger.error(
+      "If you submitted the right files and this error comes up, please open an issue with the following logs at https://github.com/Yooooomi/your_spotify",
+      JSON.stringify(value.error.issues, null, " "),
+    );
+    return false;
+  };
+
+  init = async (
+    existingState: ImporterStateFromType<T> | null,
+    filePaths: string[],
+  ) => {
+    try {
+      this.currentItem = existingState?.current ?? 0;
+      const success = await this.initWithFiles(filePaths);
+      if (success) {
+        return { total: this.elements!.length };
+      }
+    } catch (e) {
+      logger.error(e);
+    }
+    return null;
+  };
+
+  cleanup = async (filePaths: string[]) => {
+    await Promise.all(filePaths.map((f) => unlink(f)));
+  };
+}
