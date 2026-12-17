@@ -15,9 +15,12 @@ import {
 export const getTracks = (tracksId: string[]) =>
   TrackModel.find({ id: { $in: tracksId } });
 
+// A merged version has no listens of its own: its song is found under the
+// primary version.
 export const searchTrack = (str: string) =>
   TrackModel.find({
     name: { $regex: new RegExp(str, "i") },
+    mergedInto: { $exists: false },
     ...identified(),
   })
     .populate("full_album")

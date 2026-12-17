@@ -775,7 +775,7 @@ Get track details.
 
 #### `GET /track/:id/stats`
 
-Get track statistics.
+Get track statistics. A merged version answers with its primary version, which holds the listens of the song.
 
 **Parameters:**
 
@@ -797,7 +797,7 @@ Get track statistics.
 
 #### `GET /track/:id/rank`
 
-Get track's ranking among all tracks.
+Get track's ranking among all tracks. A merged version answers with the rank of its primary version.
 
 **Parameters:**
 
