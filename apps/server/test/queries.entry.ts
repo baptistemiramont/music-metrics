@@ -38,6 +38,7 @@ export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export {
   canUserImport,
   cleanupImport,
+  removeUnclaimedImportFiles,
   runImporter,
 } from "../src/tools/importers/importer";
 export { storeListens } from "../src/tools/importers/listens";

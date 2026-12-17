@@ -1,4 +1,5 @@
-import { rm } from "fs/promises";
+import { readdir, rm } from "fs/promises";
+import { join, resolve } from "path";
 
 import { Types } from "mongoose";
 
@@ -8,6 +9,7 @@ import {
   deleteUserImporterStates,
   fixRunningImportsAtStart,
   getImporterState,
+  getImporterStatesKeepingFiles,
   getRunningImporterStates,
   getUserImporterState,
   setImporterStateStatus,
@@ -244,5 +246,27 @@ export async function resumeImportsAtStart() {
       state.metadata,
       () => {},
     ).catch(logger.error);
+  }
+}
+
+// Where the files sent for an import wait until it is done with them.
+export const importFilesFolder = "/tmp/imports/";
+
+// Left by an import that earlier versions refused, or by a restart in the
+// middle of a sending: only the imports to resume or retry keep their files.
+// Before the server listens, since a file being sent is named by no import.
+export async function removeUnclaimedImportFiles(folder = importFilesFolder) {
+  const claimed = new Set(
+    (await getImporterStatesKeepingFiles())
+      .flatMap((state) => state.metadata ?? [])
+      .map((file) => resolve(file)),
+  );
+  const unclaimed = (await readdir(folder, { withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(folder, entry.name))
+    .filter((file) => !claimed.has(resolve(file)));
+  await removeFiles(unclaimed);
+  if (unclaimed.length > 0) {
+    logger.info(`Files that no import needs removed: ${unclaimed.length}`);
   }
 }

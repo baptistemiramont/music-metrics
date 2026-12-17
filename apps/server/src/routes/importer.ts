@@ -9,6 +9,7 @@ import {
 import {
   canUserImport,
   cleanupImport,
+  importFilesFolder,
   removeFiles,
   runImporter,
 } from "../tools/importers/importer";
@@ -20,7 +21,7 @@ import { LoggedRequest } from "../tools/types";
 export const router = Router();
 
 const upload = multer({
-  dest: "/tmp/imports/",
+  dest: importFilesFolder,
   limits: {
     files: 50,
     fileSize: 1024 * 1024 * 20, // 20 mo
