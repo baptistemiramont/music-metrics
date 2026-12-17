@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   addTrackIdsToUser,
   getCloseTrackId,
+  getPrimaryIds,
   getTracks as getStoredTracks,
   storeFirstListenedAtIfLess,
 } from "../../database";
@@ -127,19 +128,25 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
   };
 
   storeListens = async (items: Listen[]) => {
+    // Stored by now, whether found in the database, the cache or on Spotify:
+    // a version merged into another song counts under its primary version.
+    const primaryIds = await getPrimaryIds([
+      ...new Set(items.map((item) => item.track.id)),
+    ]);
     const finalInfos: Omit<Infos, "owner">[] = [];
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i]!;
       const date = new Date(item.played_at);
+      const id = primaryIds.get(item.track.id) ?? item.track.id;
       const duplicate = await getCloseTrackId(
         this.userId.toString(),
-        item.track.id,
+        id,
         date,
         60,
       );
       const currentImportDuplicate = finalInfos.find(
         (e) =>
-          e.id === item.track.id &&
+          e.id === id &&
           Math.abs(e.played_at.getTime() - date.getTime()) <= 60 * 1000,
       );
       if (duplicate.length > 0 || currentImportDuplicate) {
@@ -152,7 +159,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       }
       finalInfos.push({
         played_at: date,
-        id: item.track.id,
+        id,
         primaryArtistId,
         albumId: item.track.albumId,
         artistIds: item.track.artistIds,

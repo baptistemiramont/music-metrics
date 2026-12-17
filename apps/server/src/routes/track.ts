@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   getArtists,
+  getPrimaryIds,
   getTracks,
   getTrackListenedCount,
   getTrackFirstAndLastListened,
@@ -31,9 +32,13 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
 
 const getTrackStats = z.object({ id: z.string() });
 
+// A merged version shows its song, under the primary version
+const resolvePrimaryId = async (id: string) =>
+  (await getPrimaryIds([id])).get(id) ?? id;
+
 router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { id } = validate(req.params, getTrackStats);
+  const id = await resolvePrimaryId(validate(req.params, getTrackStats).id);
   const [track] = await getTracks([id]);
   const [trackArtist] = track?.artists ?? [];
   if (!track || !trackArtist) {
@@ -69,7 +74,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { id } = validate(req.params, getTrackStats);
+  const id = await resolvePrimaryId(validate(req.params, getTrackStats).id);
 
   const [track] = await getTracks([id]);
   if (!track) {

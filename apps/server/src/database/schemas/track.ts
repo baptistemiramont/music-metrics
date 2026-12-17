@@ -18,11 +18,20 @@ export interface Track {
   track_number: number;
   type: string;
   uri: string;
+  // Normalized by isrcOf, on a single version of each song
+  isrc?: string;
+  // The version it was merged into, for a version that is not the primary one
+  // of its song
+  mergedInto?: string;
 }
 
-export type SpotifyTrack = Omit<Track, "artists" | "album"> & {
+export type SpotifyTrack = Omit<
+  Track,
+  "artists" | "album" | "isrc" | "mergedInto"
+> & {
   artists: SpotifyArtist[];
   album: SpotifyAlbum;
+  external_ids?: { isrc?: string };
 };
 
 export interface RecentlyPlayedTrack {
@@ -46,8 +55,17 @@ export const TrackSchema = new Schema<Track>(
     track_number: Number,
     type: String,
     uri: String,
+    isrc: String,
+    mergedInto: { type: String, index: true },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
+);
+
+// Two primary versions of the same song would count it twice. Only strings
+// are indexed, so the many versions without an ISRC do not collide.
+TrackSchema.index(
+  { isrc: 1 },
+  { unique: true, partialFilterExpression: { isrc: { $type: "string" } } },
 );
 
 TrackSchema.virtual("full_album", {

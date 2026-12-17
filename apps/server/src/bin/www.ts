@@ -5,6 +5,7 @@ import { checkBlacklistConsistency, connect } from "../database";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
 import { resumeImportsAtStart } from "../tools/importers/importer";
+import { isrcLookupLoop } from "../tools/isrcLookups";
 import { logger } from "../tools/logger";
 
 export function startServer() {
@@ -56,6 +57,7 @@ export function startServer() {
         );
       }
       dbLoop().catch(logger.error);
+      isrcLookupLoop().catch(logger.error);
     })
     .catch(console.error);
 }
