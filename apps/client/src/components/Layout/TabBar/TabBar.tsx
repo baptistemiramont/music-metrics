@@ -1,4 +1,4 @@
-import { ReactNode, useContext } from "react";
+import { MouseEvent, ReactNode, useContext } from "react";
 import clsx from "clsx";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -12,6 +12,7 @@ import {
   Person,
   PersonOutlined,
 } from "@mui/icons-material";
+import { prefersReducedMotion } from "../../../services/gestures";
 import { activeTab, TabKey, tabs } from "../../../services/tabs";
 import { LayoutContext } from "../LayoutContext";
 import s from "./index.module.css";
@@ -37,6 +38,20 @@ function TabContent({ tab, active }: { tab: TabKey; active: boolean }) {
   );
 }
 
+// A tap on the tab of the page shown brings the page back to its top, as in
+// an app. A tap that opens a browser tab stays a link.
+function scrollToTopOnTap(event: MouseEvent<HTMLAnchorElement>) {
+  const { button, metaKey, ctrlKey, shiftKey, altKey } = event;
+  if (button !== 0 || metaKey || ctrlKey || shiftKey || altKey) {
+    return;
+  }
+  event.preventDefault();
+  window.scrollTo({
+    top: 0,
+    behavior: prefersReducedMotion() ? "instant" : "smooth",
+  });
+}
+
 // The main pages under the thumb on mobile, More opening the drawer for the
 // rest of the menu. Dark in both themes, like the sider it stands for.
 export default function TabBar() {
@@ -51,7 +66,8 @@ export default function TabBar() {
           key={key}
           to={link}
           className={clsx(s.tab, active === key && s.active)}
-          aria-current={active === key ? "page" : undefined}>
+          aria-current={active === key ? "page" : undefined}
+          onClick={active === key ? scrollToTopOnTap : undefined}>
           <TabContent tab={key} active={active === key} />
         </Link>
       ))}

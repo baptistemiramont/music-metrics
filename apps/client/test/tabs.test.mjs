@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { activeTab } from "../src/services/tabs.ts";
+import {
+  activeTab,
+  arrivalDirection,
+  neighbourTab,
+} from "../src/services/tabs.ts";
 
 describe("the active tab of the tab bar, on mobile", () => {
   it("is the tab of a page the tab bar holds", () => {
@@ -26,5 +30,112 @@ describe("the active tab of the tab bar, on mobile", () => {
 
   it("is the same with a trailing slash", () => {
     assert.equal(activeTab("/top/songs/"), "songs");
+  });
+});
+
+describe("the tab a swipe leads to", () => {
+  it("is the neighbour in the order of the tab bar", () => {
+    assert.equal(neighbourTab("/top/songs", 1), "/top/artists");
+    assert.equal(neighbourTab("/top/songs", -1), "/");
+  });
+
+  it("is none past the ends of the row, More being no page", () => {
+    assert.equal(neighbourTab("/", -1), null);
+    assert.equal(neighbourTab("/top/albums", 1), null);
+  });
+
+  it("is none from a page out of the tab bar", () => {
+    assert.equal(neighbourTab("/history", 1), null);
+    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1), null);
+  });
+
+  it("is none without a swipe", () => {
+    assert.equal(neighbourTab("/top/songs", 0), null);
+  });
+});
+
+describe("the side a page arrives from, on mobile", () => {
+  // A page, at its place in the history of the browser tab
+  const visit = (pathname, historyIndex) => ({ pathname, historyIndex });
+
+  it("follows the order of the tab bar between two tabs", () => {
+    assert.equal(
+      arrivalDirection(visit("/top/songs", 3), visit("/top/artists", 4)),
+      1,
+    );
+    assert.equal(
+      arrivalDirection(visit("/top/artists", 4), visit("/top/songs", 5)),
+      -1,
+    );
+  });
+
+  it("follows the order of the tab bar on going back between two tabs", () => {
+    // Home was opened from Albums, and going back returns to Albums, further
+    // in the row
+    assert.equal(arrivalDirection(visit("/", 5), visit("/top/albums", 4)), 1);
+  });
+
+  it("is the right on going forward to another page", () => {
+    assert.equal(
+      arrivalDirection(
+        visit("/top/songs", 3),
+        visit("/song/7lQ8MOhq6IN2w8EYcFNSUk", 4),
+      ),
+      1,
+    );
+  });
+
+  it("is the left on going back to another page", () => {
+    assert.equal(
+      arrivalDirection(
+        visit("/song/7lQ8MOhq6IN2w8EYcFNSUk", 4),
+        visit("/top/songs", 3),
+      ),
+      -1,
+    );
+  });
+
+  it("is in place for a page replaced in the history", () => {
+    assert.equal(
+      arrivalDirection(visit("/history", 2), visit("/sessions", 2)),
+      0,
+    );
+  });
+
+  it("is no arrival for the same page", () => {
+    assert.equal(
+      arrivalDirection(visit("/top/songs", 3), visit("/top/songs/", 3)),
+      null,
+    );
+  });
+
+  it("is no arrival between two parts of the settings", () => {
+    assert.equal(
+      arrivalDirection(
+        visit("/settings/account", 2),
+        visit("/settings/statistics", 3),
+      ),
+      null,
+    );
+  });
+
+  it("is an arrival from an artist to another", () => {
+    assert.equal(
+      arrivalDirection(
+        visit("/artist/4tZwfgrHOc3mvqYlEYSvVi", 2),
+        visit("/artist/3TVXtAsR1Inumwj472S9r4", 3),
+      ),
+      1,
+    );
+  });
+
+  it("is none without the place in the history", () => {
+    assert.equal(
+      arrivalDirection(
+        visit("/history", undefined),
+        visit("/sessions", undefined),
+      ),
+      0,
+    );
   });
 });
