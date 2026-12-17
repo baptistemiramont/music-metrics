@@ -36,16 +36,22 @@ export default function Home() {
           <Grid size={{ xs: 6, lg: 4 }}>
             <ArtistsListened />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 8 }}>
+          {/* Below md, the best artist and the best song share a row under the
+              key numbers, and the charts come after them */}
+          <Grid
+            size={{ xs: 12, md: 6, lg: 8 }}
+            sx={{ order: { xs: 1, md: 0 } }}>
             <TimeListenedPer className={s.timelisten} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 4 }}>
             <BestArtist />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 8 }}>
+          <Grid
+            size={{ xs: 12, md: 6, lg: 8 }}
+            sx={{ order: { xs: 1, md: 0 } }}>
             <ListeningRepartition className={s.timelisten} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 4 }}>
             <BestSong />
           </Grid>
         </Grid>

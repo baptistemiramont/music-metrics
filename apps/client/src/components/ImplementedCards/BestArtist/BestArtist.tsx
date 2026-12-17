@@ -26,12 +26,21 @@ export default function BestArtist({ className }: BestArtistProps) {
       name={res ? <InlineArtist size="huge" artist={res.artist} /> : "No data"}
       subtitle={res?.artist.genres.slice(0, 2).join(", ")}
       stats={[
-        { label: "Songs listened", value: res?.count ?? 0 },
+        {
+          label: "Songs listened",
+          shortLabel: "Listens",
+          value: res?.count ?? 0,
+        },
         {
           label: "Minutes listened",
+          shortLabel: "Minutes",
           value: msToMinutes(res?.duration_ms ?? 0),
         },
-        { label: "Different songs", value: res?.differents ?? 0 },
+        {
+          label: "Different songs",
+          shortLabel: "Songs",
+          value: res?.differents ?? 0,
+        },
       ]}
     />
   );

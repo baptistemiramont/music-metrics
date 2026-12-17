@@ -1,6 +1,6 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
 import * as http from "../../../apis/http";
-import { presetIntervals } from "../../../intervals";
+import { defaultIntervalDetail } from "../../../intervals";
 import {
   changeUsername,
   checkLogged,
@@ -24,7 +24,7 @@ const initialState: UserReducer = {
   loaded: false,
   unreachable: false,
   user: null,
-  intervalDetail: intervalDetailToRedux(presetIntervals[0]),
+  intervalDetail: intervalDetailToRedux(defaultIntervalDetail),
   publicToken: null,
 };
 
