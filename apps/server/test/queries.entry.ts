@@ -6,10 +6,23 @@ export {
   ArtistModel,
   InfosModel,
   TrackModel,
+  UserModel,
 } from "../src/database/Models";
 export {
   getArtistTimeline,
   getFirstAndLastListened,
   getTotalListeningOfArtist,
 } from "../src/database/queries/artist";
-export { getBest, getRankOf, ItemType } from "../src/database/queries/stats";
+export {
+  CollaborativeMode,
+  getCollaborativeBestAlbums,
+  getCollaborativeBestArtists,
+  getCollaborativeBestSongs,
+} from "../src/database/queries/collaborative";
+export {
+  getBest,
+  getMostListenedArtist,
+  getMostListenedSongs,
+  getRankOf,
+  ItemType,
+} from "../src/database/queries/stats";
