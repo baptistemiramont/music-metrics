@@ -609,6 +609,54 @@ Get artist statistics.
 }
 ```
 
+#### `GET /artist/:id/timeline`
+
+How the artist was listened to over its whole history, in the stats timezone.
+
+**Parameters:**
+
+- `id`: Artist ID
+
+**Response:**
+
+```json
+{
+  "months": [
+    {
+      "_id": { "year": 2025, "month": 9 },
+      "plays": 301,
+      "durationMs": 54180000
+    }
+  ],
+  "weekdays": [{ "_id": 1, "plays": 180, "durationMs": 32400000 }],
+  "hours": [{ "_id": 15, "plays": 600, "durationMs": 108000000 }],
+  "overall": { "months": [], "weekdays": [], "hours": [] },
+  "today": "2026-12-17",
+  "eras": [
+    { "from": "2025-09", "to": "2025-12", "plays": 1221, "total": 1953 }
+  ],
+  "weeks": {
+    "firstWeek": "2025-01-05",
+    "weeks": [1, 0, 2],
+    "dives": [
+      {
+        "kind": "first",
+        "start": "2025-08-30",
+        "weeks": 16,
+        "plays": 1042,
+        "ongoing": false
+      }
+    ]
+  }
+}
+```
+
+- `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of the artist, blacklisted listens included like the rest of its page
+- `overall`: the same for all the listening between the first and last listen of the artist
+- `eras`: the stretches of at least 3 months when the artist led the listening, without the blacklisted listens
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the deep dives, when the artist took a far bigger share of the listening than usual
+- `{ "code": "NEVER_LISTENED" }` when the artist was never listened to
+
 #### `GET /artist/search/:query`
 
 Search for artists by name.
