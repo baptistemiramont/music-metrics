@@ -33,4 +33,5 @@ export {
 } from "../src/database/queries/stats";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
+export { cleanupImport } from "../src/tools/importers/importer";
 export { storeListens } from "../src/tools/importers/listens";
