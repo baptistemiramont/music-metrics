@@ -52,7 +52,7 @@ function scrollToTopOnTap(event: MouseEvent<HTMLAnchorElement>) {
   });
 }
 
-// The main pages under the thumb on mobile, More opening the drawer for the
+// The main pages under the thumb on mobile, More opening the sheet of the
 // rest of the menu. Dark in both themes, like the sider it stands for.
 export default function TabBar() {
   const { pathname } = useLocation();

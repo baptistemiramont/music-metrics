@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { Drawer } from "@mui/material";
 import clsx from "clsx";
 import { useSelector } from "react-redux";
 import { DateFormatter } from "../../services/date";
@@ -11,6 +10,7 @@ import {
 } from "../../services/redux/modules/user/selector";
 import Text from "../Text";
 import s from "./index.module.css";
+import MoreSheet from "./MoreSheet";
 import Sider from "./Sider";
 import TabBar from "./TabBar";
 import BackSwipe from "./Gestures/BackSwipe";
@@ -49,9 +49,7 @@ export default function Layout({ children }: LayoutProps) {
     <LayoutContext.Provider value={layoutContextValue}>
       <div className={s.root}>
         {siderAllowed && siderIsDrawer && (
-          <Drawer open={open} anchor="left" onClose={() => setOpen(false)}>
-            <Sider isDrawer />
-          </Drawer>
+          <MoreSheet open={open} onClose={layoutContextValue.closeDrawer} />
         )}
         <section className={s.sider}>
           {siderAllowed && !siderIsDrawer && <Sider />}

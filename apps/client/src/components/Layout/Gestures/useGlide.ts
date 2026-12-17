@@ -28,8 +28,8 @@ export function ancestors(target: EventTarget | null) {
   return elements;
 }
 
-// The drawer, the dialogs and the menus, above the page: a glide there is
-// theirs.
+// The sheet of the menu, the dialogs and the popups, above the page: a glide
+// there is theirs.
 function onOverlay(target: EventTarget | null) {
   return target instanceof Element && target.closest(".MuiModal-root") !== null;
 }
