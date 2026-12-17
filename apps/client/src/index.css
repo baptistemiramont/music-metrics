@@ -63,6 +63,9 @@ strong {
   --card-padding: 22px;
   --header-image-size: 60px;
   --tab-bar-height: 56px;
+  /* Where MUI puts an app bar: above the content and the tooltips of the
+     charts, under the drawer and the popups */
+  --bar-z-index: 1100;
 
   /* The citron of the logo, too light to be read on white: the light theme
      draws with the olive of its --primary instead */

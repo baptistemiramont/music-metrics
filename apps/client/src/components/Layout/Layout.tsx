@@ -3,6 +3,7 @@ import { Drawer } from "@mui/material";
 import clsx from "clsx";
 import { useSelector } from "react-redux";
 import { DateFormatter } from "../../services/date";
+import { isInstalled } from "../../services/gestures";
 import { useKeptAt } from "../../services/offline";
 import {
   selectPublicToken,
@@ -12,6 +13,8 @@ import Text from "../Text";
 import s from "./index.module.css";
 import Sider from "./Sider";
 import TabBar from "./TabBar";
+import BackSwipe from "./Gestures/BackSwipe";
+import PullToRefresh from "./Gestures/PullToRefresh";
 import { usePageArrival } from "./Gestures/usePageArrival";
 import { useTabSwipe } from "./Gestures/useTabSwipe";
 import { LayoutContext } from "./LayoutContext";
@@ -30,6 +33,9 @@ export default function Layout({ children }: LayoutProps) {
   const tabBarShown = siderAllowed && siderIsDrawer && user !== null;
   const keptAt = useKeptAt();
 
+  // The browser keeps its own back and refresh gestures, the installed app
+  // lacks them
+  const [installed] = useState(() => isInstalled(navigator, window));
   const content = useRef<HTMLElement>(null);
   useTabSwipe(tabBarShown);
   usePageArrival(content, siderAllowed && siderIsDrawer);
@@ -73,6 +79,8 @@ export default function Layout({ children }: LayoutProps) {
           {children}
         </section>
         {tabBarShown && <TabBar />}
+        {tabBarShown && installed && <BackSwipe />}
+        {tabBarShown && installed && <PullToRefresh />}
       </div>
     </LayoutContext.Provider>
   );
