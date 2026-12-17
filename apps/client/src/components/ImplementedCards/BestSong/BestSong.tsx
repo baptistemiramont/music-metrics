@@ -29,9 +29,14 @@ export default function BestSong({ className }: BestSongProps) {
         res && <InlineArtist size="normal" artist={res.artist} noStyle />
       }
       stats={[
-        { label: "Times listened", value: res?.count ?? 0 },
+        {
+          label: "Times listened",
+          shortLabel: "Listens",
+          value: res?.count ?? 0,
+        },
         {
           label: "Minutes listened",
+          shortLabel: "Minutes",
           value: msToMinutes(res?.duration_ms ?? 0),
         },
       ]}

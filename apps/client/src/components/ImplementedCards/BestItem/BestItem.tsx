@@ -13,7 +13,8 @@ interface BestItemProps extends ImplementedCardProps {
   imageAlt: string;
   name: ReactNode;
   subtitle?: ReactNode;
-  stats: { label: string; value: number }[];
+  /** The short label is shown when the card is narrow */
+  stats: { label: string; shortLabel: string; value: number }[];
 }
 
 export default function BestItem({
@@ -46,9 +47,12 @@ export default function BestItem({
         </div>
       </div>
       <dl className={s.stats}>
-        {stats.map(({ label, value }) => (
+        {stats.map(({ label, shortLabel, value }) => (
           <div key={label} className={s.stat}>
-            <dt>{label}</dt>
+            <dt>
+              <span className={s.label}>{label}</span>
+              <span className={s.shortlabel}>{shortLabel}</span>
+            </dt>
             <dd>{loading ? <Skeleton width={50} /> : formatNumber(value)}</dd>
           </div>
         ))}

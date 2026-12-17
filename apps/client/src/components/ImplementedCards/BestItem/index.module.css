@@ -1,5 +1,6 @@
 .root {
   height: 100%;
+  container-type: inline-size;
 }
 
 .content {
@@ -80,4 +81,61 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+.shortlabel {
+  display: none;
+}
+
+/* Half a phone wide: the picture on top of the name, the short labels */
+@container (max-width: 260px) {
+  .item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .name > * {
+    -webkit-line-clamp: 2;
+  }
+
+  /* Cut at the end of its line rather than after its first word */
+  .subtitle {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* The value goes under its label when both do not fit on a line */
+  .stat {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+
+  .stat > dd {
+    margin-left: auto;
+    font-size: 16px;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .shortlabel {
+    display: inline;
+  }
 }
