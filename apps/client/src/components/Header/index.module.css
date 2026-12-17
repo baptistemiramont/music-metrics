@@ -42,3 +42,33 @@
     padding: 18px 14px 16px;
   }
 }
+
+/* The title and the period stay at hand down the page, unless the screen is
+   too low to spare their height, a phone held sideways */
+@media screen and (min-height: 500px) {
+  .root {
+    position: sticky;
+    top: 0;
+    z-index: var(--bar-z-index);
+  }
+
+  /* The line under it shows once the page passes beneath it. Without an
+     animation tied to the scroll, it would show from the top of the page */
+  @supports (animation-timeline: scroll()) {
+    .root {
+      animation: showdivider linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 24px;
+    }
+  }
+}
+
+@keyframes showdivider {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+
+  to {
+    box-shadow: 0 1px 0 var(--divider);
+  }
+}
