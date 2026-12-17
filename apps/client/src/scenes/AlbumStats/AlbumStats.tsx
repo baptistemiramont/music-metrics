@@ -1,7 +1,8 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { TimelapseOutlined } from "@mui/icons-material";
 import Header from "../../components/Header";
-import { api, AlbumStatsResponse } from "../../services/apis/api";
+import { api } from "../../services/apis/api";
+import { AlbumStatsResponse } from "../../services/apis/albums";
 import InlineArtist from "../../components/InlineArtist";
 import IdealImage from "../../components/IdealImage";
 import FirstAndLast from "../ArtistStats/FirstAndLast";

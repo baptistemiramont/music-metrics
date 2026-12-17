@@ -8,12 +8,12 @@ import ImageTwoLines from "../../../components/ImageTwoLines";
 import LoadingButton from "../../../components/LoadingButton";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
+import { api } from "../../../services/apis/api";
 import {
-  api,
   IsrcLookupState,
   VersionMergePlan,
   VersionMergeStatus,
-} from "../../../services/apis/api";
+} from "../../../services/apis/versions";
 import { DateFormatter } from "../../../services/date";
 import { formatNumber } from "../../../services/numbers";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";

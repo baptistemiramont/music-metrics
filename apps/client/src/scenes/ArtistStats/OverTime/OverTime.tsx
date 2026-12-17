@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import ChartCard from "../../../components/ChartCard";
 import LoadingImplementedChart from "../../../components/ImplementedCharts/LoadingImplementedChart";
-import { ArtistTimelineResponse } from "../../../services/apis/api";
+import { ArtistTimelineResponse } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { selectStatMeasurement } from "../../../services/redux/modules/user/selector";
 import MonthsChart from "./MonthsChart";

@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { DEFAULT_ITEMS_TO_LOAD } from "../apis/api";
 import { Interval } from "../intervals";
+
+// The items a page of an infinite list asks the server for.
+export const DEFAULT_ITEMS_TO_LOAD = 20;
 
 export function useInfiniteScroll<T>(
   interval: Interval,

@@ -4,7 +4,7 @@ import type {
   Era,
   TimelineCount,
   TimelineCounts,
-} from "./apis/api";
+} from "./apis/artists";
 import type { User } from "./redux/modules/user/types";
 
 // Plays, or minutes when the stats are by duration

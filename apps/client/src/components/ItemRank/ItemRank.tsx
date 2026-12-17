@@ -3,14 +3,12 @@ import clsx from "clsx";
 import { ReactNode } from "react";
 import Text from "../Text";
 import { useAPI, useLoadByIds } from "../../services/hooks/hooks";
-import { getRankPlace, RankWindow } from "../../services/rank";
+import { getRankPlace, RankResponse } from "../../services/rank";
 import s from "./index.module.css";
 
 interface ItemRankProps<T extends { id: string }> {
   id: string;
-  getRank: (
-    id: string,
-  ) => Promise<{ data: RankWindow & { results: { id: string }[] } }>;
+  getRank: (id: string) => Promise<{ data: RankResponse }>;
   getItems: (ids: string[]) => Promise<{ data: T[] }>;
   loadingLabel: string;
   renderItem: (item: T | undefined) => ReactNode;
