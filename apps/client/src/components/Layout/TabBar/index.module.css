@@ -1,0 +1,53 @@
+.root {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Where MUI puts an app bar: above the content and the tooltips of the
+     charts, under the drawer and the popups */
+  z-index: 1100;
+  display: flex;
+  min-height: var(--tab-bar-height);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background-color: var(--sider-background);
+  border-top: var(--content-border);
+}
+
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 0;
+  color: var(--text-grey);
+  background: none;
+  border: none;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab > svg {
+  font-size: 24px;
+}
+
+.label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}

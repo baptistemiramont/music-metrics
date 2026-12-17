@@ -4,10 +4,14 @@ import clsx from "clsx";
 import { useSelector } from "react-redux";
 import { DateFormatter } from "../../services/date";
 import { useKeptAt } from "../../services/offline";
-import { selectPublicToken } from "../../services/redux/modules/user/selector";
+import {
+  selectPublicToken,
+  selectUser,
+} from "../../services/redux/modules/user/selector";
 import Text from "../Text";
 import s from "./index.module.css";
 import Sider from "./Sider";
+import TabBar from "./TabBar";
 import { LayoutContext } from "./LayoutContext";
 import { useSider } from "./useSider";
 
@@ -20,6 +24,8 @@ export default function Layout({ children }: LayoutProps) {
   const { siderAllowed, siderIsDrawer } = useSider();
 
   const publicToken = useSelector(selectPublicToken);
+  const user = useSelector(selectUser);
+  const tabBarShown = siderAllowed && siderIsDrawer && user !== null;
   const keptAt = useKeptAt();
 
   const layoutContextValue = {
@@ -42,6 +48,7 @@ export default function Layout({ children }: LayoutProps) {
           className={clsx(
             s.content,
             siderAllowed && !siderIsDrawer && s.contentdrawer,
+            tabBarShown && s.contenttabbar,
           )}>
           {keptAt !== null && (
             <div className={s.offline}>
@@ -58,6 +65,7 @@ export default function Layout({ children }: LayoutProps) {
           )}
           {children}
         </section>
+        {tabBarShown && <TabBar />}
       </div>
     </LayoutContext.Provider>
   );

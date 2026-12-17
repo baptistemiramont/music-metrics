@@ -32,3 +32,8 @@
 .contentdrawer {
   padding-left: calc(250px + env(safe-area-inset-left));
 }
+
+/* The end of the page, an infinite list above all, stays above the tab bar */
+.contenttabbar {
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+}
