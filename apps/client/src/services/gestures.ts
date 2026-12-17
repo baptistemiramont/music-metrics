@@ -48,3 +48,7 @@ export function swipeDirection(
   return dx < 0 ? 1 : -1;
 }
 
+
+export function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
