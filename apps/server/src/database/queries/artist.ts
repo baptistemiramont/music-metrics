@@ -1,10 +1,14 @@
 import { findDives, listeningOf, PlaysOnDay } from "../../tools/deepDives";
 import { getWithDefault } from "../../tools/env";
 import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
-import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { ArtistModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
-import { identified } from "./statsTools";
+import {
+  identified,
+  onFirstRow,
+  perCreditedArtist,
+  unrankedArtists,
+} from "./statsTools";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -187,12 +191,24 @@ const dayIn = (timezone: string, date: Date) =>
     day: "2-digit",
   }).format(date);
 
+// A month of a credited artist: plays, the listens the artist is credited on,
+// and listens, those where they are the main artist, so that summed over the
+// artists of the month each listen counts once.
+type ArtistMonth = {
+  _id: { month: string; artist: string };
+  plays: number;
+  listens: number;
+};
+
 // The eras of the artist, found against all the listening without the
-// blacklisted listens. The unidentified local files count in the months'
-// plays but never lead them, being several artists under a single id.
+// blacklisted listens, where a listen counts for each credited artist of its
+// song, like the other counts of artists. A month's total counts each listen
+// once. The artists that rank nowhere, the unidentified local one and the
+// blacklisted ones even where featured, count in the totals but never lead.
 const getErasOfArtist = (
+  user: User,
   artistId: string,
-  months: { _id: { month: string; artist: string }; plays: number }[],
+  months: ArtistMonth[],
 ) => {
   if (months.length === 0) {
     return [];
@@ -202,10 +218,11 @@ const getErasOfArtist = (
   const index = new Map(range.map((month, i) => [month, i]));
   const totals = range.map(() => 0);
   const byArtist = range.map(() => new Map<string, number>());
-  for (const { _id, plays } of months) {
+  const unranked = new Set(unrankedArtists(user));
+  for (const { _id, plays, listens } of months) {
     const i = index.get(_id.month)!;
-    totals[i]! += plays;
-    if (_id.artist !== UNIDENTIFIED_LOCAL_ID) {
+    totals[i]! += listens;
+    if (!unranked.has(_id.artist)) {
       byArtist[i]!.set(_id.artist, plays);
     }
   }
@@ -225,9 +242,9 @@ const MONTH_MARGIN_MS = 32 * 86_400_000;
 // How the artist was listened to over its whole history, like the rest of
 // its page: its listens with blacklisted ones, and those of all the user in
 // the same whole months, so a share never exceeds 100% and the first and last
-// months are not set against a part of a month. Then its eras and its weeks
-// with their deep dives, against all the listening without the blacklisted
-// listens.
+// months are not set against a part of a month. Then its eras, counted for
+// each credited artist, and its weeks with their deep dives, against all the
+// listening without the blacklisted listens.
 export const getArtistTimeline = async (user: User, artistId: string) => {
   const timezone =
     user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");
@@ -263,18 +280,14 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
         },
       },
     ]),
-    InfosModel.aggregate<{
-      _id: { month: string; artist: string };
-      plays: number;
-    }>([
+    InfosModel.aggregate<ArtistMonth>([
       notBlacklisted,
+      ...perCreditedArtist,
       {
         $group: {
-          _id: {
-            month: dateString("%Y-%m", timezone),
-            artist: "$primaryArtistId",
-          },
+          _id: { month: dateString("%Y-%m", timezone), artist: "$artistIds" },
           plays: { $sum: 1 },
+          listens: { $sum: onFirstRow(1) },
         },
       },
     ]),
@@ -320,7 +333,7 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
     hours,
     overall: overall!,
     today,
-    eras: getErasOfArtist(artistId, allMonths),
+    eras: getErasOfArtist(user, artistId, allMonths),
     weeks: findDives(
       toDays(item.days),
       listeningOf(toDays(allDays), today),
