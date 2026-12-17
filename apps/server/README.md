@@ -854,11 +854,13 @@ Import privacy data.
 
 **Response:**
 
-```json
-{
-  "code": "IMPORT_STARTED" | "IMPORT_INIT_FAILED"
-}
-```
+- `200`: `{ "code": "IMPORT_STARTED" }`
+- `400`: `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start and its files are removed
+- `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing, its files are not stored
+
+#### `POST /import/full-privacy`
+
+Import the extended streaming history, with the body and the responses of `POST /import/privacy`.
 
 #### `POST /import/retry`
 
@@ -871,6 +873,13 @@ Retry failed import.
   "existingStateId": string
 }
 ```
+
+**Response:**
+
+- `200`: `{ "code": "IMPORT_STARTED" }`
+- `400`: `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start, or no body if the import has not failed
+- `404`: Import not found
+- `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing
 
 #### `DELETE /import/clean/:id`
 

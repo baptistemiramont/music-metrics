@@ -35,7 +35,12 @@ export {
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
-export { cleanupImport, runImporter } from "../src/tools/importers/importer";
+export {
+  canUserImport,
+  cleanupImport,
+  runImporter,
+} from "../src/tools/importers/importer";
 export { storeListens } from "../src/tools/importers/listens";
 export { longWriteDbLock } from "../src/tools/lock";
+export { notAlreadyImporting } from "../src/tools/middleware";
 export { deleteUser } from "../src/tools/user";

@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { access, mkdtemp, open, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
+import { setTimeout } from "node:timers/promises";
+import { promisify } from "node:util";
 
 import { importQueries, withoutDatabase } from "./database.mjs";
 
@@ -23,6 +26,7 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
   const { cleanupImport, createImporterState, deleteUser } = queries ?? {};
   const { getImporterState, getUserImporterState } = queries ?? {};
   const { longWriteDbLock, removeLeftImportFiles, runImporter } = queries ?? {};
+  const { canUserImport, notAlreadyImporting } = queries ?? {};
 
   let directory;
   before(async () => {
@@ -111,6 +115,42 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
       assert.deepEqual(await onDisk([file]), [false]);
       assert.equal((await getUserImporterState(userId)).length, 0);
     });
+
+    it(
+      "are not stored while the account reads those of another",
+      { timeout: 5000 },
+      async () => {
+        const userId = await newAccount();
+        // Read by the other import until something is written to it.
+        const pipe = join(directory, `${new Types.ObjectId()}.fifo`);
+        await promisify(execFile)("mkfifo", [pipe]);
+        const { running } = startImport(userId, [pipe]);
+
+        let sent = false;
+        try {
+          while (canUserImport(userId)) {
+            await setTimeout(5);
+          }
+          await assert.rejects(
+            notAlreadyImporting(
+              { user: { _id: new Types.ObjectId(userId) } },
+              {},
+              () => {
+                sent = true;
+              },
+            ),
+            { code: "ALREADY_IMPORTING" },
+          );
+        } finally {
+          // Opened for reading too, it is written to even if nothing reads it.
+          const writer = await open(pipe, "r+");
+          await writer.write("not JSON");
+          await writer.close();
+          await running;
+        }
+        assert.equal(sent, false);
+      },
+    );
 
     it("are kept for a failed import whose retry does not start", async () => {
       const userId = await newAccount();

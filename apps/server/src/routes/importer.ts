@@ -9,6 +9,7 @@ import {
 import {
   canUserImport,
   cleanupImport,
+  removeFiles,
   runImporter,
 } from "../tools/importers/importer";
 import { ImporterStateType } from "../tools/importers/types";
@@ -38,26 +39,23 @@ router.post(
       res.status(400).end();
       return;
     }
+    const paths = (files as Express.Multer.File[]).map((f) => f.path);
 
+    // Again once they are stored: an import may have started meanwhile.
     if (!canUserImport(user._id.toString())) {
-      res.status(400).send({ code: "ALREADY_IMPORTING" });
+      await removeFiles(paths);
+      res.status(409).send({ code: "ALREADY_IMPORTING" });
       return;
     }
 
-    runImporter(
-      null,
-      "privacy",
-      user._id.toString(),
-      (files as Express.Multer.File[]).map((f) => f.path),
-      (success) => {
-        if (success) {
-          res.status(200).send({ code: "IMPORT_STARTED" });
-          return;
-        }
-        res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+    runImporter(null, "privacy", user._id.toString(), paths, (success) => {
+      if (success) {
+        res.status(200).send({ code: "IMPORT_STARTED" });
         return;
-      },
-    ).catch(logger.error);
+      }
+      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+      return;
+    }).catch(logger.error);
   },
 );
 
@@ -73,26 +71,23 @@ router.post(
       res.status(400).end();
       return;
     }
+    const paths = (files as Express.Multer.File[]).map((f) => f.path);
 
+    // Again once they are stored: an import may have started meanwhile.
     if (!canUserImport(user._id.toString())) {
-      res.status(400).send({ code: "ALREADY_IMPORTING" });
+      await removeFiles(paths);
+      res.status(409).send({ code: "ALREADY_IMPORTING" });
       return;
     }
 
-    runImporter(
-      null,
-      "full-privacy",
-      user._id.toString(),
-      (files as Express.Multer.File[]).map((f) => f.path),
-      (success) => {
-        if (success) {
-          res.status(200).send({ code: "IMPORT_STARTED" });
-          return;
-        }
-        res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+    runImporter(null, "full-privacy", user._id.toString(), paths, (success) => {
+      if (success) {
+        res.status(200).send({ code: "IMPORT_STARTED" });
         return;
-      },
-    ).catch(logger.error);
+      }
+      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+      return;
+    }).catch(logger.error);
   },
 );
 

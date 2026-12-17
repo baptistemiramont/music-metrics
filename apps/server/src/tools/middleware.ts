@@ -10,6 +10,7 @@ import { getUserImporterState } from "../database/queries/importer";
 import { getPrivateData } from "../database/queries/privateData";
 import { SpotifyAPI } from "./apis/spotifyApi";
 import { MusicMetricsError } from "./errors/error";
+import { canUserImport } from "./importers/importer";
 import { logger } from "./logger";
 import { Metrics } from "./metrics";
 import {
@@ -189,14 +190,20 @@ class AlreadyImportingError extends MusicMetricsError {
   code = "ALREADY_IMPORTING";
 }
 
+// Before the files of an import are stored: also while an import reads its
+// own, which has no state yet, or while the account is deleted.
 export const notAlreadyImporting = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   const { user } = req as LoggedRequest;
-  const imports = await getUserImporterState(user._id.toString());
-  if (imports.some((imp) => imp.status === "progress")) {
+  const userId = user._id.toString();
+  const imports = await getUserImporterState(userId);
+  if (
+    !canUserImport(userId) ||
+    imports.some((imp) => imp.status === "progress")
+  ) {
     throw new AlreadyImportingError();
   }
   next();
