@@ -54,6 +54,13 @@ export const startImportPrivacy = myAsyncThunk<
             "The initialization failed, maybe your files are wrongly formatted",
         }),
       );
+    } else {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: "The import could not start, try again later",
+        }),
+      );
     }
     console.error(e);
   }
@@ -96,6 +103,13 @@ export const startImportFullPrivacy = myAsyncThunk<
           level: "error",
           message:
             "The initialization failed, maybe your files are wrongly formatted",
+        }),
+      );
+    } else {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: "The import could not start, try again later",
         }),
       );
     }
