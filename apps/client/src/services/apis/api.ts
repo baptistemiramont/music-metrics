@@ -69,7 +69,6 @@ export type ArtistStatsResponse = {
     _id: DateId;
     artist: {
       _id: string;
-      artistInfos: { _id: string; trackId: string; artistId: string };
       year: number;
       month: number;
       day: number;
@@ -80,18 +79,13 @@ export type ArtistStatsResponse = {
     total: number;
   }[];
   firstLast: {
-    first: TrackInfo & {
-      artistInfos: { _id: string; trackId: string; artistId: string };
-      track: TrackWithAlbum;
-    };
-    last: TrackInfo & {
-      artistInfos: { _id: string; trackId: string; artistId: string };
-      track: TrackWithAlbum;
-    };
+    first: TrackInfo & { track: TrackWithAlbum };
+    last: TrackInfo & { track: TrackWithAlbum };
   };
   mostListened: { _id: string; count: number; track: TrackWithAlbum }[];
   albumMostListened: { _id: string; count: number; album: Album }[];
-  total: { count: number };
+  /** Every listen the artist is credited on, of which the featured ones */
+  total: { count: number; featured: number; differents: number };
   dayRepartition: { _id: number; count: number; duration: number }[];
 };
 

@@ -90,7 +90,15 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             spacing={2}
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}>
             <Grid size={{ xs: 12 }}>
-              <KeyNumber title="Songs listened" value={stats.total.count} />
+              <KeyNumber
+                title="Songs listened"
+                value={stats.total.count}
+                legend={
+                  stats.total.featured > 0
+                    ? `${formatNumber(stats.total.featured)} as featured`
+                    : undefined
+                }
+              />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FirstAndLast
