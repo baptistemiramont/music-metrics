@@ -80,6 +80,12 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **Seen as blocked**: the artists you told Spotify not to play, which only the account data lists, read with a **Blocked** tag wherever they are named.
 - **Still counted**: their plays stay in the statistics, unlike the blacklist of the app.
 
+### Every credited artist counted
+
+- **Each artist of a song**: a listen counts for every artist Spotify credits on the song, not only the first one, in the tops, the ranks, the home page, the charts and the affinity. A duet counts for both singers.
+- **A page for the featured artists**: an artist heard only as featured has their statistics, instead of a page saying they were never listened to, and the page of an artist tells how many of their listens feature them.
+- **The blacklist still holds**: a blacklisted artist is left out of the tops, the home page, the charts and the affinity, even as featured, while the songs of others they are on still count for their main artist. Their own page still counts and ranks them, as before.
+
 ### An app on the phone
 
 - **Installable**, with its own name, icon and colours.

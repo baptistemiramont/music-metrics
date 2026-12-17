@@ -31,6 +31,31 @@ export const identifiedMatch = (field: string) => ({
   $match: identified(field),
 });
 
+// A listen counts for each credited artist of its song: one row per artist,
+// who takes the place of the list under artistIds, at its place in the credits.
+export const perCreditedArtist: readonly PipelineStage[] = [
+  { $unwind: { path: "$artistIds", includeArrayIndex: "credit" } },
+];
+
+// What a row adds to the totals of the listens: the listen on its only row, or
+// on the row of its main artist, and nothing on those of its featured artists.
+export const onFirstRow = (value: number | string) => ({
+  $cond: [{ $gt: ["$credit", 0] }, 0, value],
+});
+
+// The artists that rank nowhere: the unidentified local one, and the ones the
+// account blacklisted, even where they are featured.
+export const unrankedArtists = (user: User) => [
+  UNIDENTIFIED_LOCAL_ID,
+  ...user.settings.blacklistedArtists,
+];
+
+// One row per credited artist of each listen, but the ones that rank nowhere.
+export const rankedCreditedArtists = (user: User): PipelineStage[] => [
+  ...perCreditedArtist,
+  { $match: { artistIds: { $nin: unrankedArtists(user) } } },
+];
+
 export const basicMatchUsers = (
   userIds: string[] | Types.ObjectId[],
   start: Date,

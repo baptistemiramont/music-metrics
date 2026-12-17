@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
 
-import { InfosModel } from "../Models";
+import { InfosModel, UserModel } from "../Models";
 import {
   basicMatchUsers,
   identifiedMatch,
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
   lightTrackLookupPipeline,
+  unrankedArtists,
 } from "./statsTools";
 
 function fromPairs<K extends string, V>(pairs: [K, V][]) {
@@ -191,13 +192,14 @@ export const getCollaborativeBestAlbums = (
   ]);
 };
 
-export const getCollaborativeBestArtists = (
+export const getCollaborativeBestArtists = async (
   _users: string[],
   start: Date,
   end: Date,
   mode: CollaborativeMode,
 ) => {
   const users = _users.map((u) => new mongoose.Types.ObjectId(u));
+  const accounts = await UserModel.find({ _id: { $in: users } });
   return InfosModel.aggregate([
     { $match: basicMatchUsers(_users, start, end) },
     {
@@ -221,12 +223,20 @@ export const getCollaborativeBestArtists = (
       },
     },
     { $unwind: "$data" },
-    { $lookup: lightTrackLookupPipeline("data.id") },
-    { $unwind: "$track" },
-    { $addFields: { "track.artist": { $first: "$track.artists" } } },
+    // A listen counts for each credited artist of its song, but the ones its
+    // account ranks nowhere.
+    { $unwind: "$data.artistIds" },
+    {
+      $match: {
+        $or: accounts.map((account) => ({
+          "data.owner": account._id,
+          "data.artistIds": { $nin: unrankedArtists(account) },
+        })),
+      },
+    },
     {
       $group: {
-        _id: "$track.artist",
+        _id: "$data.artistIds",
         ...fromPairs(
           users.map((user) => [
             user.toString(),
@@ -241,7 +251,6 @@ export const getCollaborativeBestArtists = (
         ),
       },
     },
-    identifiedMatch("_id"),
     {
       $addFields: fromPairs(
         users.map((user) => [

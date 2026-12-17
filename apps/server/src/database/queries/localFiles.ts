@@ -32,9 +32,10 @@ export const correctPlay = (
   info: Omit<Infos, "owner">,
 ) => InfosModel.updateOne({ _id: infoId }, toPlayUpdate(info));
 
-// The artist of Spotify with this name that the user listens to there, the
-// most listened when several have it: the others may be homonyms. The local
-// files linked to an artist do not make them listened to there.
+// The artist of Spotify with this name that the user listens to there, main or
+// featured, the most listened when several have it: the others may be
+// homonyms. The local files linked to an artist do not make them listened to
+// there.
 export const findListenedArtistByName = async (
   userId: string,
   name: string,
@@ -43,15 +44,18 @@ export const findListenedArtistByName = async (
   if (artists.length === 0) {
     return undefined;
   }
+  const ids = artists.map((artist) => artist.id);
   const [mostListened] = await InfosModel.aggregate<{ _id: string }>([
     {
       $match: {
         owner: new Types.ObjectId(userId),
         id: { $not: LOCAL_ID },
-        primaryArtistId: { $in: artists.map((artist) => artist.id) },
+        artistIds: { $in: ids },
       },
     },
-    { $sortByCount: "$primaryArtistId" },
+    { $unwind: "$artistIds" },
+    { $match: { artistIds: { $in: ids } } },
+    { $sortByCount: "$artistIds" },
     { $limit: 1 },
   ]);
   return artists.find((artist) => artist.id === mostListened?._id);
