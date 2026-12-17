@@ -38,7 +38,8 @@
 - **History**: every listen, the latest first, over the period or since the first one.
 - **Any period**: today, this week, this month, this year, since the first listen or between two dates, applied to every page.
 - **Tops**: the most listened songs, artists and albums, by number of listens or by duration. The songs become a Spotify playlist in a tap.
-- **Artist, album and song pages**: the first and last listens, the rank among the others, the favourite months and the hours of the day.
+- **Artist, album and song pages**: the first and last listens, the rank among the others, and the favourite months of a song.
+- **An artist over time**: every month and week since the first listen, the eras when the artist led your listening, the deep dives when you played them far more than usual, and the days and hours you play them against the rest.
 - **All stats**: the best artists, how listening spreads over the day and between artists, the best of each hour, the age of the albums.
 - **Longest sessions**: the five longest stretches of music without a break, song by song.
 - **Affinity**: what several accounts of the same instance listen to in common.
@@ -91,6 +92,12 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **Softer themes**: a dark grey instead of black, a light grey instead of white, and rounded cards.
 - **One accent**, the citron of the logo, which turns olive on the light theme to stay readable.
 - **The period in a single menu**, with the dates each choice covers.
+
+### Taken from another fork
+
+These come from the [fork of Your Spotify by TheTastyHanuta](https://github.com/TheTastyHanuta/your_spotify), adapted to this one:
+
+- **Eras and deep dives**: an artist's page shows the months they led your listening, and the weeks you played them far more than usual.
 
 ### Proposed to Your Spotify
 
@@ -216,6 +223,7 @@ An issue that also happens with Your Spotify is better reported [there](https://
 ## Credits
 
 - [Your Spotify](https://github.com/Yooooomi/your_spotify), by [Yooooomi](https://github.com/Yooooomi) and [its contributors](https://github.com/Yooooomi/your_spotify/graphs/contributors). If the app is useful to you, consider [supporting its author](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G).
+- The [fork of Your Spotify by TheTastyHanuta](https://github.com/TheTastyHanuta/your_spotify), for the features [taken from it](#taken-from-another-fork).
 - [IBM Plex](https://github.com/IBM/plex) Mono and Sans typefaces by IBM, under the SIL Open Font License (licences of [Mono](apps/client/public/fonts/IBM-Plex-Mono-LICENSE.txt) and [Sans](apps/client/public/fonts/IBM-Plex-Sans-LICENSE.txt)).
 
 ## Licence
