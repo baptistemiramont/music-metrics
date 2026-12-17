@@ -649,7 +649,7 @@ How the artist was listened to over its whole history, in the stats timezone.
 }
 ```
 
-- `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of the artist, blacklisted listens included like the rest of its page
+- `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of every listen the artist is credited on, main or featured, blacklisted ones included, like the rest of its page
 - `overall`: the same for all the listening between the first and last listen of the artist
 - `eras`: the stretches of at least 3 months when the artist led the listening, without the blacklisted listens and with a listen counting for each credited artist of its song (the unidentified local files and the blacklisted artists, even featured, count in the listening but never lead)
 - `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the deep dives, when the artist took a far bigger share of the listening than usual
