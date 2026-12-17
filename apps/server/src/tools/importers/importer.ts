@@ -51,7 +51,7 @@ export async function cleanupImport(existingStateId: string) {
   if (!instanceClass) {
     return;
   }
-  const user = await getUserFromField("_id", importState._id, false);
+  const user = await getUserFromField("_id", importState.user, false);
   if (!user) {
     return;
   }
@@ -154,7 +154,8 @@ export async function runImporter<T extends ImporterStateType>(
 }
 
 // An import interrupted by a restart resumes where it stopped, as a retry from
-// the settings would. If it cannot, it stays failed and retryable there.
+// the settings would. If its files cannot be read again, it is cleaned up as
+// from the settings. Failing later, it stays failed and retryable there.
 export async function resumeImportsAtStart() {
   const interrupted = await getRunningImporterStates();
   await fixRunningImportsAtStart();
