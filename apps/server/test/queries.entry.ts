@@ -8,6 +8,7 @@ export {
   TrackModel,
 } from "../src/database/Models";
 export {
+  getArtistTimeline,
   getFirstAndLastListened,
   getTotalListeningOfArtist,
 } from "../src/database/queries/artist";
