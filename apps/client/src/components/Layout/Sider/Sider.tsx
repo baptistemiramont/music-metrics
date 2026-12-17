@@ -18,10 +18,10 @@ import { useLinks } from "./useLinks";
 
 interface SiderProps {
   className?: string;
-  isDrawer?: boolean;
+  inSheet?: boolean;
 }
 
-export default function Sider({ className, isDrawer }: SiderProps) {
+export default function Sider({ className, inSheet }: SiderProps) {
   const dispatch = useAppDispatch();
   const layoutContext = useContext(LayoutContext);
   const user = useSelector(selectUser);
@@ -64,9 +64,9 @@ export default function Sider({ className, isDrawer }: SiderProps) {
 
   const toCopy = useShareLink();
 
-  // The drawer opens from the tab bar, which already holds some pages
+  // The sheet opens from the tab bar, which already holds some pages
   const links = useLinks().map((category) =>
-    isDrawer
+    inSheet
       ? {
           ...category,
           items: category.items.filter((item) => !isInTabBar(item.link)),
@@ -80,12 +80,15 @@ export default function Sider({ className, isDrawer }: SiderProps) {
 
   return (
     // The sider is dark in both themes, as the white points of the logo need
-    <div className={clsx(s.root, "dark-vars", className, isDrawer && s.drawer)}>
-      <div className={s.title}>
-        <SiderTitle />
-      </div>
+    <div className={clsx(s.root, "dark-vars", className, inSheet && s.sheet)}>
+      {/* In the sheet, the brand is of no use and Home is a tab */}
+      {!inSheet && (
+        <div className={s.title}>
+          <SiderTitle />
+        </div>
+      )}
       <SiderSearch
-        showShortcut
+        showShortcut={!inSheet}
         onTrackClick={goToTrack}
         onAlbumClick={goToAlbum}
         onArtistClick={goToArtist}

@@ -1,7 +1,7 @@
 import type { Direction } from "./gestures";
 
 // The pages the tab bar holds on mobile, the rest of the menu being in the
-// drawer that More opens. Their labels and icons are in TabBar.tsx, to keep
+// sheet that More opens. Their labels and icons are in TabBar.tsx, to keep
 // this file free of JSX for the tests.
 export const tabs = [
   { key: "home", link: "/" },

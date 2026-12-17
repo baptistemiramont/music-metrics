@@ -1,0 +1,20 @@
+/* Over MUI, which lets a sheet fill the screen and leaves nothing to tap
+   outside of it on a phone held sideways */
+.paper {
+  max-height: 85vh !important;
+  max-height: 85dvh !important;
+  background-color: var(--sider-background) !important;
+  border-top: var(--content-border);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* The sign that the sheet can be pulled down */
+.handle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 14px;
+  border-radius: 2px;
+  background-color: var(--text-grey);
+  opacity: 0.6;
+}

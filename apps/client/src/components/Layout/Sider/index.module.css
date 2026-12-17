@@ -13,8 +13,12 @@
   display: none;
 }
 
-.drawer {
-  width: 300px;
+/* In the sheet, as high as its content, which the sheet scrolls */
+.sheet {
+  height: auto;
+  overflow-y: visible;
+  padding-top: 0;
+  padding-right: calc(14px + env(safe-area-inset-right));
 }
 
 .title {
