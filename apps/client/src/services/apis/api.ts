@@ -66,18 +66,13 @@ const delet = <T>(
 export type ArtistStatsResponse = {
   artist: Artist;
   firstLast: {
-    first: TrackInfo & {
-      artistInfos: { _id: string; trackId: string; artistId: string };
-      track: TrackWithAlbum;
-    };
-    last: TrackInfo & {
-      artistInfos: { _id: string; trackId: string; artistId: string };
-      track: TrackWithAlbum;
-    };
+    first: TrackInfo & { track: TrackWithAlbum };
+    last: TrackInfo & { track: TrackWithAlbum };
   };
   mostListened: { _id: string; count: number; track: TrackWithAlbum }[];
   albumMostListened: { _id: string; count: number; album: Album }[];
-  total: { count: number };
+  /** Every listen the artist is credited on, of which the featured ones */
+  total: { count: number; featured: number; differents: number };
 };
 
 // The plays and the time listened of a month, an ISO weekday (1 is Monday) or

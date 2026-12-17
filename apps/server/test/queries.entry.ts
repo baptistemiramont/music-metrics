@@ -1,0 +1,14 @@
+// Built as a single module by the tests of the queries: the models they fill
+// must be the ones the queries read, connected by the same mongoose.
+export { connect, disconnect, Types } from "mongoose";
+export {
+  AlbumModel,
+  ArtistModel,
+  InfosModel,
+  TrackModel,
+} from "../src/database/Models";
+export {
+  getFirstAndLastListened,
+  getTotalListeningOfArtist,
+} from "../src/database/queries/artist";
+export { getBest, getRankOf, ItemType } from "../src/database/queries/stats";

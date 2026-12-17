@@ -1,28 +1,59 @@
 # Music Metrics: Domain context
 
-The listening history of a Spotify account, and what it tells of the listener over time.
+What the Spotify history of an account becomes once counted: its listens, and the songs, albums and artists they count for.
 
 ## Language
 
+**Listen**:
+One play of a song by an account, at the time it was played.
+_Avoid_: info, stream
+
+**Credited artist**:
+An artist that Spotify names on a song, in the order it names them.
+_Avoid_: track artist
+
+**Main artist**:
+The first credited artist of a song.
+_Avoid_: primary artist
+
+**Featured artist**:
+A credited artist of a song other than its main artist.
+_Avoid_: guest, feat
+
+**Blacklisted artist**:
+An artist that the account asked the app to leave out of its statistics.
+
+**Blocked artist**:
+An artist that the account told Spotify not to play.
+
 **Era**:
-A stretch of at least three months when one artist clearly led the listening.
+A stretch of at least three months when one artist clearly led the **Listens** of the account.
 _Avoid_: phase, period (the dates the statistics cover)
 
 **Deep dive**:
-A stretch of weeks when an artist took a far bigger share of the listening than usual.
+A stretch of weeks when an artist took a far bigger share of the **Listens** than usual.
 _Avoid_: hook (a song's, not an artist's), binge, phase
 
 ## Relationships
 
+- A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
+- A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
+- A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
+- A **Blocked artist** is still counted
 - An **Era** belongs to exactly one artist, who can have several
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
 
 ## Example dialogue
 
+> **Dev:** "A duet of two singers is played once: how many listens does the top of artists add?"
+> **Expert:** "One for each singer, both are **Credited artists**. The sum of the listens of the artists can exceed the listens."
+
 > **Dev:** "Is an artist I played all of March in an **Era**?"
 > **Expert:** "Not yet: an **Era** needs three months in the lead. March alone may be a **Deep dive**, if the artist took a much bigger share of your weeks than usual."
 
 ## Flagged ambiguities
 
+- "featuring" meant a guest named after "feat." in a title, while Spotify credits a guest and a second headliner alike: resolved, a **Featured artist** is any credited artist but the first.
+- "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
 - "week" could start on Sunday or Monday; resolved: on Sunday, like the "this week" period.
