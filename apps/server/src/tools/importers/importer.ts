@@ -139,6 +139,22 @@ export async function runImporter<T extends ImporterStateType>(
   }
 }
 
+// Whether the import started or was refused, as soon as it is known: the
+// import goes on after. An error before that rejects it, to be answered.
+export const startImporter = <T extends ImporterStateType>(
+  existingStateId: string | null,
+  name: T,
+  userId: string,
+  requiredInitData: ImporterStateFromType<T>["metadata"],
+) =>
+  new Promise<boolean>((resolveStart, reject) => {
+    let answered = false;
+    runImporter(existingStateId, name, userId, requiredInitData, (started) => {
+      answered = true;
+      resolveStart(started);
+    }).catch((error) => (answered ? logger.error(error) : reject(error)));
+  });
+
 async function importHistory<T extends ImporterStateType>(
   existingStateId: string | null,
   name: T,
@@ -176,6 +192,7 @@ async function importHistory<T extends ImporterStateType>(
   userImporters[userId] = instance;
   clearCache(userId);
   let existingState: ImporterStateFromType<T> | null = null;
+  let started = false;
   try {
     if (existingStateId) {
       existingState = (await getImporterState<T>(existingStateId)) ?? null;
@@ -203,6 +220,7 @@ async function importHistory<T extends ImporterStateType>(
         data,
       )) as any as ImporterStateFromType<T>;
     }
+    started = true;
     initDone(true);
     await instance.run(existingState._id.toString());
     await instance.cleanup(requiredInitData);
@@ -216,6 +234,11 @@ async function importHistory<T extends ImporterStateType>(
       Metrics.importsTotal
         .labels({ status: "failure", user: userId, type: name })
         .inc();
+    }
+    // Before it started, its sending still waits for an answer, which it
+    // would never get if the error stopped here.
+    if (!started) {
+      throw e;
     }
     logger.error(e);
     logger.error(
