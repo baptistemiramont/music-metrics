@@ -46,7 +46,6 @@ describe("the routes of the server", () => {
       "GET /spotify/feat_ratio",
       "GET /spotify/different_artists_per",
       "GET /spotify/time_per_hour_of_day",
-      "GET /spotify/best_artists_per",
       "GET /spotify/top/songs",
       "GET /spotify/top/artists",
       "GET /spotify/top/albums",
