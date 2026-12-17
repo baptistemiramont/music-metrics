@@ -1,12 +1,12 @@
 # Music Metrics: Domain context
 
-What an account listened to on Spotify, and the songs, albums and artists those listens count for.
+What the Spotify history of an account becomes once counted: its listens, and the songs, albums and artists they count for.
 
 ## Language
 
 **Listen**:
-One play of a song by an account, at a given time.
-_Avoid_: play, info, history entry
+One play of a song by an account, at the time it was played.
+_Avoid_: info, stream, history entry
 
 **Song**:
 A recording, the same whatever release it was played from, identified by its ISRC.
@@ -24,11 +24,33 @@ _Avoid_: canonical track, main track
 The album of the version a listen was played from, which the listen keeps after a merge.
 _Avoid_: played album, album context
 
+**Credited artist**:
+An artist that Spotify names on a song, in the order it names them.
+_Avoid_: track artist
+
+**Main artist**:
+The first credited artist of a song.
+_Avoid_: primary artist
+
+**Featured artist**:
+A credited artist of a song other than its main artist.
+_Avoid_: guest, feat
+
+**Blacklisted artist**:
+An artist that the account asked the app to leave out of its statistics.
+
+**Blocked artist**:
+An artist that the account told Spotify not to play.
+
 ## Relationships
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
 - A **Listen** counts for the **Song** of its **Primary version**, and for its **Listened album**
 - Two **Versions** with the same ISRC are the same **Song**
+- A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
+- A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
+- A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
+- A **Blocked artist** is still counted
 
 ## Example dialogue
 
@@ -36,7 +58,11 @@ _Avoid_: played album, album context
 > **Expert:** "One **Song** with 50 **Listens**, under its **Primary version**, the single, which has the most."
 > **Dev:** "And the album page?"
 > **Expert:** "Only the 10 **Listens** whose **Listened album** is that album."
+> **Dev:** "A duet of two singers is played once: how many listens does the top of artists add?"
+> **Expert:** "One for each singer, both are **Credited artists**. The sum of the listens of the artists can exceed the listens."
 
 ## Flagged ambiguities
 
 - "track" meant both the Spotify object and the song heard: resolved, a **Version** is the Spotify object and a **Song** is what is heard.
+- "featuring" meant a guest named after "feat." in a title, while Spotify credits a guest and a second headliner alike: resolved, a **Featured artist** is any credited artist but the first.
+- "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
