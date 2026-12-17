@@ -149,6 +149,28 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
       assert.equal(started, false);
       assert.equal(await UserModel.findById(userId), null);
     });
+
+    it(
+      "let the other writes go on when they cannot be removed",
+      { timeout: 5000 },
+      async () => {
+        const userId = await newAccount();
+        // A folder where a file was expected, which is not removed.
+        const folder = await mkdtemp(join(directory, "folder-"));
+        await createImporterState(userId, {
+          type: "privacy",
+          current: 0,
+          total: 0,
+          metadata: [folder],
+          status: "failure",
+        });
+
+        await assert.rejects(deleteUser(userId));
+
+        await longWriteDbLock.lock();
+        longWriteDbLock.unlock();
+      },
+    );
   });
 
   describe("left by earlier versions", () => {
