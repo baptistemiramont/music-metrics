@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 
 import { NoResult } from "../../tools/errors/Database";
+import { MAX_MERGE_CHAIN } from "../../tools/versions";
 import {
   AlbumModel,
   ArtistModel,
@@ -269,7 +270,10 @@ export const deleteUser = (userId: string) =>
   UserModel.findByIdAndDelete(userId);
 
 export const deleteAllOrphanTracks = async () => {
-  const tracks = await TrackModel.aggregate([
+  // A merged version has no listens of its own, and keeps its listened album
+  // and the song it counts for: it goes with its primary version only.
+  const tracks = await TrackModel.aggregate<{ _id: unknown; id: string }>([
+    { $match: { mergedInto: { $exists: false } } },
     {
       $lookup: {
         as: "infos",
@@ -279,7 +283,21 @@ export const deleteAllOrphanTracks = async () => {
       },
     },
     { $match: { $expr: { $eq: [{ $size: "$infos" }, 0] } } },
+    { $project: { id: 1 } },
   ]);
+  let deletedIds = tracks.map((tr) => tr.id);
+  for (
+    let step = 0;
+    step < MAX_MERGE_CHAIN && deletedIds.length > 0;
+    step += 1
+  ) {
+    const versions = await TrackModel.find(
+      { mergedInto: { $in: deletedIds } },
+      { id: 1 },
+    ).lean();
+    tracks.push(...versions);
+    deletedIds = versions.map((version) => version.id);
+  }
 
   const tracksToDelete = tracks.map((tr) => tr._id);
   await TrackModel.deleteMany({ _id: { $in: tracksToDelete } });
