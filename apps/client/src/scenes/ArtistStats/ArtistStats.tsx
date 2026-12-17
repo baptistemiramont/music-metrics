@@ -4,8 +4,8 @@ import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api, ArtistStatsResponse } from "../../services/apis/api";
+import { useAPI } from "../../services/hooks/hooks";
 import { formatNumber } from "../../services/numbers";
-import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
 import {
@@ -16,12 +16,12 @@ import BlockedTag from "../../components/BlockedTag";
 import IdealImage from "../../components/IdealImage";
 import ImageTwoLines from "../../components/ImageTwoLines";
 import InlineAlbum from "../../components/InlineAlbum";
-import { DateFormatter } from "../../services/date";
 import ArtistContextMenu from "./ArtistContextMenu";
 import FirstAndLast from "./FirstAndLast";
 import InlineArtist from "../../components/InlineArtist";
 import ItemRank from "../../components/ItemRank";
-import DayRepartition from "./DayRepartition";
+import OverTime from "./OverTime";
+import { erasText } from "./OverTime/texts";
 import s from "./index.module.css";
 import { MostListenedTracksContextMenuButton } from "./mostListenedTracksContextMenuButton/mostListenedTracksContextMenuButton";
 
@@ -33,12 +33,15 @@ interface ArtistStatsProps {
 export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
   const banned = useSelector(selectBannedArtist(artistId));
+  const result = useAPI(api.getArtistTimeline, artistId);
 
   if (!stats) {
     return <CircularProgress />;
   }
 
-  const [bestPeriod, secondBestPeriod] = stats.bestPeriod;
+  const neverListened = result !== null && "code" in result;
+  const timeline = result && !("code" in result) ? result : null;
+  const eras = timeline ? erasText(timeline.eras, timeline.today) : "";
 
   return (
     <div>
@@ -64,7 +67,9 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             {banned && <BlockedTag />}
           </>
         }
-        subtitle={stats.artist.genres.join(", ")}
+        subtitle={[stats.artist.genres.join(", "), eras]
+          .filter(Boolean)
+          .join(" · ")}
         hideInterval
       />
       <div className={s.content}>
@@ -79,6 +84,13 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             )}
           />
         </div>
+        {!neverListened && (
+          <OverTime
+            timeline={timeline}
+            artistName={stats.artist.name}
+            className={s.overtime}
+          />
+        )}
         <Grid
           container
           sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
@@ -110,47 +122,6 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                     size="normal"
                   />
                 }
-              />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <TitleCard
-                title={`Top two months you listened to ${stats.artist.name}`}>
-                {bestPeriod && (
-                  <div className={s.bestperiod}>
-                    <Text element="strong" size="normal">
-                      {DateFormatter.toMonthStringYear(
-                        buildFromDateId(bestPeriod._id),
-                      )}
-                    </Text>
-                    <Text size="normal">
-                      {formatNumber(bestPeriod.count)} times (
-                      {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
-                      of total time)
-                    </Text>
-                  </div>
-                )}
-                {secondBestPeriod && (
-                  <div className={s.bestperiod}>
-                    <Text element="strong" size="normal">
-                      {DateFormatter.toMonthStringYear(
-                        buildFromDateId(secondBestPeriod._id),
-                      )}
-                    </Text>
-                    <Text size="normal">
-                      {formatNumber(secondBestPeriod.count)} times (
-                      {Math.floor(
-                        (secondBestPeriod.count / secondBestPeriod.total) * 100,
-                      )}
-                      % of total time)
-                    </Text>
-                  </div>
-                )}
-              </TitleCard>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <DayRepartition
-                stats={stats.dayRepartition}
-                className={s.chart}
               />
             </Grid>
           </Grid>
