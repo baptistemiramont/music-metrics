@@ -1,5 +1,6 @@
 import Axios from "axios";
 import { noteKeptAt } from "../offline";
+import { RankResponse } from "../rank";
 import { AdminAccount } from "../redux/modules/admin/reducer";
 import { ImporterState } from "../redux/modules/import/types";
 import { Playlist, PlaylistContext } from "../redux/modules/playlist/types";
@@ -258,13 +259,7 @@ export const api = {
   getAlbums: (ids: string[]) => get<Album[]>(`/album/${ids.join(",")}`),
   getAlbumStats: (id: string) =>
     get<AlbumStatsResponse | { code: "NEVER_LISTENED" }>(`/album/${id}/stats`),
-  getAlbumRank: (id: string) =>
-    get<{
-      index: number;
-      isMax: boolean;
-      isMin: boolean;
-      results: { id: string; count: number }[];
-    }>(`/album/${id}/rank`),
+  getAlbumRank: (id: string) => get<RankResponse>(`/album/${id}/rank`),
   getArtists: (ids: string[]) => get<Artist[]>(`/artist/${ids.join(",")}`),
   getArtistStats: (id: string) =>
     get<ArtistStatsResponse | { code: "NEVER_LISTENED" }>(
@@ -274,13 +269,7 @@ export const api = {
     get<ArtistTimelineResponse | { code: "NEVER_LISTENED" }>(
       `/artist/${id}/timeline`,
     ),
-  getArtistRank: (id: string) =>
-    get<{
-      index: number;
-      isMax: boolean;
-      isMin: boolean;
-      results: { id: string; count: number }[];
-    }>(`/artist/${id}/rank`),
+  getArtistRank: (id: string) => get<RankResponse>(`/artist/${id}/rank`),
   search: (str: string) =>
     get<{
       artists: Artist[];
@@ -413,13 +402,7 @@ export const api = {
   getTrackDetails: (ids: string[]) => get<Track[]>(`/track/${ids.join(",")}`),
   getTrackStats: (id: string) =>
     get<TrackStatsResponse | { code: "NEVER_LISTENED" }>(`/track/${id}/stats`),
-  getTrackRank: (id: string) =>
-    get<{
-      index: number;
-      isMax: boolean;
-      isMin: boolean;
-      results: { id: string; count: number }[];
-    }>(`/track/${id}/rank`),
+  getTrackRank: (id: string) => get<RankResponse>(`/track/${id}/rank`),
   blacklistArtist: (artistId: string) => post(`/artist/blacklist/${artistId}`),
   unblacklistArtist: (artistId: string) =>
     post(`/artist/unblacklist/${artistId}`),

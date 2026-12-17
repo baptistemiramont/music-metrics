@@ -6,6 +6,11 @@ export interface RankWindow {
   isMin: boolean;
 }
 
+// The rank of an item as the server answers it: its window and the items in it.
+export interface RankResponse extends RankWindow {
+  results: { id: string; count: number }[];
+}
+
 export interface RankPlace {
   position: number;
   // Whether the neighbour stands above the ranked item, below it, or is the
