@@ -155,6 +155,25 @@ describe("the tops shared by accounts", { skip: withoutDatabase }, () => {
     );
   });
 
+  it("ranks the songs of equal shares by id", async () => {
+    const plays = { solo: 1, featuring: 1, encore: 1, duet: 1 };
+    const me = await accountListening(plays);
+    const friend = await accountListening(plays);
+
+    const top = await getCollaborativeBestSongs(
+      [me, friend],
+      start,
+      end,
+      CollaborativeMode.MINIMA,
+      50,
+    );
+
+    assert.deepEqual(
+      top.map(({ _id }) => _id),
+      ["duet", "encore", "featuring", "solo"],
+    );
+  });
+
   it("leaves the unidentified local files out of the songs, but not out of the shares", async () => {
     const me = await accountListening({ solo: 2, [UNIDENTIFIED]: 2 });
     const friend = await accountListening({ solo: 2 });
