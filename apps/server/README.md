@@ -603,9 +603,7 @@ Get artist statistics.
   "firstLast": FirstLastObject,
   "mostListened": TrackObject,
   "albumMostListened": AlbumObject,
-  "bestPeriod": PeriodStats,
-  "total": TotalStats,
-  "dayRepartition": DayStats
+  "total": TotalStats
 }
 ```
 

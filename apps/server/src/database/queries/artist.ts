@@ -2,14 +2,9 @@ import { findDives, listeningOf, PlaysOnDay } from "../../tools/deepDives";
 import { getWithDefault } from "../../tools/env";
 import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
-import { Timesplit } from "../../tools/types";
 import { ArtistModel, InfosModel } from "../Models";
 import { User } from "../schemas/user";
-import {
-  getGroupByDateProjection,
-  getGroupingByTimeSplit,
-  identified,
-} from "./statsTools";
+import { identified } from "./statsTools";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -115,35 +110,6 @@ export const getMostListenedSongOfArtist = async (
   return res;
 };
 
-export const bestPeriodOfArtist = async (user: User, artistId: string) => {
-  // Non sense to compute blacklist here
-  const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
-    ...getArtistInfos(artistId),
-    {
-      $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
-        artistInfos: 1,
-      },
-    },
-    {
-      $group: { _id: null, items: { $push: "$$CURRENT" }, total: { $sum: 1 } },
-    },
-    { $unwind: "$items" },
-    {
-      $group: {
-        _id: getGroupingByTimeSplit(Timesplit.month, "items"),
-        artist: { $last: "$items" },
-        count: { $sum: 1 },
-        total: { $last: "$total" },
-      },
-    },
-    { $sort: { count: -1 } },
-    { $limit: 2 },
-  ]);
-  return res;
-};
-
 export const getTotalListeningOfArtist = async (
   user: User,
   artistId: string,
@@ -196,31 +162,6 @@ export const getMostListenedAlbumOfArtist = async (
   ]);
   return res;
 };
-
-export const getDayRepartitionOfArtist = (user: User, artistId: string) =>
-  // Non sense to compute blacklist here
-  InfosModel.aggregate([
-    { $match: { owner: user._id, primaryArtistId: artistId } },
-    { $addFields: getGroupByDateProjection(user.settings.timezone) },
-    ...getArtistInfos(artistId),
-    {
-      $lookup: {
-        from: "tracks",
-        localField: "artistInfos.trackId",
-        foreignField: "id",
-        as: "track",
-      },
-    },
-    { $unwind: "$track" },
-    {
-      $group: {
-        _id: "$hour",
-        count: { $sum: 1 },
-        duration: { $sum: "$track.duration_ms" },
-      },
-    },
-    { $sort: { _id: 1 } },
-  ]);
 
 // Weeks start on Sunday, like the "this week" period of the client
 const WEEK_STARTS_ON = 0;

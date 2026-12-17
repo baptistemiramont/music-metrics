@@ -5,10 +5,8 @@ import {
   getArtists,
   getFirstAndLastListened,
   getMostListenedSongOfArtist,
-  bestPeriodOfArtist,
   getTotalListeningOfArtist,
   searchArtist,
-  getDayRepartitionOfArtist,
   blacklistArtist,
   unblacklistArtist,
   blacklistByArtist,
@@ -56,33 +54,17 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     getFirstAndLastListened(user, id),
     getMostListenedSongOfArtist(user, id, 10),
     getMostListenedAlbumOfArtist(user, id),
-    bestPeriodOfArtist(user, id),
     getTotalListeningOfArtist(user, id),
-    getDayRepartitionOfArtist(user, id),
   ];
-  const [
-    firstLast,
-    mostListened,
-    albumMostListened,
-    bestPeriod,
-    total,
-    dayRepartition,
-  ] = await Promise.all(promises);
+  const [firstLast, mostListened, albumMostListened, total] =
+    await Promise.all(promises);
   if (!total) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;
   }
   res
     .status(200)
-    .send({
-      artist,
-      firstLast,
-      mostListened,
-      albumMostListened,
-      bestPeriod,
-      total,
-      dayRepartition,
-    });
+    .send({ artist, firstLast, mostListened, albumMostListened, total });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
