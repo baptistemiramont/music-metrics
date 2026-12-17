@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { access, mkdtemp, open, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
+import { setTimeout } from "node:timers/promises";
+import { promisify } from "node:util";
 
 import { importQueries, withoutDatabase } from "./database.mjs";
 
@@ -23,6 +26,8 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
   const { cleanupImport, createImporterState, deleteUser } = queries ?? {};
   const { getImporterState, getUserImporterState } = queries ?? {};
   const { longWriteDbLock, removeLeftImportFiles, runImporter } = queries ?? {};
+  const { canUserImport, notAlreadyImporting } = queries ?? {};
+  const { removeUnclaimedImportFiles } = queries ?? {};
 
   let directory;
   before(async () => {
@@ -42,9 +47,9 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
     return user._id.toString();
   };
 
-  const newFiles = async (count) => {
+  const newFiles = async (count, folder = directory) => {
     const files = Array.from({ length: count }, () =>
-      join(directory, `${new Types.ObjectId()}.json`),
+      join(folder, `${new Types.ObjectId()}.json`),
     );
     await Promise.all(files.map((file) => writeFile(file, "[]")));
     return files;
@@ -52,8 +57,8 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
 
   // An import of the account data of this account, in this status, with its
   // files on the disk unless they were removed already.
-  const importOf = async (userId, status, { removed = false } = {}) => {
-    const files = await newFiles(2);
+  const importOf = async (userId, status, { removed = false, folder } = {}) => {
+    const files = await newFiles(2, folder);
     if (removed) {
       await Promise.all(files.map((file) => rm(file)));
     }
@@ -95,6 +100,76 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
 
       assert.deepEqual(await onDisk(files), [true, true]);
       assert.equal((await getImporterState(stateId)).status, "progress");
+    });
+  });
+
+  describe("of an import that does not start", () => {
+    it("are removed when they cannot be read", async () => {
+      const userId = await newAccount();
+      const [file] = await newFiles(1);
+      await writeFile(file, "not JSON");
+
+      const { startedOrRefused, running } = startImport(userId, [file]);
+      assert.equal(await startedOrRefused, false);
+      await running;
+
+      assert.deepEqual(await onDisk([file]), [false]);
+      assert.equal((await getUserImporterState(userId)).length, 0);
+    });
+
+    it(
+      "are not stored while the account reads those of another",
+      { timeout: 5000 },
+      async () => {
+        const userId = await newAccount();
+        // Read by the other import until something is written to it.
+        const pipe = join(directory, `${new Types.ObjectId()}.fifo`);
+        await promisify(execFile)("mkfifo", [pipe]);
+        const { running } = startImport(userId, [pipe]);
+
+        let sent = false;
+        try {
+          while (canUserImport(userId)) {
+            await setTimeout(5);
+          }
+          await assert.rejects(
+            notAlreadyImporting(
+              { user: { _id: new Types.ObjectId(userId) } },
+              {},
+              () => {
+                sent = true;
+              },
+            ),
+            { code: "ALREADY_IMPORTING" },
+          );
+        } finally {
+          // Opened for reading too, it is written to even if nothing reads it.
+          const writer = await open(pipe, "r+");
+          await writer.write("not JSON");
+          await writer.close();
+          await running;
+        }
+        assert.equal(sent, false);
+      },
+    );
+
+    it("are kept for a failed import whose retry does not start", async () => {
+      const userId = await newAccount();
+      const { stateId, files } = await importOf(userId, "failure");
+      // Without the tokens of Spotify, which refuses any import.
+      await UserModel.updateOne(
+        { _id: userId },
+        { $unset: { accessToken: 1, refreshToken: 1 } },
+      );
+
+      let started;
+      await runImporter(stateId, "privacy", userId, files, (success) => {
+        started = success;
+      });
+
+      assert.equal(started, false);
+      assert.deepEqual(await onDisk(files), [true, true]);
+      assert.equal((await getImporterState(stateId)).status, "failure");
     });
   });
 
@@ -141,12 +216,14 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
       await longWriteDbLock.lock();
       const deletion = deleteUser(userId);
 
-      const { startedOrRefused } = startImport(userId, files);
+      const { startedOrRefused, running } = startImport(userId, files);
       const started = await startedOrRefused;
+      await running;
       longWriteDbLock.unlock();
       await deletion;
 
       assert.equal(started, false);
+      assert.deepEqual(await onDisk(files), [false]);
       assert.equal(await UserModel.findById(userId), null);
     });
 
@@ -171,6 +248,33 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
         longWriteDbLock.unlock();
       },
     );
+  });
+
+  describe("left in the folder of the files sent", () => {
+    it("are removed unless an import to resume or retry names them", async () => {
+      const folder = await mkdtemp(join(directory, "sent-"));
+      const userId = await newAccount();
+      const imports = [
+        await importOf(userId, "progress", { folder }),
+        await importOf(userId, "failure", { folder }),
+        await importOf(userId, "failure-removed", { folder }),
+        await importOf(userId, "success", { folder }),
+      ];
+      const unclaimed = await newFiles(1, folder);
+
+      await removeUnclaimedImportFiles(folder);
+
+      assert.deepEqual(
+        await Promise.all(imports.map(({ files }) => onDisk(files))),
+        [
+          [true, true],
+          [true, true],
+          [false, false],
+          [false, false],
+        ],
+      );
+      assert.deepEqual(await onDisk(unclaimed), [false]);
+    });
   });
 
   describe("left by earlier versions", () => {

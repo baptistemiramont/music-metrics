@@ -4,7 +4,10 @@ import { app } from "../app";
 import { checkBlacklistConsistency, connect } from "../database";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
-import { resumeImportsAtStart } from "../tools/importers/importer";
+import {
+  removeUnclaimedImportFiles,
+  resumeImportsAtStart,
+} from "../tools/importers/importer";
 import { isrcLookupLoop } from "../tools/isrcLookups";
 import { logger } from "../tools/logger";
 
@@ -45,6 +48,7 @@ export function startServer() {
 
   connect()
     .then(async () => {
+      await removeUnclaimedImportFiles().catch(logger.error);
       server.listen(port);
       server.on("error", onError);
       server.on("listening", onListening);

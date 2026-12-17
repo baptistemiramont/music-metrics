@@ -51,6 +51,12 @@ export const getUserImporterState = async (userId: string) =>
 export const deleteUserImporterStates = (userId: string) =>
   ImporterStateModel.deleteMany({ user: userId });
 
+// The imports to resume at start or to retry, which need their files.
+export const getImporterStatesKeepingFiles = () =>
+  ImporterStateModel.find<ImporterState>({
+    status: { $in: ["progress", "failure"] },
+  });
+
 export const getRunningImporterStates = () =>
   ImporterStateModel.find<ImporterState>({ status: "progress" });
 

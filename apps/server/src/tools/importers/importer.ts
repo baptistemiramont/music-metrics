@@ -1,4 +1,5 @@
-import { rm } from "fs/promises";
+import { readdir, rm } from "fs/promises";
+import { join, resolve } from "path";
 
 import { Types } from "mongoose";
 
@@ -8,6 +9,7 @@ import {
   deleteUserImporterStates,
   fixRunningImportsAtStart,
   getImporterState,
+  getImporterStatesKeepingFiles,
   getRunningImporterStates,
   getUserImporterState,
   setImporterStateStatus,
@@ -94,14 +96,13 @@ export async function cleanupImport(existingStateId: string) {
   }
 }
 
+export const removeFiles = (files: string[]) =>
+  Promise.all(files.map((file) => rm(file, { force: true })));
+
 // The files of these imports, whatever their status: those removed already,
 // once imported or cleaned up, are left out.
 export const removeImportFiles = (states: ImporterState[]) =>
-  Promise.all(
-    states
-      .flatMap((state) => state.metadata ?? [])
-      .map((file) => rm(file, { force: true })),
-  );
+  removeFiles(states.flatMap((state) => state.metadata ?? []));
 
 // With the account they belong to: their files hold its Spotify history.
 export async function deleteImportsOf(userId: string) {
@@ -110,6 +111,35 @@ export async function deleteImportsOf(userId: string) {
 }
 
 export async function runImporter<T extends ImporterStateType>(
+  existingStateId: string | null,
+  name: T,
+  userId: string,
+  requiredInitData: ImporterStateFromType<T>["metadata"],
+  initDone: (success: boolean) => void,
+) {
+  let started = false;
+  try {
+    await importHistory(
+      existingStateId,
+      name,
+      userId,
+      requiredInitData,
+      (success) => {
+        started = success;
+        initDone(success);
+      },
+    );
+  } finally {
+    // Sent for a new import, its files are named by no state until it starts:
+    // refused, nothing would find them again. A retry keeps those of the
+    // failed import.
+    if (!existingStateId && !started) {
+      await removeFiles(requiredInitData);
+    }
+  }
+}
+
+async function importHistory<T extends ImporterStateType>(
   existingStateId: string | null,
   name: T,
   userId: string,
@@ -216,5 +246,27 @@ export async function resumeImportsAtStart() {
       state.metadata,
       () => {},
     ).catch(logger.error);
+  }
+}
+
+// Where the files sent for an import wait until it is done with them.
+export const importFilesFolder = "/tmp/imports/";
+
+// Left by an import that earlier versions refused, or by a restart in the
+// middle of a sending: only the imports to resume or retry keep their files.
+// Before the server listens, since a file being sent is named by no import.
+export async function removeUnclaimedImportFiles(folder = importFilesFolder) {
+  const claimed = new Set(
+    (await getImporterStatesKeepingFiles())
+      .flatMap((state) => state.metadata ?? [])
+      .map((file) => resolve(file)),
+  );
+  const unclaimed = (await readdir(folder, { withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(folder, entry.name))
+    .filter((file) => !claimed.has(resolve(file)));
+  await removeFiles(unclaimed);
+  if (unclaimed.length > 0) {
+    logger.info(`Files that no import needs removed: ${unclaimed.length}`);
   }
 }
