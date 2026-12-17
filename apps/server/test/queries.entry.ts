@@ -23,6 +23,7 @@ export {
 export {
   createImporterState,
   getImporterState,
+  getUserImporterState,
 } from "../src/database/queries/importer";
 export {
   getBest,
@@ -33,5 +34,7 @@ export {
 } from "../src/database/queries/stats";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
-export { cleanupImport } from "../src/tools/importers/importer";
+export { cleanupImport, runImporter } from "../src/tools/importers/importer";
 export { storeListens } from "../src/tools/importers/listens";
+export { longWriteDbLock } from "../src/tools/lock";
+export { deleteUser } from "../src/tools/user";

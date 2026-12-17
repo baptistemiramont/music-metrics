@@ -3,14 +3,20 @@ import {
   deleteAllOrphanTracks,
   deleteUser as dbDeleteUser,
 } from "../database";
+import { deleteImportsOf, withoutImports } from "./importers/importer";
 import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
 
-export const deleteUser = async (userId: string) => {
-  logger.info(`Deleting user ${userId}`);
-  await longWriteDbLock.lock();
-  await deleteAllInfosFromUserId(userId);
-  await dbDeleteUser(userId);
-  await deleteAllOrphanTracks();
-  longWriteDbLock.unlock();
-};
+export const deleteUser = (userId: string) =>
+  withoutImports(userId, async () => {
+    logger.info(`Deleting user ${userId}`);
+    await longWriteDbLock.lock();
+    try {
+      await deleteImportsOf(userId);
+      await deleteAllInfosFromUserId(userId);
+      await dbDeleteUser(userId);
+      await deleteAllOrphanTracks();
+    } finally {
+      longWriteDbLock.unlock();
+    }
+  });

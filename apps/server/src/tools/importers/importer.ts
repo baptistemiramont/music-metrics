@@ -1,14 +1,19 @@
+import { rm } from "fs/promises";
+
 import { Types } from "mongoose";
 
 import { getUserFromField } from "../../database";
 import {
   createImporterState,
+  deleteUserImporterStates,
   fixRunningImportsAtStart,
   getImporterState,
   getRunningImporterStates,
+  getUserImporterState,
   setImporterStateStatus,
 } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
+import { MusicMetricsError } from "../errors/error";
 import { logger } from "../logger";
 import { Metrics } from "../metrics";
 import { clearCache } from "./cache";
@@ -16,6 +21,7 @@ import { FullPrivacyImporter } from "./full_privacy";
 import { PrivacyImporter } from "./privacy";
 import {
   HistoryImporter,
+  ImporterState,
   ImporterStateFromType,
   ImporterStateType,
 } from "./types";
@@ -29,8 +35,33 @@ const importers: {
 
 const userImporters: { [userId: string]: HistoryImporter<any> } = {};
 
+// An import would go on storing their listens and files.
+const accountsBeingDeleted = new Set<string>();
+
 export function canUserImport(userId: string) {
-  return !(userId in userImporters);
+  return !(userId in userImporters) && !accountsBeingDeleted.has(userId);
+}
+
+class ImportRunningError extends MusicMetricsError {
+  type = "CONFLICT" as const;
+  code = "IMPORT_RUNNING";
+}
+
+// Runs the deletion of an account, refused while it imports, and keeps it
+// from starting an import until the deletion ends.
+export async function withoutImports<T>(
+  userId: string,
+  deletion: () => Promise<T>,
+) {
+  if (userId in userImporters) {
+    throw new ImportRunningError();
+  }
+  accountsBeingDeleted.add(userId);
+  try {
+    return await deletion();
+  } finally {
+    accountsBeingDeleted.delete(userId);
+  }
 }
 
 // The ISRC lookups give way to imports, which need the quota more
@@ -61,6 +92,21 @@ export async function cleanupImport(existingStateId: string) {
   } catch {
     // nothing
   }
+}
+
+// The files of these imports, whatever their status: those removed already,
+// once imported or cleaned up, are left out.
+export const removeImportFiles = (states: ImporterState[]) =>
+  Promise.all(
+    states
+      .flatMap((state) => state.metadata)
+      .map((file) => rm(file, { force: true })),
+  );
+
+// With the account they belong to: their files hold its Spotify history.
+export async function deleteImportsOf(userId: string) {
+  await removeImportFiles(await getUserImporterState(userId));
+  await deleteUserImporterStates(userId);
 }
 
 export async function runImporter<T extends ImporterStateType>(
@@ -94,7 +140,7 @@ export async function runImporter<T extends ImporterStateType>(
     return initDone(false);
   }
   const instance = importerClass(user) as unknown as HistoryImporter<T>;
-  if (userId in userImporters) {
+  if (!canUserImport(userId)) {
     return initDone(false);
   }
   userImporters[userId] = instance;

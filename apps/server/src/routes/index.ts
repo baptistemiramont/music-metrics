@@ -129,6 +129,7 @@ router.delete("/account/:id", logged, admin, async (req, res) => {
     res.status(404).end();
     return;
   }
+  // Refused while the account imports.
   await deleteUser(id);
   res.status(204).end();
 });

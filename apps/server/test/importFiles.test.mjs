@@ -1,0 +1,153 @@
+import assert from "node:assert/strict";
+import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+
+import { importQueries, withoutDatabase } from "./database.mjs";
+
+const queries = await importQueries();
+
+const onDisk = (files) =>
+  Promise.all(
+    files.map((file) =>
+      access(file).then(
+        () => true,
+        () => false,
+      ),
+    ),
+  );
+
+describe("the files of the imports", { skip: withoutDatabase }, () => {
+  const { Types, UserModel } = queries ?? {};
+  const { cleanupImport, createImporterState, deleteUser } = queries ?? {};
+  const { getImporterState, getUserImporterState } = queries ?? {};
+  const { longWriteDbLock, runImporter } = queries ?? {};
+
+  let directory;
+  before(async () => {
+    directory = await mkdtemp(join(tmpdir(), "music-metrics-cleanup-"));
+  });
+  after(() => rm(directory, { recursive: true }));
+
+  // With the tokens an import needs.
+  const newAccount = async () => {
+    const user = await UserModel.create({
+      username: "listener",
+      spotifyId: new Types.ObjectId().toString(),
+      accessToken: "access",
+      refreshToken: "refresh",
+      settings: { dateFormat: "default" },
+    });
+    return user._id.toString();
+  };
+
+  const newFiles = async (count) => {
+    const files = Array.from({ length: count }, () =>
+      join(directory, `${new Types.ObjectId()}.json`),
+    );
+    await Promise.all(files.map((file) => writeFile(file, "[]")));
+    return files;
+  };
+
+  // An import of the account data of this account, in this status, with its
+  // files on the disk unless they were removed already.
+  const importOf = async (userId, status, { removed = false } = {}) => {
+    const files = await newFiles(2);
+    if (removed) {
+      await Promise.all(files.map((file) => rm(file)));
+    }
+    const state = await createImporterState(userId, {
+      type: "privacy",
+      current: 0,
+      total: 0,
+      metadata: files,
+      status,
+    });
+    return { stateId: state._id.toString(), files };
+  };
+
+  // Imports an empty account data for this account, and tells whether it
+  // started once it did or was refused.
+  const startImport = (userId, files) => {
+    let started;
+    const startedOrRefused = new Promise((resolve) => {
+      started = resolve;
+    });
+    const running = runImporter(null, "privacy", userId, files, started);
+    return { startedOrRefused, running };
+  };
+
+  describe("cleaned up", () => {
+    it("are removed for a failed import", async () => {
+      const { stateId, files } = await importOf(await newAccount(), "failure");
+
+      await cleanupImport(stateId);
+
+      assert.deepEqual(await onDisk(files), [false, false]);
+      assert.equal((await getImporterState(stateId)).status, "failure-removed");
+    });
+
+    it("are kept for an import still running", async () => {
+      const { stateId, files } = await importOf(await newAccount(), "progress");
+
+      await cleanupImport(stateId);
+
+      assert.deepEqual(await onDisk(files), [true, true]);
+      assert.equal((await getImporterState(stateId)).status, "progress");
+    });
+  });
+
+  describe("of a deleted account", () => {
+    it("are removed with its imports, whatever their status", async () => {
+      const deleted = await newAccount();
+      const imports = [
+        await importOf(deleted, "failure"),
+        await importOf(deleted, "failure-removed"),
+        await importOf(deleted, "success", { removed: true }),
+      ];
+      const kept = await newAccount();
+      const { files: keptFiles } = await importOf(kept, "failure");
+
+      await deleteUser(deleted);
+
+      assert.equal(await UserModel.findById(deleted), null);
+      assert.deepEqual(
+        await onDisk(imports.flatMap(({ files }) => files)),
+        Array(6).fill(false),
+      );
+      assert.equal((await getUserImporterState(deleted)).length, 0);
+      assert.deepEqual(await onDisk(keptFiles), [true, true]);
+      assert.equal((await getUserImporterState(kept)).length, 1);
+    });
+
+    it("are not removed while the account imports, nor the account", async () => {
+      const userId = await newAccount();
+      const { startedOrRefused, running } = startImport(
+        userId,
+        await newFiles(1),
+      );
+      assert.equal(await startedOrRefused, true);
+
+      await assert.rejects(deleteUser(userId), { code: "IMPORT_RUNNING" });
+
+      await running;
+      assert.notEqual(await UserModel.findById(userId), null);
+    });
+
+    it("cannot come from an import started while the account is deleted", async () => {
+      const userId = await newAccount();
+      const files = await newFiles(1);
+      await longWriteDbLock.lock();
+      const deletion = deleteUser(userId);
+
+      const { startedOrRefused } = startImport(userId, files);
+      const started = await startedOrRefused;
+      longWriteDbLock.unlock();
+      await deletion;
+
+      assert.equal(started, false);
+      assert.equal(await UserModel.findById(userId), null);
+    });
+  });
+});
