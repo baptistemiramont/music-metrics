@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  isOngoing,
+  monthRows,
+  shares,
+  startsEra,
+  weekRows,
+} from "../src/services/timeline.ts";
+
+const month = (year, m, plays, minutes = plays * 3) => ({
+  _id: { year, month: m },
+  plays,
+  durationMs: minutes * 60_000,
+});
+const count = (id, plays, minutes = plays * 3) => ({
+  _id: id,
+  plays,
+  durationMs: minutes * 60_000,
+});
+
+describe("the months of an artist", () => {
+  const timeline = (today) => ({
+    months: [month(2025, 11, 10), month(2026, 2, 30)],
+    overall: {
+      months: [month(2025, 11, 40), month(2025, 12, 80), month(2026, 2, 60)],
+    },
+    today,
+  });
+
+  it("run from the first listen to this month, the months without one at 0", () => {
+    const rows = monthRows(timeline("2026-04-15"), "number");
+    assert.deepEqual(
+      rows.map((row) => [row.month, row.y]),
+      [
+        ["2025-11", 10],
+        ["2025-12", 0],
+        ["2026-01", 0],
+        ["2026-02", 30],
+        ["2026-03", 0],
+        ["2026-04", 0],
+      ],
+    );
+  });
+
+  it("give the share of all the listening of each month", () => {
+    const rows = monthRows(timeline("2026-02-01"), "number");
+    assert.deepEqual(
+      rows.map((row) => row.share),
+      [25, 0, 0, 50],
+    );
+  });
+
+  it("count minutes when the stats are by duration", () => {
+    const rows = monthRows(timeline("2026-02-01"), "duration");
+    assert.deepEqual(
+      rows.map((row) => row.y),
+      [30, 0, 0, 90],
+    );
+  });
+});
+
+describe("the share of each hour", () => {
+  it("is set beside the share of all the listening", () => {
+    const item = [count(9, 3), count(22, 1)];
+    const overall = [count(9, 10), count(13, 30), count(22, 10)];
+    assert.deepEqual(shares([9, 13, 22], item, overall, "number"), [
+      { x: 9, y: 75, usual: 20 },
+      { x: 13, y: 0, usual: 60 },
+      { x: 22, y: 25, usual: 20 },
+    ]);
+  });
+
+  it("is 0 everywhere without any listening", () => {
+    assert.deepEqual(shares([9], [], [], "number"), [{ x: 9, y: 0, usual: 0 }]);
+  });
+});
+
+describe("an era", () => {
+  it("goes on while it led this month or the one before", () => {
+    const today = "2026-04-15";
+    assert.equal(isOngoing({ to: "2026-04" }, today), true);
+    assert.equal(isOngoing({ to: "2026-03" }, today), true);
+    assert.equal(isOngoing({ to: "2026-02" }, today), false);
+  });
+
+  it("is started by a first deep dive from 2 months before it to its end", () => {
+    const eras = [{ from: "2025-06", to: "2025-09" }];
+    assert.equal(startsEra({ start: "2025-04-02" }, eras), true);
+    assert.equal(startsEra({ start: "2025-09-30" }, eras), true);
+    assert.equal(startsEra({ start: "2025-03-31" }, eras), false);
+    assert.equal(startsEra({ start: "2025-10-01" }, eras), false);
+    assert.equal(startsEra(undefined, eras), false);
+  });
+});
+
+describe("the weeks of an artist", () => {
+  it("mark the weeks of each deep dive", () => {
+    const dive = {
+      kind: "first",
+      start: "2026-01-13",
+      weeks: 2,
+      plays: 40,
+      ongoing: false,
+    };
+    const rows = weekRows({
+      // Sunday 4 January 2026
+      firstWeek: "2026-01-04",
+      weeks: [1, 20, 20, 0],
+      dives: [dive],
+    });
+    assert.deepEqual(
+      rows.map((row) => [row.x, row.y, row.dive?.plays]),
+      [
+        [0, 1, undefined],
+        [1, 20, 40],
+        [2, 20, 40],
+        [3, 0, undefined],
+      ],
+    );
+  });
+});

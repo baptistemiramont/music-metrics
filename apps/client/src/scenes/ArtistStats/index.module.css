@@ -29,8 +29,8 @@
   }
 }
 
-.chart {
-  height: 340px;
+.overtime {
+  height: 420px;
 }
 
 .cardimg {
@@ -53,21 +53,4 @@
   width: 48px;
   flex-shrink: 0;
   font-family: var(--font-title);
-}
-
-.bestperiod {
-  display: flex;
-  flex-direction: column;
-}
-
-.bestperiod:not(:last-child) {
-  margin-bottom: 16px;
-}
-
-.bestperiod > strong {
-  font-size: 1.4em;
-}
-
-.bestperiod > span {
-  color: var(--text-grey);
 }

@@ -38,7 +38,8 @@
 - **History**: every listen, the latest first, over the period or since the first one.
 - **Any period**: today, this week, this month, this year, since the first listen or between two dates, applied to every page.
 - **Tops**: the most listened songs, artists and albums, by number of listens or by duration. The songs become a Spotify playlist in a tap.
-- **Artist, album and song pages**: the first and last listens, the rank among the others, the favourite months and the hours of the day.
+- **Artist, album and song pages**: the first and last listens, the rank among the others, and the favourite months of a song.
+- **An artist over time**: every month and week since the first listen, the eras when the artist led your listening, the deep dives when you played them far more than usual, and the days and hours you play them against the rest.
 - **All stats**: the best artists, how listening spreads over the day and between artists, the best of each hour, the age of the albums.
 - **Longest sessions**: the five longest stretches of music without a break, song by song.
 - **Affinity**: what several accounts of the same instance listen to in common.
@@ -103,6 +104,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 [TheTastyHanuta's fork](https://github.com/TheTastyHanuta/your_spotify) of Your Spotify adds statistics and fixes of its own. Some of them are taken here, adapted to this fork:
 
 - **A song counted once**: its single, its album track and its compilations share an ISRC, and count as one song with all their listens. New listens join the song as they come, and an album page counts the listens played from that album. Admins merge the versions stored before from **Settings → Admin**, after looking at the songs it will merge. Spotify is asked about 50 versions at once, every 30 seconds, where the fork asks about them one by one.
+- **Eras and deep dives**: an artist's page shows the months they led your listening, and the weeks you played them far more than usual.
 
 ### Proposed to Your Spotify
 

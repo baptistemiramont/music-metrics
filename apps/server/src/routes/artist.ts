@@ -5,10 +5,8 @@ import {
   getArtists,
   getFirstAndLastListened,
   getMostListenedSongOfArtist,
-  bestPeriodOfArtist,
   getTotalListeningOfArtist,
   searchArtist,
-  getDayRepartitionOfArtist,
   blacklistArtist,
   unblacklistArtist,
   blacklistByArtist,
@@ -16,6 +14,7 @@ import {
   getMostListenedAlbumOfArtist,
   getRankOf,
   ItemType,
+  getArtistTimeline,
 } from "../database";
 import { getArtistsLinkedTo } from "../database/queries/localFiles";
 import {
@@ -55,33 +54,17 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     getFirstAndLastListened(user, id),
     getMostListenedSongOfArtist(user, id, 10),
     getMostListenedAlbumOfArtist(user, id),
-    bestPeriodOfArtist(user, id),
     getTotalListeningOfArtist(user, id),
-    getDayRepartitionOfArtist(user, id),
   ];
-  const [
-    firstLast,
-    mostListened,
-    albumMostListened,
-    bestPeriod,
-    total,
-    dayRepartition,
-  ] = await Promise.all(promises);
+  const [firstLast, mostListened, albumMostListened, total] =
+    await Promise.all(promises);
   if (!total) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;
   }
   res
     .status(200)
-    .send({
-      artist,
-      firstLast,
-      mostListened,
-      albumMostListened,
-      bestPeriod,
-      total,
-      dayRepartition,
-    });
+    .send({ artist, firstLast, mostListened, albumMostListened, total });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
@@ -95,6 +78,18 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   }
   const rank = await getRankOf(ItemType.artist, user, id);
   res.status(200).send(rank);
+});
+
+router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+
+  const timeline = await getArtistTimeline(user, id);
+  if (!timeline) {
+    res.status(200).send({ code: "NEVER_LISTENED" });
+    return;
+  }
+  res.status(200).send(timeline);
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });

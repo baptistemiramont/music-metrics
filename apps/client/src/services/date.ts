@@ -41,6 +41,13 @@ export const DateFormatter = {
       year: "numeric",
     }).format(date);
   },
+  // 1 is Monday, 7 is Sunday
+  fromIsoWeekday(day: number) {
+    // 1 January 2024 was a Monday
+    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      weekday: "short",
+    }).format(new Date(2024, 0, day));
+  },
   toHour(date: Date) {
     return new Intl.DateTimeFormat(currentUsedDateFormat, {
       hour: "2-digit",

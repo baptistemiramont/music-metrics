@@ -19,6 +19,10 @@ interface BarProps<D extends { x: number; y: number }> {
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
   highlighted: D | undefined;
   onHover: (x: number | undefined) => void;
+  // The colour of a bar that is not highlighted
+  fillOf?: (item: D) => string;
+  // Drawn behind the bars, such as the areas of a ReferenceArea
+  children?: React.ReactNode;
 }
 
 export default function Bar<D extends { x: number; y: number }>({
@@ -28,6 +32,8 @@ export default function Bar<D extends { x: number; y: number }>({
   customXTick,
   highlighted,
   onHover,
+  fillOf,
+  children,
 }: BarProps<D>) {
   const renderBar = (props: BarShapeProps) => (
     <Rectangle
@@ -36,7 +42,7 @@ export default function Bar<D extends { x: number; y: number }>({
       fill={
         data[props.index] === highlighted
           ? "var(--primary)"
-          : "var(--chart-soft)"
+          : (fillOf?.(data[props.index]!) ?? "var(--chart-soft)")
       }
     />
   );
@@ -59,6 +65,7 @@ export default function Bar<D extends { x: number; y: number }>({
           width="auto"
         />
         <Tooltip content={() => null} cursor={{ fill: "var(--hover)" }} />
+        {children}
         <RBar dataKey="y" shape={renderBar} />
         <HoverReporter onHover={onHover} />
       </BarChart>
