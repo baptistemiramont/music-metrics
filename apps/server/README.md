@@ -857,6 +857,7 @@ Import privacy data.
 - `200`: `{ "code": "IMPORT_STARTED" }`
 - `400`: `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start and its files are removed
 - `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing, its files are not stored
+- `500`: Error before the import started, its files are removed
 
 #### `POST /import/full-privacy`
 
@@ -880,6 +881,7 @@ Retry failed import.
 - `400`: `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start, or no body if the import has not failed
 - `404`: Import not found
 - `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing
+- `500`: Error before the import started
 
 #### `DELETE /import/clean/:id`
 

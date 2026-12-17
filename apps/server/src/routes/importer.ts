@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Response, Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 
@@ -11,14 +11,22 @@ import {
   cleanupImport,
   importFilesFolder,
   removeFiles,
-  runImporter,
+  startImporter,
 } from "../tools/importers/importer";
 import { ImporterStateType } from "../tools/importers/types";
-import { logger } from "../tools/logger";
 import { logged, notAlreadyImporting, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
 
 export const router = Router();
+
+// An error before the import starts is answered by the error handler.
+const answerStart = (res: Response, started: boolean) => {
+  if (started) {
+    res.status(200).send({ code: "IMPORT_STARTED" });
+    return;
+  }
+  res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+};
 
 const upload = multer({
   dest: importFilesFolder,
@@ -49,14 +57,10 @@ router.post(
       return;
     }
 
-    runImporter(null, "privacy", user._id.toString(), paths, (success) => {
-      if (success) {
-        res.status(200).send({ code: "IMPORT_STARTED" });
-        return;
-      }
-      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
-      return;
-    }).catch(logger.error);
+    answerStart(
+      res,
+      await startImporter(null, "privacy", user._id.toString(), paths),
+    );
   },
 );
 
@@ -81,14 +85,10 @@ router.post(
       return;
     }
 
-    runImporter(null, "full-privacy", user._id.toString(), paths, (success) => {
-      if (success) {
-        res.status(200).send({ code: "IMPORT_STARTED" });
-        return;
-      }
-      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
-      return;
-    }).catch(logger.error);
+    answerStart(
+      res,
+      await startImporter(null, "full-privacy", user._id.toString(), paths),
+    );
   },
 );
 
@@ -110,20 +110,15 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
     return;
   }
 
-  runImporter(
-    importState._id.toString(),
-    importState.type,
-    user._id.toString(),
-    importState.metadata,
-    (success) => {
-      if (success) {
-        res.status(200).send({ code: "IMPORT_STARTED" });
-        return;
-      }
-      res.status(400).send({ code: "IMPORT_INIT_FAILED" });
-      return;
-    },
-  ).catch(logger.error);
+  answerStart(
+    res,
+    await startImporter(
+      importState._id.toString(),
+      importState.type,
+      user._id.toString(),
+      importState.metadata,
+    ),
+  );
 });
 
 const cleanupImportSchema = z.object({ id: z.string() });

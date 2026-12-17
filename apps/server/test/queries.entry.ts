@@ -40,6 +40,7 @@ export {
   cleanupImport,
   removeUnclaimedImportFiles,
   runImporter,
+  startImporter,
 } from "../src/tools/importers/importer";
 export { storeListens } from "../src/tools/importers/listens";
 export { longWriteDbLock } from "../src/tools/lock";
