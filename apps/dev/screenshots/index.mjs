@@ -220,11 +220,8 @@ async function shoot(browser, options, app, paths) {
           (spinner) => spinner.getBoundingClientRect().top >= innerHeight,
         ),
     );
-    // Some charts measure their width once, at times before they show: a
-    // resize measures them again, once its debounce is over
-    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     // The charts draw themselves in
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(2000);
     shots.push(await page.screenshot());
     await page.close();
   }

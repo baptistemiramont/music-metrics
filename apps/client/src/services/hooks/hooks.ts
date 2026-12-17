@@ -1,5 +1,5 @@
-import { debounce, useMediaQuery } from "@mui/material";
-import { RefObject, TouchEvent, useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@mui/material";
+import { TouchEvent, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { detailIntervalToQuery } from "../intervals";
@@ -135,21 +135,6 @@ export function useIsGuest() {
   const user = useSelector(selectUser);
 
   return !!user?.isGuest;
-}
-
-export function useResizeDebounce(
-  cb: (width: number) => void,
-  ref?: RefObject<HTMLDivElement | null>,
-) {
-  useEffect(() => {
-    const cbWithWidth = () => cb(ref?.current?.clientWidth ?? 0);
-    const internCb = debounce(cbWithWidth, 1000);
-    setTimeout(cbWithWidth, 100);
-    window.addEventListener("resize", internCb);
-    return () => {
-      window.removeEventListener("resize", internCb);
-    };
-  }, [cb, ref]);
 }
 
 export function useMobile(): [boolean, boolean] {
