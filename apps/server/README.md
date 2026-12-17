@@ -167,7 +167,7 @@ Set user admin status (requires admin).
 
 #### `DELETE /account/:id`
 
-Delete user account (requires admin).
+Delete user account (requires admin), with its imports and their files.
 
 **Parameters:**
 
@@ -177,6 +177,7 @@ Delete user account (requires admin).
 
 - `204`: Success
 - `404`: User not found
+- `409`: `{ "code": "IMPORT_RUNNING" }`, the account is importing
 - `500`: Error
 
 ### Versions

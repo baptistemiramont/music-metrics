@@ -48,6 +48,9 @@ export const getAccountDataPeriods = async (userId: string) => {
 export const getUserImporterState = async (userId: string) =>
   ImporterStateModel.find({ user: userId }).sort({ createdAt: -1 });
 
+export const deleteUserImporterStates = (userId: string) =>
+  ImporterStateModel.deleteMany({ user: userId });
+
 export const getRunningImporterStates = () =>
   ImporterStateModel.find<ImporterState>({ status: "progress" });
 

@@ -45,10 +45,16 @@ export const deleteUser = myAsyncThunk<void, { id: string }>(
   async ({ id }, tapi) => {
     try {
       await api.deleteUser(id);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
       tapi.dispatch(
-        alertMessage({ level: "error", message: "Could not delete this user" }),
+        alertMessage({
+          level: "error",
+          message:
+            e?.response?.data?.code === "IMPORT_RUNNING"
+              ? "This user is importing, try again once it ends"
+              : "Could not delete this user",
+        }),
       );
       throw e;
     }
