@@ -98,6 +98,40 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
     });
   });
 
+  describe("of an import that does not start", () => {
+    it("are removed when they cannot be read", async () => {
+      const userId = await newAccount();
+      const [file] = await newFiles(1);
+      await writeFile(file, "not JSON");
+
+      const { startedOrRefused, running } = startImport(userId, [file]);
+      assert.equal(await startedOrRefused, false);
+      await running;
+
+      assert.deepEqual(await onDisk([file]), [false]);
+      assert.equal((await getUserImporterState(userId)).length, 0);
+    });
+
+    it("are kept for a failed import whose retry does not start", async () => {
+      const userId = await newAccount();
+      const { stateId, files } = await importOf(userId, "failure");
+      // Without the tokens of Spotify, which refuses any import.
+      await UserModel.updateOne(
+        { _id: userId },
+        { $unset: { accessToken: 1, refreshToken: 1 } },
+      );
+
+      let started;
+      await runImporter(stateId, "privacy", userId, files, (success) => {
+        started = success;
+      });
+
+      assert.equal(started, false);
+      assert.deepEqual(await onDisk(files), [true, true]);
+      assert.equal((await getImporterState(stateId)).status, "failure");
+    });
+  });
+
   describe("of a deleted account", () => {
     it("are removed with its imports, whatever their status", async () => {
       const deleted = await newAccount();
@@ -141,12 +175,14 @@ describe("the files of the imports", { skip: withoutDatabase }, () => {
       await longWriteDbLock.lock();
       const deletion = deleteUser(userId);
 
-      const { startedOrRefused } = startImport(userId, files);
+      const { startedOrRefused, running } = startImport(userId, files);
       const started = await startedOrRefused;
+      await running;
       longWriteDbLock.unlock();
       await deletion;
 
       assert.equal(started, false);
+      assert.deepEqual(await onDisk(files), [false]);
       assert.equal(await UserModel.findById(userId), null);
     });
 
