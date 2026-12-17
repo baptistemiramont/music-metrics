@@ -2,7 +2,7 @@ import { PureComponent, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Tooltip as MuiTooltip } from "@mui/material";
 import { Link } from "react-router-dom";
-import { api, DEFAULT_ITEMS_TO_LOAD } from "../../../services/apis/api";
+import { api } from "../../../services/apis/api";
 import { useAPI, useResizeDebounce } from "../../../services/hooks/hooks";
 import Bar from "../../charts/Bar";
 import { ImplementedChartProps } from "../types";
@@ -17,6 +17,8 @@ import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 
 interface BestArtistsBarProps extends ImplementedChartProps {}
 
+// The best artists of the period the chart shows.
+const ARTISTS_SHOWN = 20;
 const svgImgSize = 32;
 class ImageAxisTick extends PureComponent<{
   x: number;
@@ -65,7 +67,7 @@ export default function BestArtistsBar({ className }: BestArtistsBarProps) {
     api.getBestArtists,
     interval.start,
     interval.end,
-    DEFAULT_ITEMS_TO_LOAD,
+    ARTISTS_SHOWN,
     0,
   );
 
