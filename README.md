@@ -92,6 +92,12 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **One accent**, the citron of the logo, which turns olive on the light theme to stay readable.
 - **The period in a single menu**, with the dates each choice covers.
 
+### From TheTastyHanuta's fork
+
+[TheTastyHanuta's fork](https://github.com/TheTastyHanuta/your_spotify) of Your Spotify adds statistics and fixes of its own. Some of them are taken here, adapted to this fork:
+
+- **A song counted once**: its single, its album track and its compilations share an ISRC, and count as one song with all their listens. New listens join the song as they come, and an album page counts the listens played from that album. Admins merge the versions stored before from **Settings → Admin**, after looking at the songs it will merge. Spotify is asked about 50 versions at once, every 30 seconds, where the fork asks about them one by one.
+
 ### Proposed to Your Spotify
 
 The fixes that stand on their own are proposed to the original project, where they reach everyone. These are open for review:
@@ -219,6 +225,7 @@ An issue that also happens with Your Spotify is better reported [there](https://
 ## Credits
 
 - [Your Spotify](https://github.com/Yooooomi/your_spotify), by [Yooooomi](https://github.com/Yooooomi) and [its contributors](https://github.com/Yooooomi/your_spotify/graphs/contributors). If the app is useful to you, consider [supporting its author](https://www.paypal.com/donate/?hosted_button_id=BLAPT49PK9A8G).
+- [TheTastyHanuta's fork](https://github.com/TheTastyHanuta/your_spotify) of Your Spotify, by [TheTastyHanuta](https://github.com/TheTastyHanuta), from which [some features](#from-thetastyhanutas-fork) are taken.
 - [IBM Plex](https://github.com/IBM/plex) Mono and Sans typefaces by IBM, under the SIL Open Font License (licences of [Mono](apps/client/public/fonts/IBM-Plex-Mono-LICENSE.txt) and [Sans](apps/client/public/fonts/IBM-Plex-Sans-LICENSE.txt)).
 
 ## Licence
