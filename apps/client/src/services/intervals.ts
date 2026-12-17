@@ -84,6 +84,9 @@ export const presetIntervals = [
   },
 ] as const satisfies PresetIntervalDetail[];
 
+// The period the app opens on, when its link names none: this week
+export const defaultIntervalDetail = presetIntervals[1];
+
 export const userBasedIntervals: UserBasedIntervalDetails[] = [
   {
     type: "userbased",
@@ -197,7 +200,7 @@ export function queryToIntervalDetail(
   } catch {
     // Do nothing
   }
-  return toReturn ?? presetIntervals[0];
+  return toReturn ?? defaultIntervalDetail;
 }
 
 export function useOldestListenedAtFromUsers(
@@ -220,7 +223,7 @@ export function useOldestListenedAtFromUsers(
   const accountInterval = getRawIntervalDetail(detail, account);
 
   if (!account && detail.type === "userbased") {
-    return getRawIntervalDetail(presetIntervals[0], undefined);
+    return getRawIntervalDetail(defaultIntervalDetail, undefined);
   }
   return accountInterval;
 }
