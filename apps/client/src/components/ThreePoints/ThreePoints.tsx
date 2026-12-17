@@ -50,6 +50,8 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
           open={open}
           anchorEl={buttonRef.current}
           popperOptions={{ placement: "auto-start" }}
+          // Above the bars, the header stuck at the top of the page included
+          sx={{ zIndex: "modal" }}
           transition>
           {({ TransitionProps }) => (
             <Fade {...TransitionProps}>
