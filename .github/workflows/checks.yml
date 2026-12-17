@@ -11,6 +11,13 @@ jobs:
   checks:
     runs-on: ubuntu-latest
 
+    # The database the tests of the queries fill, the one of compose.yaml.
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,3 +49,5 @@ jobs:
 
       - name: Test
         run: pnpm --recursive test
+        env:
+          MONGO_TEST_ENDPOINT: mongodb://localhost:27017/music-metrics-test

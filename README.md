@@ -181,6 +181,8 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 | `pnpm --recursive test` | The tests of the client and the server |
 | `pnpm --filter @music-metrics/client build` | Production build of the client, and of the server with `@music-metrics/server` |
 
+The tests of the queries of the server fill the MongoDB database that `MONGO_TEST_ENDPOINT` names, and drop it once done: `mongodb://127.0.0.1:27017/music-metrics-test` beside the development compose, never the database of the app. Without it, they are skipped.
+
 ## Project structure
 
 ```text
