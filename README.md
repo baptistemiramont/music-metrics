@@ -188,8 +188,9 @@ apps/client/       Web client: pages in src/scenes, service worker in public/
 apps/server/       API, Spotify polling and imports
 apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both
 deploy/            Production services, nginx site, Docker daemon and their installation
-documents/         Importing past history, frequent questions
+documents/         Importing past history, frequent questions, decisions in adr/
 .github/           Checks, deployment and Dependabot
+CONTEXT.md         Words of the domain: listen, song, version
 compose.yaml       Self-hosting from the sources
 compose.dev.yaml   Development, extending compose.yaml
 Dockerfile         Images of the server and the web client, for development and production
@@ -210,6 +211,8 @@ Every pull request is linted, typechecked and goes through the tests. So does ev
 - [Importing past history](documents/importing.md): the two methods, and what to do when an import stops
 - [Frequent questions](documents/faq.md)
 - [API routes and Prometheus metrics](apps/server/README.md)
+- [Words of the domain](CONTEXT.md): a listen, a song and its versions
+- [Decisions](documents/adr/): why they were taken, for the ones that are hard to undo
 
 An issue that also happens with Your Spotify is better reported [there](https://github.com/Yooooomi/your_spotify/issues), where its fix reaches everyone. What is specific to this fork goes into its own [issues](https://github.com/baptistemiramont/music-metrics/issues).
 
