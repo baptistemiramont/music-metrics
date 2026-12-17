@@ -142,7 +142,8 @@ export const getCollaborativeBestAlbums = (
     { $unwind: "$track" },
     {
       $group: {
-        _id: "$track.album",
+        // The album listened, which a merged version keeps
+        _id: "$data.albumId",
         ...fromPairs(
           users.map((user) => [
             user.toString(),

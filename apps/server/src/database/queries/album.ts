@@ -11,29 +11,11 @@ export const searchAlbum = (str: string) =>
     ...identified(),
   }).populate("full_artists");
 
+// A listen counts for the album it was played from: once its version is
+// merged, the album of the primary version it points to can be another one.
 export const getAlbumInfos = (albumId: string) => [
-  {
-    $lookup: {
-      from: "tracks",
-      let: { targetId: "$id" },
-      pipeline: [
-        {
-          $match: {
-            $expr: {
-              $and: [
-                { $eq: ["$album", albumId] },
-                { $eq: ["$id", "$$targetId"] },
-              ],
-            },
-          },
-        },
-        { $project: { trackId: "$id", albumId: "$album" } },
-      ],
-      as: "albumInfos",
-    },
-  },
-  { $match: { "albumInfos.albumId": { $exists: true } } },
-  { $unwind: "$albumInfos" },
+  { $match: { albumId } },
+  { $addFields: { albumInfos: { trackId: "$id", albumId: "$albumId" } } },
 ];
 
 export const getFirstAndLastListenedAlbum = async (
