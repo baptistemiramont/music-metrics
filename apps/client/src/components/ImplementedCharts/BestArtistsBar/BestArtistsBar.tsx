@@ -1,9 +1,9 @@
-import { PureComponent, useRef, useState } from "react";
+import { PureComponent, useState } from "react";
 import { useSelector } from "react-redux";
 import { Tooltip as MuiTooltip } from "@mui/material";
 import { Link } from "react-router-dom";
 import { api } from "../../../services/apis/api";
-import { useAPI, useResizeDebounce } from "../../../services/hooks/hooks";
+import { useAPI } from "../../../services/hooks/hooks";
 import Bar from "../../charts/Bar";
 import { ImplementedChartProps } from "../types";
 import { Artist } from "../../../services/types";
@@ -19,6 +19,8 @@ interface BestArtistsBarProps extends ImplementedChartProps {}
 
 // The best artists of the period the chart shows.
 const ARTISTS_SHOWN = 20;
+// The width each bar takes in the card
+const BAR_WIDTH = 50;
 const svgImgSize = 32;
 class ImageAxisTick extends PureComponent<{
   x: number;
@@ -61,7 +63,6 @@ class ImageAxisTick extends PureComponent<{
 
 export default function BestArtistsBar({ className }: BestArtistsBarProps) {
   const { interval } = useSelector(selectRawIntervalDetail);
-  const ref = useRef<HTMLDivElement>(null);
   const [displayNb, setDisplayNb] = useState(10);
   const result = useAPI(
     api.getBestArtists,
@@ -71,11 +72,18 @@ export default function BestArtistsBar({ className }: BestArtistsBarProps) {
     0,
   );
 
-  const compute = (width: number) => {
-    setDisplayNb(Math.floor((width || 500) / 50));
+  // As many bars as the card holds, counted once it shows, after the artists
+  // arrive, and again whenever its width changes
+  const observeCardWidth = (card: HTMLDivElement | null) => {
+    if (!card) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() =>
+      setDisplayNb(Math.floor(card.clientWidth / BAR_WIDTH)),
+    );
+    observer.observe(card);
+    return () => observer.disconnect();
   };
-
-  useResizeDebounce(compute, ref);
 
   const data =
     result?.slice(0, displayNb).map((r, k) => ({ x: k, y: r.count })) ?? [];
@@ -90,7 +98,7 @@ export default function BestArtistsBar({ className }: BestArtistsBarProps) {
 
   return (
     <ChartCard
-      ref={ref}
+      ref={observeCardWidth}
       title="Best artists"
       className={className}
       right={
