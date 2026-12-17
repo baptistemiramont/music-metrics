@@ -1,30 +1,20 @@
-import { readFile, unlink } from "fs/promises";
+import { readFile } from "fs/promises";
 
 import { z } from "zod";
 
 import { getTracks as getStoredTracks } from "../../database";
-import {
-  getAccountDataPeriods,
-  setImporterStateCurrent,
-} from "../../database/queries/importer";
-import { SpotifyTrack, Track } from "../../database/schemas/track";
+import { getAccountDataPeriods } from "../../database/queries/importer";
+import { Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
-import {
-  getTracksAlbumsArtists,
-  storeTrackAlbumArtist,
-} from "../../spotify/dbTools";
-import { SpotifyAPI } from "../apis/spotifyApi";
 import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
-import { retryPromise } from "../retry";
 import { Unpack } from "../types";
 import { compact } from "../arrays";
 import { getFromCacheString, setToCacheString } from "./cache";
-import { fromSpotify, Listen, ListenedVersion, storeListens } from "./listens";
+import { fromSpotify, Listen, ListenedVersion } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { isWithinPeriods } from "./period";
-import { waitForQuota } from "./quota";
-import { FullPrivacyImporterState, HistoryImporter } from "./types";
+import { SpotifyExportImporter } from "./spotifyExport";
 
 const fullPrivacyFileSchema = z.array(
   z.object({
@@ -56,26 +46,12 @@ const fromStored = (track: Track): ListenedVersion => ({
   durationMs: track.duration_ms,
 });
 
-export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
-  private id: string;
-
-  private user: User;
-
-  private userId: string;
-
-  private elements: FullPrivacyItem[] | null;
-
-  private currentItem: number;
-
-  private spotifyApi: SpotifyAPI;
-
+export class FullPrivacyImporter extends SpotifyExportImporter<
+  "full-privacy",
+  FullPrivacyItem
+> {
   constructor(user: User) {
-    this.id = "";
-    this.user = user;
-    this.userId = user._id.toString();
-    this.elements = null;
-    this.currentItem = 0;
-    this.spotifyApi = new SpotifyAPI(this.userId);
+    super(user, fullPrivacyFileSchema);
   }
 
   static idFromSpotifyURI = (uri: string) => uri.split(":")[2];
@@ -84,45 +60,10 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     if (spotifyIds.length === 0) {
       return [];
     }
-    const res = await retryPromise(
-      () => waitForQuota(() => this.spotifyApi.getTracks(spotifyIds)),
-      10,
-      30,
-    );
-    return res;
+    return this.askSpotify((api) => api.getTracks(spotifyIds));
   };
 
-  // As soon as Spotify returns them: a listen then needs no more than the ids
-  // of its track, which a stored track gives as well.
-  storeTracks = async (spotifyTracks: SpotifyTrack[]) => {
-    const { tracks, albums, artists } = await getTracksAlbumsArtists(
-      this.userId,
-      spotifyTracks,
-    );
-    await storeTrackAlbumArtist({ tracks, albums, artists });
-  };
-
-  // The import moves on once the batch is stored: stopped in between, it
-  // stores the batch again, and its listens are then left out as duplicates.
-  storeBatch = async (listens: Listen[]) => {
-    await storeListens(this.userId, listens);
-    await setImporterStateCurrent(this.id, this.currentItem + 1);
-  };
-
-  initWithJSONContent = async (content: any[]) => {
-    const value = fullPrivacyFileSchema.safeParse(content);
-    if (value.success) {
-      this.elements = value.data;
-      return content;
-    }
-    logger.error(
-      "If you submitted the right files and this error comes up, please open an issue with the following logs at https://github.com/Yooooomi/your_spotify",
-      JSON.stringify(value.error.issues, null, " "),
-    );
-    return null;
-  };
-
-  initWithFiles = async (filePaths: string[]) => {
+  protected initWithFiles = async (filePaths: string[]) => {
     const files = await Promise.all(filePaths.map((f) => readFile(f)));
     const filesContent = files.map((f) => JSON.parse(f.toString()));
 
@@ -131,27 +72,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       return acc;
     }, []);
 
-    if (!(await this.initWithJSONContent(totalContent))) {
-      return false;
-    }
-
-    return true;
-  };
-
-  init = async (
-    existingState: FullPrivacyImporterState | null,
-    filePaths: string[],
-  ) => {
-    try {
-      this.currentItem = existingState?.current ?? 0;
-      const success = await this.initWithFiles(filePaths);
-      if (success) {
-        return { total: this.elements!.length };
-      }
-    } catch (e) {
-      logger.error(e);
-    }
-    return null;
+    return this.initWithJSONContent(totalContent);
   };
 
   resolvePendingListens = async (
@@ -174,7 +95,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       `${storedTracks.length} tracks already stored, ${missingIds.length} asked to Spotify`,
     );
     const searchedItems = await this.search(missingIds);
-    await waitForQuota(() => this.storeTracks(compact(searchedItems)));
+    await this.storeTracks(compact(searchedItems));
     for (const [index, searchedItem] of searchedItems.entries()) {
       const id = missingIds[index];
       if (!id) {
@@ -291,9 +212,5 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       getLocalPlaysOfExtendedHistory(this.elements),
     );
     return true;
-  };
-
-  cleanup = async (filePaths: string[]) => {
-    await Promise.all(filePaths.map((f) => unlink(f)));
   };
 }
