@@ -19,10 +19,7 @@ export default function AlbumHeader() {
         </Text>
       ),
     },
-    {
-      ...albumGrid.total,
-      node: !isMobile && <Text size="normal">Total</Text>,
-    },
+    { ...albumGrid.total, node: !isMobile && <Text size="normal">Total</Text> },
   ];
 
   return <GridRowWrapper header columns={columns} />;

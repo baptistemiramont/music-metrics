@@ -9,7 +9,7 @@ import { getUserFromField, getGlobalPreferences } from "../database";
 import { getUserImporterState } from "../database/queries/importer";
 import { getPrivateData } from "../database/queries/privateData";
 import { SpotifyAPI } from "./apis/spotifyApi";
-import { YourSpotifyError } from "./errors/error";
+import { MusicMetricsError } from "./errors/error";
 import { logger } from "./logger";
 import { Metrics } from "./metrics";
 import {
@@ -20,7 +20,7 @@ import {
   SpotifyRequest,
 } from "./types";
 
-export class ValidationError extends YourSpotifyError {
+class ValidationError extends MusicMetricsError {
   type = "MALFORMED" as const;
 
   constructor(validationError: Error) {
@@ -28,12 +28,12 @@ export class ValidationError extends YourSpotifyError {
   }
 }
 
-class NotLoggedError extends YourSpotifyError {
+class NotLoggedError extends MusicMetricsError {
   type = "UNAUTHORIZED" as const;
   code = "NOT_LOGGED";
 }
 
-class NotAdminError extends YourSpotifyError {
+class NotAdminError extends MusicMetricsError {
   type = "FORBIDDEN" as const;
   code = "NOT_ADMIN";
 }
@@ -139,16 +139,6 @@ export const optionalLoggedOrGuest = async (
   next();
 };
 
-export const optionalLogged = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  const user = await baselogged(req, false);
-  (req as OptionalLoggedRequest).user = user;
-  next();
-};
-
 export const admin = (req: Request, res: Response, next: NextFunction) => {
   const { user } = req as LoggedRequest;
 
@@ -194,7 +184,7 @@ export const withGlobalPreferences = async (
   }
 };
 
-class AlreadyImportingError extends YourSpotifyError {
+class AlreadyImportingError extends MusicMetricsError {
   type = "CONFLICT" as const;
   code = "ALREADY_IMPORTING";
 }
@@ -255,7 +245,7 @@ export const measureRequestDuration = (
   next();
 };
 
-class TooManyPendingRequestsError extends YourSpotifyError {
+class TooManyPendingRequestsError extends MusicMetricsError {
   type = "UNAVAILABLE" as const;
   code = "TOO_MANY_PENDING_REQUESTS";
 }
@@ -282,7 +272,7 @@ export const limitPending = (
   };
 };
 
-class AffinityNotAllowedError extends YourSpotifyError {
+class AffinityNotAllowedError extends MusicMetricsError {
   type = "UNAUTHORIZED" as const;
   code = "AFFINITY_NOT_ALLOWED";
 

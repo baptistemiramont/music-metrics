@@ -35,12 +35,9 @@ import {
   readLocalFiles,
 } from "../localFiles";
 import { logger } from "../logger";
-import {
-  beforeParenthesis,
-  minOfArray,
-  removeDiacritics,
-  retryPromise,
-} from "../misc";
+import { minOfArray } from "../arrays";
+import { retryPromise } from "../retry";
+import { beforeParenthesis, removeDiacritics } from "./searchTerms";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { storeLocalPlays } from "./localPlays";
@@ -255,7 +252,8 @@ export class PrivacyImporter implements HistoryImporter<"privacy"> {
       }
       if (content.msPlayed < MIN_PLAYED_MS) {
         logger.info(
-          `Track ${content.trackName} - ${content.artistName
+          `Track ${content.trackName} - ${
+            content.artistName
           } was passed, only listened for ${Math.floor(
             content.msPlayed / 1000,
           )} seconds`,

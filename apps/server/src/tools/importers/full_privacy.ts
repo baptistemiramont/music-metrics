@@ -23,9 +23,9 @@ import {
 import { SpotifyAPI } from "../apis/spotifyApi";
 import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
-import { minOfArray, retryPromise } from "../misc";
+import { retryPromise } from "../retry";
 import { Unpack } from "../types";
-import { compact } from "../utils";
+import { compact, minOfArray } from "../arrays";
 import { getFromCacheString, setToCacheString } from "./cache";
 import { storeLocalPlays } from "./localPlays";
 import { isWithinPeriods } from "./period";
@@ -309,7 +309,8 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       if (content.ms_played < 30 * 1000) {
         // If track was played for less than 30 seconds
         logger.info(
-          `Track ${content.master_metadata_track_name} - ${content.master_metadata_album_artist_name
+          `Track ${content.master_metadata_track_name} - ${
+            content.master_metadata_album_artist_name
           } was passed, only listened for ${Math.floor(
             content.ms_played / 1000,
           )} seconds`,
@@ -350,7 +351,10 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
     }
     // Once the tracks are stored, for the local files to join the artists and
     // the albums they brought.
-    await storeLocalPlays(this.user, getLocalPlaysOfExtendedHistory(this.elements));
+    await storeLocalPlays(
+      this.user,
+      getLocalPlaysOfExtendedHistory(this.elements),
+    );
     return true;
   };
 

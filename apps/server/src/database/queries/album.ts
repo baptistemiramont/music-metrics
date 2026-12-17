@@ -13,7 +13,7 @@ export const searchAlbum = (str: string) =>
 
 // A listen counts for the album it was played from: once its version is
 // merged, the album of the primary version it points to can be another one.
-export const getAlbumInfos = (albumId: string) => [
+const getAlbumInfos = (albumId: string) => [
   { $match: { albumId } },
   { $addFields: { albumInfos: { trackId: "$id", albumId: "$albumId" } } },
 ];

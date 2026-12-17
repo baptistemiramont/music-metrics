@@ -15,7 +15,7 @@ import { ImplementedChartProps } from "../types";
 import { DateFormatter } from "../../../services/date";
 import { formatPercent } from "../../../services/numbers";
 
-interface BestOfHourProps extends ImplementedChartProps { }
+interface BestOfHourProps extends ImplementedChartProps {}
 
 enum Element {
   ARTIST = "artists",

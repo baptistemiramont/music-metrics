@@ -29,7 +29,10 @@ export default function TimeListenedPer({ className }: TimeListenedPerProps) {
   );
 
   const data = buildXYData(
-    result?.map((r) => ({ _id: r._id as DateId, value: msToMinutes(r.count) })) ?? [],
+    result?.map((r) => ({
+      _id: r._id as DateId,
+      value: msToMinutes(r.count),
+    })) ?? [],
     interval.start,
     interval.end,
   );

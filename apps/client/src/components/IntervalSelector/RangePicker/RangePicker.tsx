@@ -75,23 +75,25 @@ function Day({
       type="button"
       onClick={() => onClick(date)}
       onMouseEnter={() => onHover(date)}
-      className={clsx("no-button", s.day, {
-        [s.outside]: outsideCurrentMonth,
-        [s.lonelyHovered]:
-          isBeingHovered &&
-          (hasNoValue || (hasBothValue && !isBetweenBothValues)),
-        [s.hovering]: isBeingHovered,
-        [s.between]:
-          isBetweenBothValues || (!hasBothValue && isBetweenStartAndHover),
-        [s.start]:
-          (hasBothValue && isStart) ||
+      className={clsx(
+        "no-button",
+        s.day,
+        outsideCurrentMonth && s.outside,
+        isBeingHovered &&
+          (hasNoValue || (hasBothValue && !isBetweenBothValues)) &&
+          s.lonelyHovered,
+        isBeingHovered && s.hovering,
+        (isBetweenBothValues || (!hasBothValue && isBetweenStartAndHover)) &&
+          s.between,
+        ((hasBothValue && isStart) ||
           (!hasBothValue && isBeingHovered && isBeforeStart) ||
-          (!hasBothValue && isStart && hoveringIsAfterStart),
-        [s.end]:
-          (hasBothValue && isEnd) ||
+          (!hasBothValue && isStart && hoveringIsAfterStart)) &&
+          s.start,
+        ((hasBothValue && isEnd) ||
           (!hasBothValue && isBeingHovered && isAfterStart) ||
-          (!hasBothValue && isStart && hoveringIsBeforeStart),
-      })}>
+          (!hasBothValue && isStart && hoveringIsBeforeStart)) &&
+          s.end,
+      )}>
       {date.getDate()}
     </button>
   );
@@ -129,54 +131,54 @@ const presets: Array<{
   label: string;
   create: () => [start: Date, end: Date];
 }> = [
-    {
-      label: "Previous day",
-      create: () => {
-        const startOfLastDay = startOfDay(subDays(new Date(), 1));
-        return [startOfLastDay, endOfDay(startOfLastDay)];
-      },
+  {
+    label: "Previous day",
+    create: () => {
+      const startOfLastDay = startOfDay(subDays(new Date(), 1));
+      return [startOfLastDay, endOfDay(startOfLastDay)];
     },
-    {
-      label: "Previous week",
-      create: () => {
-        const startOfLastWeek = startOfWeek(subWeeks(new Date(), 1));
-        return [startOfLastWeek, endOfWeek(startOfLastWeek)];
-      },
+  },
+  {
+    label: "Previous week",
+    create: () => {
+      const startOfLastWeek = startOfWeek(subWeeks(new Date(), 1));
+      return [startOfLastWeek, endOfWeek(startOfLastWeek)];
     },
-    {
-      label: "Previous month",
-      create: () => {
-        const startOfLastMonth = startOfMonth(subMonths(new Date(), 1));
-        return [startOfLastMonth, endOfMonth(startOfLastMonth)];
-      },
+  },
+  {
+    label: "Previous month",
+    create: () => {
+      const startOfLastMonth = startOfMonth(subMonths(new Date(), 1));
+      return [startOfLastMonth, endOfMonth(startOfLastMonth)];
     },
-    {
-      label: "Previous year",
-      create: () => {
-        const startOfLastYear = startOfYear(subYears(new Date(), 1));
-        return [startOfLastYear, endOfYear(startOfLastYear)];
-      },
+  },
+  {
+    label: "Previous year",
+    create: () => {
+      const startOfLastYear = startOfYear(subYears(new Date(), 1));
+      return [startOfLastYear, endOfYear(startOfLastYear)];
     },
-    {
-      label: "Last 24 hours",
-      create: () => [subHours(new Date(), 24), new Date()],
-    },
-    { label: "Last 7 days", create: () => [subDays(new Date(), 7), new Date()] },
-    { label: "Last month", create: () => [subMonths(new Date(), 1), new Date()] },
-    {
-      label: "Last 3 months",
-      create: () => [subMonths(new Date(), 3), new Date()],
-    },
-    { label: "Last year", create: () => [subYears(new Date(), 1), new Date()] },
-    {
-      label: "Last 2 years",
-      create: () => [subYears(new Date(), 2), new Date()],
-    },
-    {
-      label: "Last 10 years",
-      create: () => [subYears(new Date(), 10), new Date()],
-    },
-  ];
+  },
+  {
+    label: "Last 24 hours",
+    create: () => [subHours(new Date(), 24), new Date()],
+  },
+  { label: "Last 7 days", create: () => [subDays(new Date(), 7), new Date()] },
+  { label: "Last month", create: () => [subMonths(new Date(), 1), new Date()] },
+  {
+    label: "Last 3 months",
+    create: () => [subMonths(new Date(), 3), new Date()],
+  },
+  { label: "Last year", create: () => [subYears(new Date(), 1), new Date()] },
+  {
+    label: "Last 2 years",
+    create: () => [subYears(new Date(), 2), new Date()],
+  },
+  {
+    label: "Last 10 years",
+    create: () => [subYears(new Date(), 10), new Date()],
+  },
+];
 
 interface RangePickerProps {
   value: Range;

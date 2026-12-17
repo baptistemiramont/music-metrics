@@ -18,7 +18,7 @@ import { router as spotifyRouter } from "./routes/spotify";
 import { router as trackRouter } from "./routes/track";
 import { router as versionsRouter } from "./routes/versions";
 import { get } from "./tools/env";
-import { ErrorTypeToHTTPCode, YourSpotifyError } from "./tools/errors/error";
+import { ErrorTypeToHTTPCode, MusicMetricsError } from "./tools/errors/error";
 import { logger, LogLevelAccepts } from "./tools/logger";
 import { measureRequestDuration, mountedAt } from "./tools/middleware";
 
@@ -114,10 +114,10 @@ app.use((error: any, req: any, res: any, next: any) => {
     return next();
   }
   logger.error(error);
-  if (error instanceof YourSpotifyError) {
+  if (error instanceof MusicMetricsError) {
     return res.status(ErrorTypeToHTTPCode[error.type]).send(error);
   }
   return res.status(500).send(error);
 });
 
-export { app };
+export { app, routers };

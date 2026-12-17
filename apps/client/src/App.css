@@ -1,9 +1,3 @@
-.default-chart {
-  position: relative;
-  height: 700px;
-  width: 100%;
-}
-
 .otext {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -26,15 +20,15 @@
   .play-button-holder .play-image {
     opacity: inherit;
   }
-  
+
   .play-button-holder .play-button {
     display: none !important;
   }
-  
+
   .play-button-holder:hover .play-image {
     opacity: 0.4;
   }
-  
+
   .play-button-holder:hover .play-button {
     display: inherit !important;
   }

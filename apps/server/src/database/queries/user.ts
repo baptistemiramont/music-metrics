@@ -1,6 +1,5 @@
 import { Types } from "mongoose";
 
-import { NoResult } from "../../tools/errors/Database";
 import { MAX_MERGE_CHAIN } from "../../tools/versions";
 import {
   AlbumModel,
@@ -16,18 +15,11 @@ export const getUserFromField = async <F extends keyof User>(
   field: F,
   value: User[F],
   includeTokens: boolean,
-  crash = true,
-) => {
-  const user = UserModel.findOne(
+) =>
+  UserModel.findOne(
     { [field]: value },
     includeTokens ? "-tracks" : "-tracks -accessToken -refreshToken",
   );
-
-  if (!user && crash) {
-    throw new NoResult();
-  }
-  return user;
-};
 
 export const getAllUsers = (includeTokens: boolean) =>
   UserModel.find(

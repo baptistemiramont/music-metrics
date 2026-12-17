@@ -28,7 +28,6 @@ import {
 } from "../database/queries/collaborative";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import { isLocalId } from "../tools/localFiles";
-import { logger } from "../tools/logger";
 import {
   affinityAllowed,
   isLoggedOrGuest,
@@ -36,7 +35,7 @@ import {
   validate,
   withHttpClient,
 } from "../tools/middleware";
-import { uniq } from "../tools/misc";
+import { uniq } from "../tools/arrays";
 import { SpotifyRequest, LoggedRequest, Timesplit } from "../tools/types";
 import { toDate, toNumber } from "../tools/zod";
 
@@ -48,23 +47,13 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
   const { client } = req as SpotifyRequest;
   const { id } = validate(req.body, playSchema);
 
-  try {
-    const track = await getTrackBySpotifyId(id);
-
-    if (!track || track.is_local) {
-      res.status(400).end();
-      return;
-    }
-    await client.playTrack(track.uri);
-    res.status(200).end();
-  } catch (e) {
-    if (e.response) {
-      logger.error(e.response.data);
-      res.status(400).send(e.response.data.error);
-      return;
-    }
-    throw e;
+  const track = await getTrackBySpotifyId(id);
+  if (!track || track.is_local) {
+    res.status(400).end();
+    return;
   }
+  await client.playTrack(track.uri);
+  res.status(200).end();
 });
 
 const gethistorySchema = z.object({
@@ -87,6 +76,7 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(tracks);
 });
 
+// The period of a statistic: from start to end, or to now.
 const interval = z.object({
   start: z.preprocess(toDate, z.date()),
   end: z.preprocess(
@@ -95,13 +85,8 @@ const interval = z.object({
   ),
 });
 
-const intervalPerSchema = z.object({
-  start: z.preprocess(toDate, z.date()),
-  end: z.preprocess(
-    toDate,
-    z.date().default(() => new Date()),
-  ),
-  timeSplit: z.nativeEnum(Timesplit).default(Timesplit.day),
+const intervalPerSchema = interval.extend({
+  timeSplit: z.enum(Timesplit).default(Timesplit.day),
 });
 
 router.get("/listened_to", isLoggedOrGuest, async (req, res) => {
@@ -116,61 +101,33 @@ router.get("/listened_to", isLoggedOrGuest, async (req, res) => {
   res.status(200).send({ count: 0 });
 });
 
-router.get("/most_listened", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
+// A route for the statistics of a period split by hour, day, week, month or
+// year, or not split at all.
+function statsPerTimesplitRoute(
+  path: string,
+  getStats: (
+    user: LoggedRequest["user"],
+    start: Date,
+    end: Date,
+    timeSplit: Timesplit,
+  ) => Promise<unknown>,
+) {
+  router.get(path, isLoggedOrGuest, async (req, res) => {
+    const { user } = req as LoggedRequest;
+    const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
 
-  const result = await getMostListenedSongs(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
+    const result = await getStats(user, start, end, timeSplit);
+    res.status(200).send(result);
+  });
+}
 
-router.get("/most_listened_artist", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await getMostListenedArtist(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-router.get("/songs_per", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await getSongsPer(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-router.get("/time_per", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await getTimePer(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-router.get("/album_date_ratio", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await albumDateRatio(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-router.get("/feat_ratio", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await featRatio(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-router.get("/different_artists_per", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
-
-  const result = await differentArtistsPer(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
+statsPerTimesplitRoute("/most_listened", getMostListenedSongs);
+statsPerTimesplitRoute("/most_listened_artist", getMostListenedArtist);
+statsPerTimesplitRoute("/songs_per", getSongsPer);
+statsPerTimesplitRoute("/time_per", getTimePer);
+statsPerTimesplitRoute("/album_date_ratio", albumDateRatio);
+statsPerTimesplitRoute("/feat_ratio", featRatio);
+statsPerTimesplitRoute("/different_artists_per", differentArtistsPer);
 
 router.get("/time_per_hour_of_day", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
@@ -180,65 +137,38 @@ router.get("/time_per_hour_of_day", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-router.get("/best_artists_per", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, timeSplit } = validate(req.query, intervalPerSchema);
+statsPerTimesplitRoute("/best_artists_per", getBestArtistsPer);
 
-  const result = await getBestArtistsPer(user, start, end, timeSplit);
-  res.status(200).send(result);
-});
-
-const intervalPerSchemaNbOffset = z.object({
-  start: z.preprocess(toDate, z.date()),
-  end: z.preprocess(
-    toDate,
-    z.date().default(() => new Date()),
-  ),
+const intervalPerSchemaNbOffset = interval.extend({
   nb: z.preprocess(toNumber, z.number().min(1).max(30)),
   offset: z.preprocess(toNumber, z.number().min(0).default(0)),
 });
 
-router.get("/top/songs", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
+const topItems: [string, ItemType][] = [
+  ["/top/songs", ItemType.track],
+  ["/top/artists", ItemType.artist],
+  ["/top/albums", ItemType.album],
+];
 
-  const result = await getBest(ItemType.track, user, start, end, nb, offset);
-  res.status(200).send(result);
+for (const [path, itemType] of topItems) {
+  router.get(path, isLoggedOrGuest, async (req, res) => {
+    const { user } = req as LoggedRequest;
+    const { start, end, nb, offset } = validate(
+      req.query,
+      intervalPerSchemaNbOffset,
+    );
+
+    const result = await getBest(itemType, user, start, end, nb, offset);
+    res.status(200).send(result);
+  });
+}
+
+const collaborativeSchema = intervalPerSchema.extend({
+  otherIds: z.array(z.string()).min(1),
+  mode: z.enum(CollaborativeMode),
 });
 
-router.get("/top/artists", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
-
-  const result = await getBest(ItemType.artist, user, start, end, nb, offset);
-  res.status(200).send(result);
-});
-
-router.get("/top/albums", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end, nb, offset } = validate(
-    req.query,
-    intervalPerSchemaNbOffset,
-  );
-
-  const result = await getBest(ItemType.album, user, start, end, nb, offset);
-  res.status(200).send(result);
-});
-
-const collaborativeSchema = intervalPerSchema.merge(
-  z.object({
-    otherIds: z.array(z.string()).min(1),
-    mode: z.nativeEnum(CollaborativeMode),
-  }),
-);
-
-export function normalizeOtherIdsQuery(query: any) {
+function normalizeOtherIdsQuery(query: any) {
   if (query["otherIds[]"]) {
     query.otherIds = Array.isArray(query["otherIds[]"])
       ? query["otherIds[]"]
@@ -314,37 +244,21 @@ router.get(
   },
 );
 
-router.get("/top/hour-repartition/songs", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
-  const { start, end } = validate(req.query, interval);
+const bestOfHourItems: [string, ItemType][] = [
+  ["/top/hour-repartition/songs", ItemType.track],
+  ["/top/hour-repartition/albums", ItemType.album],
+  ["/top/hour-repartition/artists", ItemType.artist],
+];
 
-  const tracks = await getBestOfHour(ItemType.track, user, start, end);
-  res.status(200).send(tracks);
-});
-
-router.get(
-  "/top/hour-repartition/albums",
-  isLoggedOrGuest,
-  async (req, res) => {
+for (const [path, itemType] of bestOfHourItems) {
+  router.get(path, isLoggedOrGuest, async (req, res) => {
     const { user } = req as LoggedRequest;
     const { start, end } = validate(req.query, interval);
 
-    const albums = await getBestOfHour(ItemType.album, user, start, end);
-    res.status(200).send(albums);
-  },
-);
-
-router.get(
-  "/top/hour-repartition/artists",
-  isLoggedOrGuest,
-  async (req, res) => {
-    const { user } = req as LoggedRequest;
-    const { start, end } = validate(req.query, interval);
-
-    const artists = await getBestOfHour(ItemType.artist, user, start, end);
-    res.status(200).send(artists);
-  },
-);
+    const items = await getBestOfHour(itemType, user, start, end);
+    res.status(200).send(items);
+  });
+}
 
 router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
@@ -375,28 +289,16 @@ const createPlaylistBase = z.object({
 
 const createPlaylistFromTop = z.object({
   type: z.literal("top"),
-  interval: z.object({
-    start: z.preprocess(toDate, z.date()),
-    end: z.preprocess(
-      toDate,
-      z.date().default(() => new Date()),
-    ),
-  }),
+  interval,
   nb: z.number(),
 });
 
 const createPlaylistFromAffinity = z.object({
   type: z.literal("affinity"),
-  interval: z.object({
-    start: z.preprocess(toDate, z.date()),
-    end: z.preprocess(
-      toDate,
-      z.date().default(() => new Date()),
-    ),
-  }),
+  interval,
   nb: z.number(),
   userIds: z.array(z.string()),
-  mode: z.nativeEnum(CollaborativeMode),
+  mode: z.enum(CollaborativeMode),
 });
 
 const createPlaylistFromSpecific = z.object({
@@ -411,10 +313,10 @@ const createPlaylistFromArtistTop = z.object({
 });
 
 const createPlaylist = z.discriminatedUnion("type", [
-  createPlaylistBase.merge(createPlaylistFromTop),
-  createPlaylistBase.merge(createPlaylistFromSpecific),
-  createPlaylistBase.merge(createPlaylistFromAffinity),
-  createPlaylistBase.merge(createPlaylistFromArtistTop),
+  createPlaylistBase.extend(createPlaylistFromTop.shape),
+  createPlaylistBase.extend(createPlaylistFromSpecific.shape),
+  createPlaylistBase.extend(createPlaylistFromAffinity.shape),
+  createPlaylistBase.extend(createPlaylistFromArtistTop.shape),
 ]);
 
 router.post("/playlist/create", logged, withHttpClient, async (req, res) => {

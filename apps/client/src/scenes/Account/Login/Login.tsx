@@ -9,17 +9,13 @@ import { getSpotifyLogUrl } from "../../../services/tools";
 import s from "../index.module.css";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../../services/storage";
 import { useNavigate } from "../../../services/hooks/useNavigate";
-import {
-  LoginFailure,
-  readLoginFailure,
-} from "../../../services/loginFailure";
+import { LoginFailure, readLoginFailure } from "../../../services/loginFailure";
 
 // In the format of the device: the one the user chose is only known once
 // logged in.
 function describeFailure(failure: LoginFailure) {
   if (failure.reason === "quota") {
-    const today =
-      failure.until.toDateString() === new Date().toDateString();
+    const today = failure.until.toDateString() === new Date().toDateString();
     const until = failure.until.toLocaleString(undefined, {
       weekday: today ? undefined : "long",
       hour: "2-digit",

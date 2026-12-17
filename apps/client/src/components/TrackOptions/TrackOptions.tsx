@@ -11,8 +11,6 @@ interface TrackOptionsProps {
   track: Track;
 }
 
-export const TRACK_OPTIONS_WIDTH = 34;
-
 export default function TrackOptions({ track }: TrackOptionsProps) {
   const ref = useRef(null);
   const [isOpen, open, close] = useBooleanState();

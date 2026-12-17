@@ -4,7 +4,8 @@ import { useSelector } from "react-redux";
 import UnblacklistIcon from "@mui/icons-material/CloseRounded";
 import ResourceSearch from "../../../components/SiderSearch";
 import Text from "../../../components/Text";
-import { useLoadArtists } from "../../../services/hooks/artist";
+import { api } from "../../../services/apis/api";
+import { useLoadByIds } from "../../../services/hooks/hooks";
 import { selectBlacklistedArtists } from "../../../services/redux/modules/user/selector";
 import { compact } from "../../../services/tools";
 import { Artist } from "../../../services/types";
@@ -20,7 +21,7 @@ export default function BlacklistArtist() {
     Artist | undefined
   >();
   const blacklisted = useSelector(selectBlacklistedArtists);
-  const { artists, loaded } = useLoadArtists(blacklisted);
+  const { items: artists, loaded } = useLoadByIds(blacklisted, api.getArtists);
 
   const askBlacklist = (artist: Artist) => {
     setAskedBlacklist(artist);

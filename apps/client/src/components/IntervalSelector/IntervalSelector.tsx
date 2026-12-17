@@ -93,7 +93,7 @@ export function IntervalSelector({
   return (
     <>
       <Select
-        className={clsx(s.select, { [s.tiny]: isTiny })}
+        className={clsx(s.select, isTiny && s.tiny)}
         value={existingInterval}
         onChange={(ev) => internOnChange(ev.target.value as number)}
         SelectDisplayProps={{ "aria-label": `Period, ${name}` }}
@@ -114,9 +114,7 @@ export function IntervalSelector({
         {allIntervals.map((inter, index) => (
           <MenuItem key={inter.name} value={index} className={s.item}>
             <Check
-              className={clsx(s.check, {
-                [s.checked]: index === existingInterval,
-              })}
+              className={clsx(s.check, index === existingInterval && s.checked)}
             />
             {inter.name}
             <span className={clsx("number", s.range)}>{getRange(inter)}</span>

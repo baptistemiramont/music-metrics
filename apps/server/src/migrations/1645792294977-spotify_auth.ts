@@ -29,7 +29,7 @@ export const up = async () => {
       } catch (e) {
         logger.error(
           e,
-          `Error on user ${us.username} while migrating, please try again later, if the problem perists, please open an issue. YourSpotify won't launch`,
+          `Error on user ${us.username} while migrating, please try again later, if the problem perists, please open an issue. Music Metrics won't launch`,
         );
         process.exit(1);
       }

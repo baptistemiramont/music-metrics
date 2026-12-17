@@ -34,7 +34,7 @@ import {
   UNIDENTIFIED_LOCAL_ID,
 } from "../localFiles";
 import { logger } from "../logger";
-import { minOfArray } from "../misc";
+import { minOfArray } from "../arrays";
 
 const UNKNOWN_ARTIST = "Unknown artist";
 const UNKNOWN_ALBUM = "Unknown album";

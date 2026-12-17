@@ -36,7 +36,6 @@ export default function Importer() {
     ImporterStateType.privacy,
   );
 
-  // eslint-disable-next-line react-no-manual-memo/no-hook-memo
   const fetch = useCallback(
     (force = false) => dispatch(getImports(force)).catch(console.error),
     [dispatch],

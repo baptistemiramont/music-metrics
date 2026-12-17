@@ -16,14 +16,13 @@ import {
   TrackInfoWithFullArtistAlbum,
   SpotifyMe,
   CollaborativeMode,
-  UnboxPromise,
   TrackWithFullArtistAlbum,
   AlbumWithFullArtist,
   SpotifyImage,
 } from "../types";
 
 const axios = Axios.create({
-  baseURL: (window as any as { API_ENDPOINT: string }).API_ENDPOINT,
+  baseURL: window.API_ENDPOINT,
   withCredentials: true,
 });
 
@@ -40,29 +39,6 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   },
 );
-
-// Adds latency to requests without having to use chrome latency
-// const get = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   new Promise((res, rej) => {
-//     setTimeout(() => axios.get(url, { params }).then(res).catch(rej), 1000);
-//   });
-
-// const post = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   new Promise((res, rej) => {
-//     setTimeout(() => axios.post(url, params).then(res).catch(rej), 1000);
-//   });
-
-// const get = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   axios.get(`${url}${api.publicToken ? `?token=${api.publicToken}` : ''}`, { params });
-
-// const post = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   axios.post(`${url}${api.publicToken ? `?token=${api.publicToken}` : ''}`, params);
-
-// const put = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   axios.put(`${url}${api.publicToken ? `?token=${api.publicToken}` : ''}`, params);
-
-// const delet = <T>(url: string, params: Record<string, any> = {}): Promise<{ data: T }> =>
-//   axios.delete(`${url}${api.publicToken ? `?token=${api.publicToken}` : ''}`, params);
 
 const get = <T>(
   url: string,
@@ -185,7 +161,6 @@ export type VersionMergePlan = {
 export const api = {
   publicToken: null as string | null,
 
-  spotify: () => get("/oauth/spotify"),
   logout: () => axios.post("/logout"),
 
   me: () => get<{ status: true; user: User } | { status: false }>("/me"),
@@ -215,8 +190,6 @@ export const api = {
       "/spotify/most_listened_artist",
       { start, end, timeSplit },
     ),
-  listened_to: (start: Date, end: Date) =>
-    get("/spotify/listened_to", { start, end }),
   songsPer: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<{ count: number; _id: DateId | null; differents: number }[]>(
       "/spotify/songs_per",
@@ -246,11 +219,6 @@ export const api = {
   albumDateRatio: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<{ count: number; totalYear: number; _id: DateId | null }[]>(
       "/spotify/album_date_ratio",
-      { start, end, timeSplit },
-    ),
-  bestArtistsPer: (start: Date, end: Date, timeSplit: Timesplit) =>
-    get<{ artists: Artist[]; counts: number[]; _id: DateId | null }[]>(
-      "/spotify/best_artists_per",
       { start, end, timeSplit },
     ),
   differentArtistsPer: (start: Date, end: Date, timeSplit: Timesplit) =>
@@ -463,22 +431,3 @@ export const api = {
 };
 
 export const DEFAULT_ITEMS_TO_LOAD = 20;
-
-type ApiSignature = typeof api;
-
-export type RecordAsTuples<F, K extends keyof F = keyof F> = K extends K
-  ? [K, F[K]]
-  : never;
-type Signatures = RecordAsTuples<ApiSignature>;
-type TupleToUnbox<T extends [string, any]> = T extends [
-  string,
-  (...args: any[]) => Promise<{ data: any }>,
-]
-  ? [T[0], UnboxPromise<ReturnType<T[1]>>]
-  : never;
-
-type NamesAndReturns = TupleToUnbox<Signatures>;
-export type ApiData<T extends NamesAndReturns[0]> = Extract<
-  NamesAndReturns,
-  [T, any]
->[1]["data"];

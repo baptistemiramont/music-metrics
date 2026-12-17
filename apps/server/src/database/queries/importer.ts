@@ -25,11 +25,6 @@ export const setImporterStateStatus = (
 export const getImporterState = <T extends ImporterStateType>(id: string) =>
   ImporterStateModel.findById<ImporterStateFromType<T>>(id);
 
-export const setImporterStateMetadata = <T extends ImporterState["metadata"]>(
-  id: string,
-  metadata: T,
-) => ImporterStateModel.findByIdAndUpdate(id, { metadata }, { new: true });
-
 export const setImporterStateCurrent = (id: string, current: number) =>
   ImporterStateModel.findByIdAndUpdate(id, { current });
 

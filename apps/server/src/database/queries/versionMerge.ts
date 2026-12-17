@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { LOCAL_ID } from "../../tools/localFiles";
 import { logger } from "../../tools/logger";
 import { approvedGroups, MergeGroup, planMerge } from "../../tools/mergePlan";
-import { chunk } from "../../tools/misc";
+import { chunk } from "../../tools/arrays";
 import { MAX_MERGE_CHAIN } from "../../tools/versions";
 import {
   AlbumModel,

@@ -1,4 +1,4 @@
-import { TitleFormatter, ValueFormatter } from "../components/Tooltip/Tooltip";
+import { TitleFormatter } from "../components/Tooltip/Tooltip";
 import { DateId, Precision } from "./types";
 import { DateFormatter } from "./date";
 
@@ -53,12 +53,7 @@ export const getDateFromIndex = (
   }
   console.warn("No precision on getDateFromIndex");
   return date;
-  // const ratio = index / totalIndex;
-  // const date = new Date(start.getTime() + ratio * (end.getTime() - start.getTime()));
-  // return date;
 };
-
-export const pad = (value: number) => value.toString().padStart(2, "0");
 
 export const getPrecisionFromDateId = (dateId: DateId) => {
   if ("hour" in dateId) {
@@ -261,14 +256,6 @@ export const useFormatXAxis = (data: DefaultGraphItem[]) => (value: number) => {
   }
   return formatDateWithPrecisionToSimpleString(dataValue.dateWithPrecision);
 };
-
-export function simpleTooltipValue(
-  prefix = "",
-  suffix = "",
-): ValueFormatter<any> {
-  return (_, value) =>
-    `${prefix.length > 0 ? `${prefix} ` : ""}${value} ${suffix}`;
-}
 
 export const formatYAxisDate = (value: number) => {
   const year = Math.floor(value);

@@ -23,9 +23,7 @@ describe("a login Spotify does not complete", () => {
   });
 
   it("sends back to the login page with a failure, for any other error", () => {
-    const address = new URL(
-      loginFailureUrl(new Error("State does not match")),
-    );
+    const address = new URL(loginFailureUrl(new Error("State does not match")));
 
     assert.equal(
       address.origin + address.pathname,

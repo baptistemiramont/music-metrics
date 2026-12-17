@@ -17,8 +17,7 @@ import { isrcOf } from "../tools/isrc";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
-import { minOfArray, uniqBy } from "../tools/misc";
-import { compact } from "../tools/utils";
+import { compact, minOfArray, uniqBy } from "../tools/arrays";
 import { resolveVersions, StoredVersion } from "../tools/versions";
 
 const toTracks = (userId: string, spotifyTracks: SpotifyTrack[]) => {

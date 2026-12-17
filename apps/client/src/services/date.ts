@@ -1,9 +1,5 @@
 import { Timesplit } from "./types";
 
-export function cloneDate(date: Date) {
-  return new Date(date.getTime());
-}
-
 export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
   const diff = end.getTime() - start.getTime();
   const days = diff / (1000 * 60 * 60 * 24);
@@ -167,8 +163,4 @@ export function intervalToHoursAndMinutes(start: Date, end: Date) {
     return `${minutes} minutes`;
   }
   return `${hours} hours and ${minutes} minutes`;
-}
-
-export function intervalToKey(start: Date, end: Date) {
-  return `${start.getTime()}-${end.getTime()}`;
 }

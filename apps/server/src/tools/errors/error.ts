@@ -8,6 +8,6 @@ export const ErrorTypeToHTTPCode = {
   UNAVAILABLE: 503,
 } as const;
 
-export class YourSpotifyError extends Error {
+export class MusicMetricsError extends Error {
   public type: keyof typeof ErrorTypeToHTTPCode = "UNKNOWN";
 }

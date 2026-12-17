@@ -26,7 +26,7 @@ export default function TitleCard({
 }: TitleCardProps) {
   return (
     <div className={clsx(s.root, className)}>
-      <div className={clsx(s.container, { [s.nopadding]: noPadding })}>
+      <div className={clsx(s.container, noPadding && s.nopadding)}>
         <div className={s.title}>
           <div className={s.left}>
             <Text element="h3" size="normal">

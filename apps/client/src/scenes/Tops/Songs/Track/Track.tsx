@@ -126,10 +126,7 @@ export default function Track(props: TrackProps) {
 
   return (
     <LongClickableTrack track={track}>
-      <GridRowWrapper
-        columns={columns}
-        className="play-button-holder"
-      />
+      <GridRowWrapper columns={columns} className="play-button-holder" />
     </LongClickableTrack>
   );
 }

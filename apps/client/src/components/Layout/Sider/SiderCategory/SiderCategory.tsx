@@ -48,7 +48,7 @@ export default function SiderCategory({
                   <Text
                     size="normal"
                     onDark
-                    className={clsx(s.linkcontent, { [s.active]: active })}>
+                    className={clsx(s.linkcontent, active && s.active)}>
                     {active ? link.iconOn : link.icon}
                     {link.label}
                   </Text>
@@ -66,7 +66,7 @@ export default function SiderCategory({
                 size="normal"
                 onDark
                 element="div"
-                className={clsx(s.linkcontent, { [s.active]: active })}>
+                className={clsx(s.linkcontent, active && s.active)}>
                 {active ? link.iconOn : link.icon}
                 {link.label}
               </Text>

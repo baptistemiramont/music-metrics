@@ -1,4 +1,4 @@
-# Your Spotify server
+# Music Metrics server
 
 ## Table of Contents
 
@@ -46,7 +46,7 @@ Those values are to be referenced in the configuration of your Prometheus instan
 
 ```yml
 scrape_configs:
-  - job_name: "your_spotify"
+  - job_name: "music_metrics"
     basic_auth:
       username: "myuser" # PROMETHEUS_USERNAME
       password: "mypassword" # PROMETHEUS_PASSWORD
@@ -250,7 +250,9 @@ Merges the groups shown by the plan, as the plan gave them: the listens of each 
 
 ```json
 {
-  "groups": [{ "isrc": "GBAYE0000001", "primaryId": "...", "versionIds": ["..."] }]
+  "groups": [
+    { "isrc": "GBAYE0000001", "primaryId": "...", "versionIds": ["..."] }
+  ]
 }
 ```
 

@@ -13,7 +13,7 @@ import { SpotifyAPI } from "./apis/spotifyApi";
 import { isAnyImportRunning } from "./importers/importer";
 import { isrcOf } from "./isrc";
 import { logger } from "./logger";
-import { wait } from "./misc";
+import { wait } from "./retry";
 
 // A single request to Spotify
 const BATCH_SIZE = 50;
