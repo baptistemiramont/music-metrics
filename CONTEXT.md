@@ -122,6 +122,10 @@ _Avoid_: year (the "this year" period, from 1 January)
 The listening of an account over a **Recap year**, set beside the **Recap year** before.
 _Avoid_: wrapped, year in review
 
+**On this day**:
+Today's date in an earlier year, in the time zone of the statistics.
+_Avoid_: anniversary, throwback, memory
+
 **Public link**:
 A link that shows the statistics of an account to anyone who opens it, without logging in.
 _Avoid_: share link, guest link, public token (the secret the link carries)
@@ -187,6 +191,7 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Listen** falls in exactly one **Recap year**
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again
+- **On this day** shows each earlier year in which a **Song** was listened to on today's date, with the **Song** listened the most that day, as the account measures it, and all the **Listens** of the day
 - A tab opened from a **Public link** keeps showing its account until the tab is closed, its visitor logs out, or the account replaces or removes the link
 - A **Paused import** stays paused until its account resumes it or cleans it up, even across a restart of the server, which resumes the imports it interrupted
 - A request to Spotify counts for exactly one **Request source**, each time it is sent, a request sent again after a **Rate limit** included
