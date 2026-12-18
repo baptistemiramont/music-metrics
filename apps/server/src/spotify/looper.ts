@@ -1,4 +1,4 @@
-import { MongoServerSelectionError } from "mongodb";
+import { mongo } from "mongoose";
 
 import { getCloseTrackId, getUser, getUserCount } from "../database";
 import { getAdminUser } from "../database/queries/tools";
@@ -120,6 +120,9 @@ const completeIncompleteArtists = async () => {
   }
 };
 
+export const isDatabaseUnreachable = (error: unknown) =>
+  error instanceof mongo.MongoServerSelectionError;
+
 export const dbLoop = async () => {
   while (true) {
     try {
@@ -149,7 +152,8 @@ export const dbLoop = async () => {
       await completeIncompleteArtists();
     } catch (error) {
       logger.error(error);
-      if (error instanceof MongoServerSelectionError) {
+      // Docker restarts the server, which resumes the imports it interrupted.
+      if (isDatabaseUnreachable(error)) {
         logger.error("Exiting because mongo is unreachable");
         process.exit(1);
       }
