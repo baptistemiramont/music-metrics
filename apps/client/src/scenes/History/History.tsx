@@ -31,14 +31,14 @@ export default function History() {
   const { interval: allInterval } = useSelector(selectRawAllInterval);
   const [followInterval, setFollowInterval] = useState(true);
   const listOrder = useListOrder(historyColumns);
-  const { items, hasMore, onNext } = useInfiniteScroll(
+  const { items, hasMore, onNext, listKey } = useInfiniteScroll(
     followInterval ? interval : allInterval,
     api.getTracks,
     listOrder.request,
   );
 
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
-    useSelectTracks({ tracks: items });
+    useSelectTracks({ tracks: items, list: listKey });
 
   return (
     <>

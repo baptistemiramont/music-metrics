@@ -77,5 +77,9 @@ export function useInfiniteScroll<T, O = undefined>(
     }
   }, [items.length, hasMore]);
 
-  return { items, hasMore, onNext: ref.current };
+  // The list by the period and the order it is for: a key that changes as the
+  // list starts over.
+  const listKey = JSON.stringify([interval.start, interval.end, order]);
+
+  return { items, hasMore, onNext: ref.current, listKey };
 }

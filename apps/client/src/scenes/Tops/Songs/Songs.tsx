@@ -28,7 +28,7 @@ export default function Songs() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const listOrder = useListOrder(topSongColumns);
 
-  const { items, hasMore, onNext } = useInfiniteScroll(
+  const { items, hasMore, onNext, listKey } = useInfiniteScroll(
     interval,
     api.getBestSongs,
     listOrder.request,
@@ -41,7 +41,7 @@ export default function Songs() {
   };
 
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
-    useSelectTracks({ tracks: items.map((item) => item.track) });
+    useSelectTracks({ tracks: items.map((item) => item.track), list: listKey });
 
   return (
     <>
