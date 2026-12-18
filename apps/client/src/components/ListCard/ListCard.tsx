@@ -13,6 +13,19 @@ interface ListCardProps<Item> {
   empty: string;
   state: ListState<CountedList<Item>>;
   row: (item: Item, place: number) => React.ReactNode;
+  // Beside the title, under it when it does not fit
+  right?: React.ReactNode;
+}
+
+// The rows shown while a list loads
+export function LoadingList({ rows }: { rows: number }) {
+  return (
+    <ol className={s.list}>
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} height={48} />
+      ))}
+    </ol>
+  );
 }
 
 // A list, its first items and all of them on demand
@@ -22,15 +35,17 @@ export default function ListCard<Item>({
   empty,
   state: { list, all, loadingAll, showAll },
   row,
+  right,
 }: ListCardProps<Item>) {
   return (
-    <TitleCard title={title} info={info} className={s.card}>
+    <TitleCard
+      title={title}
+      info={info}
+      className={s.card}
+      right={right}
+      wrapRight>
       {list === null ? (
-        <ol className={s.list}>
-          {Array.from({ length: SHOWN }, (_, i) => (
-            <Skeleton key={i} height={48} />
-          ))}
-        </ol>
+        <LoadingList rows={SHOWN} />
       ) : list.count === 0 ? (
         <Text size="normal" greyed>
           {empty}

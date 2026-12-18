@@ -30,7 +30,7 @@ const percent = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 
 // "YYYY-MM" as a number of months, for month arithmetic
-const monthNumber = (month: string) => {
+export const monthNumber = (month: string) => {
   const [year, m] = month.split("-").map(Number);
   return year! * 12 + m! - 1;
 };

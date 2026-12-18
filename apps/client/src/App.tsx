@@ -11,6 +11,7 @@ import Wrapper from "./components/Wrapper";
 import Login from "./scenes/Account/Login";
 import AllStats from "./scenes/AllStats";
 import Discoveries from "./scenes/Discoveries";
+import Journey from "./scenes/Journey";
 import Habits from "./scenes/Habits";
 import ArtistStats from "./scenes/ArtistStats";
 import History from "./scenes/History";
@@ -124,6 +125,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <Discoveries />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/journey"
+                  element={
+                    <PrivateRoute>
+                      <Journey />
                     </PrivateRoute>
                   }
                 />
