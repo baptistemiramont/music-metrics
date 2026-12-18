@@ -661,7 +661,8 @@ export const getBestOfHour = async (
         listens: { $sum: onFirstRow(1) },
       },
     },
-    { $sort: { total: -1 } },
+    // By id when they tie, or their order would change from a call to another
+    { $sort: { total: -1, "_id.itemId": 1 } },
     {
       $group: {
         _id: "$_id.hour",
