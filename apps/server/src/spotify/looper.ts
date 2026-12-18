@@ -2,7 +2,7 @@ import { mongo } from "mongoose";
 
 import { getCloseTrackId, getUser, getUserCount } from "../database";
 import { getAdminUser } from "../database/queries/tools";
-import { Infos } from "../database/schemas/info";
+import { NewListen } from "../database/queries/listens";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
 import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
@@ -58,28 +58,19 @@ const loop = async (user: User) => {
     user._id.toString(),
     spotifyTracks,
   );
-  const infos: Omit<Infos, "owner">[] = [];
+  const listens: NewListen[] = [];
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i]!;
     const date = new Date(item.played_at);
     const id = primaryIdOf(item.track.id);
     const duplicate = await getCloseTrackId(user._id.toString(), id, date, 30);
     if (duplicate.length === 0) {
-      const isBlacklisted = user.settings.blacklistedArtists.find(
-        (a) => a === item.track.artists[0]?.id,
-      );
-      const [primaryArtist] = item.track.artists;
-      if (!primaryArtist) {
-        continue;
-      }
-      infos.push({
+      listens.push({
         played_at: new Date(item.played_at),
         durationMs: item.track.duration_ms,
         albumId: item.track.album.id,
-        primaryArtistId: primaryArtist.id,
         artistIds: item.track.artists.map((e) => e.id),
         id,
-        ...(isBlacklisted ? { blacklistedBy: ["artist" as const] } : {}),
       });
     }
   }
@@ -89,7 +80,7 @@ const loop = async (user: User) => {
     tracks,
     albums,
     artists,
-    infos,
+    listens,
   );
   logger.info(
     `[${user.username}]: ${tracks.length} tracks, ${albums.length} albums, ${artists.length} artists`,

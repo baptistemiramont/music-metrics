@@ -1,12 +1,7 @@
-import {
-  addTrackIdsToUser,
-  getListensOfSongsBetween,
-  getPrimaryIds,
-  storeFirstListenedAtIfLess,
-} from "../../database";
+import { getListensOfSongsBetween, getPrimaryIds } from "../../database";
+import { addListens, NewListen } from "../../database/queries/listens";
 import { Infos } from "../../database/schemas/info";
 import { SpotifyTrack } from "../../database/schemas/track";
-import { minOfArray } from "../arrays";
 import { logger } from "../logger";
 
 // What a listen takes of the version played, returned by Spotify or already
@@ -150,32 +145,23 @@ export const storeListens = async (
     once,
     memory.countedListens,
   );
-  const toStore: Omit<Infos, "owner">[] = [];
+  const toStore: NewListen[] = [];
   for (const play of plays) {
     const { track, playedAt } = play.listen;
     if (!once.includes(play) || counted.has(play)) {
       logger.info(`${track.name} was duplicate`);
       continue;
     }
-    const [primaryArtistId] = track.artistIds;
-    if (!primaryArtistId) {
-      continue;
-    }
     toStore.push({
       played_at: playedAt,
       id: play.songId,
-      primaryArtistId,
       albumId: track.albumId,
       artistIds: track.artistIds,
       durationMs: track.durationMs,
     });
   }
-  const stored = await addTrackIdsToUser(userId, toStore);
+  const stored = await addListens(userId, toStore);
   for (const listen of stored) {
     memory.countedListens.add(listen._id.toString());
-  }
-  const first = minOfArray(toStore, (listen) => listen.played_at.getTime());
-  if (first) {
-    await storeFirstListenedAtIfLess(userId, new Date(first.min));
   }
 };

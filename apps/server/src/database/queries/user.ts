@@ -8,12 +8,7 @@ import {
   TrackModel,
   UserModel,
 } from "../Models";
-import {
-  Infos,
-  notRemoved,
-  removed,
-  unsetEmptyBlacklistedBy,
-} from "../schemas/info";
+import { notRemoved, removed, unsetEmptyBlacklistedBy } from "../schemas/info";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import { albumPlayedFrom } from "./statsTools";
@@ -95,18 +90,6 @@ export const changeSetting = <F extends keyof User>(
     { $set: toSet, $unset: toUnset },
     { new: true },
   );
-};
-
-// Gives the listens stored, with their ids.
-export const addTrackIdsToUser = async (
-  id: string,
-  infos: Omit<Infos, "owner">[],
-) => {
-  const realInfos = infos.map((info) => ({
-    ...info,
-    owner: new Types.ObjectId(id),
-  }));
-  return InfosModel.create(realInfos);
 };
 
 // The listens of the account of these songs played strictly between these

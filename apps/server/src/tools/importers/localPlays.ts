@@ -1,8 +1,5 @@
-import {
-  addTrackIdsToUser,
-  getTrackBySpotifyId,
-  storeFirstListenedAtIfLess,
-} from "../../database";
+import { getTrackBySpotifyId } from "../../database";
+import { addListens, NewListen } from "../../database/queries/listens";
 import {
   correctPlay,
   createAlbumIfMissing,
@@ -34,7 +31,6 @@ import {
   UNIDENTIFIED_LOCAL_ID,
 } from "../localFiles";
 import { logger } from "../logger";
-import { minOfArray } from "../arrays";
 
 const UNKNOWN_ARTIST = "Unknown artist";
 const UNKNOWN_ALBUM = "Unknown album";
@@ -193,17 +189,16 @@ export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
   for (const { _id, play } of corrections) {
     await correctPlay(_id, await toInfo(play));
   }
-  const infos: Omit<Infos, "owner">[] = [];
+  const listens: NewListen[] = [];
   for (const play of missing) {
-    infos.push(await toInfo(play));
+    const {
+      primaryArtistId: _primaryArtistId,
+      blacklistedBy: _blacklistedBy,
+      ...listen
+    } = await toInfo(play);
+    listens.push(listen);
   }
-  if (infos.length > 0) {
-    await addTrackIdsToUser(userId, infos);
-  }
-  const first = minOfArray(infos, (info) => info.played_at.getTime());
-  if (first) {
-    await storeFirstListenedAtIfLess(userId, new Date(first.min));
-  }
+  await addListens(userId, listens);
 
   const identified = localPlays.filter((play) => play.file).length;
   logger.info(

@@ -18,6 +18,7 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     Types,
     UserModel,
     forgetListensListedInAccounts,
+    getSongs,
     newImportMemory,
     removeListens,
     storeListens,
@@ -32,6 +33,12 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     });
     return account._id.toString();
   };
+
+  // The times of the listens the history of the account shows.
+  const historyOf = async (account) =>
+    (await getSongs(account, 0, 20)).map(({ played_at }) =>
+      played_at.toISOString(),
+    );
 
   const storedListensOf = async (account) =>
     (await InfosModel.find({ owner: account }).sort({ played_at: 1 })).map(
@@ -273,6 +280,20 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     assert.deepEqual((await InfosModel.findById(removed._id)).blacklistedBy, [
       "listen",
     ]);
+  });
+
+  it("count nowhere when their main artist is one the account blacklisted", async () => {
+    const account = await newAccount();
+    await UserModel.findByIdAndUpdate(account, {
+      "settings.blacklistedArtists": ["singer"],
+    });
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("song", "2026-03-01T13:00:00Z", ["rapper", "singer"]),
+    ]);
+
+    assert.deepEqual(await historyOf(account), ["2026-03-01T13:00:00.000Z"]);
   });
 
   it("leave out one less than a minute from a listen of the same song stored with it", async () => {

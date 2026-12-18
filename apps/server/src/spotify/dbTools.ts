@@ -1,16 +1,12 @@
 import mongoose from "mongoose";
 
-import {
-  addTrackIdsToUser,
-  storeInUser,
-  storeFirstListenedAtIfLess,
-} from "../database";
+import { storeInUser } from "../database";
 import { TrackModel, AlbumModel, ArtistModel } from "../database/Models";
 import { shownGenres } from "../database/queries/genres";
+import { addListens, NewListen } from "../database/queries/listens";
 import { getStoredVersions } from "../database/queries/track";
 import { Album, SpotifyAlbum } from "../database/schemas/album";
 import { Artist, SpotifyArtist } from "../database/schemas/artist";
-import { Infos } from "../database/schemas/info";
 import { SpotifyTrack, Track } from "../database/schemas/track";
 import { QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
@@ -18,7 +14,7 @@ import { isrcOf } from "../tools/isrc";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { Metrics } from "../tools/metrics";
-import { compact, minOfArray, uniqBy } from "../tools/arrays";
+import { compact, uniqBy } from "../tools/arrays";
 import { resolveVersions, StoredVersion } from "../tools/versions";
 
 const toTracks = (userId: string, spotifyTracks: SpotifyTrack[]) => {
@@ -367,26 +363,17 @@ export async function storeIterationOfLoop(
   tracks: Track[],
   albums: Album[],
   artists: Artist[],
-  infos: Omit<Infos, "owner">[],
+  listens: NewListen[],
 ) {
   await longWriteDbLock.lock();
 
   await storeTrackAlbumArtist({ tracks, albums, artists });
 
-  await addTrackIdsToUser(userId, infos);
+  await addListens(userId, listens);
 
   await storeInUser("_id", new mongoose.Types.ObjectId(userId), {
     lastTimestamp: iterationTimestamp,
   });
-
-  const min = minOfArray(infos, (item) => item.played_at.getTime());
-
-  if (min) {
-    const minInfo = infos[min.minIndex]?.played_at;
-    if (minInfo) {
-      await storeFirstListenedAtIfLess(userId, minInfo);
-    }
-  }
 
   longWriteDbLock.unlock();
 }
