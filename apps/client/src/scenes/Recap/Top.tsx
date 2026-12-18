@@ -12,7 +12,7 @@ interface MovementProps {
 }
 
 // The places an item went up or down since the recap before
-function Movement({ item }: MovementProps) {
+export function Movement({ item }: MovementProps) {
   if (item.previousRank === null) {
     return <span className={clsx(s.movement, s.new)}>New</span>;
   }

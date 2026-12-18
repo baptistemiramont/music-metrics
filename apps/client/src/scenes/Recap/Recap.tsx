@@ -24,6 +24,7 @@ import { useAppDispatch } from "../../services/redux/tools";
 import { msToMinutes } from "../../services/stats";
 import { Timesplit } from "../../services/types";
 import Discoveries from "./Discoveries";
+import Genres from "./Genres";
 import Moments from "./Moments";
 import Months from "./Months";
 import { renderRecapImage, shareRecapImage } from "./recapImage";
@@ -283,10 +284,13 @@ export default function Recap() {
           <Grid size={{ xs: 12, lg: 4 }} className={s.moments}>
             <Moments recap={recap} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Genres recap={recap} compared={!!previous} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
             <Discoveries kind="songs" items={recap.discoveries.songs} />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
             <Discoveries kind="artists" items={recap.discoveries.artists} />
           </Grid>
         </Grid>
