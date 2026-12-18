@@ -16,6 +16,19 @@ function isKeptRequest(method, url, apiEndpoint) {
   );
 }
 
+// Whether a request is the page left open asking for "/" to tell whether an
+// update is out (src/services/update.ts). It reaches the network alone: the
+// update is kept once a page of it opens, which forgets the responses the
+// older version kept.
+function isUpdateCheck(mode, url, origin) {
+  const requested = new URL(url);
+  return (
+    mode !== "navigate" &&
+    requested.origin === origin &&
+    requested.pathname === "/"
+  );
+}
+
 // How close to the moment of the request the end of a period must be to mean
 // "now".
 const NOW_MARGIN_MS = 24 * 60 * 60 * 1000;
@@ -49,5 +62,11 @@ function shellAssets(html, origin) {
 }
 
 if (typeof module === "object") {
-  module.exports = { apiBase, isKeptRequest, keptKey, shellAssets };
+  module.exports = {
+    apiBase,
+    isKeptRequest,
+    isUpdateCheck,
+    keptKey,
+    shellAssets,
+  };
 }
