@@ -5,6 +5,7 @@ import { enableAffinity } from "../../../services/redux/modules/settings/thunk";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { GlobalPreferences } from "../../../services/types";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 
 interface EnableAffinityProps {
   settings: GlobalPreferences;
@@ -12,6 +13,7 @@ interface EnableAffinityProps {
 
 export default function EnableAffinity({ settings }: EnableAffinityProps) {
   const dispatch = useAppDispatch();
+  const t = texts();
 
   console.log("affiinity", settings);
 
@@ -23,12 +25,12 @@ export default function EnableAffinity({ settings }: EnableAffinityProps) {
   };
 
   return (
-    <TitleCard title="Affinity">
+    <TitleCard title={t.affinity.title}>
       <SettingLine
-        left={<Text size="normal">Enable affinity feature</Text>}
+        left={<Text size="normal">{t.affinity.line}</Text>}
         right={
           <Button onClick={handleEnable}>
-            {settings.allowAffinity ? "YES" : "NO"}
+            {t.yesNo(settings.allowAffinity)}
           </Button>
         }
       />

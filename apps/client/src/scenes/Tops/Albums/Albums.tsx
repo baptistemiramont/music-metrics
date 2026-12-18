@@ -12,6 +12,8 @@ import { topAlbumColumns } from "../../../services/listOrder";
 import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import AlbumHeader from "./Album/AlbumHeader";
 import Album from "./Album";
+import { sharedTexts } from "../../../services/sharedTexts";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 export default function Albums() {
@@ -22,21 +24,20 @@ export default function Albums() {
     api.getBestAlbums,
     listOrder.request,
   );
+  const t = texts().albums;
+  const { pages } = sharedTexts();
 
   return (
     <div>
-      <Header
-        title="Top albums"
-        subtitle="Here are the albums you listened to the most"
-      />
+      <Header title={pages.topAlbums} subtitle={t.subtitle} />
       <div className={s.content}>
         <TitleCard
-          title="Top albums"
+          title={pages.topAlbums}
           wrapRight
           right={
             <ListFilters
               listOrder={listOrder}
-              label="Search the albums"
+              label={t.search}
               interval={interval}
             />
           }>

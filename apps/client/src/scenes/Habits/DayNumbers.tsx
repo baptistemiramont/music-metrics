@@ -1,11 +1,12 @@
 import { Grid, Link, Skeleton } from "@mui/material";
 import TitleCard from "../../components/TitleCard";
 import { ListeningDays } from "../../services/apis/habits";
-import { formatNumber, plural } from "../../services/numbers";
+import { sharedTexts } from "../../services/sharedTexts";
 import { Measure } from "../../services/timeline";
 import { Moment } from "../Recap/Moments";
 import { rankedValue } from "../Recap/texts";
-import { formatDate, formatDays, formatShare } from "./texts";
+import { formatDate } from "../../services/statsDays";
+import { formatDays, formatShare, texts } from "./texts";
 import s from "./index.module.css";
 
 interface DayNumbersProps {
@@ -25,11 +26,13 @@ export default function DayNumbers({
   reachesToday,
   openDay,
 }: DayNumbersProps) {
+  const t = texts().dayNumbers;
+  const { count } = sharedTexts();
   const titles = [
-    "Busiest day",
-    "Longest streak",
-    ...(reachesToday ? ["Current streak"] : []),
-    "Active days",
+    t.busiestDay,
+    t.longestStreak,
+    ...(reachesToday ? [t.currentStreak] : []),
+    t.activeDays,
   ];
   const size = { xs: 12, sm: 6, lg: 12 / titles.length };
 
@@ -51,8 +54,8 @@ export default function DayNumbers({
     <>
       <Grid size={size}>
         <Moment
-          title="Busiest day"
-          value={busiestDay ? formatDate(busiestDay.day) : "None"}
+          title={t.busiestDay}
+          value={busiestDay ? formatDate(busiestDay.day) : t.none}
           legend={
             busiestDay ? (
               <>
@@ -67,40 +70,40 @@ export default function DayNumbers({
                   color="inherit"
                   className={s.inlineLink}
                   onClick={() => openDay(busiestDay.day)}>
-                  its top songs
+                  {t.topSongs}
                 </Link>
               </>
             ) : (
-              "Nothing played in this period"
+              t.nothingPlayed
             )
           }
         />
       </Grid>
       <Grid size={size}>
         <Moment
-          title="Longest streak"
-          value={plural(longestStreak?.days ?? 0, "day")}
+          title={t.longestStreak}
+          value={count.days(longestStreak?.days ?? 0)}
           legend={
             longestStreak
               ? formatDays(longestStreak.start, longestStreak.end)
-              : "Days in a row with a listen"
+              : t.inARow
           }
         />
       </Grid>
       {reachesToday && (
         <Grid size={size}>
           <Moment
-            title="Current streak"
-            value={plural(currentStreak, "day")}
-            legend="Days in a row with a listen, up to today"
+            title={t.currentStreak}
+            value={count.days(currentStreak)}
+            legend={t.inARowToToday}
           />
         </Grid>
       )}
       <Grid size={size}>
         <Moment
-          title="Active days"
+          title={t.activeDays}
           value={formatShare(active, periodDays)}
-          legend={`${formatNumber(active)} of ${plural(periodDays, "day")} with a listen`}
+          legend={t.active(active, periodDays)}
         />
       </Grid>
     </>

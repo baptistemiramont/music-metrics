@@ -11,7 +11,9 @@ import ListeningRepartition from "../../components/ImplementedCharts/ListeningRe
 import SongsListenedPer from "../../components/ImplementedCharts/SongsListenedPer";
 import TimeListenedPer from "../../components/ImplementedCharts/TimeListenedPer";
 import { selectUser } from "../../services/redux/modules/user/selector";
+import { sharedTexts } from "../../services/sharedTexts";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 export default function AllStats() {
   const user = useSelector(selectUser);
@@ -23,9 +25,8 @@ export default function AllStats() {
   return (
     <div className={s.root}>
       <Header
-        title="All stats"
-        subtitle="You can find here all kind of stats based on the time span on the
-          right"
+        title={sharedTexts().pages.allStats}
+        subtitle={texts().subtitle}
       />
       <div className={s.content}>
         <Grid container spacing={2}>

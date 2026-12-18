@@ -1,9 +1,11 @@
 import { api } from "../../../apis/api";
+import { LanguageSetting } from "../../../language";
 import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { checkLogged } from "../user/thunk";
 import { User } from "../user/types";
+import { texts } from "../../texts";
 
 export const getSettings = myAsyncThunk<GlobalPreferences | null, void>(
   "@settings/get",
@@ -16,7 +18,7 @@ export const getSettings = myAsyncThunk<GlobalPreferences | null, void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "The web application can't communicate with the server",
+          message: texts().settings.serverUnreachable,
         }),
       );
     }
@@ -35,7 +37,7 @@ export const changeRegistrations = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated registration status to ${newStatus}`,
+        message: texts().settings.registrations(newStatus),
       }),
     );
     return result.data;
@@ -44,7 +46,7 @@ export const changeRegistrations = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update registration status to ${newStatus}`,
+        message: texts().settings.registrationsNotSaved(newStatus),
       }),
     );
     throw e;
@@ -61,7 +63,7 @@ export const enableAffinity = myAsyncThunk<GlobalPreferences | null, boolean>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `${newStatus ? "Enabled" : "Disabled"} affinity feature`,
+          message: texts().settings.affinity(newStatus),
         }),
       );
       return result.data;
@@ -70,7 +72,7 @@ export const enableAffinity = myAsyncThunk<GlobalPreferences | null, boolean>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not ${newStatus ? "enabled" : "disable"} affinity`,
+          message: texts().settings.affinityNotSaved(newStatus),
         }),
       );
       throw e;
@@ -87,9 +89,7 @@ export const changeTimezone = myAsyncThunk<void, User["settings"]["timezone"]>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `Updated timezone status to ${
-            newTimezone ?? "follow backend timezone"
-          }`,
+          message: texts().settings.timezone(newTimezone),
         }),
       );
     } catch (e) {
@@ -97,7 +97,7 @@ export const changeTimezone = myAsyncThunk<void, User["settings"]["timezone"]>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not update timezone to ${newTimezone}`,
+          message: texts().settings.timezoneNotSaved(newTimezone),
         }),
       );
       throw e;
@@ -115,7 +115,7 @@ export const changeDateFormat = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated date format to ${newDateFormat}`,
+        message: texts().settings.dateFormat(newDateFormat),
       }),
     );
   } catch (e) {
@@ -123,7 +123,7 @@ export const changeDateFormat = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update date format to ${newDateFormat}`,
+        message: texts().settings.dateFormatNotSaved(newDateFormat),
       }),
     );
     throw e;
@@ -140,7 +140,7 @@ export const changeStatUnit = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "success",
-        message: `Updated stat measurement to ${newStatMeasurement}`,
+        message: texts().settings.statMeasurement(newStatMeasurement),
       }),
     );
   } catch (e) {
@@ -148,9 +148,26 @@ export const changeStatUnit = myAsyncThunk<
     tapi.dispatch(
       alertMessage({
         level: "error",
-        message: `Could not update stat measurement to ${newStatMeasurement}`,
+        message: texts().settings.statMeasurementNotSaved(newStatMeasurement),
       }),
     );
     throw e;
   }
 });
+
+// The interface is shown again in the language saved
+export const changeLanguage = myAsyncThunk<void, LanguageSetting>(
+  "@settings/change-language",
+  async (language, tapi) => {
+    try {
+      await api.setSetting("language", language);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({ level: "error", message: texts().languageNotSaved }),
+      );
+      throw e;
+    }
+  },
+);

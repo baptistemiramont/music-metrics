@@ -3,8 +3,9 @@ import { ArrowDownward, ArrowUpward } from "@mui/icons-material";
 import clsx from "clsx";
 import TitleCard from "../../components/TitleCard";
 import { RankedBy, RecapTopItem } from "../../services/apis/recap";
+import { sharedTexts } from "../../services/sharedTexts";
 import Row, { itemOf, Kind } from "./Row";
-import { rankedValue } from "./texts";
+import { rankedValue, texts } from "./texts";
 import s from "./index.module.css";
 
 interface MovementProps {
@@ -13,11 +14,12 @@ interface MovementProps {
 
 // The places an item went up or down since the recap before
 export function Movement({ item }: MovementProps) {
+  const t = texts().top;
   if (item.previousRank === null) {
-    return <span className={clsx(s.movement, s.new)}>New</span>;
+    return <span className={clsx(s.movement, s.new)}>{t.new}</span>;
   }
   const climbed = item.previousRank - item.rank;
-  const title = `#${item.previousRank} in the recap before`;
+  const title = t.before(item.previousRank);
   if (climbed === 0) {
     return (
       <span className={s.movement} title={title}>
@@ -34,12 +36,6 @@ export function Movement({ item }: MovementProps) {
     </span>
   );
 }
-
-const titles: Record<Kind, string> = {
-  songs: "Top songs",
-  artists: "Top artists",
-  albums: "Top albums",
-};
 
 interface TopProps {
   kind: Kind;
@@ -58,13 +54,20 @@ export default function Top({
   compared,
   onSeeAll,
 }: TopProps) {
+  const { pages } = sharedTexts();
+  const titles: Record<Kind, string> = {
+    songs: pages.topSongs,
+    artists: pages.topArtists,
+    albums: pages.topAlbums,
+  };
+
   return (
     <TitleCard
       title={titles[kind]}
       className={s.card}
       right={
         <Button size="small" onClick={onSeeAll}>
-          See all
+          {texts().top.seeAll}
         </Button>
       }>
       <ol className={s.list}>

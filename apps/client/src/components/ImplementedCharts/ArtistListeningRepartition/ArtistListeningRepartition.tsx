@@ -11,6 +11,7 @@ import {
 import { api } from "../../../services/apis/api";
 import { getColor, sortSeriesByWeight } from "../../../services/colors";
 import { useAPI } from "../../../services/hooks/hooks";
+import { formatPercent } from "../../../services/numbers";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import {
   buildXYDataObjSpread,
@@ -23,11 +24,12 @@ import { axisProps, chartMargin, gridProps } from "../../charts/chartStyle";
 import Tooltip from "../../Tooltip";
 import SeriesValue from "../../Tooltip/SeriesValue";
 import LoadingImplementedChart from "../LoadingImplementedChart";
+import { texts } from "../texts";
 import { ImplementedChartProps } from "../types";
 
 interface ArtistListeningRepartitionProps extends ImplementedChartProps {}
 
-const formatYAxis = (value: any) => `${Math.floor(value * 100)}%`;
+const formatYAxis = (value: any) => formatPercent(Math.floor(value * 100));
 
 type DataItem = { [otherkeys: string]: number } & { x: number; _id: DateId };
 
@@ -90,25 +92,21 @@ export default function ArtistListeningRepartition({
     <SeriesValue
       color={root.fill}
       name={allArtists[root.dataKey.toString()]?.name}
-      value={`${Math.floor(value * 1000) / 10}%`}
+      value={formatPercent(Math.floor(value * 1000) / 10)}
     />
   );
 
   const tooltipSorter = (a: any) => -a.payload[a.dataKey];
 
   const formatX = useFormatXAxis(data);
+  const { title } = texts().artistListeningRepartition;
 
   if (!results) {
-    return (
-      <LoadingImplementedChart
-        title="Artist listening distribution"
-        className={className}
-      />
-    );
+    return <LoadingImplementedChart title={title} className={className} />;
   }
 
   return (
-    <ChartCard title="Artist listening distribution" className={className}>
+    <ChartCard title={title} className={className}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={chartMargin}>
           <CartesianGrid {...gridProps} />

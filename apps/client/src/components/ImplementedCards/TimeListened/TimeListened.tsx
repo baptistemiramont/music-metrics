@@ -6,6 +6,7 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import { getLastPeriod, msToMinutes } from "../../../services/stats";
 import { Timesplit } from "../../../services/types";
 import KeyNumber from "../KeyNumber";
+import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
 
 interface TimeListenedProps extends ImplementedCardProps {}
@@ -25,15 +26,16 @@ export default function TimeListened({ className }: TimeListenedProps) {
     lastPeriod.end,
     Timesplit.all,
   );
+  const t = texts().timeListened;
 
   return (
     <KeyNumber
-      title="Time listened"
+      title={t.title}
       className={className}
       value={result && (result[0]?.count ?? 0)}
       previous={{ value: resultOld && (resultOld[0]?.count ?? 0), unit }}
       format={(ms) => formatNumber(msToMinutes(ms))}
-      legend="minutes"
+      legend={t.minutes}
     />
   );
 }

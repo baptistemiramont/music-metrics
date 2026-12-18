@@ -3,10 +3,10 @@ import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
 import { ArtistWeeks, Era } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
-import { formatCompactNumber, formatNumber } from "../../../services/numbers";
+import { formatCompactNumber } from "../../../services/numbers";
 import { startsEra, weekRows } from "../../../services/timeline";
 import Scroll from "./Scroll";
-import { DIVE_NAMES, divesText } from "./texts";
+import { divesText, texts } from "./texts";
 import s from "./index.module.css";
 
 interface WeeksChartProps {
@@ -22,9 +22,10 @@ export default function WeeksChart({
   eras,
   artistName,
 }: WeeksChartProps) {
+  const t = texts();
   const rows = weekRows(weeks);
   const note = startsEra(weeks.dives[0], eras)
-    ? `the start of your ${artistName} era`
+    ? t.eraStart(artistName)
     : undefined;
   const { highlighted, onHover } = useHighlight(rows);
   const [year, month, day] = weeks.firstWeek.split("-").map(Number);
@@ -33,12 +34,14 @@ export default function WeeksChart({
   return (
     <div className={s.body}>
       <div className={s.head}>
-        <p className={s.note}>{divesText(weeks, note) ?? "No deep dive yet"}</p>
+        <p className={s.note}>{divesText(weeks, note) ?? t.noDive}</p>
         {highlighted && (
           <ChartValue
-            label={`Week of ${DateFormatter.toDayMonthYear(weekStart(highlighted.x))}`}
-            value={`${formatNumber(highlighted.y)} plays`}
-            detail={highlighted.dive && DIVE_NAMES[highlighted.dive.kind]}
+            label={t.weeks.label(
+              DateFormatter.toDayMonthYear(weekStart(highlighted.x)),
+            )}
+            value={t.weeks.value(highlighted.y)}
+            detail={highlighted.dive && t.diveNames[highlighted.dive.kind]}
           />
         )}
       </div>

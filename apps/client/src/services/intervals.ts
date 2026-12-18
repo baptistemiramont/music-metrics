@@ -10,6 +10,7 @@ import {
 import { getAppropriateTimesplitFromRange } from "./date";
 import { selectAccounts } from "./redux/modules/admin/selector";
 import { selectUser } from "./redux/modules/user/selector";
+import { texts } from "./texts";
 import { getMinOfArray } from "./tools";
 import { Timesplit } from "./types";
 import { getFirstListenedAt } from "./user";
@@ -105,6 +106,13 @@ export const userBasedIntervals: UserBasedIntervalDetails[] = [
 ];
 
 export const allIntervals = [...presetIntervals, ...userBasedIntervals];
+
+// The name of a period in the language of the interface, its link keeping the
+// English one
+export function intervalName({ name }: { name: string }) {
+  const names: Record<string, string> = texts().periods;
+  return names[name] ?? name;
+}
 
 export function getPresetIndexFromIntervalDetail(
   details: PresetIntervalDetail,

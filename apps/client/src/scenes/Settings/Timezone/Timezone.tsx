@@ -6,12 +6,14 @@ import { changeTimezone } from "../../../services/redux/modules/settings/thunk";
 import { selectTimezone } from "../../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../../services/redux/tools";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 import { timezones } from "./timezones";
 import s from "./index.module.css";
 
 export default function Timezone() {
   const dispatch = useAppDispatch();
   const currentTimezone = useSelector(selectTimezone);
+  const t = texts().timezone;
 
   const handleChangeTimezone = (newTimezone: string | null | undefined) => {
     if (newTimezone === "follow") {
@@ -21,19 +23,18 @@ export default function Timezone() {
   };
 
   return (
-    <TitleCard title="Timezone">
+    <TitleCard title={t.title}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Statistics computed by the server need to know your timezone. Change
-        this if your history does not match computed stats.
+        {t.explain}
       </Text>
       <SettingLine
-        left="Timezone"
+        left={t.line}
         right={
           <Select
             size="small"
             value={currentTimezone}
             onChange={(ev) => handleChangeTimezone(ev.target.value)}>
-            <MenuItem value="follow">Default timezone</MenuItem>
+            <MenuItem value="follow">{t.follow}</MenuItem>
             {timezones.map((timezone) => (
               <MenuItem key={timezone} value={timezone}>
                 {timezone}

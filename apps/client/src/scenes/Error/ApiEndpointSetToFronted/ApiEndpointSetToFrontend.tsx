@@ -1,22 +1,23 @@
 import Text from "../../../components/Text";
 import s from "../index.module.css";
 import { getApiEndpoint } from "../../../services/tools";
+import { texts } from "../texts";
 
 export default function ApiEndpointSetToFrontend() {
+  const t = texts().apiEndpoint;
+
   return (
     <div className={s.root}>
       <Text element="h1" size="pagetitle">
-        API Endpoint is not set up correctly
+        {t.title}
       </Text>
       <Text className={s.explain} size="normal">
-        This request should have reached the backend, but was handled by the
-        frontend instead.
+        {t.reached}
         <p />
-        This is usually because your &nbsp;<code>API_ENDPOINT</code>&nbsp;
-        variable points to the frontend instead of the backend. Please
-        double-check your configuration.
+        {t.usuallyBefore}&nbsp;<code>API_ENDPOINT</code>&nbsp;
+        {t.usuallyAfter}
         <p />
-        The current configuration is: <br />
+        {t.current} <br />
         <code>API_ENDPOINT={getApiEndpoint()}</code>
       </Text>
     </div>

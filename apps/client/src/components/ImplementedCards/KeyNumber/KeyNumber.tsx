@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { formatNumber } from "../../../services/numbers";
 import { getPercentMore } from "../../../services/stats";
 import TitleCard from "../../TitleCard";
+import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
 import s from "./index.module.css";
 
@@ -33,12 +34,13 @@ interface ComparisonProps {
 
 function Comparison({ value, oldValue, unit }: ComparisonProps) {
   const percentMore = getPercentMore(oldValue, value);
+  const t = texts().keyNumber;
 
   if (percentMore === 0) {
     return (
       <div className={s.comparison}>
         <DragHandle className={s.more} />
-        {value === oldValue ? "Same as" : "About the same as"} last {unit}
+        {value === oldValue ? t.same(unit) : t.aboutSame(unit)}
       </div>
     );
   }
@@ -49,8 +51,9 @@ function Comparison({ value, oldValue, unit }: ComparisonProps) {
       ) : (
         <ArrowDownward className={s.less} />
       )}
-      {formatNumber(Math.abs(percentMore))}% {percentMore > 0 ? "more" : "less"}{" "}
-      than last {unit}
+      {percentMore > 0
+        ? t.more(percentMore, unit)
+        : t.less(Math.abs(percentMore), unit)}
     </div>
   );
 }

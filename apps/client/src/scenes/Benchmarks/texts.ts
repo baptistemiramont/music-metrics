@@ -1,0 +1,71 @@
+import { translated } from "../../services/language";
+import { formatNumber } from "../../services/numbers";
+
+const en = {
+  title: "Benchmarks",
+  subtitle: "Analyze server queries time",
+  runAll: "Run All",
+  request: "Request",
+  elapsedTime: "Elapsed time",
+  actions: "Actions",
+  loading: "Loading...",
+  failed: "Failed",
+  milliseconds: (ms: number) => `${ms}ms`,
+  // The requests measured
+  requests: {
+    tracks: "Get tracks",
+    mostListened: "Get most listened",
+    mostListenedArtists: "Get most listened artists",
+    songsPer: "Get songs per",
+    timePer: "Get time per",
+    featRatio: "Get feat ratio",
+    albumDateRatio: "Get album date ratio",
+    differentArtistsPer: "Get different artists per",
+    timePerHourOfDay: "Get time per hour of day",
+    bestSongs: "Get best songs",
+    bestArtists: "Get best artists",
+    bestAlbums: "Get best albums",
+    bestSongsOfHour: "Get best songs of hour",
+    bestAlbumsOfHour: "Get best albums of hour",
+    bestArtistsOfHour: "Get best artists of hour",
+    longestSessions: "Get longest sessions",
+    artistPage: "Get artist page",
+    albumPage: "Get album page",
+    trackPage: "Get track page",
+  },
+};
+
+const fr: typeof en = {
+  title: "Performances",
+  subtitle: "Mesure le temps de réponse des requêtes du serveur",
+  runAll: "Tout lancer",
+  request: "Requête",
+  elapsedTime: "Durée",
+  actions: "Actions",
+  loading: "Chargement...",
+  failed: "Échec",
+  milliseconds: (ms: number) => `${formatNumber(ms)} ms`,
+  requests: {
+    tracks: "Écoutes",
+    mostListened: "Les plus écoutés",
+    mostListenedArtists: "Artistes les plus écoutés",
+    songsPer: "Titres par période",
+    timePer: "Temps d'écoute par période",
+    featRatio: "Part des artistes invités",
+    albumDateRatio: "Part par année de sortie",
+    differentArtistsPer: "Artistes différents par période",
+    timePerHourOfDay: "Temps d'écoute par heure de la journée",
+    bestSongs: "Top titres",
+    bestArtists: "Top artistes",
+    bestAlbums: "Top albums",
+    bestSongsOfHour: "Top titres par heure",
+    bestAlbumsOfHour: "Top albums par heure",
+    bestArtistsOfHour: "Top artistes par heure",
+    longestSessions: "Plus longues sessions",
+    artistPage: "Page d'un artiste",
+    albumPage: "Page d'un album",
+    trackPage: "Page d'un titre",
+  },
+};
+
+export const texts = translated(en, fr);

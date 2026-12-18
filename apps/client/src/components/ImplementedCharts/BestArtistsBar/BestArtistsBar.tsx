@@ -13,7 +13,8 @@ import LoadingImplementedChart from "../LoadingImplementedChart";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import ChartValue from "../../ChartCard/ChartValue";
 import { useHighlight } from "../../charts/useHighlight";
-import { formatCompactNumber, formatNumber } from "../../../services/numbers";
+import { formatCompactNumber } from "../../../services/numbers";
+import { texts } from "../texts";
 
 interface BestArtistsBarProps extends ImplementedChartProps {}
 
@@ -89,23 +90,22 @@ export default function BestArtistsBar({ className }: BestArtistsBarProps) {
     result?.slice(0, displayNb).map((r, k) => ({ x: k, y: r.count })) ?? [];
 
   const { highlighted, onHover } = useHighlight(data);
+  const t = texts().bestArtistsBar;
 
   if (!result) {
-    return (
-      <LoadingImplementedChart title="Best artists" className={className} />
-    );
+    return <LoadingImplementedChart title={t.title} className={className} />;
   }
 
   return (
     <ChartCard
       ref={observeCardWidth}
-      title="Best artists"
+      title={t.title}
       className={className}
       right={
         highlighted && (
           <ChartValue
             label={result[highlighted.x]?.artist.name ?? ""}
-            value={`${formatNumber(highlighted.y)} songs`}
+            value={t.songs(highlighted.y)}
           />
         )
       }>

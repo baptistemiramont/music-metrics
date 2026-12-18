@@ -11,12 +11,14 @@ import {
 } from "../../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../../services/redux/tools";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 export default function PublicToken() {
   const dispatch = useAppDispatch();
   const user = useSelector(selectUser);
   const location = window.location.origin;
+  const t = texts().publicToken;
 
   const generate = () => {
     dispatch(generateNewPublicToken());
@@ -27,12 +29,7 @@ export default function PublicToken() {
   };
 
   const onCopy = () => {
-    dispatch(
-      alertMessage({
-        level: "info",
-        message: "Public url copied to clipboard",
-      }),
-    );
+    dispatch(alertMessage({ level: "info", message: t.copied }));
   };
 
   if (!user) {
@@ -42,15 +39,12 @@ export default function PublicToken() {
   const link = `${location}/?token=${user.publicToken}`;
 
   return (
-    <TitleCard title="Public token">
+    <TitleCard title={t.title}>
       <Text element="div" className={s.disclaimer} size="normal">
-        The generated url will allow anyone with it to view your stats
-        indefinitely. The user won&apos;t be able to execute any action that
-        modifies your account. Regenerating it will cause the older link to be
-        deprecated instantly.
+        {t.explain}
       </Text>
       <SettingLine
-        left="Your public token"
+        left={t.yours}
         right={
           user.publicToken ? (
             <CopyToClipboard text={link} onCopy={onCopy}>
@@ -61,16 +55,16 @@ export default function PublicToken() {
               </div>
             </CopyToClipboard>
           ) : (
-            "No token generated"
+            t.none
           )
         }
       />
       <SettingLine
-        left="Regenerate"
+        left={t.regenerate}
         right={
           <div className={s.row}>
-            <Button onClick={generate}>Generate</Button>
-            <Button onClick={deleteToken}>Delete Token</Button>
+            <Button onClick={generate}>{t.generate}</Button>
+            <Button onClick={deleteToken}>{t.delete}</Button>
           </div>
         }
       />

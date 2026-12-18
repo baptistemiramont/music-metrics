@@ -2,7 +2,7 @@ import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { Recap } from "../../services/apis/recap";
 import Row from "./Row";
-import { rankedValue } from "./texts";
+import { rankedValue, texts } from "./texts";
 import { Movement } from "./Top";
 import s from "./index.module.css";
 
@@ -15,23 +15,24 @@ interface GenresProps {
 export default function Genres({ recap, compared }: GenresProps) {
   const { tops, knownGenreShare, rankedBy } = recap;
   const genres = tops.genres;
+  const t = texts().genres;
 
   return (
     <TitleCard
-      title="Top genres"
+      title={t.title}
       className={s.card}
       info={
         knownGenreShare === undefined
           ? undefined
-          : `The genres of the main artist of each listen, known for ${Math.round(knownGenreShare * 100)}% of the listens`
+          : t.info(Math.round(knownGenreShare * 100))
       }>
       {!genres ? (
         <Text size="normal" greyed>
-          Count this recap again to see its genres
+          {t.countAgain}
         </Text>
       ) : genres.length === 0 ? (
         <Text size="normal" greyed>
-          No genre known yet
+          {t.none}
         </Text>
       ) : (
         <ol className={s.list}>

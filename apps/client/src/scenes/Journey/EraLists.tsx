@@ -7,7 +7,7 @@ import { Eras } from "../../services/apis/journey";
 import { eraDates } from "../ArtistStats/OverTime/texts";
 import { formatShare } from "../Habits/texts";
 import Row from "../Recap/Row";
-import { capitalized, NO_ARTIST_ERA } from "./texts";
+import { capitalized, texts } from "./texts";
 import s from "./index.module.css";
 
 const LIST = { xs: 12, lg: 6 };
@@ -27,18 +27,20 @@ const Swatch = ({ color }: { color: string | undefined }) => (
 
 // The eras of the artists and of the genres, the latest first
 export default function EraLists({ eras, colors }: EraListsProps) {
+  const t = texts();
+
   return (
     <>
       <Grid size={LIST}>
         <TitleCard
-          title="Artist eras"
-          info="The artists who led your listening for 3 months or more, the latest first, with their share of your listening during the era"
+          title={t.artistEras.title}
+          info={t.artistEras.info}
           className={s.card}>
           {eras === null ? (
             <LoadingList rows={LOADING} />
           ) : eras.artists.length === 0 ? (
             <Text size="normal" greyed>
-              {NO_ARTIST_ERA}
+              {t.artistEras.empty}
             </Text>
           ) : (
             <ol className={s.list}>
@@ -60,7 +62,7 @@ export default function EraLists({ eras, colors }: EraListsProps) {
                   }
                   detail={
                     <Text size="small" greyed element="div">
-                      {`${capitalized(eraDates(era, eras.today))}${era.song ? `, mostly ${era.song.track.name}` : ""}`}
+                      {`${capitalized(eraDates(era, eras.today))}${era.song ? t.artistEras.mostly(era.song.track.name) : ""}`}
                     </Text>
                   }
                   value={formatShare(era.plays, era.total)}
@@ -72,14 +74,14 @@ export default function EraLists({ eras, colors }: EraListsProps) {
       </Grid>
       <Grid size={LIST}>
         <TitleCard
-          title="Genre eras"
-          info="The genres that led your listening for 3 months or more, the latest first, with their share of your listening during the era. A listen counts for the genre most voted for its main artist"
+          title={t.genreEras.title}
+          info={t.genreEras.info}
           className={s.card}>
           {eras === null ? (
             <LoadingList rows={LOADING} />
           ) : eras.genres.length === 0 ? (
             <Text size="normal" greyed>
-              No genre has led your listening for 3 months or more yet
+              {t.genreEras.empty}
             </Text>
           ) : (
             <ol className={s.list}>

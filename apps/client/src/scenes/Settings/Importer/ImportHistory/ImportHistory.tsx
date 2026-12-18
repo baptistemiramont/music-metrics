@@ -13,6 +13,7 @@ import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { DateFormatter } from "../../../../services/date";
 import { importStatus } from "../../../../services/importProgress";
+import { texts } from "../../texts";
 import s from "./index.module.css";
 
 export default function ImportHistory() {
@@ -35,19 +36,21 @@ export default function ImportHistory() {
     return <CircularProgress />;
   }
 
+  const t = texts().importHistory;
+
   return (
     <div className={s.importhistory}>
       <Text element="h3" size="big">
-        Import history
+        {t.title}
       </Text>
       {imports.map((st) => (
         <SettingLine
           key={st._id}
           left={
             <Text size="normal">
-              Import of {DateFormatter.listenedAt(new Date(st.createdAt))}
+              {t.importOf(DateFormatter.listenedAt(new Date(st.createdAt)))}
               <Text className={s.importertype} size="normal">
-                from {st.type}
+                {t.from(st.type)}
               </Text>
             </Text>
           }
@@ -57,17 +60,17 @@ export default function ImportHistory() {
               <ThreePoints
                 items={compact([
                   st.status === "progress"
-                    ? { label: "Pause", onClick: () => onPause(st._id) }
+                    ? { label: t.pause, onClick: () => onPause(st._id) }
                     : undefined,
                   st.status === "paused"
-                    ? { label: "Resume", onClick: () => onImport(st._id) }
+                    ? { label: t.resume, onClick: () => onImport(st._id) }
                     : undefined,
                   st.status === "failure"
-                    ? { label: "Retry", onClick: () => onImport(st._id) }
+                    ? { label: t.retry, onClick: () => onImport(st._id) }
                     : undefined,
                   st.status === "failure" || st.status === "paused"
                     ? {
-                        label: "Clean up",
+                        label: t.cleanUp,
                         onClick: () => cleanImport(st._id),
                         style: "destructive",
                       }

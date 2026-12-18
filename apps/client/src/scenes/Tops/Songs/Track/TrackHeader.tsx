@@ -2,6 +2,7 @@ import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
 import { sortableBy } from "../../../../components/SortableColumn";
 import { Sorting, topSongColumns } from "../../../../services/listOrder";
+import { texts } from "../../texts";
 import { useTrackGrid } from "./TrackGrid";
 
 type Column = keyof typeof topSongColumns;
@@ -17,25 +18,23 @@ export default function TrackHeader({ sorting, onSort }: TrackHeaderProps) {
   const trackGrid = useTrackGrid();
 
   const sortable = sortableBy(sorting, onSort);
+  const t = texts().columns;
 
   const columns = [
     { ...trackGrid.rank, node: sortable("rank", "#") },
-    { ...trackGrid.cover, node: <div aria-label="cover" /> },
-    { ...trackGrid.title, node: sortable("name", "Title") },
-    { ...trackGrid.album, node: !isTablet && sortable("album", "Album name") },
+    { ...trackGrid.cover, node: <div aria-label={t.cover} /> },
+    { ...trackGrid.title, node: sortable("name", t.title) },
+    { ...trackGrid.album, node: !isTablet && sortable("album", t.albumName) },
     {
       ...trackGrid.duration,
-      node: !isMobile && sortable("duration", "Duration"),
+      node: !isMobile && sortable("duration", t.duration),
     },
     {
       ...trackGrid.count,
-      node: sortable("count", "Count", isMobile ? "right" : undefined),
+      node: sortable("count", t.count, isMobile ? "right" : undefined),
     },
-    { ...trackGrid.total, node: !isMobile && sortable("total", "Total") },
-    {
-      ...trackGrid.options,
-      node: !isMobile && <div aria-label="option-menu" />,
-    },
+    { ...trackGrid.total, node: !isMobile && sortable("total", t.total) },
+    { ...trackGrid.options, node: !isMobile && <div aria-label={t.options} /> },
   ];
 
   return <GridRowWrapper header columns={columns} />;

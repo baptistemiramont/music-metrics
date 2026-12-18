@@ -4,6 +4,7 @@ import * as http from "../../../apis/http";
 import { detailIntervalToQuery } from "../../../intervals";
 import { GLOBAL_PREFIX, KEPT_PERIOD_KEY } from "../../../keptPeriod";
 import { KEPT_TOKEN_KEY } from "../../../keptToken";
+import { applyLanguage } from "../../../language";
 import { SessionStorage } from "../../../storage";
 import { logout, setDataInterval } from "./reducer";
 import { selectPublicToken } from "./selector";
@@ -25,10 +26,14 @@ startUserListening({
   },
 });
 
-// The next account to log in the tab starts on the default period
+// The next account to log in the tab starts on the default period, and the
+// tab without an account speaks the language of the browser
 startUserListening({
   actionCreator: logout,
-  effect: () => SessionStorage.delete(KEPT_PERIOD_KEY),
+  effect: () => {
+    SessionStorage.delete(KEPT_PERIOD_KEY);
+    applyLanguage("follow");
+  },
 });
 
 // The requests carry the token of the public link the tab shows, and the tab

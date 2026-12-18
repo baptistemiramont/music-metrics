@@ -13,7 +13,7 @@ interface TitleCardProps {
   // The right goes under the title when it does not fit beside it
   wrapRight?: boolean;
   noPadding?: boolean;
-  info?: string;
+  info?: React.ReactNode;
 }
 
 export default function TitleCard({

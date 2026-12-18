@@ -1,4 +1,5 @@
 import { Interval } from "../../../intervals";
+import { LanguageSetting } from "../../../language";
 
 export type DarkModeType = "light" | "dark" | "follow";
 export interface User {
@@ -16,6 +17,8 @@ export interface User {
     nbElements: number;
     metricUsed: "number" | "duration";
     darkMode: DarkModeType;
+    // Missing from an account made before there was a choice
+    language: LanguageSetting | undefined;
     timezone: string | null | undefined;
     dateFormat: string;
     blacklistedArtists: string[] | undefined;

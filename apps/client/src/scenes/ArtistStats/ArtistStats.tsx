@@ -6,7 +6,7 @@ import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
 import { ArtistStatsResponse } from "../../services/apis/artists";
 import { useAPI } from "../../services/hooks/hooks";
-import { formatNumber } from "../../services/numbers";
+import { sharedTexts } from "../../services/sharedTexts";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
 import {
@@ -23,6 +23,7 @@ import InlineArtist from "../../components/InlineArtist";
 import ItemRank from "../../components/ItemRank";
 import OverTime from "./OverTime";
 import { erasText } from "./OverTime/texts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 import { MostListenedTracksContextMenuButton } from "./mostListenedTracksContextMenuButton/mostListenedTracksContextMenuButton";
 
@@ -35,6 +36,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
   const banned = useSelector(selectBannedArtist(artistId));
   const result = useAPI(api.getArtistTimeline, artistId);
+  const t = texts().stats;
 
   if (!stats) {
     return <CircularProgress />;
@@ -52,7 +54,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             className={s.headerimage}
             images={stats.artist.images}
             size={60}
-            alt="Artist"
+            alt={sharedTexts().artist}
           />
         }
         right={
@@ -79,7 +81,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             id={artistId}
             getRank={api.getArtistRank}
             getItems={api.getArtists}
-            loadingLabel="Artist rank is loading"
+            loadingLabel={t.rankLoading}
             renderItem={(artist) => (
               <InlineArtist size="normal" artist={artist!} noStyle />
             )}
@@ -104,11 +106,11 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}>
             <Grid size={{ xs: 12 }}>
               <KeyNumber
-                title="Songs listened"
+                title={t.songsListened}
                 value={stats.total.count}
                 legend={
                   stats.total.featured > 0
-                    ? `${formatNumber(stats.total.featured)} as featured`
+                    ? t.featured(stats.total.featured)
                     : undefined
                 }
               />
@@ -137,7 +139,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           <Grid container size={{ xs: 12, lg: 6 }} spacing={2}>
             <Grid size={{ xs: 12 }}>
               <TitleCard
-                title="Most listened tracks"
+                title={t.mostListenedTracks}
                 right={
                   <MostListenedTracksContextMenuButton artistId={artistId} />
                 }>
@@ -152,18 +154,18 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                           className={s.cardimg}
                           images={ml.track.album.images}
                           size={48}
-                          alt="album cover"
+                          alt={t.albumCover}
                         />
                       }
                       first={<InlineTrack track={ml.track} size="normal" />}
-                      second={`${formatNumber(ml.count)} times`}
+                      second={t.times(ml.count)}
                     />
                   </div>
                 ))}
               </TitleCard>
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Most listened albums">
+              <TitleCard title={t.mostListenedAlbums}>
                 {stats.albumMostListened.map((ml, k) => (
                   <div key={ml.album.id} className={s.ml}>
                     <Text element="strong" className={s.mlrank} size="big">
@@ -175,11 +177,11 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                           className={s.cardimg}
                           images={ml.album.images}
                           size={48}
-                          alt="album cover"
+                          alt={t.albumCover}
                         />
                       }
                       first={<InlineAlbum album={ml.album} size="normal" />}
-                      second={`${formatNumber(ml.count)} times`}
+                      second={t.times(ml.count)}
                     />
                   </div>
                 ))}

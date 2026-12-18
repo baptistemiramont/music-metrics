@@ -14,7 +14,6 @@ import { api } from "../../../services/apis/api";
 import { DateFormatter } from "../../../services/date";
 import { useAPI } from "../../../services/hooks/hooks";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
-import { plural } from "../../../services/numbers";
 import { Interval } from "../../../services/intervals";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../../services/redux/tools";
@@ -22,6 +21,7 @@ import {
   Timesplit,
   TrackInfoWithFullArtistAlbum,
 } from "../../../services/types";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 // The list does not follow the period: an interval that never changes, so
@@ -44,15 +44,11 @@ export default function RemovedListens() {
     (_start, _end, number, offset) => api.getRemovedListens(number, offset),
   );
   const count = total ? total.count - restored : undefined;
+  const t = texts().removedListens;
 
   const failed = (e: unknown) => {
     console.error(e);
-    dispatch(
-      alertMessage({
-        level: "error",
-        message: "Could not restore the listens",
-      }),
-    );
+    dispatch(alertMessage({ level: "error", message: t.failed }));
   };
 
   const restore = async (listen: TrackInfoWithFullArtistAlbum) => {
@@ -83,21 +79,20 @@ export default function RemovedListens() {
 
   return (
     <TitleCard
-      title="Removed listens"
+      title={t.title}
       right={
         count ? (
           <Button size="small" onClick={() => setAskedAll(true)}>
-            Restore all
+            {t.restoreAll}
           </Button>
         ) : undefined
       }>
       <Text element="span" className={s.text} size="normal">
-        The listens you remove from the history count in no statistic. They stay
-        known, so that an import does not add them again.
+        {t.explain}
       </Text>
       {count === 0 && (
         <Text className={s.none} size="normal">
-          You have not removed any listen
+          {t.none}
         </Text>
       )}
       <InfiniteScroll
@@ -113,7 +108,7 @@ export default function RemovedListens() {
               size={48}
               width={48}
               height={48}
-              alt="album"
+              alt={t.image}
             />
             <div className={clsx("otext", s.names)}>
               <InlineTrack
@@ -131,8 +126,8 @@ export default function RemovedListens() {
             </div>
             <IconButton
               className={s.restore}
-              aria-label="Restore"
-              title="Restore"
+              aria-label={t.restore}
+              title={t.restore}
               disabled={restoring.includes(listen._id)}
               onClick={() => void restore(listen)}>
               <RestoreIcon />
@@ -141,14 +136,14 @@ export default function RemovedListens() {
         ))}
       </InfiniteScroll>
       <Dialog
-        title={`Restore ${plural(count ?? 0, "listen")}?`}
+        title={t.confirm(count ?? 0)}
         open={askedAll}
         onClose={() => setAskedAll(false)}>
         <SimpleDialogContent
-          message="They will count again in every statistic."
+          message={t.countAgain}
           actions={
             <Button variant="contained" onClick={() => void restoreAll()}>
-              Restore all
+              {t.restoreAll}
             </Button>
           }
         />

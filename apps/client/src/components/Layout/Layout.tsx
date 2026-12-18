@@ -13,6 +13,7 @@ import s from "./index.module.css";
 import MoreSheet from "./MoreSheet";
 import Sider from "./Sider";
 import TabBar from "./TabBar";
+import { texts } from "./texts";
 import BackSwipe from "./Gestures/BackSwipe";
 import PullToRefresh from "./Gestures/PullToRefresh";
 import { usePageArrival } from "./Gestures/usePageArrival";
@@ -32,6 +33,7 @@ export default function Layout({ children }: LayoutProps) {
   const user = useSelector(selectUser);
   const tabBarShown = siderAllowed && siderIsDrawer && user !== null;
   const keptAt = useKeptAt();
+  const t = texts();
 
   // The browser keeps its own back and refresh gestures, the installed app
   // lacks them
@@ -64,14 +66,13 @@ export default function Layout({ children }: LayoutProps) {
           {keptAt !== null && (
             <div className={s.offline}>
               <Text size="normal">
-                Offline, showing stats from{" "}
-                {DateFormatter.listenedAt(new Date(keptAt))}
+                {t.offline(DateFormatter.listenedAt(new Date(keptAt)))}
               </Text>
             </div>
           )}
           {publicToken && (
             <div className={s.publictoken}>
-              <Text size="normal">You are viewing as guest</Text>
+              <Text size="normal">{t.guest}</Text>
             </div>
           )}
           {children}

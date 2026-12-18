@@ -9,11 +9,14 @@ import {
   selectRawIntervalDetail,
   selectStatMeasurement,
 } from "../../services/redux/modules/user/selector";
-import { HOOKS_EMPTY, HOOKS_INFO, HookRow } from "../Habits/Hooks";
-import { formatDate } from "../Habits/texts";
+import { sharedTexts } from "../../services/sharedTexts";
+import { HookRow } from "../Habits/Hooks";
+import { texts as habitsTexts } from "../Habits/texts";
+import { formatDate } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import DiscoveryNumbers from "./DiscoveryNumbers";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 const LIST = { xs: 12, lg: 6 };
@@ -27,13 +30,12 @@ export default function Discoveries() {
   const artists = useList(api.getNewArtists, interval.start, interval.end);
   const returns = useList(api.getReturns, interval.start, interval.end);
   const hooked = useList(api.getHookedSongs, interval.start, interval.end);
+  const t = texts();
+  const hooks = habitsTexts().hooks;
 
   return (
     <div>
-      <Header
-        title="Discoveries"
-        subtitle="What you heard for the first time, or again, over the time span on the right"
-      />
+      <Header title={sharedTexts().pages.discoveries} subtitle={t.subtitle} />
       <div className={s.content}>
         <Grid container spacing={2}>
           <DiscoveryNumbers
@@ -44,9 +46,9 @@ export default function Discoveries() {
           />
           <Grid size={LIST}>
             <ListCard
-              title="New artists"
-              info="Artists credited for the first time on one of your listens, as main or featured artists"
-              empty="No new artist in this period"
+              title={t.newArtists.title}
+              info={t.newArtists.info}
+              empty={t.newArtists.empty}
               state={artists}
               row={(artist, place) => {
                 const { name, images, round } = itemOf("artists", artist);
@@ -59,7 +61,7 @@ export default function Discoveries() {
                     name={name}
                     detail={
                       <Text size="small" greyed element="div">
-                        Since {formatDate(artist.firstListenedOn)}
+                        {t.newArtists.since(formatDate(artist.firstListenedOn))}
                       </Text>
                     }
                     value={rankedValue(
@@ -74,9 +76,9 @@ export default function Discoveries() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="New songs"
-              info="Songs you heard for the first time"
-              empty="No new song in this period"
+              title={t.newSongs.title}
+              info={t.newSongs.info}
+              empty={t.newSongs.empty}
               state={songs}
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
@@ -93,7 +95,10 @@ export default function Discoveries() {
                           size="small"
                           greyed
                         />
-                        {`, since ${formatDate(song.firstListenedOn)}${song.byKnownArtist ? "" : ", a new artist"}`}
+                        {t.newSongs.since(
+                          formatDate(song.firstListenedOn),
+                          song.byKnownArtist,
+                        )}
                       </Text>
                     }
                     value={rankedValue(measure, song.listens, song.durationMs)}
@@ -104,9 +109,9 @@ export default function Discoveries() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Back after a break"
-              info="Artists you had heard 10 times at least, then not for half a year, and played again. Ranked by your listening since they returned"
-              empty="No artist returned in this period"
+              title={t.returns.title}
+              info={t.returns.info}
+              empty={t.returns.empty}
               state={returns}
               row={(artistReturn, place) => {
                 const { name, images, round } = itemOf("artists", artistReturn);
@@ -119,7 +124,11 @@ export default function Discoveries() {
                     name={name}
                     detail={
                       <Text size="small" greyed element="div">
-                        {`Back ${formatDate(artistReturn.backOn)}, last heard ${formatDate(artistReturn.lastHeardOn)}${artistReturn.returns > 1 ? `, ${artistReturn.returns} returns` : ""}`}
+                        {t.returns.detail(
+                          formatDate(artistReturn.backOn),
+                          formatDate(artistReturn.lastHeardOn),
+                          artistReturn.returns,
+                        )}
                       </Text>
                     }
                     value={rankedValue(
@@ -134,9 +143,9 @@ export default function Discoveries() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Hooked songs"
-              info={`${HOOKS_INFO}. Each song shows once, by its strongest hook`}
-              empty={HOOKS_EMPTY}
+              title={hooks.title}
+              info={t.hooked.info(hooks.info)}
+              empty={hooks.empty}
               state={hooked}
               row={(hook, place) => (
                 <HookRow key={hook.id} hook={hook} place={place} />

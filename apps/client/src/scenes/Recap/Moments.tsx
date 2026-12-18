@@ -1,8 +1,9 @@
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { Recap } from "../../services/apis/recap";
-import { plural } from "../../services/numbers";
-import { formatDay, formatHour, formatMinutes, shareOf } from "./texts";
+import { sharedTexts } from "../../services/sharedTexts";
+import { formatDay } from "../../services/statsDays";
+import { formatHour, formatMinutes, shareOf, texts } from "./texts";
 import s from "./index.module.css";
 
 interface MomentProps {
@@ -30,30 +31,35 @@ interface MomentsProps {
 // The busiest day, the longest streak and the golden hour of the recap
 export default function Moments({ recap }: MomentsProps) {
   const { busiestDay, longestStreak, goldenHour, rankedBy } = recap;
+  const t = texts().moments;
+  const { count } = sharedTexts();
 
   return (
     <>
       {busiestDay && (
         <Moment
-          title="Busiest day"
+          title={t.busiestDay}
           value={formatDay(busiestDay.date)}
-          legend={`${formatMinutes(busiestDay.durationMs)}, ${plural(busiestDay.listens, "listen")}`}
+          legend={`${formatMinutes(busiestDay.durationMs)}, ${count.listens(busiestDay.listens)}`}
         />
       )}
       {longestStreak && (
         <Moment
-          title="Longest streak"
-          value={plural(longestStreak.days, "day")}
+          title={t.longestStreak}
+          value={count.days(longestStreak.days)}
           legend={
             longestStreak.days > 1
-              ? `${formatDay(longestStreak.start)} to ${formatDay(longestStreak.end)}`
+              ? t.days(
+                  formatDay(longestStreak.start),
+                  formatDay(longestStreak.end),
+                )
               : formatDay(longestStreak.start)
           }
         />
       )}
       {goldenHour && (
         <Moment
-          title="Golden hour"
+          title={t.goldenHour}
           value={formatHour(goldenHour.hour)}
           legend={shareOf(rankedBy, goldenHour.share)}
         />

@@ -1,6 +1,106 @@
 import { ArtistWeeks, DeepDive, Era } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
-import { isOngoing } from "../../../services/timeline";
+import { translated } from "../../../services/language";
+import { formatNumber, formatPercent, plural } from "../../../services/numbers";
+import { isOngoing, Measure } from "../../../services/timeline";
+
+// "de" before a month, "d'" before one starting with a vowel: "d'avr. 2025"
+const fromMonth = (month: string) =>
+  /^[aeiou]/i.test(month) ? `d'${month}` : `de ${month}`;
+
+const en = {
+  since: (month: string) => `since ${month}`,
+  fromTo: (from: string, to: string) => `from ${from} to ${to}`,
+  firstEra: (dates: string) => `Your era ${dates}`,
+  eraAgain: (dates: string) => `again ${dates}`,
+  diveNames: {
+    first: "Deep dive",
+    comeback: "Dove in again",
+    again: "Played a lot again",
+  } satisfies Record<DeepDive["kind"], string>,
+  firstDive: (month: string, weeks: number, ongoing: boolean) =>
+    `Deep dive in ${month} for ${plural(weeks, "week")}${ongoing ? " so far" : ""}`,
+  divesAgain: (count: number) =>
+    `dove in again ${count === 1 ? "once" : `${formatNumber(count)} times`}`,
+  playedAgain: (count: number) =>
+    `played a lot again ${count === 1 ? "once more" : `${formatNumber(count)} more times`}`,
+  eraStart: (artistName: string) => `the start of your ${artistName} era`,
+  noDive: "No deep dive yet",
+  overTime: {
+    title: "Over time",
+    tabs: {
+      months: "Months",
+      weeks: "Weeks",
+      weekdays: "Weekdays",
+      hours: "Hours",
+    },
+  },
+  months: {
+    value: (value: number, measure: Measure) =>
+      `${formatNumber(value)} ${measure === "number" ? "plays" : "min"}`,
+    detail: (share: number, inEra: boolean) =>
+      `${formatPercent(share)} of all your listening${inEra ? ", your era" : ""}`,
+  },
+  weeks: {
+    label: (day: string) => `Week of ${day}`,
+    value: (plays: number) => `${formatNumber(plays)} plays`,
+  },
+  shares: {
+    artist: "This artist",
+    all: "All your listening",
+    detail: (usual: string) => `against ${usual} of all your listening`,
+  },
+};
+
+const fr: typeof en = {
+  since: (month) => `depuis ${month}`,
+  fromTo: (from, to) => `${fromMonth(from)} à ${to}`,
+  firstEra: (dates) => `Ton époque ${dates}`,
+  eraAgain: (dates) => `de nouveau ${dates}`,
+  diveNames: {
+    first: "Plongée",
+    comeback: "Replongé",
+    again: "Beaucoup réécouté",
+  },
+  firstDive: (month, weeks, ongoing) =>
+    ongoing
+      ? `Plongée en ${month}, ${plural(weeks, "semaine")} pour l'instant`
+      : `Plongée en ${month} pendant ${plural(weeks, "semaine")}`,
+  divesAgain: (count) =>
+    `replongé ${count === 1 ? "une fois" : `${formatNumber(count)} fois`}`,
+  playedAgain: (count) =>
+    `beaucoup réécouté ${count === 1 ? "une fois de plus" : `${formatNumber(count)} fois de plus`}`,
+  eraStart: (artistName) => `le début de ton époque ${artistName}`,
+  noDive: "Pas encore de plongée",
+  overTime: {
+    title: "Au fil du temps",
+    tabs: {
+      months: "Mois",
+      weeks: "Semaines",
+      weekdays: "Jours",
+      hours: "Heures",
+    },
+  },
+  months: {
+    value: (value, measure) =>
+      measure === "number"
+        ? plural(value, "écoute")
+        : `${formatNumber(value)} min`,
+    detail: (share, inEra) =>
+      `${formatPercent(share)} de toute ton écoute${inEra ? ", ton époque" : ""}`,
+  },
+  weeks: {
+    label: (day) => `Semaine du ${day}`,
+    value: (plays) => plural(plays, "écoute"),
+  },
+  shares: {
+    artist: "Cet artiste",
+    all: "Toute ton écoute",
+    detail: (usual) => `contre ${usual} de toute ton écoute`,
+  },
+};
+
+export const texts = translated(en, fr);
 
 // "YYYY-MM" or "YYYY-MM-DD" as "Dec 2025"
 export const shortMonth = (day: string) => {
@@ -8,32 +108,20 @@ export const shortMonth = (day: string) => {
   return DateFormatter.toShortMonthStringYear(new Date(year!, month! - 1, 1));
 };
 
-const times = (n: number, once: string, more = "") =>
-  n === 1 ? once : `${n} ${more}times`;
-
 // "since Aug 2026" for an era going on, "from Dec 2025 to Apr 2026" for
 // another
 export const eraDates = (era: Pick<Era, "from" | "to">, today: string) =>
   isOngoing(era, today)
-    ? `since ${shortMonth(era.from)}`
-    : `from ${shortMonth(era.from)} to ${shortMonth(era.to)}`;
+    ? texts().since(shortMonth(era.from))
+    : texts().fromTo(shortMonth(era.from), shortMonth(era.to));
 
 // "Your era from Dec 2025 to Apr 2026, again since Aug 2026"
-export const erasText = (eras: Era[], today: string) =>
-  eras
-    .map(
-      (era, i) => `${i === 0 ? "Your era" : "again"} ${eraDates(era, today)}`,
-    )
+export const erasText = (eras: Era[], today: string) => {
+  const t = texts();
+  return eras
+    .map((era, i) => (i === 0 ? t.firstEra : t.eraAgain)(eraDates(era, today)))
     .join(", ");
-
-export const DIVE_NAMES: Record<DeepDive["kind"], string> = {
-  first: "Deep dive",
-  comeback: "Dove in again",
-  again: "Played a lot again",
 };
-
-const diveWeeks = (dive: DeepDive) =>
-  `${dive.weeks} week${dive.weeks === 1 ? "" : "s"}${dive.ongoing ? " so far" : ""}`;
 
 // "Deep dive in Mar 2022 for 9 weeks, the start of your Lorde era, dove in
 // again once, played a lot again 2 more times", null without a deep dive.
@@ -43,15 +131,16 @@ export const divesText = (weeks: ArtistWeeks, note?: string) => {
   if (!first) {
     return null;
   }
+  const t = texts();
   const count = (kind: DeepDive["kind"]) =>
     weeks.dives.filter((dive) => dive.kind === kind).length;
   const comebacks = count("comeback");
   const again = count("again");
   return [
-    `Deep dive in ${shortMonth(first.start)} for ${diveWeeks(first)}`,
+    t.firstDive(shortMonth(first.start), first.weeks, first.ongoing),
     note,
-    comebacks > 0 && `dove in again ${times(comebacks, "once")}`,
-    again > 0 && `played a lot again ${times(again, "once more", "more ")}`,
+    comebacks > 0 && t.divesAgain(comebacks),
+    again > 0 && t.playedAgain(again),
   ]
     .filter(Boolean)
     .join(", ");

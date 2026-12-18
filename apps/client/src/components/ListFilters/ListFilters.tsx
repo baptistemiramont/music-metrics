@@ -4,6 +4,7 @@ import FiltersReset from "./FiltersReset";
 import GenreFilter from "./GenreFilter";
 import ListSearch from "./ListSearch";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 // The search and the genre of a list, as its order gives them.
 interface Narrowing {
@@ -70,8 +71,7 @@ export function NoMatch({ listOrder: { searched, genre } }: NoMatchProps) {
   }
   return (
     <Text element="div" size="normal" greyed className={s.nomatch}>
-      {search ? `Nothing matches "${search}"` : "Nothing"}
-      {genre && ` in ${genre}`}
+      {texts().noMatch(search, genre)}
     </Text>
   );
 }

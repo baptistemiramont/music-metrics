@@ -4,10 +4,11 @@ import InlineArtist from "../../components/InlineArtist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { Genres } from "../../services/apis/taste";
-import { formatNumber } from "../../services/numbers";
+import { formatPercent } from "../../services/numbers";
 import { shareOf } from "../../services/taste";
 import { Measure } from "../../services/timeline";
 import Row from "../Recap/Row";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface TopGenresProps {
@@ -21,15 +22,15 @@ interface TopGenresProps {
 // The best genres of the period, from the main artist of each listen, each
 // with its share of the listens and its artists the most listened to
 export default function TopGenres({ genres, measure, shown }: TopGenresProps) {
-  const listens = measure === "number" ? "listens" : "time listened";
+  const t = texts().topGenres;
 
   return (
     <TitleCard
-      title="Top genres"
+      title={t.title}
       className={s.card}
       info={
         genres
-          ? `The genres of the main artist of each listen, known for ${formatNumber(shareOf(genres.known, genres.listened, measure))}% of the ${listens}`
+          ? t.info(shareOf(genres.known, genres.listened, measure), measure)
           : undefined
       }>
       {genres === null ? (
@@ -40,7 +41,7 @@ export default function TopGenres({ genres, measure, shown }: TopGenresProps) {
         </ol>
       ) : genres.genres.length === 0 ? (
         <Text size="normal" greyed>
-          No genre known for this period
+          {t.empty}
         </Text>
       ) : (
         <ol className={s.list}>
@@ -60,7 +61,7 @@ export default function TopGenres({ genres, measure, shown }: TopGenresProps) {
                   ))}
                 </Text>
               }
-              value={`${formatNumber(shareOf(genre, genres.listened, measure))}%`}
+              value={`${formatPercent(shareOf(genre, genres.listened, measure))}`}
             />
           ))}
         </ol>

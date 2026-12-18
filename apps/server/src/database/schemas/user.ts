@@ -2,6 +2,10 @@ import { Schema, Types } from "mongoose";
 
 export type DarkModeType = "follow" | "dark" | "light";
 
+// The language of the interface, or "follow" for the browser's
+export const LANGUAGE_SETTINGS = ["follow", "en", "fr"] as const;
+export type LanguageSettingType = (typeof LANGUAGE_SETTINGS)[number];
+
 export interface User {
   _id: Types.ObjectId;
   username: string;
@@ -17,6 +21,7 @@ export interface User {
     nbElements: number;
     metricUsed: "number" | "duration";
     darkMode: DarkModeType;
+    language: LanguageSettingType;
     timezone: string | undefined;
     dateFormat: string;
     blacklistedArtists: string[];
@@ -52,6 +57,7 @@ export const UserSchema = new Schema<User>(
         enum: ["follow", "dark", "light"],
         default: "follow",
       },
+      language: { type: String, enum: LANGUAGE_SETTINGS, default: "follow" },
       blacklistedArtists: [{ type: String }],
       timezone: { type: String, default: undefined, required: false },
       dateFormat: { type: String, required: true },

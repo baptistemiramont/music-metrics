@@ -14,6 +14,7 @@ import {
 } from "../../services/stats";
 import { medianYear, musicalAge } from "../../services/taste";
 import { Measure } from "../../services/timeline";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface MusicalAgeOverTimeProps {
@@ -22,8 +23,6 @@ interface MusicalAgeOverTimeProps {
   measure: Measure;
 }
 
-const TITLE = "Musical age over time";
-
 // The musical age of each step of the period, told in the year of the step.
 // The steps without a listen of a known year are left out.
 export default function MusicalAgeOverTime({
@@ -31,6 +30,7 @@ export default function MusicalAgeOverTime({
   measure,
 }: MusicalAgeOverTimeProps) {
   const { interval } = useSelector(selectRawIntervalDetail);
+  const t = texts().ageOverTime;
   const ages = (steps ?? []).flatMap(({ _id, years }) => {
     const median = medianYear(years, measure);
     return _id && median !== undefined
@@ -49,12 +49,12 @@ export default function MusicalAgeOverTime({
   const { highlighted, onHover } = useHighlight(data);
 
   if (steps === null) {
-    return <LoadingImplementedChart title={TITLE} className={s.chart} />;
+    return <LoadingImplementedChart title={t.title} className={s.chart} />;
   }
 
   return (
     <ChartCard
-      title={TITLE}
+      title={t.title}
       className={s.chart}
       right={
         highlighted && (
@@ -62,8 +62,8 @@ export default function MusicalAgeOverTime({
             label={formatDateWithPrecisionToString(
               highlighted.dateWithPrecision,
             )}
-            value={`${highlighted.y} years old`}
-            detail={`median ${highlighted.median}`}
+            value={t.age(highlighted.y)}
+            detail={t.median(highlighted.median)}
           />
         )
       }>

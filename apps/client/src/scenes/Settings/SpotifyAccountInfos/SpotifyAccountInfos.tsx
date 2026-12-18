@@ -1,6 +1,7 @@
 import TitleCard from "../../../components/TitleCard";
 import { SpotifyMe } from "../../../services/types";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 
 interface SpotifyAccountInfosProps {
   spotifyAccount: SpotifyMe;
@@ -9,11 +10,13 @@ interface SpotifyAccountInfosProps {
 export default function SpotifyAccountInfos({
   spotifyAccount,
 }: SpotifyAccountInfosProps) {
+  const t = texts().spotifyAccount;
+
   return (
-    <TitleCard title="Linked Spotify account">
-      <SettingLine left="Id" right={spotifyAccount.id} />
-      <SettingLine left="Mail" right={spotifyAccount.email} />
-      <SettingLine left="Product type" right={spotifyAccount.product} />
+    <TitleCard title={t.title}>
+      <SettingLine left={t.id} right={spotifyAccount.id} />
+      <SettingLine left={t.mail} right={spotifyAccount.email} />
+      <SettingLine left={t.product} right={spotifyAccount.product} />
     </TitleCard>
   );
 }

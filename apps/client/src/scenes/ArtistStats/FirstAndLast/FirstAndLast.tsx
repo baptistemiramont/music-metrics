@@ -4,6 +4,7 @@ import TitleCard from "../../../components/TitleCard";
 import IdealImage from "../../../components/IdealImage";
 import ImageTwoLines from "../../../components/ImageTwoLines";
 import { DateFormatter } from "../../../services/date";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 interface FirstAndLastProps {
@@ -23,8 +24,10 @@ export default function FirstAndLast({
   firstElement,
   lastElement,
 }: FirstAndLastProps) {
+  const t = texts().firstAndLast;
+
   return (
-    <TitleCard title="First and last time listened">
+    <TitleCard title={t.title}>
       <div className={s.item}>
         <ImageTwoLines
           image={
@@ -32,11 +35,11 @@ export default function FirstAndLast({
               className={s.cover}
               images={lastImages}
               size={48}
-              alt="album cover"
+              alt={t.albumCover}
             />
           }
           first={lastElement}
-          second={`Last listened on ${DateFormatter.listenedAt(new Date(lastDate))}`}
+          second={t.last(DateFormatter.listenedAt(new Date(lastDate)))}
         />
       </div>
       <div className={s.item}>
@@ -46,11 +49,11 @@ export default function FirstAndLast({
               className={s.cover}
               images={firstImages}
               size={48}
-              alt="cover"
+              alt={t.cover}
             />
           }
           first={firstElement}
-          second={`First listened on ${DateFormatter.listenedAt(new Date(firstDate))}`}
+          second={t.first(DateFormatter.listenedAt(new Date(firstDate)))}
         />
       </div>
     </TitleCard>

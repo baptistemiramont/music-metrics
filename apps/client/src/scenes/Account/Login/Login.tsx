@@ -10,20 +10,23 @@ import s from "../index.module.css";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../../services/storage";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 import { LoginFailure, readLoginFailure } from "../../../services/loginFailure";
+import { currentLocale } from "../../../services/language";
+import { texts } from "../texts";
 
-// In the format of the device: the one the user chose is only known once
-// logged in.
+// In the locale of the interface: the format the user chose for the dates is
+// only known once logged in.
 function describeFailure(failure: LoginFailure) {
+  const t = texts().login;
   if (failure.reason === "quota") {
     const today = failure.until.toDateString() === new Date().toDateString();
-    const until = failure.until.toLocaleString(undefined, {
+    const until = failure.until.toLocaleString(currentLocale(), {
       weekday: today ? undefined : "long",
       hour: "2-digit",
       minute: "2-digit",
     });
-    return `Spotify refuses to log you in until ${until}, as the app has used up its quota.`;
+    return t.quota(until);
   }
-  return "Spotify could not log you in, try again.";
+  return t.failed;
 }
 
 export default function Login() {
@@ -34,6 +37,7 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(
     LocalStorage.get(REMEMBER_ME_KEY) === "true",
   );
+  const t = texts().login;
 
   useEffect(() => {
     if (user) {
@@ -56,10 +60,10 @@ export default function Login() {
   return (
     <div className={s.root}>
       <Text size="pagetitle" element="h1" className={s.title}>
-        Login
+        {t.title}
       </Text>
       <Text size="big" className={s.welcome}>
-        To access your personal dashboard, please login with your account
+        {t.welcome}
       </Text>
       {failure && (
         <Text size="normal" className={s.failure}>
@@ -68,7 +72,7 @@ export default function Login() {
       )}
       <div>
         <a className={s.link} href={getSpotifyLogUrl()}>
-          Login
+          {t.login}
         </a>
       </div>
       <div>
@@ -83,7 +87,7 @@ export default function Login() {
             disableFocusRipple
             classes={{ root: s.check }}
           />
-          <Text size="normal">Remember me</Text>
+          <Text size="normal">{t.rememberMe}</Text>
         </button>
       </div>
     </div>

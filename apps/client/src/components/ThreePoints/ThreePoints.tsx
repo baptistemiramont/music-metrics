@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import clsx from "clsx";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 export interface ThreePointItem {
   label: string;
@@ -79,7 +80,7 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
                 ))}
                 {items.length === 0 && (
                   <Button variant="text" disabled>
-                    No action available
+                    {texts().noAction}
                   </Button>
                 )}
               </div>

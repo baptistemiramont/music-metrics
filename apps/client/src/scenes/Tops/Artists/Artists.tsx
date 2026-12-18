@@ -12,6 +12,8 @@ import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import Artist from "./Artist";
 import ArtistHeader from "./Artist/ArtistHeader";
+import { sharedTexts } from "../../../services/sharedTexts";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 export default function Artists() {
@@ -22,21 +24,20 @@ export default function Artists() {
     api.getBestArtists,
     listOrder.request,
   );
+  const t = texts().artists;
+  const { pages } = sharedTexts();
 
   return (
     <div>
-      <Header
-        title="Top artists"
-        subtitle="Here are the artists you listened to the most"
-      />
+      <Header title={pages.topArtists} subtitle={t.subtitle} />
       <div className={s.content}>
         <TitleCard
-          title="Top artists"
+          title={pages.topArtists}
           wrapRight
           right={
             <ListFilters
               listOrder={listOrder}
-              label="Search the artists"
+              label={t.search}
               interval={interval}
             />
           }>

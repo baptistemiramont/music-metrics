@@ -1,5 +1,7 @@
 import Tag from "../Tag";
+import { texts } from "./texts";
 
 export default function LocalTag() {
-  return <Tag title="A file you added to Spotify yourself">Local</Tag>;
+  const t = texts();
+  return <Tag title={t.title}>{t.label}</Tag>;
 }

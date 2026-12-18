@@ -17,6 +17,7 @@ import { useMobile } from "../../../services/hooks/hooks";
 import { useSelector } from "react-redux";
 import { selectBannedArtists } from "../../../services/redux/modules/user/selector";
 import BlockedTag from "../../BlockedTag";
+import { texts } from "../texts";
 
 interface SearchPaperProps {
   loading: boolean;
@@ -51,6 +52,7 @@ export function SearchPaper({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isMobile] = useMobile();
   const bannedArtists = useSelector(selectBannedArtists);
+  const t = texts();
 
   const resultCount =
     (tracks?.length ?? 0) + (albums?.length ?? 0) + (artists?.length ?? 0);
@@ -67,13 +69,13 @@ export function SearchPaper({
           className={s.search}
           value={text}
           onChange={(ev) => onChangeText(ev.target.value)}
-          placeholder={`Search for an ${displays.join(", ")}...`}
+          placeholder={t.searchFor(displays)}
         />
         {loading ? (
           <CircularProgress size={20} style={{ color: "var(--text-grey)" }} />
         ) : isMobile ? null : (
           <Text size="big" greyed className={s.resultcount}>
-            {resultCount} results
+            {t.results(resultCount)}
           </Text>
         )}
       </div>
@@ -81,7 +83,7 @@ export function SearchPaper({
         <AutoHeight maxHeight={400}>
           <div className={s.innercontent}>
             <Section
-              title="Tracks"
+              title={t.tracks}
               items={tracks}
               getContent={(item) => [
                 item.name,
@@ -91,7 +93,7 @@ export function SearchPaper({
               onClick={onTrackClick}
             />
             <Section
-              title="Artists"
+              title={t.artists}
               items={artists}
               getContent={(item) => [
                 <>
@@ -103,7 +105,7 @@ export function SearchPaper({
               onClick={onArtistClick}
             />
             <Section
-              title="Albums"
+              title={t.albums}
               items={albums}
               getContent={(item) => [
                 item.name,

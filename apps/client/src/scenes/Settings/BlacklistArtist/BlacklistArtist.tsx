@@ -13,6 +13,7 @@ import BlacklistArtistDialog from "../../../components/BlacklistArtistDialog";
 import InlineArtist from "../../../components/InlineArtist";
 import TitleCard from "../../../components/TitleCard";
 import IdealImage from "../../../components/IdealImage";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 export default function BlacklistArtist() {
@@ -22,6 +23,7 @@ export default function BlacklistArtist() {
   >();
   const blacklisted = useSelector(selectBlacklistedArtists);
   const { items: artists, loaded } = useLoadByIds(blacklisted, api.getArtists);
+  const t = texts().blacklist;
 
   const askBlacklist = (artist: Artist) => {
     setAskedBlacklist(artist);
@@ -38,11 +40,9 @@ export default function BlacklistArtist() {
   const askedArtist = askedBlacklist ?? askedUnblacklist;
 
   return (
-    <TitleCard title="Blacklisted artists">
+    <TitleCard title={t.title}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Blacklist artists so they never appear in the statistics. Blacklisting
-        an artist will remove already existing records and never record them
-        again.
+        {t.explain}
       </Text>
       <div className={s.root}>
         <ResourceSearch
@@ -52,7 +52,7 @@ export default function BlacklistArtist() {
         />
         {blacklisted.length === 0 && (
           <Text className={s.none} size="normal">
-            You have not blacklisted any artist
+            {t.none}
           </Text>
         )}
         {compact(blacklisted.map((b) => artists[b])).map((artist) => (
@@ -63,7 +63,7 @@ export default function BlacklistArtist() {
               size={48}
               width={48}
               height={48}
-              alt="artist"
+              alt={t.image}
             />
             <InlineArtist artist={artist} size="normal" />
             <IconButton

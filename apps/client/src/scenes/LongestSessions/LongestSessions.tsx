@@ -6,6 +6,8 @@ import { selectRawIntervalDetail } from "../../services/redux/modules/user/selec
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import Loader from "../../components/Loader";
+import { sharedTexts } from "../../services/sharedTexts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 import LongestSession from "./LongestSession/LongestSession";
 
@@ -18,25 +20,19 @@ export default function LongestSessions() {
   );
 
   const hasValidSessions = validResults && validResults.length > 0;
+  const t = texts().longestSessions;
 
   return (
     <div>
       <Header
-        title="Longest sessions"
-        subtitle="You can find here the 5 longest listening sessions you have been through"
+        title={sharedTexts().pages.longestSessions}
+        subtitle={t.subtitle}
       />
       <div className={s.content}>
-        {!result && (
-          <Loader
-            className={s.loader}
-            text="Loading your longest sessions, this can take a bit of time"
-          />
-        )}
-        {result && !hasValidSessions && (
-          <Text size="normal">No longest session</Text>
-        )}
+        {!result && <Loader className={s.loader} text={t.loading} />}
+        {result && !hasValidSessions && <Text size="normal">{t.none}</Text>}
         {hasValidSessions && (
-          <TitleCard title="5 longest sessions">
+          <TitleCard title={t.title}>
             {validResults.map((r) => (
               <LongestSession
                 key={r.distanceToLast.distance.map((e) => e.info._id).join(",")}

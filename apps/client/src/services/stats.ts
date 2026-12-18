@@ -1,6 +1,7 @@
 import { TitleFormatter } from "../components/Tooltip/Tooltip";
 import { DateId, Precision } from "./types";
 import { DateFormatter } from "./date";
+import { texts } from "./texts";
 
 export const fresh = (d: Date, eraseHour = false) => {
   const date = new Date(d.getTime());
@@ -273,8 +274,9 @@ export const formatXAxisDateTooltip: TitleFormatter<
 export const msToMinutes = (ms: number) => Math.floor(ms / 1000 / 60);
 
 export const msToDuration = (ms: number) => {
+  const t = texts().duration;
   if (ms === 0) {
-    return "0s";
+    return t.seconds(0);
   }
 
   const seconds = Math.floor((ms / 1000) % 60);
@@ -283,10 +285,10 @@ export const msToDuration = (ms: number) => {
   const days = Math.floor(ms / (1000 * 60 * 60 * 24));
 
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days}d`);
-  if (hours > 0) parts.push(`${hours}h`);
-  if (minutes > 0) parts.push(`${minutes}m`);
-  if (seconds > 0) parts.push(`${seconds}s`);
+  if (days > 0) parts.push(t.days(days));
+  if (hours > 0) parts.push(t.hours(hours));
+  if (minutes > 0) parts.push(t.minutes(minutes));
+  if (seconds > 0) parts.push(t.seconds(seconds));
 
   return parts.join(" ");
 };

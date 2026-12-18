@@ -5,6 +5,7 @@ import { changeRegistrations } from "../../../services/redux/modules/settings/th
 import { useAppDispatch } from "../../../services/redux/tools";
 import { GlobalPreferences } from "../../../services/types";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 
 interface AllowRegistrationProps {
   settings: GlobalPreferences;
@@ -14,6 +15,7 @@ export default function AllowRegistration({
   settings,
 }: AllowRegistrationProps) {
   const dispatch = useAppDispatch();
+  const t = texts();
 
   const allowRegistration = () => {
     if (!settings) {
@@ -23,12 +25,12 @@ export default function AllowRegistration({
   };
 
   return (
-    <TitleCard title="Allow registrations">
+    <TitleCard title={t.allowRegistration.title}>
       <SettingLine
-        left={<Text size="normal">Allow new registrations</Text>}
+        left={<Text size="normal">{t.allowRegistration.line}</Text>}
         right={
           <Button onClick={allowRegistration}>
-            {settings.allowRegistrations ? "YES" : "NO"}
+            {t.yesNo(settings.allowRegistrations)}
           </Button>
         }
       />

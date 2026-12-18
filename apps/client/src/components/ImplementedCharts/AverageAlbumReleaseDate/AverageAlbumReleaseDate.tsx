@@ -1,5 +1,6 @@
 import { api } from "../../../services/apis/api";
 import { formatYAxisDate } from "../../../services/stats";
+import { texts } from "../texts";
 import TimesplitLine from "../TimesplitLine";
 import { ImplementedChartProps } from "../types";
 
@@ -11,7 +12,7 @@ export default function AverageAlbumReleaseDate({
   return (
     <TimesplitLine
       className={className}
-      title="Average album release date"
+      title={texts().averageAlbumReleaseDate.title}
       request={api.albumDateRatio}
       y={(r) => Math.floor(r.totalYear * 100) / 100}
       highlightFormat={formatYAxisDate}

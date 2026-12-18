@@ -1,6 +1,7 @@
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { DateFormatter } from "../../../services/date";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 interface FirstAndLastProps {
@@ -12,16 +13,18 @@ export default function FirstAndLast({
   firstDate,
   lastDate,
 }: FirstAndLastProps) {
+  const t = texts().firstAndLast;
+
   return (
-    <TitleCard title="First and last time listened">
+    <TitleCard title={t.title}>
       {firstDate.getTime() !== lastDate.getTime() && (
         <div className={s.item}>
           <div className={s.stat}>
             <Text size="normal">
               <Text element="strong" size="normal">
-                Last listened
-              </Text>{" "}
-              on {DateFormatter.listenedAt(lastDate)}
+                {t.last}
+              </Text>
+              {t.on(DateFormatter.listenedAt(lastDate))}
             </Text>
           </div>
         </div>
@@ -30,9 +33,9 @@ export default function FirstAndLast({
         <div className={s.stat}>
           <Text size="normal">
             <Text element="strong" size="normal">
-              First listened
-            </Text>{" "}
-            on {DateFormatter.listenedAt(firstDate)}
+              {t.first}
+            </Text>
+            {t.on(DateFormatter.listenedAt(firstDate))}
           </Text>
         </div>
       </div>

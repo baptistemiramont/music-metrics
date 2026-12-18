@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { useAPI } from "../../services/hooks/hooks";
 import FullscreenCentered from "../FullscreenCentered";
 import Text from "../Text";
+import { texts } from "./texts";
 
 interface StatsWrapperProps<S extends object> {
   getStats: (id: string) => Promise<{ data: S | { code: "NEVER_LISTENED" } }>;
@@ -28,7 +29,7 @@ export default function StatsWrapper<S extends object>({
         <CircularProgress />
         <div>
           <Text element="h3" size={size}>
-            Loading your stats
+            {texts().loading}
           </Text>
         </div>
       </FullscreenCentered>

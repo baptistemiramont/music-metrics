@@ -13,6 +13,7 @@ import { hasPage, isLocal } from "../../../services/localFiles";
 import { compact, conditionalEntry } from "../../../services/tools";
 import { Artist } from "../../../services/types";
 import LinkArtistDialog from "../LinkArtistDialog";
+import { texts } from "../texts";
 
 interface ArtistContextMenuProps {
   artistId: string;
@@ -26,6 +27,7 @@ export default function ArtistContextMenu({
   blacklisted,
 }: ArtistContextMenuProps) {
   const navigate = useNavigate();
+  const t = texts().menu;
   const [open, setOpen, setClosed] = useBooleanState();
   const [linking, setLinking, setNotLinking] = useBooleanState();
   const isGuest = useIsGuest();
@@ -44,19 +46,19 @@ export default function ArtistContextMenu({
 
   const items: Array<ThreePointItem> = compact([
     conditionalEntry(
-      { label: "Link to a Spotify artist", onClick: setLinking },
+      { label: t.link, onClick: setLinking },
       !isGuest && local && hasPage({ id: artistId }),
     ),
     ...(linked ?? []).map((localArtist) => ({
-      label: `Unlink local ${localArtist.name}`,
+      label: t.unlink(localArtist.name),
       onClick: () => unlink(localArtist),
     })),
     conditionalEntry(
-      { label: "Blacklist", onClick: setOpen, style: "destructive" },
+      { label: t.blacklist, onClick: setOpen, style: "destructive" },
       !blacklisted,
     ),
     conditionalEntry(
-      { label: "Unblacklist", onClick: setOpen, style: "destructive" },
+      { label: t.unblacklist, onClick: setOpen, style: "destructive" },
       blacklisted,
     ),
   ]);

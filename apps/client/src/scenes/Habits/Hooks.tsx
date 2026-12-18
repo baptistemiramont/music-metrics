@@ -3,17 +3,15 @@ import InlineArtist from "../../components/InlineArtist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { HookedSong, HooksOfPeriod } from "../../services/apis/habits";
-import { formatNumber, plural } from "../../services/numbers";
+import { formatNumber } from "../../services/numbers";
+import { sharedTexts } from "../../services/sharedTexts";
 import Row, { itemOf } from "../Recap/Row";
-import { formatDate, formatShare } from "./texts";
+import { formatDate } from "../../services/statsDays";
+import { formatShare, texts } from "./texts";
 import s from "./index.module.css";
 
 // The songs shown while they load
 const SHOWN = 5;
-
-export const HOOKS_INFO =
-  "A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without";
-export const HOOKS_EMPTY = "No song hooked you in this period";
 
 interface HookRowProps {
   hook: HookedSong;
@@ -31,10 +29,14 @@ export function HookRow({ hook, place }: HookRowProps) {
       detail={
         <Text size="small" greyed element="div">
           <InlineArtist artist={hook.artist} size="small" greyed />
-          {`, ${hook.kind === "comeback" ? "came back" : "from"} ${formatDate(hook.start)} for ${plural(hook.weeks, "week")}`}
+          {texts().hooks.detail(
+            hook.kind === "comeback",
+            formatDate(hook.start),
+            hook.weeks,
+          )}
         </Text>
       }
-      value={plural(hook.plays, "listen")}
+      value={sharedTexts().count.listens(hook.plays)}
     />
   );
 }
@@ -53,40 +55,40 @@ interface HooksProps {
 // The songs that hooked the account in the period, or came back: how many
 // hooks, how they came, how long they lasted, and the songs of the strongest
 export default function Hooks({ period }: HooksProps) {
+  const t = texts().hooks;
   const firsts = period ? period.hooks - period.comebacks : 0;
   const numbers: HookNumber[] = period
     ? [
         {
-          label: "Hooks",
+          label: t.hooks,
           value: formatNumber(period.hooks),
-          legend: `${formatNumber(firsts)} new, ${formatNumber(period.comebacks)} came back`,
+          legend: t.hooksLegend(firsts, period.comebacks),
         },
         {
-          label: "Clicked late",
-          value: firsts > 0 ? formatShare(period.clickedLate, firsts) : "None",
-          legend: "Known 2 months or more before",
+          label: t.clickedLate,
+          value: firsts > 0 ? formatShare(period.clickedLate, firsts) : t.none,
+          legend: t.clickedLateLegend,
         },
         {
-          label: "Hooked for",
-          value: plural(Math.round(period.averageWeeks ?? 0), "week"),
-          legend: "On average",
+          label: t.hookedFor,
+          value: sharedTexts().count.weeks(
+            Math.round(period.averageWeeks ?? 0),
+          ),
+          legend: t.onAverage,
         },
         {
-          label: "Still there",
+          label: t.stillThere,
           value:
             period.yearLater.counted > 0
               ? formatShare(period.yearLater.kept, period.yearLater.counted)
-              : "Too early",
-          legend:
-            period.yearLater.counted > 0
-              ? "Played again a year after"
-              : "No year after is over yet",
+              : t.tooEarly,
+          legend: period.yearLater.counted > 0 ? t.yearLater : t.noYearLater,
         },
       ]
     : [];
 
   return (
-    <TitleCard title="Hooked songs" info={HOOKS_INFO}>
+    <TitleCard title={t.title} info={t.info}>
       {period === null ? (
         <ol className={s.list}>
           {Array.from({ length: SHOWN }, (_, i) => (
@@ -95,7 +97,7 @@ export default function Hooks({ period }: HooksProps) {
         </ol>
       ) : period.hooks === 0 ? (
         <Text size="normal" greyed>
-          {HOOKS_EMPTY}
+          {t.empty}
         </Text>
       ) : (
         <div className={s.hooks}>

@@ -2,8 +2,9 @@ import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { RecapDiscovery } from "../../services/apis/recap";
 import Row, { itemOf } from "./Row";
-import { plural } from "../../services/numbers";
-import { formatDay } from "./texts";
+import { sharedTexts } from "../../services/sharedTexts";
+import { formatDay } from "../../services/statsDays";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface DiscoveriesProps {
@@ -12,14 +13,17 @@ interface DiscoveriesProps {
 }
 
 export default function Discoveries({ kind, items }: DiscoveriesProps) {
+  const t = texts().discoveries;
+  const { count } = sharedTexts();
+
   return (
     <TitleCard
-      title={kind === "songs" ? "Songs discovered" : "Artists discovered"}
+      title={kind === "songs" ? t.songs : t.artists}
       className={s.card}
-      info="First heard in this recap year, and still played 30 days later">
+      info={t.info(30)}>
       {items.length === 0 ? (
         <Text size="normal" greyed>
-          None in this recap year
+          {t.none}
         </Text>
       ) : (
         <ol className={s.list}>
@@ -34,10 +38,10 @@ export default function Discoveries({ kind, items }: DiscoveriesProps) {
                 name={name}
                 detail={
                   <Text size="small" greyed element="div">
-                    First heard on {formatDay(item.firstListenedOn)}
+                    {t.firstHeard(formatDay(item.firstListenedOn))}
                   </Text>
                 }
-                value={plural(item.listens, "listen")}
+                value={count.listens(item.listens)}
               />
             );
           })}

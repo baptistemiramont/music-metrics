@@ -1,3 +1,5 @@
+import { currentLocale } from "./language";
+import { texts } from "./texts";
 import { Timesplit } from "./types";
 
 export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
@@ -15,7 +17,9 @@ export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
   return Timesplit.year;
 }
 
-let currentUsedDateFormat: string | undefined = "en-US";
+// The format chosen for the dates, the language's locale by default
+let currentUsedDateFormat: string | undefined;
+const dateLocale = () => currentUsedDateFormat ?? currentLocale();
 
 const isLessThanADayOld = (date: Date) =>
   Date.now() - date.getTime() < 1000 * 60 * 60 * 24;
@@ -31,12 +35,10 @@ export const DateFormatter = {
   fromNumberToHour(hour: number) {
     const d = new Date();
     d.setHours(hour);
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      hour: "2-digit",
-    }).format(d);
+    return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit" }).format(d);
   },
   toMonthStringYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       month: "long",
       year: "numeric",
     }).format(date);
@@ -44,27 +46,27 @@ export const DateFormatter = {
   // 1 is Monday, 7 is Sunday
   fromIsoWeekday(day: number) {
     // 1 January 2024 was a Monday
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      weekday: "short",
-    }).format(new Date(2024, 0, day));
+    return new Intl.DateTimeFormat(dateLocale(), { weekday: "short" }).format(
+      new Date(2024, 0, day),
+    );
   },
   toHour(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      hour: "2-digit",
-    }).format(date);
+    return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit" }).format(
+      date,
+    );
   },
   toYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      year: "numeric",
-    }).format(date);
+    return new Intl.DateTimeFormat(dateLocale(), { year: "numeric" }).format(
+      date,
+    );
   },
   toShortMonthString(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
-      month: "short",
-    }).format(date);
+    return new Intl.DateTimeFormat(dateLocale(), { month: "short" }).format(
+      date,
+    );
   },
   toShortMonthStringYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       month: "short",
       year: "numeric",
     }).format(date);
@@ -73,16 +75,16 @@ export const DateFormatter = {
     const thisYear = new Date().getFullYear();
     const isThisYear =
       start.getFullYear() === thisYear && end.getFullYear() === thisYear;
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       day: "numeric",
       month: "short",
       year: isThisYear ? undefined : "numeric",
     })
       .formatRange(start, end)
-      .replace(/\s*–\s*/, " to ");
+      .replace(/\s*–\s*/, texts().rangeSeparator);
   },
   toDayMonth(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       day: "2-digit",
       month: "2-digit",
     }).format(date);
@@ -90,26 +92,26 @@ export const DateFormatter = {
   fromNumberToTime(hour: number) {
     const d = new Date();
     d.setHours(hour, 0);
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       hour: "2-digit",
       minute: "2-digit",
     }).format(d);
   },
   toMonthYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       month: "2-digit",
       year: "numeric",
     }).format(date);
   },
   toDayMonthYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
     }).format(date);
   },
   toHourDayMonthYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       hour: "2-digit",
       day: "2-digit",
       month: "2-digit",
@@ -117,7 +119,7 @@ export const DateFormatter = {
     }).format(date);
   },
   toMinuteHourDayMonthYear(date: Date) {
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       minute: "2-digit",
       hour: "2-digit",
       day: "2-digit",
@@ -134,12 +136,12 @@ export const DateFormatter = {
   },
   listenedAt(date: Date) {
     if (isLessThanADayOld(date)) {
-      return new Intl.DateTimeFormat(currentUsedDateFormat, {
+      return new Intl.DateTimeFormat(dateLocale(), {
         hour: "2-digit",
         minute: "2-digit",
       }).format(date);
     }
-    return new Intl.DateTimeFormat(currentUsedDateFormat, {
+    return new Intl.DateTimeFormat(dateLocale(), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -154,9 +156,15 @@ export function intervalToDisplay(start: Date, end: Date) {
   const days = diff / (1000 * 60 * 60 * 24);
 
   if (days < 60) {
-    return `${DateFormatter.toDayMonthYear(start)} to ${DateFormatter.toDayMonthYear(end)}`;
+    return texts().dayRange(
+      DateFormatter.toDayMonthYear(start),
+      DateFormatter.toDayMonthYear(end),
+    );
   }
-  return `${DateFormatter.toMonthYear(start)} to ${DateFormatter.toMonthYear(end)}`;
+  return texts().monthRange(
+    DateFormatter.toMonthYear(start),
+    DateFormatter.toMonthYear(end),
+  );
 }
 
 export function intervalToHoursAndMinutes(start: Date, end: Date) {
@@ -166,8 +174,5 @@ export function intervalToHoursAndMinutes(start: Date, end: Date) {
   const hours = Math.floor(diff / hour);
   diff -= hours * hour;
   const minutes = Math.floor(diff / minute);
-  if (hours === 0) {
-    return `${minutes} minutes`;
-  }
-  return `${hours} hours and ${minutes} minutes`;
+  return texts().hoursAndMinutes(hours, minutes);
 }

@@ -5,6 +5,7 @@ import {
 } from "../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../services/redux/tools";
 import SimpleDialogContent from "../SimpleDialogContent";
+import { texts } from "./texts";
 
 interface BlacklistArtistDialogProps {
   artistId?: string;
@@ -20,6 +21,7 @@ export default function BlacklistArtistDialog({
   onClose,
 }: BlacklistArtistDialogProps) {
   const dispatch = useAppDispatch();
+  const t = texts();
 
   const doBlacklist = async () => {
     if (!artistId) {
@@ -40,30 +42,30 @@ export default function BlacklistArtistDialog({
   return (
     <>
       <Dialog
-        title={`Do you really want to blacklist ${artistName}`}
+        title={t.blacklist.title(artistName)}
         open={Boolean(artistId) && !blacklisted}
         onClose={onClose}>
         <DialogContent>
           <SimpleDialogContent
-            message="Doing this will hide this artist from every computed statistics and song history."
+            message={t.blacklist.message}
             actions={
               <Button variant="contained" color="error" onClick={doBlacklist}>
-                I understand, blacklist {artistName}
+                {t.blacklist.confirm(artistName)}
               </Button>
             }
           />
         </DialogContent>
       </Dialog>
       <Dialog
-        title={`Do you really want to unblacklist ${artistName}`}
+        title={t.unblacklist.title(artistName)}
         open={Boolean(artistId) && blacklisted}
         onClose={onClose}>
         <DialogContent>
           <SimpleDialogContent
-            message="Unblacklisting will result in having the artist back in the computed statistics and song history."
+            message={t.unblacklist.message}
             actions={
               <Button variant="contained" color="error" onClick={doUnblacklist}>
-                I understand, unblacklist {artistName}
+                {t.unblacklist.confirm(artistName)}
               </Button>
             }
           />

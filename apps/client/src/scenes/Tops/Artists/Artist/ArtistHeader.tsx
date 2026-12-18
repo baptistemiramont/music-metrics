@@ -2,6 +2,7 @@ import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
 import { sortableBy } from "../../../../components/SortableColumn";
 import { Sorting, topArtistColumns } from "../../../../services/listOrder";
+import { texts } from "../../texts";
 import { useArtistGrid } from "./ArtistGrid";
 
 type Column = keyof typeof topArtistColumns;
@@ -16,17 +17,18 @@ export default function ArtistHeader({ sorting, onSort }: ArtistHeaderProps) {
   const artistGrid = useArtistGrid();
 
   const sortable = sortableBy(sorting, onSort);
+  const t = texts().columns;
 
   const columns = [
     { ...artistGrid.rank, node: sortable("rank", "#") },
     { ...artistGrid.cover, node: <div /> },
-    { ...artistGrid.title, node: sortable("name", "Artist name") },
-    { ...artistGrid.genres, node: !isTablet && sortable("genres", "Genres") },
+    { ...artistGrid.title, node: sortable("name", t.artistName) },
+    { ...artistGrid.genres, node: !isTablet && sortable("genres", t.genres) },
     {
       ...artistGrid.count,
-      node: sortable("count", "Count", isMobile ? "right" : undefined),
+      node: sortable("count", t.count, isMobile ? "right" : undefined),
     },
-    { ...artistGrid.total, node: !isMobile && sortable("total", "Total") },
+    { ...artistGrid.total, node: !isMobile && sortable("total", t.total) },
   ];
 
   return <GridRowWrapper header columns={columns} />;

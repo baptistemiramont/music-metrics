@@ -2,15 +2,7 @@ import type {
   ImporterState,
   ImporterStateStatus,
 } from "./redux/modules/import/types";
-
-const statusToString: Record<ImporterStateStatus, string> = {
-  progress: "In progress",
-  paused: "Paused",
-  success: "Success",
-  failure: "Failed",
-  // Failed or paused before.
-  "failure-removed": "Cleaned up",
-};
+import { texts } from "./texts.ts";
 
 // The share of the listens of its files an import has read, rounded down, and
 // 100% only once it succeeded: its last listens read, it still stores them.
@@ -26,8 +18,9 @@ const unfinished: ImporterStateStatus[] = ["progress", "paused", "failure"];
 
 export function importStatus(state: ImporterState) {
   const { status, current, total } = state;
-  const share = unfinished.includes(status) ? `, ${importPercent(state)}%` : "";
-  return `${statusToString[status]}${share} (${current}/${total})`;
+  const t = texts().imports;
+  const share = unfinished.includes(status) ? importPercent(state) : undefined;
+  return t.status(t.statuses[status], share, current, total);
 }
 
 // Where a running import is with Spotify, the end of a wait for the quota
@@ -39,14 +32,13 @@ export function spotifyProgress(
   if (status !== "progress") {
     return [];
   }
+  const t = texts().imports;
   const details: string[] = [];
   if (lookups && lookups.total > 0) {
-    details.push(`Looked up on Spotify: ${lookups.done} of ${lookups.total}`);
+    details.push(t.lookedUp(lookups.done, lookups.total));
   }
   if (quotaWaitUntil) {
-    details.push(
-      `Waiting for the Spotify quota until ${timeOf(new Date(quotaWaitUntil))}, then goes on by itself`,
-    );
+    details.push(t.quotaWait(timeOf(new Date(quotaWaitUntil))));
   }
   return details;
 }
