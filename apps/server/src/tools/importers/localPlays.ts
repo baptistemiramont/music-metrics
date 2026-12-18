@@ -1,7 +1,11 @@
 import { getTrackBySpotifyId } from "../../database";
-import { addListens, NewListen } from "../../database/queries/listens";
 import {
-  correctPlay,
+  addListens,
+  correctListen,
+  creditListensOf,
+  NewListen,
+} from "../../database/queries/listens";
+import {
   createAlbumIfMissing,
   createArtistIfMissing,
   createTrackIfMissing,
@@ -11,12 +15,10 @@ import {
   getLocalTracks,
   getStoredLocalPlays,
   removeLinkOf,
-  setCreditsOfPlays,
   setCreditsOfTrack,
   setLinkOf,
 } from "../../database/queries/localFiles";
 import { Artist } from "../../database/schemas/artist";
-import { Infos } from "../../database/schemas/info";
 import { Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
@@ -149,20 +151,10 @@ async function getOrCreateTrack(
 }
 
 // The album and the artists the plays of a track are credited to.
-const creditsOf = (
-  user: User,
-  { artists, album }: Pick<Track, "artists" | "album">,
-) => {
-  const [primaryArtistId = ""] = artists;
-  return {
-    albumId: album,
-    primaryArtistId,
-    artistIds: [...artists],
-    ...(user.settings.blacklistedArtists.includes(primaryArtistId)
-      ? { blacklistedBy: ["artist" as const] }
-      : {}),
-  };
-};
+const creditsOf = ({ artists, album }: Pick<Track, "artists" | "album">) => ({
+  albumId: album,
+  artistIds: [...artists],
+});
 
 export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
   const userId = user._id.toString();
@@ -172,31 +164,26 @@ export async function storeLocalPlays(user: User, localPlays: LocalPlay[]) {
   );
 
   const tracks = new Map<string, Track>();
-  const toInfo = async (
+  const toListen = async (
     play: (typeof missing)[number],
-  ): Promise<Omit<Infos, "owner">> => {
+  ): Promise<NewListen> => {
     const track =
       tracks.get(play.id) ?? (await getOrCreateTrack(userId, play.file));
     tracks.set(play.id, track);
     return {
       id: track.id,
-      ...creditsOf(user, track),
+      ...creditsOf(track),
       durationMs: play.msPlayed,
       played_at: play.playedAt,
     };
   };
 
   for (const { _id, play } of corrections) {
-    await correctPlay(_id, await toInfo(play));
+    await correctListen(userId, _id, await toListen(play));
   }
   const listens: NewListen[] = [];
   for (const play of missing) {
-    const {
-      primaryArtistId: _primaryArtistId,
-      blacklistedBy: _blacklistedBy,
-      ...listen
-    } = await toInfo(play);
-    listens.push(listen);
+    listens.push(await toListen(play));
   }
   await addListens(userId, listens);
 
@@ -218,7 +205,7 @@ async function recreditFilesOf(user: User, localArtist: Artist) {
     const artists = await getArtistIds(userId, file.artist);
     const credits = { artists, album: await getAlbumId(file.album, artists) };
     await setCreditsOfTrack(track.id, credits);
-    await setCreditsOfPlays(userId, track.id, creditsOf(user, credits));
+    await creditListensOf(userId, track.id, creditsOf(credits));
   }
 }
 

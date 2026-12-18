@@ -8,7 +8,7 @@ import {
   TrackModel,
   UserModel,
 } from "../Models";
-import { notRemoved, removed, unsetEmptyBlacklistedBy } from "../schemas/info";
+import { notRemoved, removed } from "../schemas/info";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import { albumPlayedFrom } from "./statsTools";
@@ -294,38 +294,6 @@ export const getRemovedListens = (
 
 export const countRemovedListens = (userId: string) =>
   InfosModel.countDocuments({ owner: new Types.ObjectId(userId), ...removed });
-
-const listenIdsOf = (userId: string, listenIds: string[]) => ({
-  owner: new Types.ObjectId(userId),
-  _id: { $in: listenIds.map((id) => new Types.ObjectId(id)) },
-});
-
-// They stay stored, so that the polling and the imports still know them as
-// the same plays and do not store them again.
-export const removeListens = (userId: string, listenIds: string[]) =>
-  InfosModel.updateMany(listenIdsOf(userId, listenIds), { $addToSet: removed });
-
-// These listens of the account, or all those it removed, count again.
-export const restoreListens = (userId: string, listenIds?: string[]) =>
-  InfosModel.updateMany(
-    {
-      ...(listenIds
-        ? listenIdsOf(userId, listenIds)
-        : { owner: new Types.ObjectId(userId) }),
-      ...removed,
-    },
-    [
-      {
-        $set: {
-          blacklistedBy: {
-            $setDifference: ["$blacklistedBy", [removed.blacklistedBy]],
-          },
-        },
-      },
-      unsetEmptyBlacklistedBy,
-    ],
-    { updatePipeline: true },
-  );
 
 export const getUserCount = () => UserModel.countDocuments();
 export const getUser = (nb: number) =>

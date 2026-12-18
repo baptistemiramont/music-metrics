@@ -50,8 +50,8 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
     getPrivateData,
     GlobalPreferencesModel,
     Database,
-    correctPlay,
-    setCreditsOfPlays,
+    correctListen,
+    creditListensOf,
   } = queries ?? {};
 
   // The ids the answers carry that differ from an account to another: the
@@ -336,24 +336,21 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
     const account = await newAccount(["rock-song"]);
     const [removed] = account.listens["rock-song"];
     await post(account, "/spotify/listens/remove", { ids: [removed] });
-    const credits = {
-      albumId: "rock-album",
-      primaryArtistId: "rock-band",
-      artistIds: ["rock-band"],
-    };
+    await post(account, "/artist/blacklist/cover-singer");
+    const credits = { albumId: "rock-album", artistIds: ["rock-band"] };
     const reasons = async () =>
       (await InfosModel.findById(removed)).blacklistedBy?.toSorted();
 
-    await setCreditsOfPlays(account.id, "rock-song", {
+    await creditListensOf(account.id, "rock-song", {
       ...credits,
-      blacklistedBy: ["artist"],
+      artistIds: ["cover-singer", "rock-band"],
     });
     assert.deepEqual(await reasons(), ["artist", "listen"]);
 
-    await setCreditsOfPlays(account.id, "rock-song", credits);
+    await creditListensOf(account.id, "rock-song", credits);
     assert.deepEqual(await reasons(), ["listen"]);
 
-    await correctPlay(new Types.ObjectId(removed), {
+    await correctListen(account.id, new Types.ObjectId(removed), {
       ...credits,
       id: "rock-song",
       durationMs: 180_000,

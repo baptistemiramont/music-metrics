@@ -4,7 +4,6 @@ import { LOCAL_ID, toLocalId, UNTITLED } from "../../tools/localFiles";
 import { AlbumModel, ArtistModel, InfosModel, TrackModel } from "../Models";
 import { Album } from "../schemas/album";
 import { Artist } from "../schemas/artist";
-import { Infos, unsetEmptyBlacklistedBy } from "../schemas/info";
 import { Track } from "../schemas/track";
 
 // The plays of local files, and the ones stored under a homonym of their
@@ -17,36 +16,6 @@ export const getStoredLocalPlays = async (userId: string) => {
     $or: [{ id: LOCAL_ID }, { id: { $in: homonyms.map((track) => track.id) } }],
   });
 };
-
-// A play is blocked by its artist or not by what it is set to, never by what
-// it was. A play the account removed stays removed.
-const toPlayUpdate = <Info extends Pick<Infos, "blacklistedBy">>({
-  blacklistedBy = [],
-  ...info
-}: Info) => [
-  {
-    $set: {
-      ...Object.fromEntries(
-        Object.entries(info).map(([key, value]) => [key, { $literal: value }]),
-      ),
-      blacklistedBy: {
-        $setUnion: [
-          { $setDifference: [{ $ifNull: ["$blacklistedBy", []] }, ["artist"]] },
-          blacklistedBy,
-        ],
-      },
-    },
-  },
-  unsetEmptyBlacklistedBy,
-];
-
-export const correctPlay = (
-  infoId: Types.ObjectId,
-  info: Omit<Infos, "owner">,
-) =>
-  InfosModel.updateOne({ _id: infoId }, toPlayUpdate(info), {
-    updatePipeline: true,
-  });
 
 // The artist of Spotify with this name that the user listens to there, main or
 // featured, the most listened when several have it: the others may be
@@ -136,17 +105,3 @@ export const setCreditsOfTrack = (
   id: string,
   { artists, album }: Pick<Track, "artists" | "album">,
 ) => TrackModel.updateOne({ id }, { $set: { artists, album } });
-
-export const setCreditsOfPlays = (
-  userId: string,
-  trackId: string,
-  credits: Pick<
-    Infos,
-    "albumId" | "primaryArtistId" | "artistIds" | "blacklistedBy"
-  >,
-) =>
-  InfosModel.updateMany(
-    { owner: new Types.ObjectId(userId), id: trackId },
-    toPlayUpdate(credits),
-    { updatePipeline: true },
-  );
