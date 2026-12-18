@@ -28,6 +28,10 @@ _Avoid_: polled listen, live listen
 A **Listen** read from an export the account asked Spotify for, at the time the play ended.
 _Avoid_: exported listen, backfilled listen
 
+**Removed listen**:
+A **Listen** the account took out of its statistics, and can restore.
+_Avoid_: deleted listen, hidden listen
+
 **Listened album**:
 The album of the version a listen was played from, which the listen keeps after a merge.
 _Avoid_: played album, album context
@@ -91,6 +95,8 @@ _Avoid_: wrapped, year in review
 - A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
 - A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
+- A **Removed listen** counts nowhere, not even on the pages of its song, its album or its artist
+- A **Removed listen** is still the same play as an **Imported listen**, which is then not stored again
 - A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
 - A **Listen** counts for the **Release year** of its **Song**, whatever **Version** was played
 - A **Listen** whose **Song** has no known **Release year** counts for no year, and stays out of the **Musical age**
