@@ -1,0 +1,23 @@
+.root {
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* The row of the titles greys its cells: the label of the column the list
+   is sorted by stands out within it. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.root:hover .label,
+.sorted .label {
+  color: var(--text-on-light);
+}
+
+.root:global(.right) {
+  justify-self: end;
+}

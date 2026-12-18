@@ -7,15 +7,20 @@ import Loader from "../../../components/Loader";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import { GridWrapper } from "../../../components/Grid";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
+import { useListOrder } from "../../../services/hooks/useListOrder";
+import { topAlbumColumns } from "../../../services/listOrder";
+import ListSearch, { NoMatch } from "../../../components/ListSearch";
 import AlbumHeader from "./Album/AlbumHeader";
 import Album from "./Album";
 import s from "./index.module.css";
 
 export default function Albums() {
   const { interval } = useSelector(selectRawIntervalDetail);
+  const listOrder = useListOrder(topAlbumColumns);
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
     api.getBestAlbums,
+    listOrder.request,
   );
 
   return (
@@ -25,18 +30,26 @@ export default function Albums() {
         subtitle="Here are the albums you listened to the most"
       />
       <div className={s.content}>
-        <TitleCard title="Top albums">
+        <TitleCard
+          title="Top albums"
+          right={
+            <ListSearch
+              search={listOrder.search}
+              onSearch={listOrder.onSearch}
+              label="Search the albums"
+            />
+          }>
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}
             dataLength={items.length}
             loader={<Loader />}>
             <GridWrapper>
-              <AlbumHeader />
-              {items.map((item, rank) => (
+              <AlbumHeader sorting={listOrder} onSort={listOrder.onSort} />
+              {items.map((item) => (
                 <Album
                   key={item.album.id}
-                  rank={rank + 1}
+                  rank={item.rank}
                   artists={[item.artist]}
                   album={item.album}
                   count={item.count}
@@ -46,6 +59,9 @@ export default function Albums() {
                 />
               ))}
             </GridWrapper>
+            {!hasMore && items.length === 0 && listOrder.searched && (
+              <NoMatch search={listOrder.searched} />
+            )}
           </InfiniteScroll>
         </TitleCard>
       </div>

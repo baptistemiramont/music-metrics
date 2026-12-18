@@ -11,6 +11,9 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { GridWrapper } from "../../components/Grid";
 import { useInfiniteScroll } from "../../services/hooks/scrolling";
+import { useListOrder } from "../../services/hooks/useListOrder";
+import { historyColumns } from "../../services/listOrder";
+import ListSearch, { NoMatch } from "../../components/ListSearch";
 import CheckboxWithText from "../../components/CheckboxWithText";
 import {
   Selectable,
@@ -27,9 +30,11 @@ export default function History() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const { interval: allInterval } = useSelector(selectRawAllInterval);
   const [followInterval, setFollowInterval] = useState(true);
+  const listOrder = useListOrder(historyColumns);
   const { items, hasMore, onNext } = useInfiniteScroll(
     followInterval ? interval : allInterval,
     api.getTracks,
+    listOrder.request,
   );
 
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
@@ -40,18 +45,25 @@ export default function History() {
       <div>
         <Header
           title="History"
-          subtitle="Here are the songs you listened to, the latest first"
+          subtitle="Here are the songs you listened to, the latest first by default"
         />
         <div className={s.content}>
           <TitleCard
             title="Your history"
             info="You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection"
             right={
-              <CheckboxWithText
-                checked={followInterval}
-                onChecked={setFollowInterval}
-                text="Follow interval"
-              />
+              <div className={s.actions}>
+                <ListSearch
+                  search={listOrder.search}
+                  onSearch={listOrder.onSearch}
+                  label="Search the history"
+                />
+                <CheckboxWithText
+                  checked={followInterval}
+                  onChecked={setFollowInterval}
+                  text="Follow interval"
+                />
+              </div>
             }>
             <SelectableContextProvider
               selected={selectedTracks}
@@ -62,7 +74,7 @@ export default function History() {
                 hasMore={hasMore}
                 loader={<Loader />}>
                 <GridWrapper>
-                  <TrackHeader />
+                  <TrackHeader sorting={listOrder} onSort={listOrder.onSort} />
                   {items.map((item, index) => (
                     <Selectable key={item.played_at} index={index}>
                       <RightClickable index={index} onRightClick={setAnchor}>
@@ -77,6 +89,9 @@ export default function History() {
                     </Selectable>
                   ))}
                 </GridWrapper>
+                {!hasMore && items.length === 0 && listOrder.searched && (
+                  <NoMatch search={listOrder.searched} />
+                )}
               </InfiniteScroll>
             </SelectableContextProvider>
           </TitleCard>
