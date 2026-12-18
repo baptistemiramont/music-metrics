@@ -32,6 +32,7 @@ export default function Albums() {
       <div className={s.content}>
         <TitleCard
           title="Top albums"
+          wrapRight
           right={
             <ListFilters
               listOrder={listOrder}

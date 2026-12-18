@@ -10,6 +10,8 @@ interface TitleCardProps {
   children: React.ReactNode;
   fade?: boolean;
   right?: React.ReactNode;
+  // The right goes under the title when it does not fit beside it
+  wrapRight?: boolean;
   noPadding?: boolean;
   info?: string;
 }
@@ -21,13 +23,14 @@ export default function TitleCard({
   children,
   fade,
   right,
+  wrapRight,
   noPadding,
   info,
 }: TitleCardProps) {
   return (
     <div className={clsx(s.root, className)}>
       <div className={clsx(s.container, noPadding && s.nopadding)}>
-        <div className={s.title}>
+        <div className={clsx(s.title, wrapRight && s.wrap)}>
           <div className={s.left}>
             <Text element="h3" size="normal">
               {title}

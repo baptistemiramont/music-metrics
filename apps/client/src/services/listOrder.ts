@@ -52,6 +52,24 @@ export function readListOrder<S extends string>(
   };
 }
 
+// The address of a list once some of its parameters change: an empty value
+// takes its parameter out, and the other parameters, a public token among
+// them, stay.
+export function changeAddress(
+  query: URLSearchParams,
+  changes: Record<string, string>,
+): URLSearchParams {
+  const next = new URLSearchParams(query);
+  Object.entries(changes).forEach(([key, value]) => {
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+  });
+  return next;
+}
+
 // The columns of each list, as the server sorts them.
 export const topSongColumns = {
   rank: "asc",

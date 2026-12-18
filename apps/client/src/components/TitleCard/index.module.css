@@ -24,6 +24,11 @@
   padding-bottom: 18px;
 }
 
+.wrap {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+
 .content {
   position: relative;
   flex-grow: 1;

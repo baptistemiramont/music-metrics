@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Columns, readListOrder, sortByColumn } from "../listOrder";
+import {
+  changeAddress,
+  Columns,
+  readListOrder,
+  sortByColumn,
+} from "../listOrder";
 
 // The time a search waits for the typing to stop before it is asked for.
 const SEARCH_DELAY_MS = 300;
@@ -27,23 +32,11 @@ export function useListOrder<S extends string>(columns: Columns<S>) {
     }
   }
 
-  // The other parameters of the address, a public token among them, stay.
   const update = useCallback(
     (changes: Record<string, string>) =>
-      setQuery(
-        (previous) => {
-          const next = new URLSearchParams(previous);
-          Object.entries(changes).forEach(([key, value]) => {
-            if (value) {
-              next.set(key, value);
-            } else {
-              next.delete(key);
-            }
-          });
-          return next;
-        },
-        { replace: true },
-      ),
+      setQuery((previous) => changeAddress(previous, changes), {
+        replace: true,
+      }),
     [setQuery],
   );
 
@@ -73,5 +66,11 @@ export function useListOrder<S extends string>(columns: Columns<S>) {
       update({ ...sortByColumn(listOrder, column, columns) }),
     onSearch: setTyped,
     onGenre: (genre: string) => update({ genre }),
+    // The way back to the list unsearched and in all genres, its field
+    // emptied at once.
+    onReset: () => {
+      setTyped("");
+      update({ q: "", genre: "" });
+    },
   };
 }
