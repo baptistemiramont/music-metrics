@@ -100,6 +100,8 @@ export default function SiderSearch({
             transformOrigin={{ horizontal: "center", vertical: "top" }}
             anchorOrigin={{ horizontal: "center", vertical: "top" }}
             slotProps={{
+              // The page dims behind the search, as behind the dialogs
+              backdrop: { invisible: false },
               paper: {
                 style: { overflow: "hidden", width: "min(600px, 95vw)" },
               },
