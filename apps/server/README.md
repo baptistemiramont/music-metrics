@@ -283,7 +283,7 @@ Start playback of a track.
 **Response:**
 
 - `200`: Success
-- `400`: Invalid track or playback error
+- `400`: Invalid track, or `{ "code": "NO_ACTIVE_DEVICE" | "PREMIUM_REQUIRED" | ... }`, the reason the player of Spotify refused it
 - `500`: Server error
 
 ### Playlist Management

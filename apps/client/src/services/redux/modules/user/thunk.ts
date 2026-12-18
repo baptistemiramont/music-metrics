@@ -132,15 +132,15 @@ export const playTrack = myAsyncThunk<void, string>(
     try {
       await api.play(payload);
     } catch (e: any) {
-      const reason = e?.response?.data?.reason;
-      if (reason === "NO_ACTIVE_DEVICE") {
+      const code = e?.response?.data?.code;
+      if (code === "NO_ACTIVE_DEVICE") {
         tapi.dispatch(
           alertMessage({
             level: "info",
             message: "Could not play the song, no active player detected",
           }),
         );
-      } else if (reason === "PREMIUM_REQUIRED") {
+      } else if (code === "PREMIUM_REQUIRED") {
         tapi.dispatch(
           alertMessage({
             level: "error",
