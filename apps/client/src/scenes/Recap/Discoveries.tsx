@@ -2,7 +2,8 @@ import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { RecapDiscovery } from "../../services/apis/recap";
 import Row, { itemOf } from "./Row";
-import { formatDay, plural } from "./texts";
+import { plural } from "../../services/numbers";
+import { formatDay } from "./texts";
 import s from "./index.module.css";
 
 interface DiscoveriesProps {

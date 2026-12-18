@@ -1,5 +1,5 @@
 import { RankedBy, Recap } from "../../services/apis/recap";
-import { formatNumber } from "../../services/numbers";
+import { formatNumber, plural } from "../../services/numbers";
 import { getPercentMore, msToMinutes } from "../../services/stats";
 import { compact, getImage } from "../../services/tools";
 import { RecapImageData } from "./recapImage";
@@ -33,8 +33,6 @@ export const formatMonth = (
 ) => (length === "short" ? shortMonth : longMonth).format(monthDate(month));
 export const formatHour = (hour: number) =>
   `${String(hour).padStart(2, "0")}:00`;
-export const plural = (count: number, word: string) =>
-  `${formatNumber(count)} ${word}${count === 1 ? "" : "s"}`;
 export const formatMinutes = (ms: number) =>
   `${formatNumber(msToMinutes(ms))} min`;
 

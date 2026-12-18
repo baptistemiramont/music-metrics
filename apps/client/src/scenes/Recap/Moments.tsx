@@ -1,7 +1,8 @@
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { Recap } from "../../services/apis/recap";
-import { formatDay, formatHour, formatMinutes, plural, shareOf } from "./texts";
+import { plural } from "../../services/numbers";
+import { formatDay, formatHour, formatMinutes, shareOf } from "./texts";
 import s from "./index.module.css";
 
 interface MomentProps {

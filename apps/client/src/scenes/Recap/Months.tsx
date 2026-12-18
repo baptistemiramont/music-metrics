@@ -5,7 +5,8 @@ import { useHighlight } from "../../components/charts/useHighlight";
 import { Recap } from "../../services/apis/recap";
 import { formatCompactNumber, formatNumber } from "../../services/numbers";
 import { msToMinutes } from "../../services/stats";
-import { formatMonth, plural } from "./texts";
+import { plural } from "../../services/numbers";
+import { formatMonth } from "./texts";
 import s from "./index.module.css";
 
 interface MonthsProps {
