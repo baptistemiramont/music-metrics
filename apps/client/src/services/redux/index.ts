@@ -6,6 +6,7 @@ import messageReducer from "./modules/message/reducer";
 import adminReducer from "./modules/admin/reducer";
 import importReducer from "./modules/import/reducer";
 import playlistReducer from "./modules/playlist/reducer";
+import { userListeners } from "./modules/user/listeners";
 
 const store = configureStore({
   reducer: {
@@ -16,6 +17,8 @@ const store = configureStore({
     import: importReducer,
     playlist: playlistReducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().prepend(userListeners.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
