@@ -222,14 +222,13 @@ const strongestFirst = (a: HookOfPeriod, b: HookOfPeriod) =>
 
 // The hooks and the comebacks of songs that start in the period, found over
 // the whole history up to now, as the weeks before and after a period count
-// too: how many, how they came, how long they lasted, and the songs of the
-// strongest, each once.
-export const getHooksOfPeriod = async (
+// too, the strongest first.
+async function hooksOfPeriod(
   user: User,
   start: Date,
   end: Date,
   now: Date,
-) => {
+): Promise<HookOfPeriod[]> {
   const timezone = statsTimezone(user);
   const songs = await InfosModel.aggregate<{ _id: string; days: PlaysOnDay[] }>(
     [
@@ -256,7 +255,7 @@ export const getHooksOfPeriod = async (
   const today = dayIn(timezone, now);
   const from = dayIn(timezone, start);
   const to = lastDayIn(timezone, end);
-  const hooks = songs
+  return songs
     .flatMap(({ _id, days }) => {
       const song = findHooks(
         days.sort((a, b) => a.day.localeCompare(b.day)),
@@ -268,14 +267,40 @@ export const getHooksOfPeriod = async (
         : [];
     })
     .sort(strongestFirst);
+}
+
+// The songs of hooks the strongest first, each once by its strongest hook,
+// the limit first or all of them.
+async function hookedSongsOf(hooks: HookOfPeriod[], limit?: number) {
+  const seen = new Set<string>();
+  const songs = hooks.filter(({ id }) => {
+    const first = !seen.has(id);
+    seen.add(id);
+    return first;
+  });
+  const listed = songs.slice(0, limit ?? songs.length);
+  const shown = await songsShown(listed.map(({ id }) => id));
+  return {
+    count: songs.length,
+    items: listed.flatMap(({ id, kind, start, weeks, plays }) => {
+      const song = shown.get(id);
+      return song ? [{ id, kind, start, weeks, plays, ...song }] : [];
+    }),
+  };
+}
+
+// The hooks of the period: how many, how they came, how long they lasted,
+// and the songs of the strongest.
+export const getHooksOfPeriod = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+) => {
+  const hooks = await hooksOfPeriod(user, start, end, now);
   const firsts = hooks.filter((hook) => hook.kind === "first");
   // Those whose year after is over
   const yearOver = firsts.filter((hook) => hook.yearLater !== null);
-  // A song by its strongest hook, which comes first
-  const strongest = hooks
-    .filter((hook, i) => hooks.findIndex(({ id }) => id === hook.id) === i)
-    .slice(0, HOOKED_SHOWN);
-  const shown = await songsShown(strongest.map(({ id }) => id));
 
   return {
     hooks: hooks.length,
@@ -289,11 +314,16 @@ export const getHooksOfPeriod = async (
       kept: yearOver.filter((hook) => hook.yearLater).length,
       counted: yearOver.length,
     },
-    songs: strongest.flatMap(({ id, kind, start: hookStart, weeks, plays }) => {
-      const song = shown.get(id);
-      return song
-        ? [{ id, kind, start: hookStart, weeks, plays, ...song }]
-        : [];
-    }),
+    songs: (await hookedSongsOf(hooks, HOOKED_SHOWN)).items,
   };
 };
+
+// The songs hooked in the period, each once by its strongest hook, the
+// limit first or all of them.
+export const getHookedSongs = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+  limit?: number,
+) => hookedSongsOf(await hooksOfPeriod(user, start, end, now), limit);

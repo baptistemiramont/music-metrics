@@ -30,6 +30,12 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import {
+  getNewArtists,
+  getNewSongs,
+  getReturns,
+} from "../database/queries/discoveries";
+import {
+  getHookedSongs,
   getHooksOfPeriod,
   getListeningDays,
   getPartsOfDay,
@@ -416,6 +422,48 @@ router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getHooksOfPeriod(user, start, end, new Date());
+  res.status(200).send(result);
+});
+
+// A list over a period, all its items counted, its limit first or all of
+// them without a limit.
+const countedList = interval.extend({
+  limit: z.preprocess(toNumber, z.number().int().min(1).optional()),
+});
+
+// The songs first heard in the period.
+router.get("/discoveries/songs", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getNewSongs(user, start, end, limit);
+  res.status(200).send(result);
+});
+
+// The artists first credited in the period.
+router.get("/discoveries/artists", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getNewArtists(user, start, end, limit);
+  res.status(200).send(result);
+});
+
+// The artists played again in the period after a long break.
+router.get("/discoveries/returns", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getReturns(user, start, end, limit);
+  res.status(200).send(result);
+});
+
+// The songs hooked in the period, each once.
+router.get("/discoveries/hooked", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getHookedSongs(user, start, end, new Date(), limit);
   res.status(200).send(result);
 });
 
