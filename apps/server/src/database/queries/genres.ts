@@ -1,5 +1,9 @@
+import { PipelineStage } from "mongoose";
+
 import { LOCAL_ID } from "../../tools/localFiles";
 import { ArtistModel } from "../Models";
+import { User } from "../schemas/user";
+import { basicMatch } from "./statsTools";
 
 // MusicBrainz may have votes for an artist it had none for a while ago
 const ASK_AGAIN_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -14,6 +18,33 @@ export const shownGenres = {
     { $ifNull: ["$spotifyGenres", "$genres"] },
   ],
 };
+
+// The listens of the period by their main artist, the one whose genres they
+// count for, with the artist's name, pictures and genres under artist.
+export const listensPerMainArtist = (
+  user: User,
+  start: Date,
+  end: Date,
+): PipelineStage[] => [
+  ...basicMatch(user._id, start, end),
+  {
+    $group: {
+      _id: "$primaryArtistId",
+      count: { $sum: 1 },
+      duration_ms: { $sum: "$durationMs" },
+    },
+  },
+  {
+    $lookup: {
+      from: "artists",
+      localField: "_id",
+      foreignField: "id",
+      pipeline: [{ $project: { _id: 0, name: 1, images: 1, genres: 1 } }],
+      as: "artist",
+    },
+  },
+  { $set: { artist: { $first: "$artist" } } },
+];
 
 // The Spotify artists MusicBrainz was never asked about, or had no genre for
 // 30 days ago, the first stored first.

@@ -18,6 +18,7 @@ import {
   StoredRecap,
 } from "../schemas/recap";
 import { User } from "../schemas/user";
+import { listensPerMainArtist } from "./genres";
 import { getBest, ItemType } from "./stats";
 import {
   basicMatch,
@@ -344,24 +345,8 @@ async function genresOfListens(user: User, { start, end }: Period) {
     known: { listens: number }[];
     ranked: Ranked[];
   }>([
-    ...basicMatch(user._id, start, end),
-    {
-      $group: {
-        _id: "$primaryArtistId",
-        count: { $sum: 1 },
-        duration_ms: { $sum: "$durationMs" },
-      },
-    },
-    {
-      $lookup: {
-        from: "artists",
-        localField: "_id",
-        foreignField: "id",
-        pipeline: [{ $project: { _id: 0, genres: 1 } }],
-        as: "artist",
-      },
-    },
-    { $set: { genres: { $ifNull: [{ $first: "$artist.genres" }, []] } } },
+    ...listensPerMainArtist(user, start, end),
+    { $set: { genres: { $ifNull: ["$artist.genres", []] } } },
     { $match: { "genres.0": { $exists: true } } },
     {
       $facet: {

@@ -590,6 +590,74 @@ Get longest listening sessions.
 
 - `200`: Array of listening session data
 
+### Taste
+
+#### `GET /spotify/taste/genres`
+
+The best genres of the period, each listen counted for the genres of its main artist, ranked by listens or by time as the account measures them, with the 3 artists of each genre the most listened to.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `nb`: number - Number of genres (1-30)
+
+**Response:**
+
+```json
+{
+  "listened": { "count": 2183, "duration_ms": 412345678 },
+  "known": { "count": 1904, "duration_ms": 360123456 },
+  "genres": [
+    {
+      "genre": "dream pop",
+      "rank": 1,
+      "count": 540,
+      "duration_ms": 101234567,
+      "artists": [
+        {
+          "artist": {
+            "id": "spotify-artist-id",
+            "name": "Artist",
+            "images": []
+          },
+          "count": 540,
+          "duration_ms": 101234567
+        }
+      ]
+    }
+  ]
+}
+```
+
+`listened` counts all the listens of the period, `known` the ones whose main artist has a genre.
+
+#### `GET /spotify/taste/release_years_per`
+
+The listens of each step of the period, counted for the release year of their song: the earliest release among its versions, even when a later one was played. The songs without a known release year are left out.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `timeSplit`: string - Time unit for grouping (all, hour, day, week, month, year)
+
+**Response:**
+
+```json
+[
+  {
+    "_id": { "year": 2026, "month": 1 },
+    "years": [
+      { "year": 1975, "count": 3, "duration_ms": 1800000 },
+      { "year": 1994, "count": 5, "duration_ms": 900000 }
+    ]
+  }
+]
+```
+
+With `timeSplit=all`, a single step whose `_id` is `null`.
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`

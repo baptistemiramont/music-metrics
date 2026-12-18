@@ -18,6 +18,12 @@ export interface StackedBarProps {
   xFormat?: React.ComponentProps<typeof XAxis>["tickFormatter"];
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
   customTooltip?: ContentType<any, any>;
+  // The series from the bottom up, in this order, rather than every key of
+  // the data by its weight
+  keys?: string[];
+  // The top of the axis, such as 100 for shares that add up to it, whatever
+  // their rounding
+  yMax?: number;
 }
 
 export default function Bar({
@@ -26,6 +32,8 @@ export default function Bar({
   yFormat,
   customXTick,
   customTooltip,
+  keys,
+  yMax,
 }: StackedBarProps) {
   const allKeys = data.reduce<Set<string>>((acc, curr) => {
     Object.keys(curr)
@@ -44,17 +52,25 @@ export default function Bar({
           tickFormatter={xFormat}
           tick={customXTick ?? axisProps.tick}
         />
-        <YAxis {...axisProps} tickFormatter={yFormat} width="auto" />
-        {sortSeriesByWeight(Array.from(allKeys), data).map((k, index) => (
-          <RBar
-            key={k}
-            stackId="only"
-            dataKey={k}
-            fill={getColor(index)}
-            stroke="var(--background)"
-            strokeWidth={1}
-          />
-        ))}
+        <YAxis
+          {...axisProps}
+          tickFormatter={yFormat}
+          width="auto"
+          domain={yMax === undefined ? undefined : [0, yMax]}
+          allowDataOverflow={yMax !== undefined}
+        />
+        {(keys ?? sortSeriesByWeight(Array.from(allKeys), data)).map(
+          (k, index) => (
+            <RBar
+              key={k}
+              stackId="only"
+              dataKey={k}
+              fill={getColor(index)}
+              stroke="var(--background)"
+              strokeWidth={1}
+            />
+          ),
+        )}
         <Tooltip
           wrapperStyle={{ zIndex: 10 }}
           content={customTooltip}

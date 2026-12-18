@@ -9,6 +9,7 @@ import { playlistsApi } from "./playlists";
 import { recapApi } from "./recap";
 import { searchApi } from "./search";
 import { statsApi } from "./stats";
+import { tasteApi } from "./taste";
 import { tracksApi } from "./tracks";
 import { versionsApi } from "./versions";
 
@@ -26,5 +27,6 @@ export const api = {
   ...importsApi,
   ...playlistsApi,
   ...recapApi,
+  ...tasteApi,
   ...versionsApi,
 };

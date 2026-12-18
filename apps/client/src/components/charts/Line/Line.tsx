@@ -21,13 +21,23 @@ interface LineProps<
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
   /** For the amounts. An average stays at the scale of its variations. */
   fromZero?: boolean;
+  /** For a count, such as an age, whose axis has no fraction. */
+  integers?: boolean;
   highlighted: D | undefined;
   onHover: (x: number | undefined) => void;
 }
 
 export default function Line<
   D extends { x: number; y: number; dateWithPrecision: DateWithPrecision },
->({ data, xFormat, yFormat, fromZero, highlighted, onHover }: LineProps<D>) {
+>({
+  data,
+  xFormat,
+  yFormat,
+  fromZero,
+  integers,
+  highlighted,
+  onHover,
+}: LineProps<D>) {
   const logoPoints = getLogoPoints(data.map((item) => item.y));
 
   const renderDot = ({ key, cx, cy, index }: DotItemDotProps) => {
@@ -80,6 +90,7 @@ export default function Line<
           {...axisProps}
           domain={fromZero ? [0, "auto"] : ["dataMin", "dataMax"]}
           tickFormatter={yFormat}
+          allowDecimals={!integers}
           width="auto"
         />
         <Tooltip content={() => null} cursor={false} />

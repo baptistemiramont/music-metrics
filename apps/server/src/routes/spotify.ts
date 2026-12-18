@@ -31,6 +31,7 @@ import {
   openRecapYearsOf,
   recapYearUnderWay,
 } from "../database/queries/recap";
+import { getGenres, getReleaseYearsPer } from "../database/queries/taste";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import {
   MalformedError,
@@ -306,6 +307,20 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
   );
   res.status(200).send(result);
 });
+
+// The genres of the period, the best first.
+router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, nb } = validate(
+    req.query,
+    interval.extend({ nb: intervalPerSchemaNbOffset.shape.nb }),
+  );
+
+  const result = await getGenres(user, start, end, nb);
+  res.status(200).send(result);
+});
+
+statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
 
 const recapYear = z.preprocess(toNumber, z.number().int());
 
