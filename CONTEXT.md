@@ -42,6 +42,10 @@ An artist that the account asked the app to leave out of its statistics.
 **Blocked artist**:
 An artist that the account told Spotify not to play.
 
+**Rank**:
+The place of an item in a top of the period, by its listens or its listening time, as the account measures them.
+_Avoid_: position (its place in a list sorted by another column)
+
 **Era**:
 A stretch of at least three months when one artist clearly led the **Listens** of the account.
 _Avoid_: phase, period (the dates the statistics cover)
@@ -59,6 +63,7 @@ _Avoid_: hook (a song's, not an artist's), binge, phase
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
+- An item keeps its **Rank** in a top sorted by another column or narrowed by a search
 - An **Era** belongs to exactly one artist, who can have several
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
