@@ -19,7 +19,7 @@ export default function Home() {
   }
 
   return (
-    <div>
+    <div className={s.root}>
       <Header
         title={`Welcome, ${user.username}`}
         tinyTitle="Welcome"
@@ -36,6 +36,12 @@ export default function Home() {
           <Grid size={{ xs: 6, lg: 4 }}>
             <ArtistsListened />
           </Grid>
+        </Grid>
+        <Grid
+          container
+          spacing={2}
+          className={s.details}
+          sx={{ alignItems: "stretch" }}>
           {/* Below md, the best artist and the best song share a row under the
               key numbers, and the charts come after them */}
           <Grid

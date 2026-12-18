@@ -148,3 +148,76 @@
     display: inline;
   }
 }
+
+/* From 1200px wide the card takes the height of its row, its content no longer
+   pushing it: the home, its only page, sizes its rows to the window */
+@media screen and (min-width: 1200px) {
+  .root {
+    container-type: size;
+  }
+}
+
+/* The full card needs about 325px, more with a name on 3 lines: a row lower
+   than that puts the names on fewer lines */
+@container (max-height: 344px) {
+  .name > * {
+    -webkit-line-clamp: 2;
+  }
+
+  .subtitle {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Lower than the full card: a smaller picture */
+@container (max-height: 324px) {
+  .image {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* Under about 300px the numbers no longer fit one under the other: side by
+   side, under their short labels */
+@container (max-height: 299px) {
+  .content {
+    gap: 12px;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 12px;
+  }
+
+  .stat {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 0 0;
+    font-size: 14px;
+  }
+
+  .stat > dd {
+    font-size: 16px;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .shortlabel {
+    display: inline;
+  }
+}

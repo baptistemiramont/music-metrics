@@ -29,6 +29,15 @@
   background-color: var(--content-background);
 }
 
+/* From 1200px wide a page can take the rest of the window, as the home does */
+@media screen and (min-width: 1200px) {
+  .content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+}
+
 .contentdrawer {
   padding-left: calc(250px + env(safe-area-inset-left));
 }
