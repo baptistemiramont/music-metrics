@@ -33,6 +33,7 @@ import DateFormat from "./DateFormat";
 import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 import MergeVersions from "./MergeVersions";
+import SpotifyRequests from "./SpotifyRequests";
 import { texts } from "./texts";
 
 export default function Settings() {
@@ -114,6 +115,7 @@ export default function Settings() {
                   <EnableAffinity settings={settings} />
                 )}
                 {user.admin && !isPublic && <MergeVersions />}
+                {user.admin && !isPublic && <SpotifyRequests />}
               </Masonry>
             }
           />
