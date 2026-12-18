@@ -4,6 +4,7 @@ import { SpotifyImage } from "./types";
 
 export interface Artist {
   external_urls: any;
+  // Its genres, the ones of MusicBrainz, or Spotify's when MusicBrainz has none
   genres: string[];
   href: string;
   id: string;
@@ -17,6 +18,11 @@ export interface Artist {
   // The Spotify artist a user linked this local one to: its files count for
   // that artist.
   linkedTo?: string;
+  // The genres Spotify gave, kept apart once MusicBrainz was asked
+  spotifyGenres?: string[];
+  // The genres MusicBrainz gave when it was last asked, maybe none
+  musicBrainzGenres?: string[];
+  genresLookedUpAt?: Date;
 }
 export type SpotifyArtist = Artist;
 
@@ -32,6 +38,9 @@ export const ArtistSchema = new Schema<Artist>(
     uri: String,
     incomplete: Boolean,
     linkedTo: { type: String, index: true },
+    spotifyGenres: { type: [String], default: undefined },
+    musicBrainzGenres: { type: [String], default: undefined },
+    genresLookedUpAt: Date,
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );

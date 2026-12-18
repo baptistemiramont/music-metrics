@@ -14,6 +14,13 @@ const songs = {
   banned: { album: "banned-album", artists: ["banned-artist"] },
 };
 
+// The genres of each artist, none known for the one of the fling.
+const genres = {
+  "old-artist": ["rock", "indie"],
+  "new-artist": ["pop"],
+  "banned-artist": ["metal"],
+};
+
 // The recap 2026 is open from 1 December 2026, midnight in Paris.
 const afterRecap2026 = new Date("2026-12-18T12:00:00Z");
 
@@ -29,7 +36,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
         id,
         name: id,
         images: [],
-        genres: [],
+        genres: genres[id] ?? [],
       })),
     );
     const albums = new Map(
@@ -176,6 +183,27 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.equal(tops.albums[0].album.name, "hit-album");
   });
 
+  it("ranks the genres of the main artist of its listens, beside the recap year before", async () => {
+    const recap = await recapOf(twoYears);
+
+    assert.deepEqual(
+      recap.tops.genres.map(({ id, rank, previousRank, count }) => [
+        id,
+        rank,
+        previousRank,
+        count,
+      ]),
+      [
+        // The hit and the duet, whose main artist is the new one
+        ["pop", 1, null, 6],
+        ["indie", 2, 1, 2],
+        ["rock", 3, 2, 2],
+      ],
+    );
+    // The fling, 2 listens out of 10, has an artist without a genre
+    assert.equal(recap.knownGenreShare, 0.8);
+  });
+
   it("counts as new the songs and artists first heard in its recap year", async () => {
     const { totals } = await recapOf(twoYears);
 
@@ -271,6 +299,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
       return {
         rankedBy: recap.rankedBy,
         top: recap.tops.songs[0].id,
+        topGenre: recap.tops.genres[0].id,
         busiestDay: recap.busiestDay.date,
         goldenHour: recap.goldenHour.hour,
         share: recap.goldenHour.share,
@@ -280,6 +309,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.deepEqual(await moments("number"), {
       rankedBy: "number",
       top: "hit",
+      topGenre: "pop",
       busiestDay: "2026-01-05",
       goldenHour: 9,
       share: 2 / 3,
@@ -287,6 +317,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.deepEqual(await moments("duration"), {
       rankedBy: "duration",
       top: "anthem",
+      topGenre: "indie",
       busiestDay: "2026-01-06",
       goldenHour: 21,
       share: 600_000 / 720_000,

@@ -42,7 +42,9 @@ export function itemOf(
 
 interface RowProps {
   place: number;
-  images: SpotifyImage[] | undefined;
+  // A row shows a cover, but for a genre
+  cover?: boolean;
+  images?: SpotifyImage[];
   round?: boolean;
   name: React.ReactNode;
   detail?: React.ReactNode;
@@ -53,6 +55,7 @@ interface RowProps {
 // An item of a list of the recap, at its place
 export default function Row({
   place,
+  cover = true,
   images,
   round,
   name,
@@ -61,11 +64,13 @@ export default function Row({
   movement,
 }: RowProps) {
   return (
-    <li className={s.row}>
+    <li className={clsx(s.row, !cover && s.bare)}>
       <span className={s.place}>{place}</span>
-      <div className={clsx(s.cover, round && s.round)}>
-        <IdealImage images={images ?? null} size={48} />
-      </div>
+      {cover && (
+        <div className={clsx(s.cover, round && s.round)}>
+          <IdealImage images={images ?? null} size={48} />
+        </div>
+      )}
       <div className={s.names}>
         {name}
         {detail}

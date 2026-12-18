@@ -677,7 +677,8 @@ A recap, as it was generated.
       "songs": 2004,
       "artists": 702
     },
-    "tops": { "songs": [], "artists": [], "albums": [] },
+    "tops": { "songs": [], "artists": [], "albums": [], "genres": [] },
+    "knownGenreShare": 0.84,
     "months": [
       { "year": 2025, "month": 12, "listens": 842, "durationMs": 160123456 }
     ],
@@ -701,6 +702,9 @@ A recap, as it was generated.
 - `years`: the years whose recap can be read, the latest first, from the recap year of the first listen
 - `rankedBy`: `number` or `duration`, what the tops, `busiestDay` and `goldenHour` rank by, the stats measurement of the account when the recap was generated
 - `tops`: the 5 best songs, artists and albums, like `/spotify/top/*`, each with its `previousRank` in the recap year before, `null` when it was not ranked then
+- `tops.genres`: the 5 best genres, the `id` of each its name, counted for the main artist of each listen
+- `knownGenreShare`: the share of the listens whose main artist has a genre
+- `tops.genres` and `knownGenreShare` are missing from a recap generated before the genres were, until it is generated again
 - `previous`: `null` when nothing was played in the recap year before
 - `months`: the 12 months of the recap year, from December
 - `busiestDay`, `longestStreak`: days as `YYYY-MM-DD` in the stats timezone

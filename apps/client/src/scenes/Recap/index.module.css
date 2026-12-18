@@ -39,6 +39,12 @@
   column-gap: 12px;
 }
 
+/* A row without a cover, as a genre */
+.bare {
+  grid-template-columns: 20px minmax(0, 1fr) auto auto;
+  grid-template-areas: "place names value movement";
+}
+
 .place {
   grid-area: place;
   flex-shrink: 0;
@@ -146,6 +152,13 @@
       "place cover names movement"
       "place cover value movement";
     column-gap: 10px;
+  }
+
+  .bare {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "place names movement"
+      "place value movement";
   }
 
   .cover {

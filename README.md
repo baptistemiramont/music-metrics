@@ -106,6 +106,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 
 - **A song counted once**: its single, its album track and its compilations share an ISRC, and count as one song with all their listens. New listens join the song as they come, and an album page counts the listens played from that album. Admins merge the versions stored before from **Settings → Admin**, after looking at the songs it will merge. Spotify is asked about 50 versions at once, every 30 seconds, where the fork asks about them one by one.
 - **Eras and deep dives**: an artist's page shows the months they led your listening, and the weeks you played them far more than usual.
+- **Genres from MusicBrainz**: Spotify gives no genres to apps in development mode, so the server asks [MusicBrainz](https://musicbrainz.org) for the ones its community votes for, in the background, one request a second. Found by the Spotify link of each artist, they take the place of the genres Spotify gave, which stay for the artists MusicBrainz has none for, and the recap ranks them by the main artist of each listen.
 
 ### Proposed to Your Spotify
 

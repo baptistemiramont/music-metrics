@@ -36,6 +36,10 @@ _Avoid_: primary artist
 A credited artist of a song other than its main artist.
 _Avoid_: guest, feat
 
+**Genre**:
+A kind of music an artist is known for, as the MusicBrainz community votes it, or as Spotify gives it when MusicBrainz has none.
+_Avoid_: tag, style
+
 **Blacklisted artist**:
 An artist that the account asked the app to leave out of its statistics.
 
@@ -69,6 +73,7 @@ _Avoid_: wrapped, year in review
 - Two **Versions** with the same ISRC are the same **Song**
 - A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
+- A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
 - An item keeps its **Rank** in a top sorted by another column or narrowed by a search

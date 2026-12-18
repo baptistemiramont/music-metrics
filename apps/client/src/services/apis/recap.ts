@@ -19,6 +19,7 @@ export interface RecapTotals extends Listened {
 // An item of a top of the recap, with its rank in the recap year before,
 // null when it was not ranked then.
 export interface RecapTopItem {
+  // The id of the song, album or artist, the name of a genre
   id: string;
   rank: number;
   previousRank: number | null;
@@ -52,7 +53,12 @@ export interface Recap {
     songs: RecapTopItem[];
     artists: RecapTopItem[];
     albums: RecapTopItem[];
+    // The genres of the main artist of each listen, missing from a recap
+    // counted before the genres were
+    genres?: RecapTopItem[];
   };
+  // The share of the listens whose main artist has a genre
+  knownGenreShare?: number;
   // The 12 months of the recap year, from December
   months: ({ year: number; month: number } & Listened)[];
   // Days as "YYYY-MM-DD", in the time zone of the statistics
