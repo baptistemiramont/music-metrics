@@ -912,6 +912,162 @@ The songs hooked in the period, each once by its strongest hook, as `GET /spotif
 }
 ```
 
+### Music journey
+
+The whole listening history told as its eras, its forgotten favorites, what was always there, the artists heard fast and the hooks of each year. No period is chosen. A list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none. Months and days are those of the time zone of the statistics.
+
+#### `GET /spotify/journey/eras`
+
+The stretches of 3 months or more when one artist, or one genre, clearly led the listening, in time order, between the first and the last month with a listen. A listen counts for each credited artist of its song, and for the genre most voted for its main artist only, the first of its genres, so that the genres of one artist never tie. An artist era comes with its song most played, a genre era with its 3 artists most listened to.
+
+**Response:**
+
+```json
+{
+  "today": "2026-12-18",
+  "first": "2019-04",
+  "last": "2026-12",
+  "artists": [
+    {
+      "from": "2025-01",
+      "to": "2025-04",
+      "plays": 412,
+      "total": 1630,
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] },
+      "song": {
+        "id": "spotify-track-id",
+        "track": { "id": "spotify-track-id", "name": "Song" },
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    }
+  ],
+  "genres": [
+    {
+      "from": "2024-06",
+      "to": "2024-11",
+      "plays": 980,
+      "total": 2410,
+      "genre": "indie rock",
+      "artists": [{ "id": "spotify-artist-id", "name": "Artist", "images": [] }]
+    }
+  ]
+}
+```
+
+`plays` are the listens of the leader during the era, `total` all the listens of its months. `first` and `last` are null without a listen. `today` is the day of now, which tells the eras going on.
+
+#### `GET /spotify/journey/forgotten/:items`
+
+The songs or the artists, as `:items` says (`songs` or `artists`), with 10 listens at least and none for 3 months (91 days), 6 months (182 days) or a year (365 days) up to now, ranked as the tops rank them. An artist counts every listen that credits them.
+
+**Query Parameters:**
+
+- `since`: `3m`, `6m` or `1y` - The time without a listen (optional, `6m` by default)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 25,
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "listens": 84,
+      "durationMs": 15120000,
+      "lastHeardOn": "2025-11-02",
+      "mostIn": "2024-03",
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`mostIn` is the month of its most listens, the earliest of those tied. An artist comes under `artist` alone, without `track` and `album`.
+
+#### `GET /spotify/journey/always-there/:items`
+
+The songs or the artists, as `:items` says (`songs` or `artists`), played in 12 different months at least, the most months first, then ranked as the tops rank them.
+
+**Query Parameters:**
+
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 140,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "months": 83,
+      "listens": 356,
+      "durationMs": 64080000,
+      "since": "2018-08",
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`since` is the first month it was played in.
+
+#### `GET /spotify/journey/fastest`
+
+The artists ranked by the median number of days from the release of an album or a single that names them first to its first listen, 3 releases at least, those with more releases first when they tie. Only the releases dated to the day, out on the day of the first listen of the account or later, count, compilations never, nor a release of Various Artists or one first heard before it came out.
+
+**Query Parameters:**
+
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 18,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "releases": 9,
+      "medianDays": 2,
+      "dayOne": 4,
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`dayOne` counts the releases first heard on the day they came out.
+
+#### `GET /spotify/journey/hooks`
+
+The 3 strongest first hooks of each year up to now, the latest year first. A comeback is not a first hook.
+
+**Response:**
+
+```json
+[
+  {
+    "year": 2026,
+    "hooks": [
+      {
+        "id": "spotify-track-id",
+        "start": "2026-03-02",
+        "weeks": 7,
+        "plays": 31,
+        "track": { "id": "spotify-track-id", "name": "Song" },
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    ]
+  }
+]
+```
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`

@@ -11,15 +11,19 @@ export const shortMonth = (day: string) => {
 const times = (n: number, once: string, more = "") =>
   n === 1 ? once : `${n} ${more}times`;
 
+// "since Aug 2026" for an era going on, "from Dec 2025 to Apr 2026" for
+// another
+export const eraDates = (era: Pick<Era, "from" | "to">, today: string) =>
+  isOngoing(era, today)
+    ? `since ${shortMonth(era.from)}`
+    : `from ${shortMonth(era.from)} to ${shortMonth(era.to)}`;
+
 // "Your era from Dec 2025 to Apr 2026, again since Aug 2026"
 export const erasText = (eras: Era[], today: string) =>
   eras
-    .map((era, i) => {
-      const dates = isOngoing(era, today)
-        ? `since ${shortMonth(era.from)}`
-        : `from ${shortMonth(era.from)} to ${shortMonth(era.to)}`;
-      return `${i === 0 ? "Your era" : "again"} ${dates}`;
-    })
+    .map(
+      (era, i) => `${i === 0 ? "Your era" : "again"} ${eraDates(era, today)}`,
+    )
     .join(", ");
 
 export const DIVE_NAMES: Record<DeepDive["kind"], string> = {

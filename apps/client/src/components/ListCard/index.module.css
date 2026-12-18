@@ -1,0 +1,18 @@
+.card {
+  height: 100%;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Under the list, its first items lined up */
+.showAll {
+  margin-top: 12px !important;
+  text-transform: none !important;
+}

@@ -11,6 +11,8 @@ import {
   CalendarMonthOutlined,
   Explore,
   ExploreOutlined,
+  Route,
+  RouteOutlined,
   MusicNote,
   MusicNoteOutlined,
   Album,
@@ -75,6 +77,12 @@ export function useLinks() {
           link: "/discoveries",
           icon: <ExploreOutlined />,
           iconOn: <Explore />,
+        },
+        {
+          label: "Music journey",
+          link: "/journey",
+          icon: <RouteOutlined />,
+          iconOn: <Route />,
         },
         {
           label: "Taste",

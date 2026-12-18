@@ -1,16 +1,17 @@
 import { findDives, listeningOf } from "../../tools/deepDives";
-import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
 import { PlaysOnDay } from "../../tools/stretches";
 import { ArtistModel, InfosModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import { dayIn, dayOfListen, statsTimezone, WEEK_STARTS_ON } from "./days";
 import {
-  identified,
-  onFirstRow,
-  perCreditedArtist,
-  unrankedArtists,
-} from "./statsTools";
+  ArtistMonth,
+  artistErasOf,
+  artistMonthsOf,
+  monthOfListen,
+  notBlacklisted,
+} from "./eras";
+import { identified } from "./statsTools";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -170,49 +171,11 @@ const timelineFacets = (timezone: string) => {
   };
 };
 
-const dateString = (format: string, timezone: string) => ({
-  $dateToString: { format, date: "$played_at", timezone },
-});
-
-// A month of a credited artist: plays, the listens the artist is credited on,
-// and listens, those where they are the main artist, so that summed over the
-// artists of the month each listen counts once.
-type ArtistMonth = {
-  _id: { month: string; artist: string };
-  plays: number;
-  listens: number;
-};
-
-// The eras of the artist, found against all the listening without the
-// blacklisted listens, where a listen counts for each credited artist of its
-// song, like the other counts of artists. A month's total counts each listen
-// once. The artists that rank nowhere, the unidentified local one and the
-// blacklisted ones even where featured, count in the totals but never lead.
-const getErasOfArtist = (
-  user: User,
-  artistId: string,
-  months: ArtistMonth[],
-) => {
-  if (months.length === 0) {
-    return [];
-  }
-  const sorted = months.map((row) => row._id.month).sort();
-  const range = monthRange(sorted[0]!, sorted.at(-1)!);
-  const index = new Map(range.map((month, i) => [month, i]));
-  const totals = range.map(() => 0);
-  const byArtist = range.map(() => new Map<string, number>());
-  const unranked = new Set(unrankedArtists(user));
-  for (const { _id, plays, listens } of months) {
-    const i = index.get(_id.month)!;
-    totals[i]! += listens;
-    if (!unranked.has(_id.artist)) {
-      byArtist[i]!.set(_id.artist, plays);
-    }
-  }
-  return findEras(range, byArtist, totals, ERA_MIN_SHARE)
+// The eras of the artist, among those of all the artists
+const erasOfArtist = (user: User, artistId: string, months: ArtistMonth[]) =>
+  artistErasOf(user, months)
     .filter((era) => era.key === artistId)
     .map(({ from, to, plays, total }) => ({ from, to, plays, total }));
-};
 
 type Plays<Id> = { _id: Id; plays: number }[];
 
@@ -230,9 +193,6 @@ const MONTH_MARGIN_MS = 32 * 86_400_000;
 // listening without the blacklisted listens.
 export const getArtistTimeline = async (user: User, artistId: string) => {
   const timezone = statsTimezone(user);
-  const notBlacklisted = {
-    $match: { owner: user._id, blacklistedBy: { $exists: 0 } },
-  };
   const perDay = { $group: { _id: dayOfListen(timezone), plays: { $sum: 1 } } };
   // All the listening in plain aggregations: the single result of a $facet
   // is capped at 16 MB, which years of artists per month can outgrow
@@ -260,18 +220,8 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
         },
       },
     ]),
-    InfosModel.aggregate<ArtistMonth>([
-      notBlacklisted,
-      ...perCreditedArtist,
-      {
-        $group: {
-          _id: { month: dateString("%Y-%m", timezone), artist: "$artistIds" },
-          plays: { $sum: 1 },
-          listens: { $sum: onFirstRow(1) },
-        },
-      },
-    ]),
-    InfosModel.aggregate<Plays<string>[number]>([notBlacklisted, perDay]),
+    artistMonthsOf(user, timezone),
+    InfosModel.aggregate<Plays<string>[number]>([notBlacklisted(user), perDay]),
   ]);
   const range = item?.range[0];
   const firstMonth = item?.months[0];
@@ -279,7 +229,7 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
   if (!item || !range || !firstMonth || !lastMonth) {
     return null;
   }
-  const month = dateString("%Y-%m", timezone);
+  const month = monthOfListen(timezone);
   const [overall] = await InfosModel.aggregate<TimelineFacets>([
     {
       $match: {
@@ -314,7 +264,7 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
     hours,
     overall: overall!,
     today,
-    eras: getErasOfArtist(user, artistId, allMonths),
+    eras: erasOfArtist(user, artistId, allMonths),
     weeks: findDives(
       toDays(item.days),
       listeningOf(toDays(allDays), today),

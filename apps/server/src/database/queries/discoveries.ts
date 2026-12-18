@@ -167,8 +167,8 @@ export const getNewArtists = async (
 // A return comes RETURN_DAYS days or more after the last listen of the
 // artist, days of the time zone of the statistics, who had RETURN_LISTENS
 // listens at least before
-const RETURN_DAYS = 182;
-const RETURN_LISTENS = 10;
+export const RETURN_DAYS = 182;
+export const RETURN_LISTENS = 10;
 
 interface ArtistReturns extends Listened {
   _id: string;
