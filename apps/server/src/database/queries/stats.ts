@@ -4,8 +4,11 @@ import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
+import { direction, ListOrder } from "./listOrder";
+import { findSearchHits, SearchHits } from "./searchHits";
 import {
   basicMatch,
+  folded,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   getTrackSortType,
@@ -16,10 +19,57 @@ import {
   lightTrackLookupPipeline,
   onFirstRow,
   perCreditedArtist,
+  ranked,
   rankedCreditedArtists,
   sortByTimeSplit,
   unrankedArtists,
 } from "./statsTools";
+
+// The order of the items of a top by a column: the stages that give each
+// item the key it is sorted by, when its counts do not hold it, and the sort
+// by that key one way or the other, the items tied left at their rank.
+interface ColumnSort {
+  stages?: PipelineStage.FacetPipelineStage[];
+  by: (order: 1 | -1) => Record<string, 1 | -1>;
+}
+
+const byCounts = {
+  rank: { by: (order) => ({ rank: order }) },
+  count: { by: (order) => ({ count: order, rank: 1 }) },
+  total: { by: (order) => ({ duration_ms: order, rank: 1 }) },
+} satisfies Record<string, ColumnSort>;
+
+// The document this field of the item names, as "sortedBy", with the field
+// the item is sorted by.
+const sortedBy = (
+  from: string,
+  localField: string,
+  field: string,
+): PipelineStage.FacetPipelineStage => ({
+  $lookup: {
+    from,
+    localField,
+    foreignField: "id",
+    as: "sortedBy",
+    pipeline: [{ $project: { [field]: 1 } }],
+  },
+});
+
+// By a field of the document this field of the item names: its name, folded
+// to sort it whatever its case and accents, or its value as it is.
+const byNamed = (
+  from: string,
+  localField: string,
+  field = "name",
+  key: (value: unknown) => unknown = folded,
+): ColumnSort => ({
+  stages: [
+    sortedBy(from, localField, field),
+    { $set: { sortKey: key({ $first: `$sortedBy.${field}` }) } },
+    { $unset: "sortedBy" },
+  ],
+  by: (order) => ({ sortKey: order, rank: 1 }),
+});
 
 export type ItemType = {
   field: string;
@@ -31,6 +81,10 @@ export type ItemType = {
   artistField: string;
   // The items that rank nowhere for the account.
   unranked: (user: User) => string[];
+  // The columns a top of these items is sorted by.
+  sorts: Record<string, ColumnSort>;
+  // The items of a top that a search keeps, by what it hits.
+  searched: (hits: SearchHits) => PipelineStage.Match;
 };
 
 const unidentified = () => [UNIDENTIFIED_LOCAL_ID];
@@ -42,6 +96,17 @@ export const ItemType = {
     rows: [],
     artistField: "$primaryArtistId",
     unranked: unidentified,
+    // The album of a song is the one its row names: the listened album of its
+    // first listen.
+    sorts: {
+      ...byCounts,
+      name: byNamed("tracks", "_id"),
+      album: byNamed("albums", "albumId"),
+      duration: byNamed("tracks", "_id", "duration_ms", (value) => value),
+    },
+    searched: ({ songs, albums }) => ({
+      $match: { $or: [{ _id: { $in: songs } }, { albumId: { $in: albums } }] },
+    }),
   },
   album: {
     field: "$albumId",
@@ -49,6 +114,17 @@ export const ItemType = {
     rows: [],
     artistField: "$primaryArtistId",
     unranked: unidentified,
+    sorts: { ...byCounts, name: byNamed("albums", "_id") },
+    // By their name, or by an artist: one of their own or the one their row
+    // names.
+    searched: ({ albums, albumsOfArtists, artists }) => ({
+      $match: {
+        $or: [
+          { _id: { $in: [...albums, ...albumsOfArtists] } },
+          { artistId: { $in: artists } },
+        ],
+      },
+    }),
   },
   artist: {
     field: "$artistIds",
@@ -56,8 +132,49 @@ export const ItemType = {
     rows: perCreditedArtist,
     artistField: "$artistIds",
     unranked: unrankedArtists,
+    sorts: {
+      ...byCounts,
+      name: byNamed("artists", "_id"),
+      // By their genres as their row lists them, the artists without one
+      // last, whichever way the others go.
+      genres: {
+        stages: [
+          sortedBy("artists", "_id", "genres"),
+          {
+            $set: {
+              sortGenres: { $ifNull: [{ $first: "$sortedBy.genres" }, []] },
+            },
+          },
+          {
+            $set: {
+              sortKey: folded({
+                $reduce: {
+                  input: "$sortGenres",
+                  initialValue: "",
+                  in: {
+                    $concat: [
+                      "$$value",
+                      { $cond: [{ $eq: ["$$value", ""] }, "", ", "] },
+                      "$$this",
+                    ],
+                  },
+                },
+              }),
+              sortLast: { $eq: [{ $size: "$sortGenres" }, 0] },
+            },
+          },
+          { $unset: ["sortedBy", "sortGenres"] },
+        ],
+        by: (order) => ({ sortLast: 1, sortKey: order, rank: 1 }),
+      },
+    },
+    searched: ({ artists, artistsOfGenres }) => ({
+      $match: { _id: { $in: [...artists, ...artistsOfGenres] } },
+    }),
   },
 } as const satisfies Record<string, ItemType>;
+
+const byRank: ListOrder = { sort: "rank", order: "asc" };
 
 // How the top of each slice of the period gives its items.
 interface TimesplitTop {
@@ -440,15 +557,21 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
   return res;
 };
 
-export const getBest = (
+// The items of a top, each with its rank among all of them, sorted by a
+// column and narrowed to the ones searched for, from the offset on.
+export const getBest = async (
   itemType: ItemType,
   user: User,
   start: Date,
   end: Date,
   nb: number,
   offset: number,
-) =>
-  InfosModel.aggregate([
+  { sort, order, search }: ListOrder = byRank,
+) => {
+  const column: ColumnSort = itemType.sorts[sort] ?? byCounts.rank;
+  const hits = search ? await findSearchHits(search) : undefined;
+
+  return InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
     ...itemType.rows,
     {
@@ -469,9 +592,13 @@ export const getBest = (
       $facet: {
         infos: [
           { $match: { _id: { $nin: itemType.unranked(user) } } },
-          { $sort: { [getTrackSortType(user)]: -1, _id: 1 } },
+          ...ranked(getTrackSortType(user)),
+          ...(hits ? [itemType.searched(hits)] : []),
+          ...(column.stages ?? []),
+          { $sort: column.by(direction(order)) },
           { $skip: offset },
           { $limit: nb },
+          ...(column.stages ? [{ $unset: ["sortKey", "sortLast"] }] : []),
         ],
         // The listens the items take their share of, each counted once.
         computations: [
@@ -505,6 +632,7 @@ export const getBest = (
     { $lookup: lightArtistLookupPipeline("artistId", false) },
     { $unwind: "$artist" },
   ]);
+};
 
 export const getBestOfHour = async (
   itemType: ItemType,

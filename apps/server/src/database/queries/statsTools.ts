@@ -2,6 +2,7 @@ import { PipelineStage, Types } from "mongoose";
 
 import { getWithDefault } from "../../tools/env";
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
+import { LETTER_FOLDS } from "../../tools/text";
 import { Timesplit } from "../../tools/types";
 import { User } from "../schemas/user";
 
@@ -236,3 +237,51 @@ export const lightArtistLookupPipeline = (
   from: "artists",
   as: "artist",
 });
+
+// A name as it is sorted: lowercase and without accents. Most names hold
+// printable ASCII only, which lowercase alone folds.
+export const folded = (name: unknown) => ({
+  $let: {
+    vars: { lower: { $toLower: name } },
+    in: {
+      $cond: [
+        { $regexMatch: { input: "$$lower", regex: /[^ -~]/ } },
+        {
+          $reduce: {
+            input: { $literal: LETTER_FOLDS },
+            initialValue: "$$lower",
+            in: {
+              $replaceAll: {
+                input: "$$value",
+                find: { $first: "$$this" },
+                replacement: { $last: "$$this" },
+              },
+            },
+          },
+        },
+        "$$lower",
+      ],
+    },
+  },
+});
+
+// The rank of each item, best first by this field, those tied by their id: the
+// place after the items above it, and among the tied ones. A window gives a
+// place by a single field only.
+export const ranked = (field: string): PipelineStage.FacetPipelineStage[] => [
+  {
+    $setWindowFields: {
+      sortBy: { [field]: -1 },
+      output: { tiedRank: { $rank: {} } },
+    },
+  },
+  {
+    $setWindowFields: {
+      partitionBy: `$${field}`,
+      sortBy: { _id: 1 },
+      output: { amongTied: { $documentNumber: {} } },
+    },
+  },
+  { $set: { rank: { $add: ["$tiedRank", "$amongTied", -1] } } },
+  { $unset: ["tiedRank", "amongTied"] },
+];
