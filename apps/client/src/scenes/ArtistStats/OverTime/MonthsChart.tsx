@@ -5,7 +5,6 @@ import { useHighlight } from "../../../components/charts/useHighlight";
 import { ArtistTimelineResponse } from "../../../services/apis/artists";
 import { formatCompactNumber, formatNumber } from "../../../services/numbers";
 import { Measure, monthRows } from "../../../services/timeline";
-import Scroll from "./Scroll";
 import { erasText, shortMonth } from "./texts";
 import s from "./index.module.css";
 
@@ -14,7 +13,9 @@ interface MonthsChartProps {
   measure: Measure;
 }
 
-// The artist's plays or minutes of each month, its eras as bands behind them
+// The artist's plays or minutes of each month, its eras as bands behind them:
+// its whole history in the width, even on phones, the axis leaving out the
+// months it has no room for
 export default function MonthsChart({ timeline, measure }: MonthsChartProps) {
   const rows = monthRows(timeline, measure);
   const { highlighted, onHover } = useHighlight(rows);
@@ -40,26 +41,25 @@ export default function MonthsChart({ timeline, measure }: MonthsChartProps) {
         )}
       </div>
       <div className={s.chart}>
-        <Scroll count={rows.length} barWidth={10}>
-          <Bar
-            data={rows}
-            xFormat={(x: number) => {
-              const row = rows[x];
-              return row ? shortMonth(row.month) : "";
-            }}
-            yFormat={formatCompactNumber}
-            highlighted={highlighted}
-            onHover={onHover}>
-            {bands.map((band) => (
-              <ReferenceArea
-                key={band.from}
-                x1={band.from}
-                x2={band.to}
-                fill="color-mix(in srgb, var(--primary) 14%, transparent)"
-              />
-            ))}
-          </Bar>
-        </Scroll>
+        <Bar
+          data={rows}
+          xFormat={(x: number) => {
+            const row = rows[x];
+            return row ? shortMonth(row.month) : "";
+          }}
+          yFormat={formatCompactNumber}
+          xTickGap={16}
+          highlighted={highlighted}
+          onHover={onHover}>
+          {bands.map((band) => (
+            <ReferenceArea
+              key={band.from}
+              x1={band.from}
+              x2={band.to}
+              fill="color-mix(in srgb, var(--primary) 14%, transparent)"
+            />
+          ))}
+        </Bar>
       </div>
     </div>
   );
