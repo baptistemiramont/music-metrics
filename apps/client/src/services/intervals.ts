@@ -160,11 +160,14 @@ export function detailIntervalToQuery(
   interval: IntervalDetail,
   prefix: string,
 ) {
+  // To the millisecond, with the slices its charts are split in: read again,
+  // a period chosen by hand ends where it ended and splits the same way.
   if (interval.type === "custom") {
     return {
       [`${prefix}type`]: "custom",
-      [`${prefix}start`]: interval.interval.start.toString(),
-      [`${prefix}end`]: interval.interval.end.toString(),
+      [`${prefix}start`]: interval.interval.start.toISOString(),
+      [`${prefix}end`]: interval.interval.end.toISOString(),
+      [`${prefix}split`]: interval.interval.timesplit,
     };
   }
   return { [`${prefix}name`]: interval.name };
@@ -175,18 +178,22 @@ export function queryToIntervalDetail(
   prefix: string,
 ): IntervalDetail {
   let toReturn: IntervalDetail | undefined;
-  const [type, start, end, name] = [
+  const [type, start, end, name, split] = [
     urlSearchParams.get(`${prefix}type`),
     urlSearchParams.get(`${prefix}start`),
     urlSearchParams.get(`${prefix}end`),
     urlSearchParams.get(`${prefix}name`),
+    urlSearchParams.get(`${prefix}split`),
   ];
   try {
     if (type === "custom" && start && end) {
       const dateStart = new Date(start);
       const dateEnd = new Date(end);
       if (isValid(dateStart) && isValid(dateEnd)) {
-        const timesplit = getAppropriateTimesplitFromRange(dateStart, dateEnd);
+        // The links written before the split came with it have none.
+        const timesplit =
+          Object.values(Timesplit).find((t) => t === split) ??
+          getAppropriateTimesplitFromRange(dateStart, dateEnd);
         return {
           type: "custom",
           name: "custom",

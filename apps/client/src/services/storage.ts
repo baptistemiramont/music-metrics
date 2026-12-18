@@ -16,4 +16,17 @@ export const LocalStorage: KeyValueStorage = {
   },
 };
 
+// Kept as long as the tab, a reload included
+export const SessionStorage: KeyValueStorage = {
+  get(key: string) {
+    return sessionStorage.getItem(key) ?? undefined;
+  },
+  set(key: string, value: string) {
+    sessionStorage.setItem(key, value);
+  },
+  delete(key: string) {
+    sessionStorage.removeItem(key);
+  },
+};
+
 export const REMEMBER_ME_KEY = "remember-me";

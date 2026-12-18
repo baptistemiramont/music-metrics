@@ -2,6 +2,11 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { queryToIntervalDetail } from "../../services/intervals";
+import {
+  GLOBAL_PREFIX,
+  KEPT_PERIOD_KEY,
+  openingPeriod,
+} from "../../services/keptPeriod";
 import { getAccounts } from "../../services/redux/modules/admin/thunk";
 import { getSettings } from "../../services/redux/modules/settings/thunk";
 import {
@@ -15,10 +20,7 @@ import {
 import { checkLogged } from "../../services/redux/modules/user/thunk";
 import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
-
-// The prefix of the period in the links shared from a page before the share
-// button left the sider: those links still open on their period.
-const GLOBAL_PREFIX = "g";
+import { SessionStorage } from "../../services/storage";
 
 export default function Wrapper() {
   const dispatch = useAppDispatch();
@@ -29,9 +31,10 @@ export default function Wrapper() {
   const urlToken = query.get("token");
 
   useEffect(() => {
+    const opening = openingPeriod(query, SessionStorage.get(KEPT_PERIOD_KEY));
     dispatch(
       setDataInterval(
-        intervalDetailToRedux(queryToIntervalDetail(query, GLOBAL_PREFIX)),
+        intervalDetailToRedux(queryToIntervalDetail(opening, GLOBAL_PREFIX)),
       ),
     );
     const fieldsToDelete = [
