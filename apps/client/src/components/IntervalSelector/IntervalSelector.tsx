@@ -14,12 +14,14 @@ import {
   getAllIndexFromIntervalDetail,
   getRawIntervalDetail,
   IntervalDetail,
+  intervalName,
 } from "../../services/intervals";
 import { selectUser } from "../../services/redux/modules/user/selector";
 import Dialog from "../Dialog";
 import s from "./index.module.css";
 import RangePicker from "./RangePicker";
 import { Range } from "./RangePicker/RangePicker";
+import { texts } from "./texts";
 
 const CUSTOM_INDEX = -1;
 
@@ -37,6 +39,7 @@ export function IntervalSelector({
   forceTiny,
   severalUsers,
 }: IntervalSelectorProps) {
+  const t = texts().selector;
   const isTiny = useMobile()[0] || forceTiny;
   const user = useSelector(selectUser);
   const [open, setOpen] = useState(false);
@@ -57,12 +60,12 @@ export function IntervalSelector({
       user ?? undefined,
     ).interval;
     if (detail.type === "userbased") {
-      return `since ${DateFormatter.toShortMonthStringYear(start)}`;
+      return t.since(DateFormatter.toShortMonthStringYear(start));
     }
     return DateFormatter.toShortRange(start, end);
   };
 
-  const name = isCustom ? getRange(value) : value.name;
+  const name = isCustom ? getRange(value) : intervalName(value);
 
   const internOnChange = (index: number) => {
     const interval = allIntervals[index];
@@ -96,7 +99,7 @@ export function IntervalSelector({
         className={clsx(s.select, isTiny && s.tiny)}
         value={existingInterval}
         onChange={(ev) => internOnChange(ev.target.value as number)}
-        SelectDisplayProps={{ "aria-label": `Period, ${name}` }}
+        SelectDisplayProps={{ "aria-label": t.label(name) }}
         renderValue={() => (
           <span className={s.value}>
             {!isTiny && <CalendarMonthOutlined className={s.calendar} />}
@@ -116,7 +119,7 @@ export function IntervalSelector({
             <Check
               className={clsx(s.check, index === existingInterval && s.checked)}
             />
-            {inter.name}
+            {intervalName(inter)}
             <span className={clsx("number", s.range)}>{getRange(inter)}</span>
           </MenuItem>
         ))}
@@ -126,20 +129,17 @@ export function IntervalSelector({
           className={s.item}
           onClick={() => setOpen(true)}>
           <CalendarMonthOutlined className={s.calendar} />
-          Choose dates
+          {t.chooseDates}
         </MenuItem>
       </Select>
-      <Dialog
-        title="Custom date range"
-        open={open}
-        onClose={() => setOpen(false)}>
+      <Dialog title={t.custom} open={open} onClose={() => setOpen(false)}>
         <div className={s.dialogcontent}>
           <RangePicker
             value={customIntervalDate}
             onChange={setCustomIntervalDate}
           />
           <Button variant="contained" onClick={setCustom} disabled={!goodRange}>
-            Apply
+            {t.apply}
           </Button>
         </div>
       </Dialog>

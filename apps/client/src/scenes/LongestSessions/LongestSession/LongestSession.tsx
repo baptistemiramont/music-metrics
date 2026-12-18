@@ -14,6 +14,7 @@ import {
 import { api } from "../../../services/apis/api";
 import { useLoadByIds } from "../../../services/hooks/hooks";
 import { Track, TrackInfo } from "../../../services/types";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 interface LongestSessionProps {
@@ -60,8 +61,11 @@ export default function LongestSession({
       onChange={(_, value) => setExpanded(value)}>
       <AccordionSummary expandIcon={<ExpandMore />}>
         <Text size="normal">
-          {DateFormatter.listenedAt(new Date(firstTrack.played_at))} for{" "}
-          {totalDuration} ({tracks.length} songs)
+          {texts().session(
+            DateFormatter.listenedAt(new Date(firstTrack.played_at)),
+            totalDuration,
+            tracks.length,
+          )}
         </Text>
       </AccordionSummary>
       <AccordionDetails className={s.details}>

@@ -13,27 +13,30 @@ import {
   PersonOutlined,
 } from "@mui/icons-material";
 import { prefersReducedMotion } from "../../../services/gestures";
+import { sharedTexts } from "../../../services/sharedTexts";
 import { activeTab, TabKey, tabs } from "../../../services/tabs";
 import { LayoutContext } from "../LayoutContext";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
-const displays: Record<
-  TabKey,
-  { label: string; icon: ReactNode; iconOn: ReactNode }
-> = {
-  home: { label: "Home", icon: <HomeOutlined />, iconOn: <Home /> },
-  songs: { label: "Songs", icon: <MusicNoteOutlined />, iconOn: <MusicNote /> },
-  artists: { label: "Artists", icon: <PersonOutlined />, iconOn: <Person /> },
-  albums: { label: "Albums", icon: <AlbumOutlined />, iconOn: <Album /> },
-  more: { label: "More", icon: <MoreHoriz />, iconOn: <MoreHoriz /> },
+const icons: Record<TabKey, { icon: ReactNode; iconOn: ReactNode }> = {
+  home: { icon: <HomeOutlined />, iconOn: <Home /> },
+  songs: { icon: <MusicNoteOutlined />, iconOn: <MusicNote /> },
+  artists: { icon: <PersonOutlined />, iconOn: <Person /> },
+  albums: { icon: <AlbumOutlined />, iconOn: <Album /> },
+  more: { icon: <MoreHoriz />, iconOn: <MoreHoriz /> },
 };
 
 function TabContent({ tab, active }: { tab: TabKey; active: boolean }) {
-  const display = displays[tab];
+  const icon = icons[tab];
+  const labels: Record<TabKey, string> = {
+    home: sharedTexts().pages.home,
+    ...texts().tabs,
+  };
   return (
     <>
-      {active ? display.iconOn : display.icon}
-      <span className={s.label}>{display.label}</span>
+      {active ? icon.iconOn : icon.icon}
+      <span className={s.label}>{labels[tab]}</span>
     </>
   );
 }

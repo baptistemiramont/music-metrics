@@ -13,11 +13,13 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
+import { sharedTexts } from "../../services/sharedTexts";
 import { Timesplit } from "../../services/types";
 import DayNumbers from "./DayNumbers";
 import Hooks from "./Hooks";
 import ListeningCalendar from "./ListeningCalendar";
 import PartsOfDay from "./PartsOfDay";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 // The tops of the app over a day, "YYYY-MM-DD" of the time zone of the
@@ -57,8 +59,8 @@ export default function Habits() {
   return (
     <div>
       <Header
-        title="Habits"
-        subtitle="When you listen, day after day, over the time span on the right"
+        title={sharedTexts().pages.habits}
+        subtitle={texts().habits.subtitle}
       />
       <div className={s.content}>
         <Grid container spacing={2}>

@@ -8,6 +8,7 @@ import { useAppDispatch } from "../../services/redux/tools";
 import { forgetKeptResponses, isUnreachable } from "../../services/offline";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../services/storage";
 import { useNavigate } from "../../services/hooks/useNavigate";
+import { texts } from "./texts";
 
 export default function Logout() {
   const navigate = useNavigate();
@@ -21,12 +22,7 @@ export default function Logout() {
         console.error(e);
         // Only the server clears the login cookie, which lasts a month.
         if (isUnreachable(e)) {
-          dispatch(
-            alertMessage({
-              level: "error",
-              message: "You need a connection to log out",
-            }),
-          );
+          dispatch(alertMessage({ level: "error", message: texts().offline }));
           navigate("/");
           return;
         }
@@ -42,7 +38,7 @@ export default function Logout() {
   return (
     <div>
       <Text element="h3" size="big">
-        You are being logged out
+        {texts().loggingOut}
       </Text>
       <CircularProgress />
     </div>

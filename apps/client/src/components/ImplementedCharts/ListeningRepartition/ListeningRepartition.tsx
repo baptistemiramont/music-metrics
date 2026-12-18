@@ -14,6 +14,7 @@ import { useHighlight } from "../../charts/useHighlight";
 import { DateFormatter } from "../../../services/date";
 import { formatNumber, formatPercent } from "../../../services/numbers";
 import { msToMinutes } from "../../../services/stats";
+import { texts } from "../texts";
 
 interface ListeningRepartitionProps extends ImplementedChartProps {}
 
@@ -38,25 +39,21 @@ export default function ListeningRepartition({
   });
 
   const { highlighted, onHover } = useHighlight(data);
+  const t = texts().listeningRepartition;
 
   const formatCount = (count: number) =>
     measurement === "number"
-      ? `${formatNumber(count)} songs`
+      ? t.songs(count)
       : `${formatNumber(msToMinutes(count))} min`;
 
   if (!result) {
-    return (
-      <LoadingImplementedChart
-        className={className}
-        title="Listening distribution over day"
-      />
-    );
+    return <LoadingImplementedChart className={className} title={t.title} />;
   }
 
   return (
     <ChartCard
       className={className}
-      title="Listening distribution over day"
+      title={t.title}
       right={
         highlighted && (
           <ChartValue

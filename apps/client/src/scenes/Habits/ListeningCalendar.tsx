@@ -5,12 +5,11 @@ import TitleCard from "../../components/TitleCard";
 import { ListeningDay, ListeningDays } from "../../services/apis/habits";
 import { calendarOf, calendarYears } from "../../services/calendar";
 import { Measure } from "../../services/timeline";
-import { formatMonth, rankedValue } from "../Recap/texts";
-import { formatDate, measuredOf } from "./texts";
+import { formatDate, formatMonth } from "../../services/statsDays";
+import { rankedValue } from "../Recap/texts";
+import { measuredOf, texts } from "./texts";
 import s from "./index.module.css";
 
-// The weekdays named beside the calendar, from Sunday
-const WEEKDAYS = ["", "Mon", "", "Wed", "", "Fri", ""];
 const LEVELS = [0, 1, 2, 3, 4];
 // A month named less than this many weeks before the next is not
 const MONTH_LABEL_WEEKS = 3;
@@ -28,6 +27,7 @@ export default function ListeningCalendar({
   measure,
   openDay,
 }: ListeningCalendarProps) {
+  const t = texts().calendar;
   const years =
     days && days.from <= days.to ? calendarYears(days.from, days.to) : [];
   const [chosen, setChosen] = useState<number>();
@@ -50,11 +50,10 @@ export default function ListeningCalendar({
   }, [year, days]);
 
   const labelOf = (day: string, listened: ListeningDay | undefined) =>
-    `${formatDate(day)}: ${
-      listened
-        ? rankedValue(measure, listened.listens, listened.durationMs)
-        : "nothing played"
-    }`;
+    t.day(
+      formatDate(day),
+      listened && rankedValue(measure, listened.listens, listened.durationMs),
+    );
   const months = (calendar?.months ?? []).filter(
     (month, i, all) =>
       (all[i + 1]?.week ?? Infinity) - month.week >= MONTH_LABEL_WEEKS,
@@ -62,7 +61,7 @@ export default function ListeningCalendar({
 
   return (
     <TitleCard
-      title="Calendar"
+      title={t.title}
       right={
         years.length > 1 && (
           <Select
@@ -97,7 +96,7 @@ export default function ListeningCalendar({
                   {formatMonth({ year: y, month }, "short")}
                 </span>
               ))}
-              {WEEKDAYS.map((name, weekday) => (
+              {t.weekdays.map((name, weekday) => (
                 <span
                   key={weekday}
                   className={s.weekday}
@@ -121,7 +120,7 @@ export default function ListeningCalendar({
                       data-level={cell.level}
                       style={position}
                       title={label}
-                      aria-label={`${label}, see its top songs`}
+                      aria-label={t.open(label)}
                       onClick={() => openDay(cell.day)}
                     />
                   ) : (
@@ -139,13 +138,13 @@ export default function ListeningCalendar({
           </div>
           <div className={s.legend}>
             <Text size="small" greyed>
-              Less
+              {t.less}
             </Text>
             {LEVELS.map((level) => (
               <span key={level} className={s.cell} data-level={level} />
             ))}
             <Text size="small" greyed>
-              More
+              {t.more}
             </Text>
           </div>
         </>

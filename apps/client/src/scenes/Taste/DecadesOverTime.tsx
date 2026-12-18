@@ -18,6 +18,7 @@ import {
 import { decadesOverTime } from "../../services/taste";
 import { Measure } from "../../services/timeline";
 import { DateId } from "../../services/types";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface DecadesOverTimeProps {
@@ -26,8 +27,6 @@ interface DecadesOverTimeProps {
   measure: Measure;
 }
 
-const TITLE = "Decades over time";
-
 // The share of each step of the period that each decade of release takes.
 // The steps without a listen of a known year are left out.
 export default function DecadesOverTime({
@@ -35,6 +34,7 @@ export default function DecadesOverTime({
   measure,
 }: DecadesOverTimeProps) {
   const { interval } = useSelector(selectRawIntervalDetail);
+  const t = texts().decades;
   const dated = (steps ?? []).filter(
     (step): step is ReleaseYears & { _id: DateId } => step._id !== null,
   );
@@ -52,7 +52,7 @@ export default function DecadesOverTime({
   const formatX = useFormatXAxis(data);
 
   if (steps === null) {
-    return <LoadingImplementedChart title={TITLE} className={s.chart} />;
+    return <LoadingImplementedChart title={t.title} className={s.chart} />;
   }
 
   const title = (_: unknown, payload: DefaultGraphItem) =>
@@ -67,7 +67,7 @@ export default function DecadesOverTime({
 
   return (
     <ChartCard
-      title={TITLE}
+      title={t.title}
       className={s.chart}
       right={
         // The decades in the order they stack, in the colours of their bars

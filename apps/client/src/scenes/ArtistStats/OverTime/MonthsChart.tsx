@@ -3,9 +3,9 @@ import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
 import { ArtistTimelineResponse } from "../../../services/apis/artists";
-import { formatCompactNumber, formatNumber } from "../../../services/numbers";
+import { formatCompactNumber } from "../../../services/numbers";
 import { Measure, monthRows } from "../../../services/timeline";
-import { erasText, shortMonth } from "./texts";
+import { erasText, shortMonth, texts } from "./texts";
 import s from "./index.module.css";
 
 interface MonthsChartProps {
@@ -26,7 +26,7 @@ export default function MonthsChart({ timeline, measure }: MonthsChartProps) {
   });
   const inEra = (x: number) =>
     bands.some((band) => x >= band.from && x <= band.to);
-  const unit = measure === "number" ? "plays" : "min";
+  const t = texts().months;
 
   return (
     <div className={s.body}>
@@ -35,8 +35,8 @@ export default function MonthsChart({ timeline, measure }: MonthsChartProps) {
         {highlighted && (
           <ChartValue
             label={shortMonth(highlighted.month)}
-            value={`${formatNumber(highlighted.y)} ${unit}`}
-            detail={`${highlighted.share}% of all your listening${inEra(highlighted.x) ? ", your era" : ""}`}
+            value={t.value(highlighted.y, measure)}
+            detail={t.detail(highlighted.share, inEra(highlighted.x))}
           />
         )}
       </div>

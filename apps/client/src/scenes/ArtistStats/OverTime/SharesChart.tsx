@@ -20,6 +20,7 @@ import {
 import { TimelineCount } from "../../../services/apis/artists";
 import { formatPercent } from "../../../services/numbers";
 import { Measure, shares } from "../../../services/timeline";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 const USUAL_FILL = "color-mix(in srgb, var(--text-grey) 45%, transparent)";
@@ -43,6 +44,7 @@ export default function SharesChart({
 }: SharesChartProps) {
   const data = shares(keys, item, overall, measure);
   const { highlighted, onHover } = useHighlight(data);
+  const t = texts().shares;
 
   return (
     <div className={s.body}>
@@ -51,19 +53,19 @@ export default function SharesChart({
           <span
             className={s.note}
             style={{ "--dot": "var(--chart-soft)" } as CSSProperties}>
-            This artist
+            {t.artist}
           </span>
           <span
             className={s.note}
             style={{ "--dot": USUAL_FILL } as CSSProperties}>
-            All your listening
+            {t.all}
           </span>
         </div>
         {highlighted && (
           <ChartValue
             label={format(highlighted.x)}
             value={formatPercent(highlighted.y)}
-            detail={`against ${formatPercent(highlighted.usual)} of all your listening`}
+            detail={t.detail(formatPercent(highlighted.usual))}
           />
         )}
       </div>

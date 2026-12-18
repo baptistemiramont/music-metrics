@@ -15,6 +15,8 @@ import { msToDuration } from "../../services/stats";
 import s from "./index.module.css";
 import InlineAlbum from "../../components/InlineAlbum";
 import ItemRank from "../../components/ItemRank";
+import { sharedTexts } from "../../services/sharedTexts";
+import { texts } from "./texts";
 
 interface AlbumStatsProps {
   stats: AlbumStatsResponse;
@@ -25,6 +27,9 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
     return <CircularProgress />;
   }
 
+  const t = texts().albumStats;
+  const shared = sharedTexts();
+
   return (
     <div>
       <Header
@@ -33,7 +38,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             className={s.headerimage}
             images={stats.album.images}
             size={60}
-            alt="Album"
+            alt={shared.album}
           />
         }
         title={stats.album.name}
@@ -51,7 +56,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             id={stats.album.id}
             getRank={api.getAlbumRank}
             getItems={api.getAlbums}
-            loadingLabel="Album rank is loading"
+            loadingLabel={t.rankLoading}
             renderItem={(album) => (
               <InlineAlbum size="normal" album={album!} noStyle />
             )}
@@ -68,26 +73,29 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
             spacing={2}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Context" contentClassName={s.context}>
+              <TitleCard title={t.context} contentClassName={s.context}>
                 <div className={s.artists}>
                   {stats.artists.map((artist) => (
                     <ImageTwoLines
                       key={artist.id}
                       image={<IdealImage images={artist.images} size={48} />}
                       first={<InlineArtist size="normal" artist={artist} />}
-                      second="Artist"
+                      second={shared.artist}
                     />
                   ))}
                 </div>
                 <ImageTwoLines
                   image={<TimelapseOutlined color="primary" fontSize="large" />}
-                  first={`${msToDuration(
-                    stats.tracks.reduce(
-                      (acc, { track }) => track.duration_ms + acc,
-                      0,
+                  first={t.duration(
+                    msToDuration(
+                      stats.tracks.reduce(
+                        (acc, { track }) => track.duration_ms + acc,
+                        0,
+                      ),
                     ),
-                  )} (${stats.tracks.length} tracks)`}
-                  second="Total duration"
+                    stats.tracks.length,
+                  )}
+                  second={t.totalDuration}
                 />
               </TitleCard>
             </Grid>
@@ -113,7 +121,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             </Grid>
           </Grid>
           <Grid size={{ xs: 12, lg: 6 }}>
-            <TitleCard title="Most listened tracks">
+            <TitleCard title={t.mostListened}>
               {stats.tracks.map(({ track, count, fromAlbum }, k) => (
                 <div key={track.id} className={s.ml}>
                   <Text element="strong" size="big" className={s.mlrank}>
@@ -125,7 +133,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
                         className={s.cardimg}
                         images={stats.album.images}
                         size={48}
-                        alt="album cover"
+                        alt={t.cover}
                       />
                     }
                     first={<InlineTrack size="normal" track={track} />}

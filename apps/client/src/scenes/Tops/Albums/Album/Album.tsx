@@ -12,6 +12,7 @@ import IdealImage from "../../../../components/IdealImage";
 import { useAlbumGrid } from "./AlbumGrid";
 import InlineAlbum from "../../../../components/InlineAlbum";
 import { pageOf } from "../../../../services/localFiles";
+import { texts } from "../../texts";
 
 interface AlbumProps {
   artists: Artist[];
@@ -34,6 +35,7 @@ export default function Album({
 }: AlbumProps) {
   const [isMobile] = useMobile();
   const albumGrid = useAlbumGrid();
+  const t = texts().albums;
 
   const columns: ColumnDescription[] = [
     {
@@ -50,7 +52,7 @@ export default function Album({
         <IdealImage
           className={s.cover}
           images={album.images}
-          alt="Album cover"
+          alt={t.cover}
           size={48}
           width={48}
           height={48}

@@ -1,4 +1,6 @@
 import { fitLines } from "../../services/fitLines";
+import { sharedTexts } from "../../services/sharedTexts";
+import { texts } from "./texts";
 
 // Draws a recap as a 1080×1920 image, the size of a phone story, on the dark
 // grey of the app lit by its citron. The pictures are the only other colour.
@@ -231,8 +233,9 @@ export async function renderRecapImage(data: RecapImageData): Promise<Blob> {
       rowY += height + 16;
     }
   };
-  column("Top artists", artists, artistImage, MARGIN, true);
-  column("Top songs", songs, songImage, MARGIN + COLUMN + COLUMN_GAP, false);
+  const { pages } = sharedTexts();
+  column(pages.topArtists, artists, artistImage, MARGIN, true);
+  column(pages.topSongs, songs, songImage, MARGIN + COLUMN + COLUMN_GAP, false);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -245,12 +248,11 @@ export async function renderRecapImage(data: RecapImageData): Promise<Blob> {
 // The share sheet on phones, a download elsewhere. Closing the share sheet
 // is not an error.
 export async function shareRecapImage(blob: Blob, year: number) {
-  const file = new File([blob], `music-metrics-recap-${year}.png`, {
-    type: "image/png",
-  });
+  const t = texts();
+  const file = new File([blob], t.image.fileName(year), { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: `Recap ${year}` });
+      await navigator.share({ files: [file], title: t.page.title(year) });
       return;
     } catch (error) {
       if ((error as Error)?.name === "AbortError") {

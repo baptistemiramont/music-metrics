@@ -10,6 +10,7 @@ import IdealImage from "../../../../components/IdealImage";
 import s from "./index.module.css";
 import { useArtistGrid } from "./ArtistGrid";
 import { pageOf } from "../../../../services/localFiles";
+import { texts } from "../../texts";
 
 interface ArtistProps {
   artist: ArtistType;
@@ -30,6 +31,7 @@ export default function Artist({
 }: ArtistProps) {
   const [isMobile, isTablet] = useMobile();
   const artistGrid = useArtistGrid();
+  const t = texts().artists;
 
   const genres = artist.genres.join(", ");
 
@@ -48,7 +50,7 @@ export default function Artist({
         <IdealImage
           images={artist.images}
           size={48}
-          alt="Artist cover"
+          alt={t.cover}
           className={s.cover}
           width={48}
           height={48}

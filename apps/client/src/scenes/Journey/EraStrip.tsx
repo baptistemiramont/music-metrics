@@ -5,6 +5,7 @@ import TitleCard from "../../components/TitleCard";
 import { Eras } from "../../services/apis/journey";
 import { monthNumber } from "../../services/timeline";
 import { eraDates } from "../ArtistStats/OverTime/texts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 // The width of a month, past which the strip scrolls
@@ -20,16 +21,15 @@ interface EraStripProps {
 // The eras of the artists and of the genres over the months of the whole
 // history, a year under each January
 export default function EraStrip({ eras, colors }: EraStripProps) {
+  const t = texts().eras;
+
   return (
-    <TitleCard
-      title="Eras"
-      info="Stretches of 3 months or more when one artist, or one genre, clearly led your listening. A listen counts for each artist credited on its song, and for the genre most voted for its main artist"
-      className={s.card}>
+    <TitleCard title={t.title} info={t.info} className={s.card}>
       {eras === null ? (
         <Skeleton height={96} />
       ) : eras.first === null || eras.last === null ? (
         <Text size="normal" greyed>
-          No listen yet
+          {t.noListen}
         </Text>
       ) : (
         <Strip
@@ -51,6 +51,7 @@ interface StripProps {
 }
 
 function Strip({ eras, first, last, colors }: StripProps) {
+  const t = texts().eras;
   const start = monthNumber(first);
   const months = monthNumber(last) - start + 1;
   const share = (n: number) => `${(100 * n) / months}%`;
@@ -69,7 +70,7 @@ function Strip({ eras, first, last, colors }: StripProps) {
       <div style={{ minWidth: 72 + months * MONTH_PX }}>
         <div className={s.lane}>
           <Text size="small" greyed>
-            Artists
+            {t.artists}
           </Text>
           <div className={s.track}>
             {eras.artists.map((era) => (
@@ -86,7 +87,7 @@ function Strip({ eras, first, last, colors }: StripProps) {
         </div>
         <div className={s.lane}>
           <Text size="small" greyed>
-            Genres
+            {t.genres}
           </Text>
           <div className={s.track}>
             {eras.genres.map((era) => (

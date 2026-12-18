@@ -9,30 +9,27 @@ import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
 import { Eras, QuietFor } from "../../services/apis/journey";
 import { useAPI } from "../../services/hooks/hooks";
-import { plural } from "../../services/numbers";
 import { selectStatMeasurement } from "../../services/redux/modules/user/selector";
+import { sharedTexts } from "../../services/sharedTexts";
 import { shortMonth } from "../ArtistStats/OverTime/texts";
-import { HOOKS_INFO, HookRow } from "../Habits/Hooks";
-import { formatDate } from "../Habits/texts";
+import { HookRow } from "../Habits/Hooks";
+import { texts as habitsTexts } from "../Habits/texts";
+import { formatDate } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import CurrentEra from "./CurrentEra";
 import EraLists from "./EraLists";
 import EraStrip from "./EraStrip";
-import { delayText } from "./texts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 const LIST = { xs: 12, lg: 6 };
 // The colours of the strip, given in turn
 const SERIES = 8;
 
-const QUIET: Record<QuietFor, string> = {
-  "3m": "3 months",
-  "6m": "6 months",
-  "1y": "1 year",
-};
+const QUIET: QuietFor[] = ["3m", "6m", "1y"];
 const isQuietFor = (value: string | null): value is QuietFor =>
-  value !== null && value in QUIET;
+  QUIET.some((quiet) => quiet === value);
 
 // A colour for each artist and each genre, in the order they first lead
 const colorsOf = (eras: Eras | null) => {
@@ -63,6 +60,8 @@ export default function Journey() {
   const fastest = useList(api.getFastestArtists);
   const hooks = useAPI(api.getHooksPerYear);
   const colors = colorsOf(eras);
+  const t = texts();
+  const { pages, count } = sharedTexts();
 
   const quietTabs = (
     <Tabs
@@ -73,19 +72,24 @@ export default function Journey() {
       }}
       textColor="secondary"
       className={s.tabs}>
-      {Object.entries(QUIET).map(([value, label]) => (
-        <Tab key={value} label={label} value={value} className={s.tab} />
+      {QUIET.map((value) => (
+        <Tab
+          key={value}
+          label={t.quiet[value]}
+          value={value}
+          className={s.tab}
+        />
       ))}
     </Tabs>
   );
-  const forgottenEmpty = `Nothing you played 10 times or more has been quiet for ${QUIET[since]}`;
+  const forgottenEmpty = t.forgottenEmpty(t.quiet[since]);
 
   return (
     <div>
       <Header
-        title="Music journey"
-        tinyTitle="Music journey"
-        subtitle="Your whole listening history, from your first listen to today"
+        title={pages.journey}
+        tinyTitle={pages.journey}
+        subtitle={t.subtitle}
         hideInterval
       />
       <div className={s.content}>
@@ -99,8 +103,8 @@ export default function Journey() {
           <EraLists eras={eras} colors={colors} />
           <Grid size={LIST}>
             <ListCard
-              title="Forgotten songs"
-              info="Songs you played 10 times at least, and not for the time chosen. Ranked by your listening"
+              title={t.forgottenSongs.title}
+              info={t.forgottenSongs.info}
               empty={forgottenEmpty}
               state={forgottenSongs}
               right={quietTabs}
@@ -119,7 +123,10 @@ export default function Journey() {
                           size="small"
                           greyed
                         />
-                        {`, last heard ${formatDate(song.lastHeardOn)}, most in ${shortMonth(song.mostIn)}`}
+                        {t.forgottenSongs.detail(
+                          formatDate(song.lastHeardOn),
+                          shortMonth(song.mostIn),
+                        )}
                       </Text>
                     }
                     value={rankedValue(measure, song.listens, song.durationMs)}
@@ -130,8 +137,8 @@ export default function Journey() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Forgotten artists"
-              info="Artists credited on 10 of your listens at least, and on none for the time chosen. Played again after 6 months, they make a return. Ranked by your listening"
+              title={t.forgottenArtists.title}
+              info={t.forgottenArtists.info}
               empty={forgottenEmpty}
               state={forgottenArtists}
               right={quietTabs}
@@ -146,7 +153,10 @@ export default function Journey() {
                     name={name}
                     detail={
                       <Text size="small" greyed element="div">
-                        {`Last heard ${formatDate(artist.lastHeardOn)}, most in ${shortMonth(artist.mostIn)}`}
+                        {t.forgottenArtists.detail(
+                          formatDate(artist.lastHeardOn),
+                          shortMonth(artist.mostIn),
+                        )}
                       </Text>
                     }
                     value={rankedValue(
@@ -161,9 +171,9 @@ export default function Journey() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Songs always there"
-              info="Songs you played in 12 different months at least, the most months first"
-              empty="No song played in 12 different months yet"
+              title={t.songsAlwaysThere.title}
+              info={t.songsAlwaysThere.info}
+              empty={t.songsAlwaysThere.empty}
               state={songsAlwaysThere}
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
@@ -180,10 +190,10 @@ export default function Journey() {
                           size="small"
                           greyed
                         />
-                        {`, since ${shortMonth(song.since)}`}
+                        {t.songsAlwaysThere.detail(shortMonth(song.since))}
                       </Text>
                     }
-                    value={plural(song.months, "month")}
+                    value={count.months(song.months)}
                   />
                 );
               }}
@@ -191,9 +201,9 @@ export default function Journey() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Artists always there"
-              info="Artists credited on your listens in 12 different months at least, the most months first"
-              empty="No artist credited in 12 different months yet"
+              title={t.artistsAlwaysThere.title}
+              info={t.artistsAlwaysThere.info}
+              empty={t.artistsAlwaysThere.empty}
               state={artistsAlwaysThere}
               row={(artist, place) => {
                 const { name, images, round } = itemOf("artists", artist);
@@ -206,10 +216,13 @@ export default function Journey() {
                     name={name}
                     detail={
                       <Text size="small" greyed element="div">
-                        {`Since ${shortMonth(artist.since)}, ${plural(artist.listens, "listen")}`}
+                        {t.artistsAlwaysThere.detail(
+                          shortMonth(artist.since),
+                          artist.listens,
+                        )}
                       </Text>
                     }
-                    value={plural(artist.months, "month")}
+                    value={count.months(artist.months)}
                   />
                 );
               }}
@@ -217,9 +230,9 @@ export default function Journey() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title="Fastest on"
-              info="Artists whose albums and singles you heard the soonest after they came out, by the median days to their first listen. 3 releases at least, dated to the day and out since your first listen, compilations left out"
-              empty="No artist with 3 releases dated to the day yet"
+              title={t.fastest.title}
+              info={t.fastest.info}
+              empty={t.fastest.empty}
               state={fastest}
               row={(fast, place) => {
                 const { name, images, round } = itemOf("artists", fast);
@@ -232,10 +245,10 @@ export default function Journey() {
                     name={name}
                     detail={
                       <Text size="small" greyed element="div">
-                        {`${plural(fast.releases, "release")}${fast.dayOne > 0 ? `, ${fast.dayOne} heard the day they came out` : ""}`}
+                        {t.fastest.detail(fast.releases, fast.dayOne)}
                       </Text>
                     }
-                    value={delayText(fast.medianDays)}
+                    value={t.fastest.delay(fast.medianDays)}
                   />
                 );
               }}
@@ -243,14 +256,14 @@ export default function Journey() {
           </Grid>
           <Grid size={LIST}>
             <TitleCard
-              title="Hooks over the years"
-              info={`${HOOKS_INFO}. The 3 strongest first hooks of each year, comebacks left out`}
+              title={t.hooks.title}
+              info={t.hooks.info(habitsTexts().hooks.info)}
               className={s.card}>
               {hooks === null ? (
                 <LoadingList rows={3} />
               ) : hooks.length === 0 ? (
                 <Text size="normal" greyed>
-                  No song has hooked you yet
+                  {t.hooks.empty}
                 </Text>
               ) : (
                 <div className={s.hookYears}>

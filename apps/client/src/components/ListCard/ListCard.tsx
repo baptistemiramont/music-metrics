@@ -2,7 +2,7 @@ import { Button, Skeleton } from "@mui/material";
 import Text from "../Text";
 import TitleCard from "../TitleCard";
 import { CountedList } from "../../services/apis/discoveries";
-import { formatNumber } from "../../services/numbers";
+import { sharedTexts } from "../../services/sharedTexts";
 import { ListState, SHOWN } from "./useList";
 import s from "./index.module.css";
 
@@ -61,7 +61,9 @@ export default function ListCard<Item>({
               color="inherit"
               disabled={all}
               onClick={showAll}>
-              {loadingAll ? "Loading" : `Show all ${formatNumber(list.count)}`}
+              {loadingAll
+                ? sharedTexts().loading
+                : sharedTexts().showAll(list.count)}
             </Button>
           )}
         </>

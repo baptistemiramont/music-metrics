@@ -1,5 +1,6 @@
 import { api } from "../../../apis/api";
 import { myAsyncThunk } from "../../tools";
+import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
 import { AdminAccount } from "./reducer";
 
@@ -14,7 +15,7 @@ export const getAccounts = myAsyncThunk<AdminAccount[], void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not retrieve all the registered accounts",
+          message: texts().admin.accountsNotLoaded,
         }),
       );
       throw e;
@@ -30,10 +31,7 @@ export const setAdmin = myAsyncThunk<void, { id: string; status: boolean }>(
     } catch (e) {
       console.error(e);
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not set this user admin status",
-        }),
+        alertMessage({ level: "error", message: texts().admin.adminNotSet }),
       );
       throw e;
     }
@@ -52,8 +50,8 @@ export const deleteUser = myAsyncThunk<void, { id: string }>(
           level: "error",
           message:
             e?.response?.data?.code === "IMPORT_RUNNING"
-              ? "This user is importing, try again once it ends"
-              : "Could not delete this user",
+              ? texts().admin.userImporting
+              : texts().admin.userNotDeleted,
         }),
       );
       throw e;

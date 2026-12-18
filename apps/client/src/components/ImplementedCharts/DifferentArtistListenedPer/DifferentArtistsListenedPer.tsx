@@ -1,5 +1,6 @@
 import { api } from "../../../services/apis/api";
-import { formatCompactNumber, formatNumber } from "../../../services/numbers";
+import { formatCompactNumber } from "../../../services/numbers";
+import { texts } from "../texts";
 import TimesplitLine from "../TimesplitLine";
 import { ImplementedChartProps } from "../types";
 
@@ -8,13 +9,15 @@ interface DifferentArtistsListenedPerProps extends ImplementedChartProps {}
 export default function DifferentArtistsListenedPer({
   className,
 }: DifferentArtistsListenedPerProps) {
+  const t = texts().differentArtistsListenedPer;
+
   return (
     <TimesplitLine
       className={className}
-      title="Different artists listened"
+      title={t.title}
       request={api.differentArtistsPer}
       y={(r) => r.differents}
-      highlightFormat={(y) => `${formatNumber(y)} artists`}
+      highlightFormat={t.artists}
       yFormat={formatCompactNumber}
       fromZero
     />

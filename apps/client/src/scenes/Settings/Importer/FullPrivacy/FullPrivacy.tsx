@@ -3,12 +3,14 @@ import { Button, CircularProgress } from "@mui/material";
 import { startImportFullPrivacy } from "../../../../services/redux/modules/import/thunk";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
+import { texts } from "../../texts";
 import s from "./index.module.css";
 
 export default function FullPrivacy() {
   const dispatch = useAppDispatch();
   const [files, setFiles] = useState<FileList | null>(null);
   const [loading, setLoading] = useState(false);
+  const t = texts();
 
   const onImport = async () => {
     setLoading(true);
@@ -31,20 +33,16 @@ export default function FullPrivacy() {
   return (
     <div>
       <Text className={s.import} size="normal">
-        Here you can import previous data from Spotify privacy data. This is the
-        data you requested by mail specifically asking for extended data. It
-        usually takes a few weeks for them to get back to you. Once received,
-        upload here your files beginning with&nbsp;
-        <code>Streaming_History_Audio</code>
-        .
+        {t.fullPrivacy.explain(<code>Streaming_History_Audio</code>)}
         <br />
-        Read more&nbsp;
-        <a
-          target="_blank"
-          href="https://www.spotify.com/account/privacy/"
-          rel="noreferrer">
-          here
-        </a>
+        {t.fullPrivacy.readMore(
+          <a
+            target="_blank"
+            href="https://www.spotify.com/account/privacy/"
+            rel="noreferrer">
+            {t.importer.here}
+          </a>,
+        )}
       </Text>
       <label htmlFor="contained-button-file">
         <input
@@ -55,9 +53,7 @@ export default function FullPrivacy() {
           style={{ display: "none" }}
           onChange={(ev) => setFiles(ev.target.files)}
         />
-        <Button component="span">
-          Select your Streaming_History_Audio.json files
-        </Button>
+        <Button component="span">{t.fullPrivacy.select}</Button>
       </label>
       {files &&
         Array.from(Array(files.length).keys()).map((i) => (
@@ -67,20 +63,19 @@ export default function FullPrivacy() {
         ))}
       {wrongFiles && (
         <Text className={s.alert} size="normal">
-          Some file do not being with <code>Streaming_History_Audio</code>,
-          import might not work
+          {t.fullPrivacy.wrong(<code>Streaming_History_Audio</code>)}
         </Text>
       )}
       {files && !wrongFiles && (
         <Text className={s.noalert} size="normal">
-          Everything looks fine for the import to work
+          {t.importer.fine}
         </Text>
       )}
       {files && (
         <div className={s.importButton}>
           {!loading && (
             <Button variant="contained" onClick={() => onImport()}>
-              Import
+              {t.importer.import}
             </Button>
           )}
           {loading && <CircularProgress size={16} />}

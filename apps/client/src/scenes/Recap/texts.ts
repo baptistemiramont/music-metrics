@@ -1,43 +1,165 @@
 import { RankedBy, Recap } from "../../services/apis/recap";
-import { formatNumber, plural } from "../../services/numbers";
+import { translated } from "../../services/language";
+import { formatNumber, formatPercent, plural } from "../../services/numbers";
+import { sharedTexts } from "../../services/sharedTexts";
 import { getPercentMore, msToMinutes } from "../../services/stats";
 import { compact, getImage } from "../../services/tools";
 import { RecapImageData } from "./recapImage";
+import { formatDay } from "../../services/statsDays";
 
-// The dates of a recap are days of the time zone of the statistics, which the
-// server sends as they are: they are written as such, whatever the zone of
-// the browser.
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-const monthFormat = (month: "short" | "long") =>
-  new Intl.DateTimeFormat("en-GB", {
-    month,
-    year: month === "long" ? "numeric" : undefined,
-    timeZone: "UTC",
-  });
-const shortMonth = monthFormat("short");
-const longMonth = monthFormat("long");
-const monthDate = ({ year, month }: { year: number; month: number }) =>
-  new Date(Date.UTC(year, month - 1, 1));
+const en = {
+  page: {
+    title: (year: number) => `Recap ${year}`,
+    range: (year: number) => `1 December ${year - 1} to 30 November ${year}`,
+    // Before a year is chosen
+    yearly: "Your listening from 1 December to 30 November",
+    unreadable: "This recap cannot be read.",
+    loading:
+      "Loading your recap, counting it the first time can take a bit of time",
+    underWay: (year: number) =>
+      `Your first recap opens on 1 December ${year}, once a whole recap year of listening is over.`,
+    countedAgain: (year: number) => `Recap ${year} counted again`,
+    notCountedAgain: (year: number) =>
+      `Could not count the recap ${year} again`,
+    noImage: "Could not make the image of the recap",
+    share: "Share image",
+    countedOn: (date: string) =>
+      `Counted on ${date}, with the listens known then`,
+    countAgain: "Count again",
+    nothing: "Nothing was listened to in this recap year.",
+    songsListened: "Songs listened",
+    timeListened: "Time listened",
+    minutes: "minutes",
+    artistsListened: "Artists listened",
+    differentSongs: "Different songs",
+    new: (count: number) => `${formatNumber(count)} new`,
+  },
+  // "18% of the listens"
+  shareOf: (rankedBy: RankedBy, percent: number) =>
+    `${formatPercent(percent)} of the ${rankedBy === "number" ? "listens" : "time listened"}`,
+  comparison: {
+    same: "About the same as last recap",
+    more: (percent: number) => `${formatPercent(percent)} more than last recap`,
+    less: (percent: number) => `${formatPercent(percent)} less than last recap`,
+  },
+  image: {
+    listened: "Listened",
+    topAlbum: "Top album",
+    goldenHour: (share: string) => `Golden hour, ${share}`,
+    newArtists: "New artists",
+    fileName: (year: number) => `music-metrics-recap-${year}.png`,
+  },
+  top: {
+    new: "New",
+    before: (rank: number) => `#${rank} in the recap before`,
+    seeAll: "See all",
+  },
+  genres: {
+    title: "Top genres",
+    info: (percent: number) =>
+      `The genres of the main artist of each listen, known for ${formatPercent(percent)} of the listens`,
+    countAgain: "Count this recap again to see its genres",
+    none: "No genre known yet",
+  },
+  discoveries: {
+    songs: "Songs discovered",
+    artists: "Artists discovered",
+    info: (days: number) =>
+      `First heard in this recap year, and still played ${formatNumber(days)} days later`,
+    none: "None in this recap year",
+    firstHeard: (day: string) => `First heard on ${day}`,
+  },
+  moments: {
+    busiestDay: "Busiest day",
+    longestStreak: "Longest streak",
+    goldenHour: "Golden hour",
+    days: (start: string, end: string) => `${start} to ${end}`,
+  },
+  months: { title: "Time listened per month" },
+};
 
-// "YYYY-MM-DD" as "1 March"
-export const formatDay = (day: string) =>
-  dayFormat.format(new Date(`${day}T00:00Z`));
-// "Mar", or "March 2026" when long
-export const formatMonth = (
-  month: { year: number; month: number },
-  length: "short" | "long",
-) => (length === "short" ? shortMonth : longMonth).format(monthDate(month));
+// "1er" then "2e", the places of a top
+const frenchPlace = (rank: number) =>
+  rank === 1 ? "1er" : `${formatNumber(rank)}e`;
+
+const fr: typeof en = {
+  page: {
+    title: (year) => `Bilan ${year}`,
+    range: (year) => `Du 1er décembre ${year - 1} au 30 novembre ${year}`,
+    yearly: "Ton écoute du 1er décembre au 30 novembre",
+    unreadable: "Impossible de lire ce bilan.",
+    loading:
+      "Chargement de ton bilan, le premier calcul peut prendre un peu de temps",
+    underWay: (year) =>
+      `Ton premier bilan arrive le 1er décembre ${year}, une fois toute une année du bilan écoulée.`,
+    countedAgain: (year) => `Bilan ${year} recalculé`,
+    notCountedAgain: (year) => `Impossible de recalculer le bilan ${year}`,
+    noImage: "Impossible de créer l'image du bilan",
+    share: "Partager l'image",
+    countedOn: (date) =>
+      `Calculé le ${date}, avec les écoutes connues à ce moment-là`,
+    countAgain: "Recalculer",
+    nothing: "Rien n'a été écouté pendant cette année du bilan.",
+    songsListened: "Titres écoutés",
+    timeListened: "Temps d'écoute",
+    minutes: "minutes",
+    artistsListened: "Artistes écoutés",
+    differentSongs: "Titres différents",
+    new: (count) => plural(count, "nouveau", "nouveaux"),
+  },
+  shareOf: (rankedBy, percent) =>
+    `${formatPercent(percent)} ${rankedBy === "number" ? "des écoutes" : "du temps d'écoute"}`,
+  comparison: {
+    same: "À peu près autant que le bilan précédent",
+    more: (percent) =>
+      `${formatPercent(percent)} de plus que le bilan précédent`,
+    less: (percent) =>
+      `${formatPercent(percent)} de moins que le bilan précédent`,
+  },
+  image: {
+    listened: "Temps d'écoute",
+    topAlbum: "Top album",
+    goldenHour: (share) => `Heure de pointe, ${share}`,
+    newArtists: "Nouveaux artistes",
+    fileName: (year) => `music-metrics-bilan-${year}.png`,
+  },
+  top: {
+    new: "Nouveau",
+    before: (rank) => `${frenchPlace(rank)} au bilan précédent`,
+    seeAll: "Tout voir",
+  },
+  genres: {
+    title: "Top genres",
+    info: (percent) =>
+      `Les genres de l'artiste principal de chaque écoute, connus pour ${formatPercent(percent)} des écoutes`,
+    countAgain: "Recalcule ce bilan pour voir ses genres",
+    none: "Aucun genre connu pour l'instant",
+  },
+  discoveries: {
+    songs: "Titres découverts",
+    artists: "Artistes découverts",
+    info: (days) =>
+      `Découverts pendant cette année du bilan, et encore écoutés ${plural(days, "jour")} plus tard`,
+    none: "Aucun pendant cette année du bilan",
+    firstHeard: (day) => `Découvert le ${day}`,
+  },
+  moments: {
+    busiestDay: "Journée record",
+    longestStreak: "Plus longue série",
+    goldenHour: "Heure de pointe",
+    days: (start, end) => `Du ${start} au ${end}`,
+  },
+  months: { title: "Temps d'écoute par mois" },
+};
+
+export const texts = translated(en, fr);
+
 export const formatHour = (hour: number) =>
   `${String(hour).padStart(2, "0")}:00`;
 export const formatMinutes = (ms: number) =>
   `${formatNumber(msToMinutes(ms))} min`;
 
-export const recapRange = (year: number) =>
-  `1 December ${year - 1} to 30 November ${year}`;
+export const recapRange = (year: number) => texts().page.range(year);
 
 // The listens or the minutes, as the recap ranks
 export const rankedValue = (
@@ -45,26 +167,30 @@ export const rankedValue = (
   listens: number,
   durationMs: number,
 ) =>
-  rankedBy === "number" ? plural(listens, "listen") : formatMinutes(durationMs);
+  rankedBy === "number"
+    ? sharedTexts().count.listens(listens)
+    : formatMinutes(durationMs);
 
 // "18% of the listens"
 export const shareOf = (rankedBy: RankedBy, share: number) =>
-  `${Math.round(share * 100)}% of the ${rankedBy === "number" ? "listens" : "time listened"}`;
+  texts().shareOf(rankedBy, Math.round(share * 100));
 
 function comparison(previous: number, now: number) {
+  const t = texts().comparison;
   const percent = getPercentMore(previous, now);
   if (percent === 0) {
-    return "About the same as last recap";
+    return t.same;
   }
-  return `${formatNumber(Math.abs(percent))}% ${percent > 0 ? "more" : "less"} than last recap`;
+  return percent > 0 ? t.more(percent) : t.less(Math.abs(percent));
 }
 
 // What the image of the recap shows
 export function imageOf(year: number, recap: Recap): RecapImageData {
+  const t = texts();
   const topAlbum = recap.tops.albums[0]?.album;
   const { longestStreak, goldenHour, busiestDay, previous, rankedBy } = recap;
   return {
-    title: `Recap ${year}`,
+    title: t.page.title(year),
     subtitle: recapRange(year),
     artists: recap.tops.artists.map(({ artist }) => ({
       name: artist?.name ?? "",
@@ -79,29 +205,35 @@ export function imageOf(year: number, recap: Recap): RecapImageData {
         value: formatMinutes(recap.totals.durationMs),
         label: previous
           ? comparison(previous.durationMs, recap.totals.durationMs)
-          : "Listened",
+          : t.image.listened,
       },
       topAlbum
         ? {
             value: topAlbum.name,
-            label: "Top album",
+            label: t.image.topAlbum,
             image: getImage(topAlbum),
           }
         : undefined,
       longestStreak
-        ? { value: plural(longestStreak.days, "day"), label: "Longest streak" }
+        ? {
+            value: sharedTexts().count.days(longestStreak.days),
+            label: t.moments.longestStreak,
+          }
         : undefined,
       goldenHour
         ? {
             value: formatHour(goldenHour.hour),
-            label: `Golden hour, ${shareOf(rankedBy, goldenHour.share)}`,
+            label: t.image.goldenHour(shareOf(rankedBy, goldenHour.share)),
           }
         : undefined,
       recap.totals.newArtists > 0
-        ? { value: formatNumber(recap.totals.newArtists), label: "New artists" }
+        ? {
+            value: formatNumber(recap.totals.newArtists),
+            label: t.image.newArtists,
+          }
         : undefined,
       busiestDay
-        ? { value: formatDay(busiestDay.date), label: "Busiest day" }
+        ? { value: formatDay(busiestDay.date), label: t.moments.busiestDay }
         : undefined,
     ]),
   };

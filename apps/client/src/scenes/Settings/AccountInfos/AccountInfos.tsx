@@ -6,6 +6,7 @@ import { User } from "../../../services/redux/modules/user/types";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { GlobalPreferences } from "../../../services/types";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 interface AccountInfosProps {
@@ -21,6 +22,7 @@ export default function AccountInfos({
 }: AccountInfosProps) {
   const dispatch = useAppDispatch();
   const [name, setName] = useState("");
+  const t = texts().accountInfos;
 
   const submit = (ev: React.SyntheticEvent) => {
     ev.preventDefault();
@@ -28,24 +30,24 @@ export default function AccountInfos({
   };
 
   return (
-    <TitleCard title="Account infos">
-      <SettingLine left="Account ID" right={user._id} />
-      <SettingLine left="Account name" right={user.username} />
+    <TitleCard title={t.title}>
+      <SettingLine left={t.id} right={user._id} />
+      <SettingLine left={t.name} right={user.username} />
       <SettingLine
-        left="Allow new registrations"
-        right={settings.allowRegistrations.toString()}
+        left={t.registrations}
+        right={t.allowed(settings.allowRegistrations)}
       />
       {!isPublic && (
         <form onSubmit={submit} className={s.root}>
           <OutlinedInput
             size="small"
-            placeholder="Rename account..."
+            placeholder={t.rename}
             fullWidth
             value={name}
             onChange={(ev) => setName(ev.target.value)}
           />
           <Button type="submit" variant="contained">
-            Change
+            {t.change}
           </Button>
         </form>
       )}

@@ -5,6 +5,7 @@ import Text from "../Text";
 import { useAPI, useLoadByIds } from "../../services/hooks/hooks";
 import { getRankPlace, RankResponse } from "../../services/rank";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 interface ItemRankProps<T extends { id: string }> {
   id: string;
@@ -21,6 +22,7 @@ export default function ItemRank<T extends { id: string }>({
   loadingLabel,
   renderItem,
 }: ItemRankProps<T>) {
+  const t = texts();
   const rank = useAPI(getRank, id);
 
   const ids = rank?.results.map((r) => r.id) ?? [];
@@ -48,7 +50,7 @@ export default function ItemRank<T extends { id: string }>({
               place.after && s.after,
               place.actual && s.actual,
             )}>
-            #{place.rank} {renderItem(items[result.id])}
+            {t.rank(place.rank)} {renderItem(items[result.id])}
           </div>
         );
       })}

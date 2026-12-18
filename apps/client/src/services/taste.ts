@@ -1,5 +1,6 @@
 import type { Counts, ReleaseYear } from "./apis/taste";
 import type { Measure } from "./timeline";
+import { texts } from "./texts.ts";
 
 // People tend to love most the music of their late teens: the median release
 // year of the listens hints at the year someone was this old.
@@ -69,9 +70,10 @@ export function decadesOverTime(steps: ReleaseYear[][], measure: Measure) {
     ...new Set(steps.flat().map((year) => decadeOf(year.year))),
   ].sort((a, b) => a - b);
   const shown = listened.slice(-DECADES_SHOWN);
-  const older = `Before ${shown[0]}`;
+  const t = texts();
+  const older = t.beforeDecade(shown[0]!);
   const nameOf = (decade: number) =>
-    shown.includes(decade) ? `${decade}s` : older;
+    shown.includes(decade) ? t.decade(decade) : older;
   const decades = [
     ...(listened.length > shown.length ? [older] : []),
     ...shown.map(nameOf),

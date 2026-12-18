@@ -2,13 +2,16 @@ import { Button } from "@mui/material";
 import TitleCard from "../../../components/TitleCard";
 import { getSpotifyLogUrl } from "../../../services/tools";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 
 export default function RelogToSpotify() {
+  const t = texts().relog;
+
   return (
-    <TitleCard title="Miscellaneous">
+    <TitleCard title={t.title}>
       <SettingLine
-        left="Relog to Spotify"
-        right={<Button href={getSpotifyLogUrl()}>Relog</Button>}
+        left={t.line}
+        right={<Button href={getSpotifyLogUrl()}>{t.relog}</Button>}
       />
     </TitleCard>
   );

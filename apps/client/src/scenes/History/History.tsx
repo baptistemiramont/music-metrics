@@ -28,10 +28,11 @@ import TrackHeader from "./Track/TrackHeader";
 import Track from "./Track";
 import { Alert } from "../../components/Message/Message";
 import { useIsGuest } from "../../services/hooks/hooks";
-import { plural } from "../../services/numbers";
 import { alertMessage } from "../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../services/redux/tools";
 import { TrackInfoWithFullArtistAlbum } from "../../services/types";
+import { sharedTexts } from "../../services/sharedTexts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 // The listens removed last, at their places in the list they were removed
@@ -61,6 +62,7 @@ export default function History() {
   const [removed, setRemoved] = useState<Removed>();
   // Closed apart from the listens it names, which stay while it fades out
   const [undoOpen, setUndoOpen] = useState(false);
+  const t = texts().history;
 
   const remove = async (places: number[]) => {
     const sorted = [...places].sort((a, b) => a - b);
@@ -69,12 +71,7 @@ export default function History() {
       await api.removeListens(listens.map((listen) => listen._id));
     } catch (e) {
       console.error(e);
-      dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not remove the listens",
-        }),
-      );
+      dispatch(alertMessage({ level: "error", message: t.removeFailed }));
       return;
     }
     const ids = new Set(listens.map((listen) => listen._id));
@@ -91,12 +88,7 @@ export default function History() {
       await api.restoreListens(removed.listens.map((listen) => listen._id));
     } catch (e) {
       console.error(e);
-      dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not restore the listens",
-        }),
-      );
+      dispatch(alertMessage({ level: "error", message: t.restoreFailed }));
       return;
     }
     // Put back from the first place on, each one where it was: the pages
@@ -114,24 +106,21 @@ export default function History() {
   return (
     <>
       <div>
-        <Header
-          title="History"
-          subtitle="Here are the songs you listened to, the latest first by default"
-        />
+        <Header title={sharedTexts().pages.history} subtitle={t.subtitle} />
         <div className={s.content}>
           <TitleCard
-            title="Your history"
+            title={t.title}
             info={SELECTION_HELP}
             wrapRight
             right={
               <ListFilters
                 listOrder={listOrder}
-                label="Search the history"
+                label={t.search}
                 interval={followInterval ? interval : allInterval}>
                 <CheckboxWithText
                   checked={followInterval}
                   onChecked={setFollowInterval}
-                  text="Follow interval"
+                  text={t.followInterval}
                 />
               </ListFilters>
             }>
@@ -184,11 +173,11 @@ export default function History() {
         anchorOrigin={{ horizontal: "center", vertical: "top" }}>
         <Alert
           level="info"
-          message={`${plural(removed?.listens.length ?? 0, "listen")} removed from stats`}
+          message={t.removed(removed?.listens.length ?? 0)}
           onClose={() => setUndoOpen(false)}
           action={
             <Button size="small" onClick={() => void undo()}>
-              Undo
+              {t.undo}
             </Button>
           }
         />

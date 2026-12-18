@@ -11,6 +11,7 @@ import s from "./index.module.css";
 import { SearchPaper } from "./searchPaper/searchPaper";
 import { Shortcut } from "../shortcut/shortcut";
 import { compact } from "../../services/tools";
+import { sharedTexts } from "../../services/sharedTexts";
 
 interface SiderSearchProps {
   onTrackClick?: (track: Track) => void;
@@ -73,7 +74,7 @@ export default function SiderSearch({
         role="button"
         onClick={() => setOpen(true)}>
         <Search fontSize="small" />
-        <span className={s.label}>Search</span>
+        <span className={s.label}>{sharedTexts().search}</span>
         {showShortcut && <Shortcut sequence="Meta+k" />}
       </div>
 

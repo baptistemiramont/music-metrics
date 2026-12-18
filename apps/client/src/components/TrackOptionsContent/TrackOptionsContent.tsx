@@ -4,6 +4,7 @@ import { playTrack } from "../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../services/redux/tools";
 import { Track } from "../../services/types";
 import { MenuItem } from "../ui/MenuItem/MenuItem";
+import { texts } from "./texts";
 
 interface TrackOptionsContentProps {
   onClose: () => void;
@@ -18,6 +19,7 @@ export default function TrackOptionsContent({
   onRemove,
 }: TrackOptionsContentProps) {
   const dispatch = useAppDispatch();
+  const t = texts();
   const [isMobile] = useMobile();
 
   const add = () => {
@@ -37,9 +39,11 @@ export default function TrackOptionsContent({
   // Nothing can be asked of Spotify about a local file.
   return (
     <>
-      {isMobile && !track.is_local && <MenuItem onClick={play}>Play</MenuItem>}
-      {!track.is_local && <MenuItem onClick={add}>Add to playlist</MenuItem>}
-      {onRemove && <MenuItem onClick={remove}>Remove from stats</MenuItem>}
+      {isMobile && !track.is_local && (
+        <MenuItem onClick={play}>{t.play}</MenuItem>
+      )}
+      {!track.is_local && <MenuItem onClick={add}>{t.addToPlaylist}</MenuItem>}
+      {onRemove && <MenuItem onClick={remove}>{t.remove}</MenuItem>}
     </>
   );
 }

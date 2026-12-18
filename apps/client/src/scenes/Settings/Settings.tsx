@@ -7,6 +7,7 @@ import Header from "../../components/Header";
 import Masonry from "../../components/Masonry";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
+import { sharedTexts } from "../../services/sharedTexts";
 import { useAPI } from "../../services/hooks/hooks";
 import { selectSettings } from "../../services/redux/modules/settings/selector";
 import {
@@ -31,19 +32,21 @@ import DateFormat from "./DateFormat";
 import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 import MergeVersions from "./MergeVersions";
+import { texts } from "./texts";
 
 export default function Settings() {
   const settings = useSelector(selectSettings);
   const sme = useAPI(api.sme);
   const user = useSelector(selectUser);
   const isPublic = useSelector(selectIsPublic);
+  const t = texts().settings;
 
   if (!settings) {
     return (
       <FullscreenCentered>
         <CircularProgress />
         <Text element="h3" size="big">
-          Your settings are loading
+          {t.loading}
         </Text>
       </FullscreenCentered>
     );
@@ -54,13 +57,13 @@ export default function Settings() {
   }
 
   const tabs = compact([
-    { url: "/settings/account", label: "Account" },
+    { url: "/settings/account", label: t.tabs.account },
     conditionalEntry(
-      { url: "/settings/statistics", label: "Statistics" },
+      { url: "/settings/statistics", label: t.tabs.statistics },
       !isPublic,
     ),
     conditionalEntry(
-      { url: "/settings/admin", label: "Admin" },
+      { url: "/settings/admin", label: t.tabs.admin },
       user.admin && !isPublic,
     ),
   ]);
@@ -68,8 +71,8 @@ export default function Settings() {
   return (
     <div>
       <Header
-        title="Settings"
-        subtitle="Here are the settings for Music Metrics, anyone with an account can access this page"
+        title={sharedTexts().pages.settings}
+        subtitle={t.subtitle}
         hideInterval
       />
       <ButtonsHeader items={tabs} />

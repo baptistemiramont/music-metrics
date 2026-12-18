@@ -8,6 +8,7 @@ import { api } from "../../../services/apis/api";
 import { useConditionalAPI } from "../../../services/hooks/hooks";
 import { isLocal } from "../../../services/localFiles";
 import { Artist } from "../../../services/types";
+import { texts } from "../texts";
 
 interface LinkArtistDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export default function LinkArtistDialog({
   onClose,
 }: LinkArtistDialogProps) {
   const navigate = useNavigate();
+  const t = texts().linkDialog;
   const [search, setSearch] = useState("");
   const [results, loading] = useConditionalAPI(
     search.length >= 3,
@@ -39,14 +41,8 @@ export default function LinkArtistDialog({
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={`Link ${artistName} to a Spotify artist`}>
-      <Text size="normal">
-        Its local files will count for the artist you choose, as if you listened
-        to them on Spotify.
-      </Text>
+    <Dialog open={open} onClose={onClose} title={t.title(artistName)}>
+      <Text size="normal">{t.text}</Text>
       <SearchPaper
         loading={loading}
         artists={results?.artists.filter((artist) => !isLocal(artist))}

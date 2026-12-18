@@ -8,6 +8,7 @@ import { selectAccounts } from "../../../services/redux/modules/admin/selector";
 import { deleteUser } from "../../../services/redux/modules/admin/thunk";
 import { useAppDispatch } from "../../../services/redux/tools";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
 export default function DeleteUser() {
@@ -16,6 +17,7 @@ export default function DeleteUser() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [beingDeleted, setBeingDeleted] = useState<string | null>(null);
+  const t = texts().deleteUser;
 
   const askDelete = (id: string) => {
     setBeingDeleted(id);
@@ -33,20 +35,16 @@ export default function DeleteUser() {
   };
 
   return (
-    <TitleCard title="Delete users">
-      <Dialog
-        title="Are you sure you want to delete this user?"
-        onClose={() => setOpen(false)}
-        open={open}>
-        This will delete every data of this user, including its history. There
-        is no way to retrieve its data afterward.
+    <TitleCard title={t.title}>
+      <Dialog title={t.confirm} onClose={() => setOpen(false)} open={open}>
+        {t.explain}
         <div className={s.button}>
           <LoadingButton
             loading={loading}
             onClick={doDelete}
             color="error"
             variant="contained">
-            Delete permanently
+            {t.deletePermanently}
           </LoadingButton>
         </div>
       </Dialog>
@@ -54,7 +52,7 @@ export default function DeleteUser() {
         <SettingLine
           key={user.id}
           left={user.username}
-          right={<Button onClick={() => askDelete(user.id)}>Delete</Button>}
+          right={<Button onClick={() => askDelete(user.id)}>{t.delete}</Button>}
         />
       ))}
     </TitleCard>

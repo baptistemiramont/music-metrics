@@ -7,12 +7,14 @@ import {
   selectRawIntervalDetail,
   selectStatMeasurement,
 } from "../../services/redux/modules/user/selector";
+import { sharedTexts } from "../../services/sharedTexts";
 import { Timesplit } from "../../services/types";
 import DecadesOverTime from "./DecadesOverTime";
 import MusicalAge from "./MusicalAge";
 import MusicalAgeOverTime from "./MusicalAgeOverTime";
 import ReleaseYears from "./ReleaseYears";
 import TopGenres from "./TopGenres";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 // The genres shown, the best first
@@ -47,10 +49,7 @@ export default function Taste() {
 
   return (
     <div>
-      <Header
-        title="Taste"
-        subtitle="The genres and the release years of what you listened to over the time span on the right"
-      />
+      <Header title={sharedTexts().pages.taste} subtitle={texts().subtitle} />
       <div className={s.content}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, lg: 4 }}>

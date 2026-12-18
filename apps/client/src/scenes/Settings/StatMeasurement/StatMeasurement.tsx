@@ -6,16 +6,16 @@ import { changeStatUnit } from "../../../services/redux/modules/settings/thunk";
 import { selectStatMeasurement } from "../../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../../services/redux/tools";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 import s from "./index.module.css";
 
-const units = [
-  { name: "Count", value: "number" },
-  { name: "Duration", value: "duration" },
-];
+const units = ["number", "duration"] as const;
 
 export function StatMeasurement() {
   const dispatch = useAppDispatch();
   const statMeasurement = useSelector(selectStatMeasurement);
+  const t = texts().statMeasurement;
+  const names = { number: t.count, duration: t.duration };
 
   const handleChangeStatMeasurement = (
     newStatUnit: string | null | undefined,
@@ -27,20 +27,20 @@ export function StatMeasurement() {
   };
 
   return (
-    <TitleCard title="Stat measurement used">
+    <TitleCard title={t.title}>
       <Text element="span" className={s.marginbottom} size="normal">
-        Measurement used to compute most listened elements.
+        {t.explain}
       </Text>
       <SettingLine
-        left="Stat measurement"
+        left={t.line}
         right={
           <Select
             size="small"
             value={statMeasurement}
             onChange={(ev) => handleChangeStatMeasurement(ev.target.value)}>
             {units.map((unit) => (
-              <MenuItem key={unit.value} value={unit.value}>
-                {unit.name}
+              <MenuItem key={unit} value={unit}>
+                {names[unit]}
               </MenuItem>
             ))}
           </Select>

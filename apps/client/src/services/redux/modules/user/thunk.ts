@@ -6,6 +6,7 @@ import {
   keepResponsesOf,
 } from "../../../offline";
 import { myAsyncThunk } from "../../tools";
+import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic } from "./selector";
 import { DarkModeType, User } from "./types";
@@ -50,7 +51,7 @@ export const changeUsername = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "success",
-          message: `Successfully renamed to ${newName}`,
+          message: texts().user.renamed(newName),
         }),
       );
     } catch (e) {
@@ -58,7 +59,7 @@ export const changeUsername = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: `Could not rename to ${newName}`,
+          message: texts().user.notRenamed(newName),
         }),
       );
       throw e;
@@ -77,7 +78,7 @@ export const generateNewPublicToken = myAsyncThunk<string, void>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not generate a new public token",
+          message: texts().user.tokenNotGenerated,
         }),
       );
       throw e;
@@ -94,10 +95,7 @@ export const deletePublicToken = myAsyncThunk<string, void>(
     } catch (e) {
       console.error(e);
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not delete the public token",
-        }),
+        alertMessage({ level: "error", message: texts().user.tokenNotDeleted }),
       );
       throw e;
     }
@@ -118,7 +116,7 @@ export const setDarkMode = myAsyncThunk<void, DarkModeType>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not sync the dark mode to your profile",
+          message: texts().user.darkModeNotSaved,
         }),
       );
       throw e;
@@ -135,23 +133,19 @@ export const playTrack = myAsyncThunk<void, string>(
       const code = e?.response?.data?.code;
       if (code === "NO_ACTIVE_DEVICE") {
         tapi.dispatch(
-          alertMessage({
-            level: "info",
-            message: "Could not play the song, no active player detected",
-          }),
+          alertMessage({ level: "info", message: texts().user.noActivePlayer }),
         );
       } else if (code === "PREMIUM_REQUIRED") {
         tapi.dispatch(
           alertMessage({
             level: "error",
-            message:
-              "You cannot play song from the platform without a premium account",
+            message: texts().user.premiumRequired,
           }),
         );
       } else {
         console.error(e);
         tapi.dispatch(
-          alertMessage({ level: "error", message: "Could not play song" }),
+          alertMessage({ level: "error", message: texts().user.notPlayed }),
         );
       }
     }
@@ -167,10 +161,7 @@ export const blacklistArtist = myAsyncThunk<void, string>(
     } catch (e) {
       console.error(e);
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not blacklist this artist",
-        }),
+        alertMessage({ level: "error", message: texts().user.notBlacklisted }),
       );
     }
   },
@@ -187,7 +178,7 @@ export const unblacklistArtist = myAsyncThunk<void, string>(
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "Could not unblacklist this artist",
+          message: texts().user.notUnblacklisted,
         }),
       );
     }

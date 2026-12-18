@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 interface GenreFilterProps {
   genre: string;
@@ -17,6 +18,7 @@ export default function GenreFilter({
   onGenre,
   interval,
 }: GenreFilterProps) {
+  const t = texts();
   const genres = useAPI(api.getTopGenres, interval.start, interval.end) ?? [];
   // A genre the period does not have, from a link or a period chosen since,
   // stays shown as the one the list is narrowed to.
@@ -29,9 +31,9 @@ export default function GenreFilter({
       <select
         className={s.select}
         value={genre}
-        aria-label="Narrow to a genre"
+        aria-label={t.genre}
         onChange={(event) => onGenre(event.target.value)}>
-        <option value="">All genres</option>
+        <option value="">{t.allGenres}</option>
         {offered.map((name) => (
           <option key={name} value={name}>
             {name}

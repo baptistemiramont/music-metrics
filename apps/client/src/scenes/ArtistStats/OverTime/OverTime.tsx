@@ -9,10 +9,10 @@ import { selectStatMeasurement } from "../../../services/redux/modules/user/sele
 import MonthsChart from "./MonthsChart";
 import SharesChart from "./SharesChart";
 import WeeksChart from "./WeeksChart";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
-const TITLE = "Over time";
-const TABS = ["Months", "Weeks", "Weekdays", "Hours"] as const;
+const TABS = ["months", "weeks", "weekdays", "hours"] as const;
 // Weeks start on Sunday, like the "this week" period
 const WEEKDAYS = [7, 1, 2, 3, 4, 5, 6];
 const HOURS = Array.from(Array(24).keys());
@@ -29,16 +29,17 @@ export default function OverTime({
   artistName,
   className,
 }: OverTimeProps) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Months");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("months");
   const measure = useSelector(selectStatMeasurement);
+  const t = texts().overTime;
 
   if (!timeline) {
-    return <LoadingImplementedChart title={TITLE} className={className} />;
+    return <LoadingImplementedChart title={t.title} className={className} />;
   }
 
   return (
     <ChartCard
-      title={TITLE}
+      title={t.title}
       className={className}
       right={
         <Tabs
@@ -48,21 +49,26 @@ export default function OverTime({
           variant="scrollable"
           className={s.tabs}>
           {TABS.map((name) => (
-            <Tab key={name} label={name} value={name} className={s.tab} />
+            <Tab
+              key={name}
+              label={t.tabs[name]}
+              value={name}
+              className={s.tab}
+            />
           ))}
         </Tabs>
       }>
-      {tab === "Months" && (
+      {tab === "months" && (
         <MonthsChart timeline={timeline} measure={measure} />
       )}
-      {tab === "Weeks" && timeline.weeks && (
+      {tab === "weeks" && timeline.weeks && (
         <WeeksChart
           weeks={timeline.weeks}
           eras={timeline.eras}
           artistName={artistName}
         />
       )}
-      {tab === "Weekdays" && (
+      {tab === "weekdays" && (
         <SharesChart
           keys={WEEKDAYS}
           item={timeline.weekdays}
@@ -71,7 +77,7 @@ export default function OverTime({
           format={DateFormatter.fromIsoWeekday}
         />
       )}
-      {tab === "Hours" && (
+      {tab === "hours" && (
         <SharesChart
           keys={HOURS}
           item={timeline.hours}

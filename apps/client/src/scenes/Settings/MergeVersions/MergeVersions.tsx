@@ -10,7 +10,6 @@ import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
 import {
-  IsrcLookupState,
   VersionMergePlan,
   VersionMergeStatus,
 } from "../../../services/apis/versions";
@@ -18,21 +17,13 @@ import { DateFormatter } from "../../../services/date";
 import { formatNumber } from "../../../services/numbers";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../../services/redux/tools";
+import { sharedTexts } from "../../../services/sharedTexts";
 import SettingLine from "../SettingLine";
+import { texts } from "../texts";
 
 import s from "./index.module.css";
 
 const REFRESH_WHILE_RUNNING_INTERVAL = 30_000;
-
-const lookupStateLabels: Record<IsrcLookupState, string> = {
-  "not-started": "Not started",
-  running: "Running",
-  paused: "Paused",
-  "user-missing": "Stopped, the admin who started it is gone",
-};
-
-const count = (value: number, noun: string) =>
-  `${formatNumber(value)} ${noun}${value === 1 ? "" : "s"}`;
 
 const fetchStatus = async () => (await api.getVersionMergeStatus()).data;
 
@@ -52,6 +43,8 @@ export default function MergeVersions() {
   const [plan, setPlan] = useState<VersionMergePlan | null>(null);
   const [pending, setPending] = useState<Action | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const t = texts().mergeVersions;
+  const count = sharedTexts().count;
 
   useEffect(() => {
     fetchStatus()
@@ -61,7 +54,7 @@ export default function MergeVersions() {
         dispatch(
           alertMessage({
             level: "error",
-            message: "Could not retrieve the state of the version merge",
+            message: texts().mergeVersions.statusFailed,
           }),
         );
       });
@@ -90,7 +83,7 @@ export default function MergeVersions() {
       dispatch(
         alertMessage({
           level: "error",
-          message: `Could not ${lookupsRunning ? "pause" : "start"} the ISRC lookups`,
+          message: lookupsRunning ? t.pauseFailed : t.startFailed,
         }),
       );
     }
@@ -103,12 +96,7 @@ export default function MergeVersions() {
       setPlan((await api.getVersionMergePlan()).data);
     } catch (e) {
       console.error(e);
-      dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not prepare the preview of the merge",
-        }),
-      );
+      dispatch(alertMessage({ level: "error", message: t.previewFailed }));
     }
     setPending(null);
   };
@@ -129,7 +117,7 @@ export default function MergeVersions() {
       dispatch(
         alertMessage({
           level: "success",
-          message: `Merged ${count(data.versionsMerged, "version")}, ${count(data.listensMoved, "listen")} moved`,
+          message: t.merged(data.versionsMerged, data.listensMoved),
         }),
       );
       setPlan(null);
@@ -140,8 +128,8 @@ export default function MergeVersions() {
           level: "error",
           message:
             e?.response?.data?.code === "MERGE_RUNNING"
-              ? "A merge is already running, wait for it to end"
-              : "Could not merge the versions",
+              ? t.alreadyRunning
+              : t.mergeFailed,
         }),
       );
     }
@@ -152,7 +140,7 @@ export default function MergeVersions() {
 
   if (!status) {
     return (
-      <TitleCard title="Merge song versions">
+      <TitleCard title={t.title}>
         <CircularProgress />
       </TitleCard>
     );
@@ -166,71 +154,71 @@ export default function MergeVersions() {
     !status.merging;
 
   return (
-    <TitleCard title="Merge song versions">
+    <TitleCard title={t.title}>
       <Dialog
-        title="Merge these versions?"
+        title={t.confirmTitle}
         onClose={() => setConfirming(false)}
         open={confirming}>
         {plan &&
-          `${count(plan.versionsToMerge, "version")} will be merged into the primary version of their song, moving ${count(plan.listensToMove, "listen")}, and ${count(plan.isrcsToStore, "ISRC")} will be stored. Only the groups of the preview are merged, and a merge cannot be undone from the app.`}
+          t.confirm(
+            plan.versionsToMerge,
+            plan.listensToMove,
+            plan.isrcsToStore,
+          )}
         <div className={s.button}>
           <LoadingButton
             loading={pending === "merge"}
             onClick={merge}
             color="error"
             variant="contained">
-            Merge permanently
+            {t.mergePermanently}
           </LoadingButton>
         </div>
       </Dialog>
       <Text element="div" className={s.disclaimer} size="normal">
-        A song released as a single, on an album and on compilations keeps the
-        same ISRC code. Once Spotify gave these codes, the versions sharing one
-        can be merged into a single song, for every account. The lookups ask
-        Spotify with the account of the admin who starts them.
+        {t.explain}
       </Text>
       <SettingLine
-        left="ISRC lookups"
+        left={t.lookups}
         right={
           <span className={s.row}>
-            {lookupStateLabels[lookups.state]}
+            {t.lookupStates[lookups.state]}
             <LoadingButton
               loading={pending === "lookups"}
               disabled={pending !== null}
               onClick={toggleLookups}>
               {lookupsRunning
-                ? "Pause"
+                ? t.pause
                 : lookups.state === "paused"
-                  ? "Resume"
-                  : "Start"}
+                  ? t.resume
+                  : t.start}
             </LoadingButton>
           </span>
         }
       />
       <Text element="div" size="normal" greyed>
-        {count(lookups.found, "version")} with an ISRC,{" "}
-        {formatNumber(lookups.none)} without, {formatNumber(lookups.remaining)}{" "}
-        left to look up
+        {t.lookupsDone(lookups.found, lookups.none, lookups.remaining)}
       </Text>
       {quotaUntil && (
         <Text element="div" size="normal" className={s.warning}>
-          Waiting for the Spotify quota until{" "}
-          {DateFormatter.toMinuteHourDayMonthYear(quotaUntil)}
+          {t.quotaWait(DateFormatter.toMinuteHourDayMonthYear(quotaUntil))}
         </Text>
       )}
       <Text element="h3" size="big" className={s.subtitle}>
-        Merge
+        {t.section}
       </Text>
       {lastMerge && (
         <Text element="div" size="normal" greyed>
-          Last merge on {DateFormatter.listenedAt(new Date(lastMerge.at))}:{" "}
-          {count(lastMerge.versionsMerged, "version")} merged,{" "}
-          {count(lastMerge.listensMoved, "listen")} moved
+          {t.lastMerge(
+            DateFormatter.listenedAt(new Date(lastMerge.at)),
+            lastMerge.versionsMerged,
+            lastMerge.listensMoved,
+          )}
         </Text>
       )}
       {status.merging && (
         <Text element="div" size="normal" className={s.warning}>
-          A merge is running
+          {t.running}
         </Text>
       )}
       <div className={s.actions}>
@@ -238,31 +226,31 @@ export default function MergeVersions() {
           loading={pending === "plan"}
           disabled={pending !== null}
           onClick={preview}>
-          Preview the merge
+          {t.preview}
         </LoadingButton>
         <Button
           disabled={!canMerge || pending !== null}
           onClick={() => setConfirming(true)}>
-          Merge
+          {t.merge}
         </Button>
       </div>
       {plan && (
         <div>
           <SettingLine
-            left="Versions to merge"
+            left={t.versionsToMerge}
             right={formatNumber(plan.versionsToMerge)}
           />
           <SettingLine
-            left="Listens moved"
+            left={t.listensMoved}
             right={formatNumber(plan.listensToMove)}
           />
           <SettingLine
-            left="ISRCs to store"
+            left={t.isrcsToStore}
             right={formatNumber(plan.isrcsToStore)}
           />
           {plan.groups.length === 0 ? (
             <Text element="div" size="normal" greyed>
-              No versions to merge
+              {t.noVersions}
             </Text>
           ) : (
             <div className={s.groups}>
@@ -279,16 +267,16 @@ export default function MergeVersions() {
                         .join(", ")}
                     />
                     <Text size="normal" greyed>
-                      {count(primary.listens, "listen")}
+                      {count.listens(primary.listens)}
                     </Text>
                   </div>
                   {versions.map((version) => (
                     <div key={version.id} className={clsx(s.line, s.version)}>
                       <Text size="small">
-                        {version.album || "Unknown album"}
+                        {version.album || t.unknownAlbum}
                       </Text>
                       <Text size="small" greyed>
-                        {count(version.listens, "listen")}
+                        {count.listens(version.listens)}
                       </Text>
                     </div>
                   ))}

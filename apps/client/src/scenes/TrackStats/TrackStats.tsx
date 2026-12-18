@@ -4,7 +4,6 @@ import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
 import { TrackStatsResponse } from "../../services/apis/tracks";
-import { formatNumber } from "../../services/numbers";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineArtist from "../../components/InlineArtist";
@@ -16,6 +15,8 @@ import LocalTag from "../../components/LocalTag";
 import FirstAndLast from "./FirstAndLast";
 import InlineTrack from "../../components/InlineTrack";
 import ItemRank from "../../components/ItemRank";
+import { sharedTexts } from "../../services/sharedTexts";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface TrackStatsProps {
@@ -29,6 +30,8 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
   }
 
   const [bestPeriod, secondBestPeriod] = stats.bestPeriod;
+  const t = texts().trackStats;
+  const shared = sharedTexts();
 
   return (
     <div>
@@ -38,7 +41,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             className={s.headerimage}
             images={stats.album.images}
             size={60}
-            alt="Album"
+            alt={shared.album}
           />
         }
         title={
@@ -56,7 +59,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             id={trackId}
             getRank={api.getTrackRank}
             getItems={api.getTrackDetails}
-            loadingLabel="Song rank is loading"
+            loadingLabel={t.rankLoading}
             renderItem={(track) =>
               track ? <InlineTrack track={track} noStyle size="normal" /> : null
             }
@@ -73,37 +76,37 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}
             spacing={2}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title="Context" contentClassName={s.context}>
+              <TitleCard title={t.context} contentClassName={s.context}>
                 <ImageTwoLines
                   image={<IdealImage images={stats.artist.images} size={48} />}
                   first={<InlineArtist artist={stats.artist} size="normal" />}
-                  second="Artist"
+                  second={shared.artist}
                 />
                 <ImageTwoLines
                   image={<IdealImage images={stats.album.images} size={48} />}
                   first={<InlineAlbum album={stats.album} size="normal" />}
-                  second="Album"
+                  second={shared.album}
                 />
               </TitleCard>
             </Grid>
             {/* The albums it was played from, when there are several */}
             {stats.listenedAlbums.length > 1 && (
               <Grid size={{ xs: 12 }}>
-                <TitleCard title="Listened on">
+                <TitleCard title={t.listenedOn}>
                   {stats.listenedAlbums.map(({ album, count }) => (
                     <ImageTwoLines
                       className={s.recentitem}
                       key={album.id}
                       image={<IdealImage images={album.images} size={48} />}
                       first={<InlineAlbum album={album} size="normal" />}
-                      second={`${formatNumber(count)} ${count === 1 ? "time" : "times"}`}
+                      second={t.times(count)}
                     />
                   ))}
                 </TitleCard>
               </Grid>
             )}
             <Grid size={{ xs: 12 }}>
-              <KeyNumber title="Times listened" value={stats.total.count} />
+              <KeyNumber title={t.timesListened} value={stats.total.count} />
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FirstAndLast
@@ -112,8 +115,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard
-                title={`Top two months you listened to ${stats.track.name}`}>
+              <TitleCard title={t.topMonths(stats.track.name)}>
                 {bestPeriod && (
                   <div className={s.bestperiod}>
                     <Text element="strong" size="normal">
@@ -122,9 +124,10 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {formatNumber(bestPeriod.count)} times (
-                      {Math.floor((bestPeriod.count / bestPeriod.total) * 100)}%
-                      of total time)
+                      {t.monthListens(
+                        bestPeriod.count,
+                        Math.floor((bestPeriod.count / bestPeriod.total) * 100),
+                      )}
                     </Text>
                   </div>
                 )}
@@ -136,11 +139,13 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                       )}
                     </Text>
                     <Text size="normal">
-                      {formatNumber(secondBestPeriod.count)} times (
-                      {Math.floor(
-                        (secondBestPeriod.count / secondBestPeriod.total) * 100,
+                      {t.monthListens(
+                        secondBestPeriod.count,
+                        Math.floor(
+                          (secondBestPeriod.count / secondBestPeriod.total) *
+                            100,
+                        ),
                       )}
-                      % of total time)
                     </Text>
                   </div>
                 )}
@@ -148,7 +153,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             </Grid>
           </Grid>
           <Grid size={{ lg: 6, xs: 12 }}>
-            <TitleCard title="Recently played on">
+            <TitleCard title={t.recentlyPlayed}>
               {stats.recentHistory.map((info) => (
                 <ImageTwoLines
                   className={s.recentitem}

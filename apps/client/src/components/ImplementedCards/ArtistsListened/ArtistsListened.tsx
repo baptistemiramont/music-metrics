@@ -5,6 +5,7 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import { getLastPeriod } from "../../../services/stats";
 import { Timesplit } from "../../../services/types";
 import KeyNumber from "../KeyNumber";
+import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
 
 interface ArtistsListenedProps extends ImplementedCardProps {}
@@ -24,14 +25,16 @@ export default function ArtistsListened({ className }: ArtistsListenedProps) {
     lastPeriod.end,
     Timesplit.all,
   );
+  const t = texts().artistsListened;
+  const value = result && (result[0]?.differents ?? 0);
 
   return (
     <KeyNumber
-      title="Artists listened"
+      title={t.title}
       className={className}
-      value={result && (result[0]?.differents ?? 0)}
+      value={value}
       previous={{ value: resultOld && (resultOld[0]?.differents ?? 0), unit }}
-      legend="different"
+      legend={t.different(value ?? 0)}
     />
   );
 }

@@ -22,6 +22,8 @@ import { RightClickable } from "../../../components/RightClickable/RightClickabl
 import { TrackSelectionPopup } from "../../../components/TrackSelectionPopup/TrackSelectionPopup";
 import Track from "./Track";
 import TrackHeader from "./Track/TrackHeader";
+import { sharedTexts } from "../../../services/sharedTexts";
+import { texts } from "../texts";
 import s from "./index.module.css";
 import { PlaylistContext } from "../../../services/redux/modules/playlist/types";
 
@@ -44,22 +46,22 @@ export default function Songs() {
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
     useSelectTracks({ tracks: items.map((item) => item.track), list: listKey });
 
+  const t = texts().songs;
+  const { pages } = sharedTexts();
+
   return (
     <>
       <div>
-        <Header
-          title="Top songs"
-          subtitle="Here are the songs you listened to the most"
-        />
+        <Header title={pages.topSongs} subtitle={t.subtitle} />
         <div className={s.content}>
           <TitleCard
-            title="Top songs"
+            title={pages.topSongs}
             info={SELECTION_HELP}
             wrapRight
             right={
               <ListFilters
                 listOrder={listOrder}
-                label="Search the songs"
+                label={t.search}
                 interval={interval}>
                 <AddToPlaylist context={context} />
               </ListFilters>

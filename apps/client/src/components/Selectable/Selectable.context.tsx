@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { uniq } from "../../services/tools";
 import { Pointer } from "../../services/pointer";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 function hasAdditiveSelectKeyPressed(ctrlKey: boolean, metaKey: boolean) {
   const isMac = /mac/i.test(navigator.platform);
@@ -12,9 +13,13 @@ function hasAdditiveSelectKeyPressed(ctrlKey: boolean, metaKey: boolean) {
   return ctrlKey;
 }
 
-// How a list whose items are selectable tells how to select them.
-export const SELECTION_HELP =
-  "A click on a song opens it. You can select songs by ctrl-clicking them, and shift-click to expand your selection";
+function SelectionHelp() {
+  return texts().help;
+}
+
+// How a list whose items are selectable tells how to select them, in the
+// language the interface is shown in
+export const SELECTION_HELP = <SelectionHelp />;
 
 type EraseType = "yes" | "toggle" | "ifnotselected";
 

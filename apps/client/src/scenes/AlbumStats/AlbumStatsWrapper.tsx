@@ -1,13 +1,14 @@
 import AlbumStats from "./AlbumStats";
 import { api } from "../../services/apis/api";
 import StatsWrapper from "../../components/StatsWrapper";
+import { texts } from "./texts";
 
 export default function AlbumStatsWrapper() {
   return (
     <StatsWrapper
       getStats={api.getAlbumStats}
       size="big"
-      neverListenedMessage="You never listened to this album, might be someone else registered">
+      neverListenedMessage={texts().wrapper.neverListened}>
       {(stats) => <AlbumStats stats={stats} />}
     </StatsWrapper>
   );

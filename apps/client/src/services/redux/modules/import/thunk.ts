@@ -1,5 +1,6 @@
 import { api } from "../../../apis/api";
 import { myAsyncThunk } from "../../tools";
+import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
 import { selectImportStates } from "./selector";
 import { ImporterState } from "./types";
@@ -33,33 +34,23 @@ export const startImportPrivacy = myAsyncThunk<
     }
     tapi.dispatch(getImports(true)).catch(console.error);
     tapi.dispatch(
-      alertMessage({
-        level: "success",
-        message: "Successfully started importing",
-      }),
+      alertMessage({ level: "success", message: texts().import.started }),
     );
   } catch (e: any) {
     if (e?.response?.data?.code === "ALREADY_IMPORTING") {
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "An import is already running on this account",
+          message: texts().import.alreadyRunning,
         }),
       );
     } else if (e?.response?.data?.code === "IMPORT_INIT_FAILED") {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message:
-            "The initialization failed, maybe your files are wrongly formatted",
-        }),
+        alertMessage({ level: "error", message: texts().import.initFailed }),
       );
     } else {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "The import could not start, try again later",
-        }),
+        alertMessage({ level: "error", message: texts().import.notStarted }),
       );
     }
     console.error(e);
@@ -84,33 +75,23 @@ export const startImportFullPrivacy = myAsyncThunk<
     }
     tapi.dispatch(getImports(true)).catch(console.error);
     tapi.dispatch(
-      alertMessage({
-        level: "success",
-        message: "Successfully started importing",
-      }),
+      alertMessage({ level: "success", message: texts().import.started }),
     );
   } catch (e: any) {
     if (e?.response?.data?.code === "ALREADY_IMPORTING") {
       tapi.dispatch(
         alertMessage({
           level: "error",
-          message: "An import is already running on this account",
+          message: texts().import.alreadyRunning,
         }),
       );
     } else if (e?.response?.data?.code === "IMPORT_INIT_FAILED") {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message:
-            "The initialization failed, maybe your files are wrongly formatted",
-        }),
+        alertMessage({ level: "error", message: texts().import.initFailed }),
       );
     } else {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "The import could not start, try again later",
-        }),
+        alertMessage({ level: "error", message: texts().import.notStarted }),
       );
     }
     console.error(e);
@@ -125,10 +106,7 @@ export const pauseImport = myAsyncThunk<void, string>(
       tapi.dispatch(getImports(true)).catch(console.error);
     } catch {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not pause your import",
-        }),
+        alertMessage({ level: "error", message: texts().import.notPaused }),
       );
     }
   },
@@ -140,18 +118,12 @@ export const cleanupImport = myAsyncThunk<void, string>(
     try {
       await api.cleanupImport(id);
       tapi.dispatch(
-        alertMessage({
-          level: "success",
-          message: "Successfully cleaned up import",
-        }),
+        alertMessage({ level: "success", message: texts().import.cleanedUp }),
       );
       tapi.dispatch(getImports(true)).catch(console.error);
     } catch {
       tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not clean up your import",
-        }),
+        alertMessage({ level: "error", message: texts().import.notCleanedUp }),
       );
     }
   },

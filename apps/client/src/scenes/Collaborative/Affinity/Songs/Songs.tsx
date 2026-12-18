@@ -22,6 +22,7 @@ import { CollaborativeMode } from "../../../../services/types";
 import { useRowLink } from "../../../../components/Grid";
 import { pageOf } from "../../../../services/localFiles";
 import { AFFINITY_PREFIX } from "../types";
+import { modeName, texts } from "../texts";
 import s from "./index.module.css";
 import { PlaylistContext } from "../../../../services/redux/modules/playlist/types";
 
@@ -31,6 +32,7 @@ export default function Songs() {
   const { mode } = useParams();
   const [query] = useSearchParams();
   const rowLink = useRowLink();
+  const t = texts().results;
 
   const idsQuery = query.get("ids");
 
@@ -62,7 +64,7 @@ export default function Songs() {
       <div className={s.loading}>
         <CircularProgress size={18} />
         <Text element="div" size="normal">
-          Loading your data
+          {t.loading}
         </Text>
       </div>
     );
@@ -79,10 +81,12 @@ export default function Songs() {
   return (
     <div>
       <Header
-        title="Affinity by song"
-        subtitle={`Affinity computed between ${realIds
-          .map((id) => accountsDict[id]?.username)
-          .join(", ")} in ${mode} mode, from ${intervalToDisplay(start, end)}`}
+        title={t.bySong}
+        subtitle={t.subtitle(
+          realIds.map((id) => accountsDict[id]?.username).join(", "),
+          modeName(mode),
+          intervalToDisplay(start, end),
+        )}
         hideInterval
       />
       <div className={s.content}>
@@ -131,7 +135,7 @@ export default function Songs() {
               </div>
               <div className={s.enjoyed}>
                 <Text size="normal">
-                  Most enjoyed by{" "}
+                  {t.enjoyedBy}{" "}
                   <Text element="strong" size="normal">
                     {accountsDict[realIds[maxIndex] ?? -1]?.username}
                   </Text>

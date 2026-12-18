@@ -5,9 +5,10 @@ import Bar from "../../components/charts/Bar";
 import { useHighlight } from "../../components/charts/useHighlight";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
 import { ReleaseYear } from "../../services/apis/taste";
-import { formatCompactNumber, formatNumber } from "../../services/numbers";
+import { formatCompactNumber } from "../../services/numbers";
 import { everyYear, medianYear } from "../../services/taste";
 import { Measure } from "../../services/timeline";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface ReleaseYearsProps {
@@ -16,31 +17,29 @@ interface ReleaseYearsProps {
   measure: Measure;
 }
 
-const TITLE = "Release years";
-
 // The listens of the period by the year their song first came out, with the
 // median release year
 export default function ReleaseYears({ years, measure }: ReleaseYearsProps) {
   const data = everyYear(years ?? [], measure);
   const { highlighted, onHover } = useHighlight(data);
+  const t = texts().releaseYears;
 
   if (years === null) {
-    return <LoadingImplementedChart title={TITLE} className={s.chart} />;
+    return <LoadingImplementedChart title={t.title} className={s.chart} />;
   }
 
   const median = medianYear(years, measure);
-  const unit = measure === "number" ? "listens" : "min";
 
   return (
     <ChartCard
-      title={TITLE}
+      title={t.title}
       className={s.chart}
       right={
         highlighted && (
           <ChartValue
             label={String(highlighted.x)}
-            value={`${formatNumber(highlighted.y)} ${unit}`}
-            detail={highlighted.x === median ? "median" : undefined}
+            value={t.value(highlighted.y, measure)}
+            detail={highlighted.x === median ? t.median : undefined}
           />
         )
       }>
@@ -57,7 +56,7 @@ export default function ReleaseYears({ years, measure }: ReleaseYearsProps) {
             stroke="var(--text-grey)"
             strokeDasharray="4 4"
             label={{
-              value: `Median ${median}`,
+              value: t.medianLine(median),
               position: "insideTopRight",
               fill: "var(--text-grey)",
               fontSize: 12,

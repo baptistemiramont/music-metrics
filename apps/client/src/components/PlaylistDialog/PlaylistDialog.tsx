@@ -30,11 +30,13 @@ import TabPanel from "../TabPanel";
 import Text from "../Text";
 import CountChooser from "./CountChooser";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 export const DEFAULT_PLAYLIST_NB = 50;
 
 export default function PlaylistDialog() {
   const dispatch = useAppDispatch();
+  const t = texts().dialog;
   const playlists = useSelector(selectPlaylists);
   const context = useSelector(selectPlaylistContext);
   const [loading, setLoading] = useState(false);
@@ -92,37 +94,37 @@ export default function PlaylistDialog() {
   };
 
   return (
-    <Dialog onClose={reset} open={open} title="Add to a playlist">
+    <Dialog onClose={reset} open={open} title={t.title}>
       <Text className={s.text} element="div" size="normal">
-        Either select a playlist to add the songs to, or create a new one.
+        {t.explanation}
       </Text>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }} className={s.tabs}>
         <Tabs value={tab} onChange={(_, value) => setTab(value)}>
-          <Tab label="Create" />
-          <Tab label="Add to existing" />
+          <Tab label={t.createTab} />
+          <Tab label={t.existingTab} />
         </Tabs>
       </Box>
       <TabPanel index={0} value={tab}>
         <OutlinedInput
           fullWidth
-          placeholder="Name of the playlist..."
+          placeholder={t.name}
           value={playlistName}
           onChange={(ev) => setPlaylistName(ev.target.value)}
         />
       </TabPanel>
       <TabPanel index={1} value={tab}>
         <FormControl fullWidth>
-          <InputLabel id="playlist">Select a playlist</InputLabel>
+          <InputLabel id="playlist">{t.select}</InputLabel>
           <Select
             classes={{ select: s.playlistItem }}
             labelId="playlist"
-            label="Select a playlist"
+            label={t.select}
             value={selectedPlaylist}
             onChange={(ev) => setSelectedPlaylist(ev.target.value)}>
             {playlists?.map((playlist) => (
               <MenuItem key={playlist.id} value={playlist.id}>
                 <IdealImage
-                  alt="playlist cover"
+                  alt={t.cover}
                   className={s.playlistCover}
                   images={playlist.images}
                   size={50}
@@ -144,7 +146,7 @@ export default function PlaylistDialog() {
           variant="contained"
           onClick={add}
           disabled={!canAdd}>
-          {selectedPlaylist ? "Add" : "Create"}
+          {selectedPlaylist ? t.add : t.create}
         </LoadingButton>
       </div>
     </Dialog>

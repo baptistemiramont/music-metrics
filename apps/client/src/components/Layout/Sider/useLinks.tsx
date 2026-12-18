@@ -31,61 +31,68 @@ import {
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
+import { sharedTexts } from "../../../services/sharedTexts";
 import { compact } from "../../../services/tools";
 import { SiderCategory } from "./types";
 
 export function useLinks() {
   const affinityEnabled = useSelector(selectAffinityEnabled);
+  const pages = sharedTexts().pages;
 
   const result: Array<SiderCategory> = compact([
     {
-      label: "General",
+      label: pages.general,
       items: [
-        { label: "Home", link: "/", icon: <HomeOutlined />, iconOn: <Home /> },
         {
-          label: "Recap",
+          label: pages.home,
+          link: "/",
+          icon: <HomeOutlined />,
+          iconOn: <Home />,
+        },
+        {
+          label: pages.recap,
           link: "/recap",
           icon: <CelebrationOutlined />,
           iconOn: <Celebration />,
         },
         {
-          label: "History",
+          label: pages.history,
           link: "/history",
           icon: <HistoryOutlined />,
           iconOn: <History />,
         },
         {
-          label: "Longest sessions",
+          label: pages.longestSessions,
           link: "/sessions",
           icon: <SpeedOutlined />,
           iconOn: <Speed />,
         },
         {
-          label: "All stats",
+          label: pages.allStats,
           link: "/all",
           icon: <BarChartOutlined />,
           iconOn: <BarChart />,
         },
         {
-          label: "Habits",
+          label: pages.habits,
           link: "/habits",
           icon: <CalendarMonthOutlined />,
           iconOn: <CalendarMonth />,
         },
         {
-          label: "Discoveries",
+          label: pages.discoveries,
           link: "/discoveries",
           icon: <ExploreOutlined />,
           iconOn: <Explore />,
         },
         {
-          label: "Music journey",
+          label: pages.journey,
           link: "/journey",
           icon: <RouteOutlined />,
           iconOn: <Route />,
         },
         {
-          label: "Taste",
+          label: pages.taste,
           link: "/taste",
           icon: <InterestsOutlined />,
           iconOn: <Interests />,
@@ -93,22 +100,22 @@ export function useLinks() {
       ],
     },
     {
-      label: "Tops",
+      label: pages.tops,
       items: [
         {
-          label: "Top songs",
+          label: pages.topSongs,
           link: "/top/songs",
           icon: <MusicNoteOutlined />,
           iconOn: <MusicNote />,
         },
         {
-          label: "Top artists",
+          label: pages.topArtists,
           link: "/top/artists",
           icon: <PersonOutlined />,
           iconOn: <Person />,
         },
         {
-          label: "Top albums",
+          label: pages.topAlbums,
           link: "/top/albums",
           icon: <AlbumOutlined />,
           iconOn: <Album />,
@@ -117,10 +124,10 @@ export function useLinks() {
     },
     affinityEnabled
       ? {
-          label: "With people",
+          label: pages.withPeople,
           items: [
             {
-              label: "Affinity",
+              label: pages.affinity,
               link: "/collaborative/affinity",
               icon: <PeopleOutlined />,
               iconOn: <People />,
@@ -130,16 +137,16 @@ export function useLinks() {
         }
       : undefined,
     {
-      label: "Settings",
+      label: pages.settings,
       items: [
         {
-          label: "Settings",
+          label: pages.settings,
           link: "/settings/account",
           icon: <SettingsOutlined />,
           iconOn: <Settings />,
         },
         {
-          label: "Logout",
+          label: pages.logout,
           link: "/logout",
           icon: <ExitToApp />,
           iconOn: <ExitToApp />,

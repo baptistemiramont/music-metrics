@@ -10,6 +10,7 @@ import ListeningRepartition from "../../components/ImplementedCharts/ListeningRe
 import TimeListenedPer from "../../components/ImplementedCharts/TimeListenedPer";
 import { selectUser } from "../../services/redux/modules/user/selector";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 export default function Home() {
   const user = useSelector(selectUser);
@@ -18,12 +19,14 @@ export default function Home() {
     return null;
   }
 
+  const t = texts();
+
   return (
     <div className={s.root}>
       <Header
-        title={`Welcome, ${user.username}`}
-        tinyTitle="Welcome"
-        subtitle="Here is what happened for the period you chose on the right"
+        title={t.welcome(user.username)}
+        tinyTitle={t.tinyTitle}
+        subtitle={t.subtitle}
       />
       <div className={s.content}>
         <Grid container spacing={2} sx={{ alignItems: "stretch" }}>

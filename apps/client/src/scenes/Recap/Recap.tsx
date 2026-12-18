@@ -21,6 +21,7 @@ import { alertMessage } from "../../services/redux/modules/message/reducer";
 import { setDataInterval } from "../../services/redux/modules/user/reducer";
 import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
+import { sharedTexts } from "../../services/sharedTexts";
 import { msToMinutes } from "../../services/stats";
 import { Timesplit } from "../../services/types";
 import Discoveries from "./Discoveries";
@@ -28,7 +29,7 @@ import Genres from "./Genres";
 import Moments from "./Moments";
 import Months from "./Months";
 import { renderRecapImage, shareRecapImage } from "./recapImage";
-import { imageOf, recapRange } from "./texts";
+import { imageOf, recapRange, texts } from "./texts";
 import Top from "./Top";
 import s from "./index.module.css";
 
@@ -40,18 +41,15 @@ interface PageProps {
 }
 
 // The page of a recap, or of what stands in its place
-function Page({
-  title = "Recap",
-  subtitle = "Your listening from 1 December to 30 November",
-  right,
-  children,
-}: PageProps) {
+function Page({ title, subtitle, right, children }: PageProps) {
+  const shownTitle = title ?? sharedTexts().pages.recap;
+
   return (
     <div>
       <Header
-        title={title}
-        tinyTitle={title}
-        subtitle={subtitle}
+        title={shownTitle}
+        tinyTitle={shownTitle}
+        subtitle={subtitle ?? texts().page.yearly}
         right={right}
         hideInterval
       />
@@ -77,6 +75,7 @@ export default function Recap() {
   const failed = !!shown?.failed;
   const [generating, setGenerating] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const t = texts().page;
 
   useEffect(() => {
     let current = true;
@@ -118,17 +117,11 @@ export default function Recap() {
       const { data } = await api.generateRecap(year);
       setLoaded({ asked, answer: data });
       dispatch(
-        alertMessage({
-          level: "success",
-          message: `Recap ${year} counted again`,
-        }),
+        alertMessage({ level: "success", message: t.countedAgain(year) }),
       );
     } catch {
       dispatch(
-        alertMessage({
-          level: "error",
-          message: `Could not count the recap ${year} again`,
-        }),
+        alertMessage({ level: "error", message: t.notCountedAgain(year) }),
       );
     } finally {
       setGenerating(false);
@@ -141,12 +134,7 @@ export default function Recap() {
       const blob = await renderRecapImage(imageOf(year, recap));
       await shareRecapImage(blob, year);
     } catch {
-      dispatch(
-        alertMessage({
-          level: "error",
-          message: "Could not make the image of the recap",
-        }),
-      );
+      dispatch(alertMessage({ level: "error", message: t.noImage }));
     } finally {
       setSharing(false);
     }
@@ -155,7 +143,7 @@ export default function Recap() {
   if (failed) {
     return (
       <Page>
-        <Text size="normal">This recap cannot be read.</Text>
+        <Text size="normal">{t.unreadable}</Text>
       </Page>
     );
   }
@@ -163,7 +151,7 @@ export default function Recap() {
   if (!answer) {
     return (
       <Page>
-        <Loader text="Loading your recap, counting it the first time can take a bit of time" />
+        <Loader text={t.loading} />
       </Page>
     );
   }
@@ -171,10 +159,7 @@ export default function Recap() {
   if (answer.recap === null) {
     return (
       <Page>
-        <Text size="normal">
-          Your first recap opens on 1 December {answer.underWay}, once a whole
-          recap year of listening is over.
-        </Text>
+        <Text size="normal">{t.underWay(answer.underWay)}</Text>
       </Page>
     );
   }
@@ -188,7 +173,7 @@ export default function Recap() {
 
   return (
     <Page
-      title={`Recap ${year}`}
+      title={t.title(year)}
       subtitle={recapRange(year)}
       right={
         <div className={s.actions}>
@@ -210,15 +195,14 @@ export default function Recap() {
               variant="contained"
               startIcon={<IosShare />}
               onClick={() => share(year, recap)}>
-              Share image
+              {t.share}
             </LoadingButton>
           )}
         </div>
       }>
       <div className={s.generated}>
         <Text size="small" greyed>
-          Counted on {DateFormatter.toDayMonthYear(new Date(generatedAt))}, with
-          the listens known then
+          {t.countedOn(DateFormatter.toDayMonthYear(new Date(generatedAt)))}
         </Text>
         {!isGuest && (
           <LoadingButton
@@ -226,45 +210,45 @@ export default function Recap() {
             size="small"
             startIcon={<Refresh />}
             onClick={() => generate(year)}>
-            Count again
+            {t.countAgain}
           </LoadingButton>
         )}
       </div>
       {!listened ? (
-        <Text size="normal">Nothing was listened to in this recap year.</Text>
+        <Text size="normal">{t.nothing}</Text>
       ) : (
         <Grid container spacing={2} sx={{ alignItems: "stretch" }}>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
               vivid
-              title="Songs listened"
+              title={t.songsListened}
               value={totals.listens}
               previous={previousValue((counted) => counted.listens)}
             />
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title="Time listened"
+              title={t.timeListened}
               value={totals.durationMs}
               previous={previousValue((counted) => counted.durationMs)}
               format={(ms) => formatNumber(msToMinutes(ms))}
-              legend="minutes"
+              legend={t.minutes}
             />
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title="Artists listened"
+              title={t.artistsListened}
               value={totals.artists}
               previous={previousValue((counted) => counted.artists)}
-              legend={`${formatNumber(totals.newArtists)} new`}
+              legend={t.new(totals.newArtists)}
             />
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title="Different songs"
+              title={t.differentSongs}
               value={totals.songs}
               previous={previousValue((counted) => counted.songs)}
-              legend={`${formatNumber(totals.newSongs)} new`}
+              legend={t.new(totals.newSongs)}
             />
           </Grid>
           {(["songs", "artists", "albums"] as const).map((kind) => (

@@ -8,7 +8,7 @@ import { Eras } from "../../services/apis/journey";
 import { isOngoing } from "../../services/timeline";
 import { eraDates } from "../ArtistStats/OverTime/texts";
 import { formatShare } from "../Habits/texts";
-import { capitalized, NO_ARTIST_ERA } from "./texts";
+import { capitalized, texts } from "./texts";
 import s from "./index.module.css";
 
 interface CurrentEraProps {
@@ -20,9 +20,10 @@ interface CurrentEraProps {
 export default function CurrentEra({ eras }: CurrentEraProps) {
   const latest = eras?.artists.at(-1);
   const ongoing = eras && latest && isOngoing(latest, eras.today);
+  const t = texts();
   return (
     <TitleCard
-      title={ongoing || !latest ? "Your era" : "Your latest era"}
+      title={ongoing || !latest ? t.currentEra.ongoing : t.currentEra.latest}
       className={s.card}>
       {eras === null ? (
         <div className={s.lead}>
@@ -31,7 +32,7 @@ export default function CurrentEra({ eras }: CurrentEraProps) {
         </div>
       ) : !latest ? (
         <Text size="normal" greyed>
-          {NO_ARTIST_ERA}
+          {t.artistEras.empty}
         </Text>
       ) : (
         <div className={s.lead}>
@@ -41,11 +42,14 @@ export default function CurrentEra({ eras }: CurrentEraProps) {
           <div className={s.leadText}>
             <InlineArtist artist={latest.artist} size="huge" element="div" />
             <Text size="normal" greyed element="div">
-              {`${capitalized(eraDates(latest, eras.today))}, ${formatShare(latest.plays, latest.total)} of your listening`}
+              {t.currentEra.detail(
+                capitalized(eraDates(latest, eras.today)),
+                formatShare(latest.plays, latest.total),
+              )}
             </Text>
             {latest.song && (
               <Text size="normal" greyed element="div">
-                Mostly{" "}
+                {t.currentEra.mostly}
                 <InlineTrack
                   track={latest.song.track}
                   size="normal"

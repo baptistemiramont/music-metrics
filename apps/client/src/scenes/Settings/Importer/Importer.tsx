@@ -23,13 +23,11 @@ import ImportHistory from "./ImportHistory";
 import s from "./index.module.css";
 import Privacy from "./Privacy";
 import FullPrivacy from "./FullPrivacy";
+import { texts } from "../texts";
 
 const ImportTypeToComponent: Record<ImporterStateType, any> = {
-  privacy: { label: "Account data", component: Privacy },
-  "full-privacy": {
-    label: "Extended streaming history",
-    component: FullPrivacy,
-  },
+  privacy: Privacy,
+  "full-privacy": FullPrivacy,
 };
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
@@ -51,9 +49,7 @@ export default function Importer() {
   }, [fetch]);
 
   const running = imports?.find((st) => st.status === "progress");
-  const Component = importType
-    ? ImportTypeToComponent[importType].component
-    : null;
+  const Component = importType ? ImportTypeToComponent[importType] : null;
 
   const isAtLeastOneImportRunning = Boolean(running);
 
@@ -79,14 +75,19 @@ export default function Importer() {
     return <CircularProgress />;
   }
 
+  const t = texts().importer;
+
   return (
-    <TitleCard title="Import data">
+    <TitleCard title={t.title}>
       <div>
         {running && (
           <div>
             <Text className={s.progress} size="normal">
-              Importing {running.current} of {running.total},{" "}
-              {importPercent(running)}%
+              {t.importing(
+                running.current,
+                running.total,
+                importPercent(running),
+              )}
             </Text>
             <LinearProgress
               style={{ width: "100%" }}
@@ -106,17 +107,17 @@ export default function Importer() {
       {!running && (
         <div>
           <FormControl className={s.selectimport}>
-            <InputLabel id="import-type-select">Import type</InputLabel>
+            <InputLabel id="import-type-select">{t.type}</InputLabel>
             <Select
               labelId="import-type-select"
               value={importType}
-              label="Import type"
+              label={t.type}
               onChange={(ev) =>
                 setImportType(ev.target.value as ImporterStateType)
               }>
               {Object.values(ImporterStateType).map((typ) => (
                 <MenuItem value={typ} key={typ}>
-                  {ImportTypeToComponent[typ].label}
+                  {t.types[typ]}
                 </MenuItem>
               ))}
             </Select>

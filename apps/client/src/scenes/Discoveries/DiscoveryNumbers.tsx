@@ -6,10 +6,11 @@ import {
   NewSongs,
   Returns,
 } from "../../services/apis/discoveries";
-import { formatNumber, plural } from "../../services/numbers";
+import { formatNumber } from "../../services/numbers";
 import { Measure } from "../../services/timeline";
 import { formatShare, measuredOf } from "../Habits/texts";
 import { Moment } from "../Recap/Moments";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface DiscoveryNumbersProps {
@@ -20,7 +21,6 @@ interface DiscoveryNumbersProps {
   measure: Measure;
 }
 
-const TITLES = ["New artists", "New songs", "New songs' share", "Returns"];
 const SIZE = { xs: 12, sm: 6, lg: 3 };
 
 // How much of the period was new, and how much returned
@@ -30,8 +30,16 @@ export default function DiscoveryNumbers({
   returns,
   measure,
 }: DiscoveryNumbersProps) {
+  const t = texts();
+
   if (!songs || !artists || !returns) {
-    return TITLES.map((title) => (
+    const titles = [
+      t.newArtists.title,
+      t.newSongs.title,
+      t.share.title,
+      t.returns.number,
+    ];
+    return titles.map((title) => (
       <Grid key={title} size={SIZE}>
         <TitleCard title={title} className={s.card}>
           <Skeleton width={140} height={44} />
@@ -45,33 +53,33 @@ export default function DiscoveryNumbers({
     <>
       <Grid size={SIZE}>
         <Moment
-          title="New artists"
+          title={t.newArtists.title}
           value={formatNumber(artists.count)}
-          legend="Heard for the first time"
+          legend={t.newArtists.legend}
         />
       </Grid>
       <Grid size={SIZE}>
         <Moment
-          title="New songs"
+          title={t.newSongs.title}
           value={formatNumber(songs.count)}
-          legend={`${formatNumber(songs.byKnownArtists)} by artists you knew`}
+          legend={t.newSongs.legend(songs.byKnownArtists)}
         />
       </Grid>
       <Grid size={SIZE}>
         <Moment
-          title="New songs' share"
+          title={t.share.title}
           value={formatShare(
             measuredOf(measure, songs.listened),
             measuredOf(measure, songs.periodListened),
           )}
-          legend="Of your listening in this period"
+          legend={t.share.legend}
         />
       </Grid>
       <Grid size={SIZE}>
         <Moment
-          title="Returns"
+          title={t.returns.number}
           value={formatNumber(returns.returns)}
-          legend={`${plural(returns.count, "artist")} back after half a year`}
+          legend={t.returns.legend(returns.count)}
         />
       </Grid>
     </>

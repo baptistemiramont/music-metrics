@@ -14,19 +14,18 @@ import LoadingImplementedChart from "../LoadingImplementedChart";
 import { ImplementedChartProps } from "../types";
 import { DateFormatter } from "../../../services/date";
 import { formatPercent } from "../../../services/numbers";
+import { texts } from "../texts";
 
 interface BestOfHourProps extends ImplementedChartProps {}
 
-enum Element {
-  ARTIST = "artists",
-  ALBUM = "albums",
-  TRACK = "tracks",
-}
+// The items the chart ranks, in the order of its menu
+const ELEMENTS = ["artists", "albums", "tracks"] as const;
+type Element = (typeof ELEMENTS)[number];
 
 const elementToCall = {
-  [Element.ARTIST]: api.getBestArtistsOfHour,
-  [Element.ALBUM]: api.getBestAlbumsOfHour,
-  [Element.TRACK]: api.getBestSongsOfHour,
+  artists: api.getBestArtistsOfHour,
+  albums: api.getBestAlbumsOfHour,
+  tracks: api.getBestSongsOfHour,
 } as const;
 
 function getElementName(
@@ -65,7 +64,7 @@ function getElementData(
 
 export default function BestOfHour({ className }: BestOfHourProps) {
   const { interval } = useSelector(selectRawIntervalDetail);
-  const [element, setElement] = useState<Element>(Element.ARTIST);
+  const [element, setElement] = useState<Element>("artists");
   const result = useAPI(elementToCall[element], interval.start, interval.end);
 
   const data = (() => {
@@ -77,8 +76,10 @@ export default function BestOfHour({ className }: BestOfHourProps) {
     );
   })();
 
+  const t = texts().bestOfHour;
+
   const tooltipTitle = ({ x }: any) =>
-    `20 most listened ${element} at ${DateFormatter.fromNumberToHour(x)}`;
+    t.tooltip(element, DateFormatter.fromNumberToHour(x));
 
   const tooltipValue = (payload: any, value: any, root: any) => {
     const foundIndex = result?.findIndex((r) => r.hour === payload.x);
@@ -100,24 +101,21 @@ export default function BestOfHour({ className }: BestOfHourProps) {
 
   if (!result) {
     return (
-      <LoadingImplementedChart
-        title={`Best ${element} for hour of day`}
-        className={className}
-      />
+      <LoadingImplementedChart title={t.title(element)} className={className} />
     );
   }
 
   return (
     <ChartCard
-      title={`Best ${element} for hour of day`}
+      title={t.title(element)}
       right={
         <Select
           size="small"
           value={element}
           onChange={(ev) => setElement(ev.target.value as Element)}>
-          {Object.values(Element).map((elem) => (
+          {ELEMENTS.map((elem) => (
             <MenuItem key={elem} value={elem}>
-              {elem}
+              {t.elements[elem]}
             </MenuItem>
           ))}
         </Select>

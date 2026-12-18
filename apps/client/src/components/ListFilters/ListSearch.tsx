@@ -1,6 +1,8 @@
 import { Close, Search } from "@mui/icons-material";
 import clsx from "clsx";
+import { sharedTexts } from "../../services/sharedTexts";
 import s from "./index.module.css";
+import { texts } from "./texts";
 
 interface ListSearchProps {
   search: string;
@@ -24,7 +26,7 @@ export default function ListSearch({
         enterKeyHint="search"
         maxLength={64}
         value={search}
-        placeholder="Search"
+        placeholder={sharedTexts().search}
         aria-label={label}
         onChange={(event) => onSearch(event.target.value)}
         onKeyDown={(event) => {
@@ -37,7 +39,7 @@ export default function ListSearch({
         <button
           type="button"
           className={`no-button ${s.clear}`}
-          aria-label="Clear the search"
+          aria-label={texts().clearSearch}
           onClick={() => onSearch("")}>
           <Close fontSize="small" />
         </button>

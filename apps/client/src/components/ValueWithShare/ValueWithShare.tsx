@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useMobile } from "../../services/hooks/hooks";
 import Text from "../Text";
+import { formatPercent } from "../../services/numbers";
 
 interface ValueWithShareProps {
   value: string;
@@ -25,7 +26,7 @@ export default function ValueWithShare({ value, share }: ValueWithShareProps) {
         {value}
       </Text>
       <Text element="div" size="small" greyed>
-        {Math.floor(share * 10000) / 100}%
+        {formatPercent(Math.floor(share * 10000) / 100)}
       </Text>
     </div>
   );
