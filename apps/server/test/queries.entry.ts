@@ -30,6 +30,7 @@ export {
   createPrivateData,
   getPrivateData,
 } from "../src/database/queries/privateData";
+export { generateRecap, getRecap } from "../src/database/queries/recap";
 export {
   getBest,
   getMostListenedArtist,

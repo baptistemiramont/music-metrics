@@ -1,0 +1,390 @@
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { importQueries, withoutDatabase } from "./database.mjs";
+
+const queries = await importQueries();
+
+// The songs, each credited to its artists in the order Spotify names them.
+const songs = {
+  anthem: { album: "anthem-album", artists: ["old-artist"] },
+  hit: { album: "hit-album", artists: ["new-artist"] },
+  duet: { album: "hit-album", artists: ["new-artist", "old-artist"] },
+  fling: { album: "fling-album", artists: ["fling-artist"] },
+  banned: { album: "banned-album", artists: ["banned-artist"] },
+};
+
+// The recap 2026 is open from 1 December 2026, midnight in Paris.
+const afterRecap2026 = new Date("2026-12-18T12:00:00Z");
+
+describe("a recap", { skip: withoutDatabase }, () => {
+  const { AlbumModel, ArtistModel, InfosModel, TrackModel, Types } =
+    queries ?? {};
+  const { UserModel, deleteUser, generateRecap, getRecap } = queries ?? {};
+
+  before(async () => {
+    const artists = Object.values(songs).flatMap((song) => song.artists);
+    await ArtistModel.insertMany(
+      [...new Set(artists)].map((id) => ({
+        id,
+        name: id,
+        images: [],
+        genres: [],
+      })),
+    );
+    const albums = new Map(
+      Object.values(songs).map((song) => [song.album, song.artists[0]]),
+    );
+    await AlbumModel.insertMany(
+      [...albums].map(([id, artist]) => ({
+        id,
+        name: id,
+        artists: [artist],
+        images: [],
+      })),
+    );
+    await TrackModel.insertMany(
+      Object.entries(songs).map(([id, song]) => ({
+        id,
+        name: id,
+        duration_ms: 180_000,
+        ...song,
+      })),
+    );
+  });
+
+  // An account in Paris that played these songs at these instants, for 3
+  // minutes unless told otherwise, its first listen the earliest of them.
+  async function accountListening(
+    plays,
+    { blacklistedArtists = [], metricUsed = "number" } = {},
+  ) {
+    const account = {
+      _id: new Types.ObjectId(),
+      settings: {
+        nbElements: 10,
+        metricUsed,
+        timezone: "Europe/Paris",
+        blacklistedArtists,
+      },
+    };
+    await addListens(account, plays);
+    return account;
+  }
+
+  const blacklisted = (account, artist) =>
+    artist === "banned-artist" ||
+    account.settings.blacklistedArtists.includes(artist);
+
+  async function addListens(account, plays) {
+    await InfosModel.insertMany(
+      plays.map(([name, at, durationMs = 180_000]) => {
+        const { album, artists } = songs[name];
+        return {
+          owner: account._id,
+          id: name,
+          albumId: album,
+          primaryArtistId: artists[0],
+          artistIds: artists,
+          durationMs,
+          played_at: new Date(at),
+          // As the server marks the listens of a blacklisted main artist
+          ...(blacklisted(account, artists[0]) && {
+            blacklistedBy: ["artist"],
+          }),
+        };
+      }),
+    );
+    const first = new Date(Math.min(...plays.map(([, at]) => Date.parse(at))));
+    if (!account.firstListenedAt || first < account.firstListenedAt) {
+      account.firstListenedAt = first;
+    }
+  }
+
+  // The anthem in March 2025, then the recap 2026, from 1 December 2025 in
+  // Paris: the hit from its first minute to March, a duet, the anthem again,
+  // a fling in May and a banned song, up to 30 November late at night.
+  const twoYears = [
+    ["anthem", "2025-03-01T12:00:00Z"],
+    ["anthem", "2025-03-02T12:00:00Z"],
+    ["anthem", "2025-03-03T12:00:00Z"],
+    ["hit", "2025-11-30T23:30:00Z"],
+    ["hit", "2026-01-05T12:00:00Z"],
+    ["hit", "2026-01-06T12:00:00Z"],
+    ["hit", "2026-01-07T12:00:00Z"],
+    ["banned", "2026-02-01T12:00:00Z"],
+    ["hit", "2026-03-01T12:00:00Z"],
+    ["duet", "2026-03-01T13:00:00Z"],
+    ["anthem", "2026-03-01T14:00:00Z"],
+    ["fling", "2026-05-01T12:00:00Z"],
+    ["fling", "2026-05-03T12:00:00Z"],
+    ["anthem", "2026-11-30T22:30:00Z"],
+    // 1 December 2026, in Paris: the recap 2027
+    ["anthem", "2026-11-30T23:30:00Z"],
+  ];
+
+  const recapOf = async (plays) => {
+    const account = await accountListening(plays);
+    const { recap } = await getRecap(account, 2026, afterRecap2026);
+    return recap;
+  };
+
+  it("counts the listens, the time, the songs and the artists of its recap year, beside the recap year before", async () => {
+    const { totals, previous } = await recapOf(twoYears);
+
+    const { listens, durationMs, songs: songCount, artists } = totals;
+    assert.deepEqual(
+      { listens, durationMs, songs: songCount, artists },
+      { listens: 10, durationMs: 1_800_000, songs: 4, artists: 3 },
+    );
+    assert.deepEqual(previous, {
+      listens: 3,
+      durationMs: 540_000,
+      songs: 1,
+      artists: 1,
+    });
+  });
+
+  it("ranks its best songs, artists and albums, each with its rank the recap year before", async () => {
+    const { tops } = await recapOf(twoYears);
+
+    const ranks = (items) =>
+      items.map(({ id, rank, previousRank, count }) => [
+        id,
+        rank,
+        previousRank,
+        count,
+      ]);
+    assert.deepEqual(ranks(tops.songs), [
+      ["hit", 1, null, 5],
+      ["anthem", 2, 1, 2],
+      ["fling", 3, null, 2],
+      ["duet", 4, null, 1],
+    ]);
+    assert.deepEqual(ranks(tops.artists), [
+      ["new-artist", 1, null, 6],
+      ["old-artist", 2, 1, 3],
+      ["fling-artist", 3, null, 2],
+    ]);
+    assert.deepEqual(ranks(tops.albums), [
+      ["hit-album", 1, null, 6],
+      ["anthem-album", 2, 1, 2],
+      ["fling-album", 3, null, 2],
+    ]);
+    assert.equal(tops.songs[0].track.name, "hit");
+    assert.equal(tops.artists[0].artist.name, "new-artist");
+    assert.equal(tops.albums[0].album.name, "hit-album");
+  });
+
+  it("counts as new the songs and artists first heard in its recap year", async () => {
+    const { totals } = await recapOf(twoYears);
+
+    assert.deepEqual([totals.newSongs, totals.newArtists], [3, 2]);
+  });
+
+  it("keeps as discoveries the new ones still played 30 days after their first listen", async () => {
+    const { discoveries } = await recapOf(twoYears);
+
+    assert.deepEqual(
+      discoveries.songs.map(({ id, listens }) => [id, listens]),
+      [["hit", 5]],
+    );
+    assert.deepEqual(
+      discoveries.artists.map(({ id, listens }) => [id, listens]),
+      [["new-artist", 6]],
+    );
+    // 30 November at 23:30 in UTC, 1 December in Paris
+    assert.equal(discoveries.songs[0].firstListenedOn, "2025-12-01");
+    assert.equal(discoveries.songs[0].track.name, "hit");
+    assert.equal(discoveries.artists[0].artist.name, "new-artist");
+  });
+
+  it("spreads its time over its months, from December to November in the time zone of the statistics", async () => {
+    const { months } = await recapOf(twoYears);
+
+    assert.deepEqual(
+      months.map(({ year, month, listens }) => [year, month, listens]),
+      [
+        [2025, 12, 1],
+        [2026, 1, 3],
+        [2026, 2, 0],
+        [2026, 3, 3],
+        [2026, 4, 0],
+        [2026, 5, 2],
+        [2026, 6, 0],
+        [2026, 7, 0],
+        [2026, 8, 0],
+        [2026, 9, 0],
+        [2026, 10, 0],
+        [2026, 11, 1],
+      ],
+    );
+  });
+
+  it("finds its busiest day, its longest streak of days and its hour most listened", async () => {
+    const { busiestDay, longestStreak, goldenHour } = await recapOf(twoYears);
+
+    assert.deepEqual(busiestDay, {
+      date: "2026-03-01",
+      listens: 3,
+      durationMs: 540_000,
+    });
+    assert.deepEqual(longestStreak, {
+      days: 3,
+      start: "2026-01-05",
+      end: "2026-01-07",
+    });
+    // 13:00 in Paris: noon in UTC in winter
+    assert.deepEqual(goldenHour, {
+      hour: 13,
+      listens: 4,
+      durationMs: 720_000,
+      share: 0.4,
+    });
+  });
+
+  it("counts a listen played on the stroke of midnight, 1 December, in the recap year that starts then", async () => {
+    // Midnight in Paris, 1 December 2025
+    const { totals, previous, discoveries } = await recapOf([
+      ["hit", "2025-11-30T23:00:00.000Z"],
+      ["hit", "2026-01-05T12:00:00Z"],
+    ]);
+
+    assert.deepEqual([totals.listens, totals.newSongs], [2, 1]);
+    assert.equal(previous, null);
+    assert.deepEqual(
+      discoveries.songs.map(({ id, listens }) => [id, listens]),
+      [["hit", 2]],
+    );
+  });
+
+  it("finds its busiest day and its hour most listened by the measure of the account, as its tops", async () => {
+    // Two short listens at 9:00 on 5 January, a long one at 21:00 the next day
+    const plays = [
+      ["hit", "2026-01-05T08:00:00Z", 60_000],
+      ["hit", "2026-01-05T08:30:00Z", 60_000],
+      ["anthem", "2026-01-06T20:00:00Z", 600_000],
+    ];
+    const moments = async (metricUsed) => {
+      const account = await accountListening(plays, { metricUsed });
+      const { recap } = await getRecap(account, 2026, afterRecap2026);
+      return {
+        rankedBy: recap.rankedBy,
+        top: recap.tops.songs[0].id,
+        busiestDay: recap.busiestDay.date,
+        goldenHour: recap.goldenHour.hour,
+        share: recap.goldenHour.share,
+      };
+    };
+
+    assert.deepEqual(await moments("number"), {
+      rankedBy: "number",
+      top: "hit",
+      busiestDay: "2026-01-05",
+      goldenHour: 9,
+      share: 2 / 3,
+    });
+    assert.deepEqual(await moments("duration"), {
+      rankedBy: "duration",
+      top: "anthem",
+      busiestDay: "2026-01-06",
+      goldenHour: 21,
+      share: 600_000 / 720_000,
+    });
+  });
+
+  it("has no recap year before to compare to when nothing was played then", async () => {
+    const { previous, tops } = await recapOf([
+      ["hit", "2026-01-05T12:00:00Z"],
+      ["anthem", "2026-01-06T12:00:00Z"],
+    ]);
+
+    assert.equal(previous, null);
+    assert.deepEqual(
+      tops.songs.map(({ previousRank }) => previousRank),
+      [null, null],
+    );
+  });
+
+  it("leaves out the listens of a blacklisted artist, even featured", async () => {
+    const account = await accountListening(
+      [
+        ["anthem", "2026-01-05T12:00:00Z"],
+        ["duet", "2026-01-06T12:00:00Z"],
+        ["hit", "2026-01-07T12:00:00Z"],
+        ["hit", "2026-03-07T12:00:00Z"],
+      ],
+      { blacklistedArtists: ["old-artist"] },
+    );
+
+    const { recap } = await getRecap(account, 2026, afterRecap2026);
+
+    assert.deepEqual(
+      recap.tops.artists.map(({ id }) => id),
+      ["new-artist"],
+    );
+    assert.equal(recap.totals.artists, 1);
+    assert.deepEqual(
+      recap.discoveries.artists.map(({ id }) => id),
+      ["new-artist"],
+    );
+  });
+
+  it("is refused before 1 December, midnight in the time zone of the statistics", async () => {
+    const account = await accountListening(twoYears);
+
+    await assert.rejects(
+      getRecap(account, 2026, new Date("2026-11-30T22:59:00Z")),
+      { code: "RECAP_NOT_OPEN" },
+    );
+    await assert.rejects(
+      generateRecap(account, 2026, new Date("2026-11-30T22:59:00Z")),
+      { code: "RECAP_NOT_OPEN" },
+    );
+  });
+
+  it("is refused for a recap year before the first listen", async () => {
+    const account = await accountListening(twoYears);
+
+    await assert.rejects(getRecap(account, 2024, afterRecap2026), {
+      code: "RECAP_NOT_OPEN",
+    });
+  });
+
+  it("stays as generated until it is generated again", async () => {
+    const account = await accountListening([
+      ["hit", "2026-01-05T12:00:00Z"],
+      ["hit", "2026-01-06T12:00:00Z"],
+    ]);
+    const first = await getRecap(account, 2026, afterRecap2026);
+
+    await addListens(account, [["anthem", "2026-02-01T12:00:00Z"]]);
+    const again = await getRecap(account, 2026, afterRecap2026);
+    const generated = await generateRecap(account, 2026, afterRecap2026);
+
+    assert.equal(again.recap.totals.listens, 2);
+    assert.deepEqual(again.generatedAt, first.generatedAt);
+    assert.equal(generated.recap.totals.listens, 3);
+  });
+
+  it("goes with its account", async () => {
+    const user = await UserModel.create({
+      username: "listener",
+      spotifyId: new Types.ObjectId().toString(),
+      settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      firstListenedAt: new Date("2026-01-05T12:00:00Z"),
+    });
+    await addListens(user, [["hit", "2026-01-05T12:00:00Z"]]);
+    await getRecap(user, 2026, afterRecap2026);
+
+    await deleteUser(user._id.toString());
+
+    // A new account under the same id starts without the recap of the other
+    await addListens(user, [["anthem", "2026-01-06T12:00:00Z"]]);
+    const { recap } = await getRecap(user, 2026, afterRecap2026);
+    assert.deepEqual(
+      recap.tops.songs.map(({ id }) => id),
+      ["anthem"],
+    );
+  });
+});
