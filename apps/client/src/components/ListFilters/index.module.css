@@ -4,6 +4,15 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  /* At the right end, under the title of its card as beside it */
+  margin-left: auto;
+}
+
+/* The search and the genre, on one line */
+.fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* A field of the filters */
@@ -35,11 +44,19 @@
   padding-right: 4px;
 }
 
-/* Beside the title of its card on a phone */
+/* Under the title of its card on a phone, the fields sharing their line */
 @media screen and (max-width: 560px) {
+  .root,
+  .fields {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
   .search,
   .genre {
-    width: 150px;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 }
 

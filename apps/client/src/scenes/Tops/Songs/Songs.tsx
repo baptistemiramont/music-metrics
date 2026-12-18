@@ -55,6 +55,7 @@ export default function Songs() {
           <TitleCard
             title="Top songs"
             info={SELECTION_HELP}
+            wrapRight
             right={
               <ListFilters
                 listOrder={listOrder}

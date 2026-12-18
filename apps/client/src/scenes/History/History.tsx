@@ -122,6 +122,7 @@ export default function History() {
           <TitleCard
             title="Your history"
             info={SELECTION_HELP}
+            wrapRight
             right={
               <ListFilters
                 listOrder={listOrder}

@@ -32,6 +32,7 @@ export default function Artists() {
       <div className={s.content}>
         <TitleCard
           title="Top artists"
+          wrapRight
           right={
             <ListFilters
               listOrder={listOrder}

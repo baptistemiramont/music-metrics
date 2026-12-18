@@ -23,7 +23,8 @@ interface ListFiltersProps {
 }
 
 // The fields that narrow a list, a search and a genre, beside the title of
-// its card.
+// its card. On a phone they take a line of their own under the title, and the
+// other controls of the list the next.
 export default function ListFilters({
   listOrder,
   label,
@@ -32,16 +33,18 @@ export default function ListFilters({
 }: ListFiltersProps) {
   return (
     <div className={s.root}>
-      <ListSearch
-        search={listOrder.search}
-        onSearch={listOrder.onSearch}
-        label={label}
-      />
-      <GenreFilter
-        genre={listOrder.genre}
-        onGenre={listOrder.onGenre}
-        interval={interval}
-      />
+      <div className={s.fields}>
+        <ListSearch
+          search={listOrder.search}
+          onSearch={listOrder.onSearch}
+          label={label}
+        />
+        <GenreFilter
+          genre={listOrder.genre}
+          onGenre={listOrder.onGenre}
+          interval={interval}
+        />
+      </div>
       {children}
     </div>
   );
