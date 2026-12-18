@@ -8,6 +8,7 @@ import {
   removeUnclaimedImportFiles,
   resumeImportsAtStart,
 } from "../tools/importers/importer";
+import { genreLookupLoop } from "../tools/genreLookups";
 import { isrcLookupLoop } from "../tools/isrcLookups";
 import { logger } from "../tools/logger";
 
@@ -62,6 +63,7 @@ export function startServer() {
       }
       dbLoop().catch(logger.error);
       isrcLookupLoop().catch(logger.error);
+      genreLookupLoop().catch(logger.error);
     })
     .catch(console.error);
 }

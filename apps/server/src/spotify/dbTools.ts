@@ -6,6 +6,7 @@ import {
   storeFirstListenedAtIfLess,
 } from "../database";
 import { TrackModel, AlbumModel, ArtistModel } from "../database/Models";
+import { shownGenres } from "../database/queries/genres";
 import { getStoredVersions } from "../database/queries/track";
 import { Album, SpotifyAlbum } from "../database/schemas/album";
 import { Artist, SpotifyArtist } from "../database/schemas/artist";
@@ -155,18 +156,23 @@ export const completeArtists = async (userId: string, max: number) => {
     }
     await ArtistModel.updateOne(
       { id },
-      {
-        $set: {
-          external_urls: artist.external_urls,
-          genres: artist.genres ?? [],
-          href: artist.href,
-          images: artist.images ?? [],
-          name: artist.name,
-          type: artist.type,
-          uri: artist.uri,
+      [
+        {
+          $set: {
+            external_urls: { $literal: artist.external_urls },
+            spotifyGenres: { $literal: artist.genres ?? [] },
+            href: { $literal: artist.href },
+            images: { $literal: artist.images ?? [] },
+            name: { $literal: artist.name },
+            type: { $literal: artist.type },
+            uri: { $literal: artist.uri },
+          },
         },
-        $unset: { incomplete: 1 },
-      },
+        // MusicBrainz may have been asked while it was incomplete
+        { $set: { genres: shownGenres } },
+        { $unset: "incomplete" },
+      ],
+      { updatePipeline: true },
     );
     completed += 1;
   }

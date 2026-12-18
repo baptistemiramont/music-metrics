@@ -31,6 +31,7 @@ export {
   getPrivateData,
 } from "../src/database/queries/privateData";
 export { generateRecap, getRecap } from "../src/database/queries/recap";
+export { findSearchHits } from "../src/database/queries/searchHits";
 export {
   getBest,
   getMostListenedArtist,
@@ -49,6 +50,7 @@ export {
   runImporter,
   startImporter,
 } from "../src/tools/importers/importer";
+export { lookUpGenres } from "../src/tools/genreLookups";
 export { storeListens } from "../src/tools/importers/listens";
 export { longWriteDbLock } from "../src/tools/lock";
 export { notAlreadyImporting } from "../src/tools/middleware";

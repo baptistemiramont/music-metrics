@@ -132,7 +132,17 @@ async function fill(endpoint, owner, now) {
       firstListenedAt: listens[0].played_at,
       bannedArtists: [],
     });
-  await db.collection("artists").insertMany(documents.artists);
+  // Invented, so MusicBrainz is not asked about them: their genres are the
+  // ones the catalog gives
+  await db
+    .collection("artists")
+    .insertMany(
+      documents.artists.map((artist) => ({
+        ...artist,
+        musicBrainzGenres: [],
+        genresLookedUpAt: now,
+      })),
+    );
   await db.collection("albums").insertMany(documents.albums);
   await db.collection("tracks").insertMany(documents.tracks);
   await db.collection("infos").insertMany(listens);
