@@ -1,6 +1,8 @@
 import {
   Home,
   HomeOutlined,
+  Celebration,
+  CelebrationOutlined,
   History,
   HistoryOutlined,
   BarChart,
@@ -34,6 +36,12 @@ export function useLinks() {
       label: "General",
       items: [
         { label: "Home", link: "/", icon: <HomeOutlined />, iconOn: <Home /> },
+        {
+          label: "Recap",
+          link: "/recap",
+          icon: <CelebrationOutlined />,
+          iconOn: <Celebration />,
+        },
         {
           label: "History",
           link: "/history",
