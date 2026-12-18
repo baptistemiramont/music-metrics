@@ -3,7 +3,7 @@ import IdealImage from "../../components/IdealImage";
 import InlineAlbum from "../../components/InlineAlbum";
 import InlineArtist from "../../components/InlineArtist";
 import InlineTrack from "../../components/InlineTrack";
-import { RecapDiscovery, RecapTopItem } from "../../services/apis/recap";
+import { RecapTopItem } from "../../services/apis/recap";
 import { SpotifyImage } from "../../services/types";
 import s from "./index.module.css";
 
@@ -12,7 +12,7 @@ export type Kind = "songs" | "artists" | "albums";
 // The name of an item of each kind, the artist under it, and its picture
 export function itemOf(
   kind: Kind,
-  { track, album, artist }: RecapTopItem | RecapDiscovery,
+  { track, album, artist }: Pick<RecapTopItem, "track" | "album" | "artist">,
 ) {
   const by = artist && (
     <InlineArtist artist={artist} size="small" greyed element="div" />

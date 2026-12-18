@@ -1,9 +1,10 @@
-import { findDives, listeningOf, PlaysOnDay } from "../../tools/deepDives";
-import { getWithDefault } from "../../tools/env";
+import { findDives, listeningOf } from "../../tools/deepDives";
 import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
+import { PlaysOnDay } from "../../tools/stretches";
 import { ArtistModel, InfosModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
+import { dayIn, dayOfListen, statsTimezone, WEEK_STARTS_ON } from "./days";
 import {
   identified,
   onFirstRow,
@@ -137,9 +138,6 @@ export const getMostListenedAlbumOfArtist = async (
   return res;
 };
 
-// Weeks start on Sunday, like the "this week" period of the client
-const WEEK_STARTS_ON = 0;
-
 type Counted<Id> = { _id: Id; plays: number; durationMs: number }[];
 
 type TimelineFacets = {
@@ -175,15 +173,6 @@ const timelineFacets = (timezone: string) => {
 const dateString = (format: string, timezone: string) => ({
   $dateToString: { format, date: "$played_at", timezone },
 });
-
-// Today, "YYYY-MM-DD" in the timezone
-const dayIn = (timezone: string, date: Date) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
 
 // A month of a credited artist: plays, the listens the artist is credited on,
 // and listens, those where they are the main artist, so that summed over the
@@ -240,14 +229,11 @@ const MONTH_MARGIN_MS = 32 * 86_400_000;
 // each credited artist, and its weeks with their deep dives, against all the
 // listening without the blacklisted listens.
 export const getArtistTimeline = async (user: User, artistId: string) => {
-  const timezone =
-    user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");
+  const timezone = statsTimezone(user);
   const notBlacklisted = {
     $match: { owner: user._id, blacklistedBy: { $exists: 0 } },
   };
-  const perDay = {
-    $group: { _id: dateString("%Y-%m-%d", timezone), plays: { $sum: 1 } },
-  };
+  const perDay = { $group: { _id: dayOfListen(timezone), plays: { $sum: 1 } } };
   // All the listening in plain aggregations: the single result of a $facet
   // is capped at 16 MB, which years of artists per month can outgrow
   const [[item], allMonths, allDays] = await Promise.all([

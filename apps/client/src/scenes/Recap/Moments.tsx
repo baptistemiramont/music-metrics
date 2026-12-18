@@ -8,10 +8,11 @@ import s from "./index.module.css";
 interface MomentProps {
   title: string;
   value: string;
-  legend: string;
+  legend: React.ReactNode;
 }
 
-function Moment({ title, value, legend }: MomentProps) {
+// A number of the listening, as the recap and the habits tell it
+export function Moment({ title, value, legend }: MomentProps) {
   return (
     <TitleCard title={title} className={s.card}>
       <strong className={s.moment}>{value}</strong>

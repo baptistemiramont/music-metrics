@@ -82,6 +82,18 @@ _Avoid_: phase, period (the dates the statistics cover)
 A stretch of weeks when an artist took a far bigger share of the **Listens** than usual.
 _Avoid_: hook (a song's, not an artist's), binge, phase
 
+**Hook**:
+A stretch of weeks when the account played a song about twice a week or more, 12 listens at least.
+_Avoid_: deep dive (an artist's, not a song's), obsession, phase
+
+**Streak**:
+Days in a row with at least one **Listen** each, in the time zone of the statistics.
+_Avoid_: run, chain
+
+**Part of the day**:
+The morning from 5 to 11, the afternoon from 11 to 17, the evening from 17 to 22 or the night from 22 to 5, in the time zone of the statistics.
+_Avoid_: time of day (an hour), moment
+
 **Recap year**:
 The twelve months from one 1 December to the next, named after the year they end in, in the time zone of the statistics.
 _Avoid_: year (the "this year" period, from 1 January)
@@ -122,6 +134,12 @@ _Avoid_: cancelled import, stopped import
 - An **Era** belongs to exactly one artist, who can have several
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
+- A **Hook** belongs to exactly one song, which can have several
+- A song's first **Hook** counts in the period it starts in, and so does a later one after 12 weeks without one ("Came back"), while a sooner one counts nowhere
+- A song's first **Hook** clicked late when it starts 60 days or more after the song's first **Listen**
+- A song's first **Hook** still holds a year later when the song is played in the 90 days from a year after it starts
+- The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
+- The longest **Streak** of a period counts only the days in the period
 - A **Listen** falls in exactly one **Recap year**
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again

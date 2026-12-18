@@ -1,6 +1,5 @@
 import { PipelineStage } from "mongoose";
 
-import { getWithDefault } from "../../tools/env";
 import { NotFoundError } from "../../tools/errors/error";
 import {
   openRecapYears,
@@ -18,7 +17,9 @@ import {
   StoredRecap,
 } from "../schemas/recap";
 import { User } from "../schemas/user";
+import { longestStreakOf, statsTimezone } from "./days";
 import { listensPerMainArtist } from "./genres";
+import { measured, most, rankedByOf } from "./ranking";
 import { getBest, ItemType } from "./stats";
 import {
   basicMatch,
@@ -38,14 +39,10 @@ const DISCOVERIES = 5;
 // A new song or artist is a discovery when still played this long after its
 // first listen.
 const KEPT_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 class RecapNotOpenError extends NotFoundError {
   code = "RECAP_NOT_OPEN";
 }
-
-const statsTimezone = (user: User) =>
-  user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");
 
 interface Period {
   start: Date;
@@ -59,13 +56,6 @@ const countedPeriod = ({ start, end }: Period): Period => ({
   start: new Date(start.getTime() - 1),
   end,
 });
-
-// What the tops and the moments of a recap rank by, as the tops of the app do.
-const rankedByOf = (user: User): RankedBy =>
-  user.settings.metricUsed === "number" ? "number" : "duration";
-
-const measured = (rankedBy: RankedBy, { listens, durationMs }: Listened) =>
-  rankedBy === "number" ? listens : durationMs;
 
 // The recaps the account can read now, the latest first.
 export const openRecapYearsOf = (user: User, now: Date) =>
@@ -164,8 +154,6 @@ async function daysAndHoursOf(user: User, { start, end }: Period) {
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 const dayString = ({ year, month, day }: DayId) =>
   `${year}-${twoDigits(month)}-${twoDigits(day)}`;
-const dayNumber = ({ year, month, day }: DayId) =>
-  Date.UTC(year, month - 1, day) / DAY_MS;
 
 // The 12 months of the recap year, from December, those without a listen too.
 function monthsOf(year: number, days: Slice<DayId>[]): Recap["months"] {
@@ -187,17 +175,6 @@ function monthsOf(year: number, days: Slice<DayId>[]): Recap["months"] {
   return months;
 }
 
-// The slice listened the most, the earliest of those tied.
-function most<Id>(slices: Slice<Id>[], rankedBy: RankedBy) {
-  return slices.reduce<Slice<Id> | null>(
-    (best, slice) =>
-      !best || measured(rankedBy, slice) > measured(rankedBy, best)
-        ? slice
-        : best,
-    null,
-  );
-}
-
 function busiestDayOf(
   days: Slice<DayId>[],
   rankedBy: RankedBy,
@@ -210,27 +187,6 @@ function busiestDayOf(
       durationMs: day.durationMs,
     }
   );
-}
-
-// The most days in a row with a listen, the earliest of those tied. The days
-// come sorted.
-function longestStreakOf(days: Slice<DayId>[]): Recap["longestStreak"] {
-  let best: Recap["longestStreak"] = null;
-  let streak: { days: number; start: DayId; last: DayId } | null = null;
-  for (const { _id } of days) {
-    streak =
-      streak && dayNumber(_id) - dayNumber(streak.last) === 1
-        ? { days: streak.days + 1, start: streak.start, last: _id }
-        : { days: 1, start: _id, last: _id };
-    if (!best || streak.days > best.days) {
-      best = {
-        days: streak.days,
-        start: dayString(streak.start),
-        end: dayString(_id),
-      };
-    }
-  }
-  return best;
 }
 
 // The hour listened the most, and its share of the recap year.
@@ -523,7 +479,7 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       totals.listens > 0 ? genres.knownListens / totals.listens : 0,
     months: monthsOf(year, days),
     busiestDay: busiestDayOf(days, rankedBy),
-    longestStreak: longestStreakOf(days),
+    longestStreak: longestStreakOf(days.map(({ _id }) => dayString(_id))),
     goldenHour: goldenHourOf(hours, totals, rankedBy),
     discoveries: {
       songs: songDiscoveries.kept,
