@@ -2,7 +2,11 @@ import { unlink } from "fs/promises";
 
 import { z } from "zod";
 
-import { setImporterStateCurrent } from "../../database/queries/importer";
+import {
+  setImporterStateCurrent,
+  setImporterStateLookups,
+  setImporterStateQuotaWait,
+} from "../../database/queries/importer";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
@@ -20,6 +24,7 @@ import {
   HistoryImporter,
   ImporterStateFromType,
   ImporterStateType,
+  ImportLookups,
 } from "./types";
 
 // What an import asks Spotify for
@@ -56,6 +61,8 @@ export abstract class SpotifyExportImporter<
 
   private pauseController = new AbortController();
 
+  private lookups: ImportLookups = { done: 0, total: 0 };
+
   // Its client stops at its next request once the import is paused.
   constructor(
     user: User,
@@ -74,8 +81,22 @@ export abstract class SpotifyExportImporter<
 
   protected stopIfPaused = () => this.pauseController.signal.throwIfAborted();
 
-  // Cut short by a pause.
-  private quotaWaitOptions = { signal: this.pauseController.signal };
+  // Cut short by a pause, and kept on its state for the account to see the
+  // import is not stuck.
+  private quotaWaitOptions = {
+    signal: this.pauseController.signal,
+    onWaitChange: (until?: Date) => setImporterStateQuotaWait(this.id, until),
+  };
+
+  protected startLookups = (total: number) => {
+    this.lookups = { done: 0, total };
+    return setImporterStateLookups(this.id, this.lookups);
+  };
+
+  protected countLookups = (count: number) => {
+    this.lookups.done += count;
+    return setImporterStateLookups(this.id, this.lookups);
+  };
 
   abstract run: (id: string) => Promise<boolean>;
 

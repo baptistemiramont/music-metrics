@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { getTracks as getStoredTracks } from "../../database";
 import { getAccountDataPeriods } from "../../database/queries/importer";
+import { getStoredIds } from "../../database/queries/track";
 import { Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import { SEVERAL_TRACKS_MAX } from "../apis/spotifyApi";
@@ -16,6 +17,7 @@ import { fromSpotify, Listen, ListenedVersion } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { isWithinPeriods } from "./period";
 import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
+import { ImportPeriod } from "./types";
 
 const fullPrivacyFileSchema = z.array(
   z.object({
@@ -37,6 +39,43 @@ const addListens = (
   for (const playedAt of playedAts) {
     listens.push({ track, playedAt: new Date(playedAt) });
   }
+};
+
+// The version a play of the history counts for, none for a play the import
+// leaves out.
+const versionIdOf = (content: FullPrivacyItem, periods: ImportPeriod[]) => {
+  const uri = content.spotify_track_uri;
+  if (isLocalUri(uri)) {
+    // Spotify does not know a local file: its URI names it instead of an id,
+    // and its plays are stored once the versions are.
+    return undefined;
+  }
+  if (
+    !uri ||
+    !content.master_metadata_track_name ||
+    !content.master_metadata_album_artist_name
+  ) {
+    return undefined;
+  }
+  if (content.ms_played < 30 * 1000) {
+    return undefined;
+  }
+  if (isWithinPeriods(periods, new Date(content.ts))) {
+    // Already imported from the account data (see PrivacyImporterState).
+    return undefined;
+  }
+  const id = FullPrivacyImporter.idFromSpotifyURI(uri);
+  if (!id) {
+    logger.warn(`Could not get spotify id from uri: ${uri}`);
+  }
+  return id || undefined;
+};
+
+// The versions to ask Spotify for, those not stored yet, once each.
+const countUnknown = async (ids: (string | undefined)[]) => {
+  const distinct = [...new Set(compact(ids))];
+  const stored = await getStoredIds(distinct);
+  return distinct.filter((id) => !stored.has(id)).length;
 };
 
 const fromStored = (track: Track): ListenedVersion => ({
@@ -97,6 +136,9 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
       `${storedTracks.length} tracks already stored, ${missingIds.length} asked to Spotify`,
     );
     const searchedItems = await this.search(missingIds);
+    if (missingIds.length > 0) {
+      await this.countLookups(missingIds.length);
+    }
     await this.storeTracks(compact(searchedItems));
     for (const [index, searchedItem] of searchedItems.entries()) {
       const id = missingIds[index];
@@ -149,45 +191,25 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
         `${accountData.withoutPeriod} account data imports kept no period: the listens they share with this history may count twice`,
       );
     }
+    const versionIds = this.elements.map((content) =>
+      versionIdOf(content, accountData.periods),
+    );
+    const leftOut = versionIds.filter((versionId) => !versionId).length;
+    if (leftOut > 0) {
+      logger.info(
+        `${leftOut} plays left out: local files, plays shorter than 30 seconds or imported from the account data`,
+      );
+    }
+    await this.startLookups(
+      await countUnknown(versionIds.slice(this.currentItem)),
+    );
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.stopIfPaused();
       this.currentItem = i;
       logger.info(`Importing... (${i}/${this.elements.length})`);
       const content = this.elements[i]!;
-      if (isLocalUri(content.spotify_track_uri)) {
-        // Spotify does not know a local file: its URI names it instead of an
-        // id, and its plays are stored once the tracks are.
-        continue;
-      }
-      if (
-        !content.spotify_track_uri ||
-        !content.master_metadata_track_name ||
-        !content.master_metadata_album_artist_name
-      ) {
-        continue;
-      }
-      if (content.ms_played < 30 * 1000) {
-        // If track was played for less than 30 seconds
-        logger.info(
-          `Track ${content.master_metadata_track_name} - ${
-            content.master_metadata_album_artist_name
-          } was passed, only listened for ${Math.floor(
-            content.ms_played / 1000,
-          )} seconds`,
-        );
-        continue;
-      }
-      if (isWithinPeriods(accountData.periods, new Date(content.ts))) {
-        // Already imported from the account data (see PrivacyImporterState).
-        continue;
-      }
-      const spotifyId = FullPrivacyImporter.idFromSpotifyURI(
-        content.spotify_track_uri,
-      );
+      const spotifyId = versionIds[i];
       if (!spotifyId) {
-        logger.warn(
-          `Could not get spotify id from uri: ${content.spotify_track_uri}`,
-        );
         continue;
       }
       const item = getFromCacheString(this.userId.toString(), spotifyId);

@@ -3,6 +3,7 @@ import {
   ImporterStateFromType,
   ImporterStateStatus,
   ImporterStateType,
+  ImportLookups,
   ImportPeriod,
   PrivacyImporterState,
 } from "../../tools/importers/types";
@@ -38,6 +39,15 @@ export const setImporterStateCurrent = (id: string, current: number) =>
 export const setImporterStatePeriod = (id: string, period: ImportPeriod) =>
   ImporterStateModel.findByIdAndUpdate(id, { period });
 
+export const setImporterStateLookups = (id: string, lookups: ImportLookups) =>
+  ImporterStateModel.findByIdAndUpdate(id, { lookups });
+
+export const setImporterStateQuotaWait = (id: string, until?: Date) =>
+  ImporterStateModel.findByIdAndUpdate(
+    id,
+    until ? { quotaWaitUntil: until } : { $unset: { quotaWaitUntil: 1 } },
+  );
+
 // A failed import keeps its listens and may be retried. Once cleaned, its files
 // are gone and the rest of its period would never be imported.
 export const getAccountDataPeriods = async (userId: string) => {
@@ -68,5 +78,9 @@ export const getImporterStatesKeepingFiles = () =>
 export const getRunningImporterStates = () =>
   ImporterStateModel.find<ImporterState>({ status: "progress" });
 
+// The wait for the quota of an import interrupted then is over.
 export const fixRunningImportsAtStart = () =>
-  ImporterStateModel.updateMany({ status: "progress" }, { status: "failure" });
+  ImporterStateModel.updateMany(
+    { status: "progress" },
+    { status: "failure", $unset: { quotaWaitUntil: 1 } },
+  );

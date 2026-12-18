@@ -1102,7 +1102,7 @@ Clean up a failed or paused import: its files are removed, and it can no longer 
 
 #### `GET /imports`
 
-Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`.
+Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`. While it runs, `lookups` gives what it has looked up on Spotify since it started or resumed, the versions of the extended streaming history or the songs of the account data, `done` out of `total`, and `quotaWaitUntil` the end of a wait for the Spotify quota.
 
 ## Global Preferences
 

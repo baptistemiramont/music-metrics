@@ -9,20 +9,11 @@ import {
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
 import { compact } from "../../../../services/tools";
-import { ImporterStateStatus } from "../../../../services/redux/modules/import/types";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { DateFormatter } from "../../../../services/date";
+import { importStatus } from "../../../../services/importProgress";
 import s from "./index.module.css";
-
-const statusToString: Record<ImporterStateStatus, string> = {
-  // Failed or paused before.
-  "failure-removed": "Cleaned up",
-  failure: "Failed",
-  progress: "In progress",
-  paused: "Paused",
-  success: "Success",
-};
 
 export default function ImportHistory() {
   const dispatch = useAppDispatch();
@@ -62,9 +53,7 @@ export default function ImportHistory() {
           }
           right={
             <div className={s.right}>
-              <Text size="normal">
-                {statusToString[st.status]} ({st.current}/{st.total})
-              </Text>
+              <Text size="normal">{importStatus(st)}</Text>
               <ThreePoints
                 items={compact([
                   st.status === "progress"

@@ -12,6 +12,11 @@ export const ImporterStateSchema = new Schema<ImporterState>(
       type: new Schema({ start: Date, end: Date }, { _id: false }),
       required: false,
     },
+    lookups: {
+      type: new Schema({ done: Number, total: Number }, { _id: false }),
+      required: false,
+    },
+    quotaWaitUntil: { type: Date, required: false },
     user: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
       type: String,
