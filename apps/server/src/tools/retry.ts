@@ -1,15 +1,30 @@
 import { QuotaExceededError } from "./apis/queueHttpClient";
 import { logger } from "./logger";
 
-export const wait = (ms: number) =>
-  new Promise((s) => {
-    setTimeout(s, ms);
+// Cut short by the signal, if any, with its reason.
+export const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const abort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", abort, { once: true });
   });
 
+// Once the signal, if any, aborts, no attempt is made again.
 export const retryPromise = async <T>(
   fn: () => Promise<T>,
   max: number,
   timeSeconds: number,
+  signal?: AbortSignal,
 ): Promise<T> => {
   if (max <= 0) {
     throw new Error("Cannot retry 0 times");
@@ -26,6 +41,7 @@ export const retryPromise = async <T>(
       if (e instanceof QuotaExceededError) {
         throw e;
       }
+      signal?.throwIfAborted();
       lastError = e;
       logger.error(
         `Retrying crashed promise, ${i + 1}/${max}${
@@ -34,7 +50,7 @@ export const retryPromise = async <T>(
       );
     }
     if (!isLastTry) {
-      await wait(timeSeconds * 1000);
+      await wait(timeSeconds * 1000, signal);
     }
   }
   throw lastError;

@@ -1,5 +1,6 @@
 export type ImporterStateStatus =
   | "progress"
+  | "paused"
   | "success"
   | "failure"
   | "failure-removed";

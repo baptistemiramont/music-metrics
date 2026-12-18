@@ -4,6 +4,7 @@ import SettingLine from "../../SettingLine";
 import { selectImportStates } from "../../../../services/redux/modules/import/selector";
 import {
   cleanupImport,
+  pauseImport,
   startImportPrivacy,
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
@@ -15,9 +16,11 @@ import { DateFormatter } from "../../../../services/date";
 import s from "./index.module.css";
 
 const statusToString: Record<ImporterStateStatus, string> = {
-  "failure-removed": "Failed and cleaned",
+  // Failed or paused before.
+  "failure-removed": "Cleaned up",
   failure: "Failed",
   progress: "In progress",
+  paused: "Paused",
   success: "Success",
 };
 
@@ -31,6 +34,10 @@ export default function ImportHistory() {
 
   const onImport = async (id: string) => {
     await dispatch(startImportPrivacy({ id }));
+  };
+
+  const onPause = async (id: string) => {
+    await dispatch(pauseImport(id));
   };
 
   if (!imports) {
@@ -60,10 +67,16 @@ export default function ImportHistory() {
               </Text>
               <ThreePoints
                 items={compact([
+                  st.status === "progress"
+                    ? { label: "Pause", onClick: () => onPause(st._id) }
+                    : undefined,
+                  st.status === "paused"
+                    ? { label: "Resume", onClick: () => onImport(st._id) }
+                    : undefined,
                   st.status === "failure"
                     ? { label: "Retry", onClick: () => onImport(st._id) }
                     : undefined,
-                  st.status === "failure"
+                  st.status === "failure" || st.status === "paused"
                     ? {
                         label: "Clean up",
                         onClick: () => cleanImport(st._id),

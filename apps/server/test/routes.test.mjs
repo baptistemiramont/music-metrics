@@ -95,6 +95,7 @@ describe("the routes of the server", () => {
       "POST /import/privacy",
       "POST /import/full-privacy",
       "POST /import/retry",
+      "POST /import/pause/:id",
       "DELETE /import/clean/:id",
       "GET /imports",
       "GET /metrics",

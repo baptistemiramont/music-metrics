@@ -150,6 +150,7 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
       );
     }
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
+      this.stopIfPaused();
       this.currentItem = i;
       logger.info(`Importing... (${i}/${this.elements.length})`);
       const content = this.elements[i]!;

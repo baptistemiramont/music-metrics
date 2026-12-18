@@ -117,6 +117,23 @@ export const startImportFullPrivacy = myAsyncThunk<
   }
 });
 
+export const pauseImport = myAsyncThunk<void, string>(
+  "@import/pause",
+  async (id, tapi) => {
+    try {
+      await api.pauseImport(id);
+      tapi.dispatch(getImports(true)).catch(console.error);
+    } catch {
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: "Could not pause your import",
+        }),
+      );
+    }
+  },
+);
+
 export const cleanupImport = myAsyncThunk<void, string>(
   "@import/cleanup",
   async (id, tapi) => {

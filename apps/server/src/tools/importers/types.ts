@@ -6,6 +6,8 @@ export interface HistoryImporter<T extends ImporterStateType> {
     requiredData: ImporterStateFromType<T>["metadata"],
   ) => Promise<{ total: number } | null>;
   run: (id: string) => Promise<boolean>;
+  // Stops the run, which keeps its place in the files for the resume.
+  pause: () => void;
   cleanup: (
     requiredData: ImporterStateFromType<T>["metadata"],
   ) => Promise<void>;
@@ -13,9 +15,14 @@ export interface HistoryImporter<T extends ImporterStateType> {
 
 export type ImporterStateStatus =
   | "progress"
+  | "paused"
   | "success"
   | "failure"
   | "failure-removed";
+
+// Failed or paused: its files are kept to resume it, until it is cleaned up.
+export const isResumable = (status: ImporterStateStatus) =>
+  status === "failure" || status === "paused";
 
 export interface BaseImporterState {
   _id: Types.ObjectId;

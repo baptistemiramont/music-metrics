@@ -7,9 +7,17 @@ const RESUME_MARGIN_MS = 5 * 1000;
 // would resume hours late: the clock is checked at this interval instead.
 const CLOCK_CHECK_MS = 5 * 60 * 1000;
 
+interface QuotaWait {
+  // Cuts the wait short, with its reason.
+  signal?: AbortSignal;
+}
+
 // Spotify quotas reset after hours: the import waits for it and resumes where
 // it stopped instead of failing.
-export async function waitForQuota<T>(fn: () => Promise<T>): Promise<T> {
+export async function waitForQuota<T>(
+  fn: () => Promise<T>,
+  { signal }: QuotaWait = {},
+): Promise<T> {
   while (true) {
     try {
       return await fn();
@@ -18,11 +26,11 @@ export async function waitForQuota<T>(fn: () => Promise<T>): Promise<T> {
         throw error;
       }
       logger.warn(
-        `Import paused until ${error.retryAt.toISOString()}, when the Spotify quota for /${error.bucket} resets`,
+        `Import waiting until ${error.retryAt.toISOString()}, when the Spotify quota for /${error.bucket} resets`,
       );
       const resumeAt = error.retryAt.getTime() + RESUME_MARGIN_MS;
       while (Date.now() < resumeAt) {
-        await wait(Math.min(CLOCK_CHECK_MS, resumeAt - Date.now()));
+        await wait(Math.min(CLOCK_CHECK_MS, resumeAt - Date.now()), signal);
       }
     }
   }

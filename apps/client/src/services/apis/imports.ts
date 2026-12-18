@@ -23,5 +23,6 @@ export const importsApi = {
   },
   retryImport: (existingStateId: string) =>
     post("/import/retry", { existingStateId }),
+  pauseImport: (id: string) => post(`/import/pause/${id}`),
   cleanupImport: (id: string) => delet(`/import/clean/${id}`),
 };

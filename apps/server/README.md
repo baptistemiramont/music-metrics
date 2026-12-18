@@ -1054,7 +1054,7 @@ Import the extended streaming history, with the body and the responses of `POST 
 
 #### `POST /import/retry`
 
-Retry failed import.
+Retry a failed import, or resume a paused one, from where it stopped.
 
 **Body:**
 
@@ -1067,22 +1067,42 @@ Retry failed import.
 **Response:**
 
 - `200`: `{ "code": "IMPORT_STARTED" }`
-- `400`: Invalid request or import that has not failed, or `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start
+- `400`: Invalid request or import neither failed nor paused, or `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start
 - `404`: Import not found
-- `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing
+- `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing, a paused import that has not stopped yet included
 - `500`: Error before the import started
 
-#### `DELETE /import/clean/:id`
+#### `POST /import/pause/:id`
 
-Clean up import.
+Pause a running import. Marked `paused` at once, it stops before its next request to Spotify, even while it waits for the quota, and keeps its files and its place in them for `POST /import/retry`. A restart of the server leaves it paused.
 
 **Parameters:**
 
 - `id`: Import ID
 
+**Response:**
+
+- `204`: Paused
+- `404`: Import not found
+- `409`: `{ "code": "IMPORT_NOT_RUNNING" }`, the import is not running on this server
+
+#### `DELETE /import/clean/:id`
+
+Clean up a failed or paused import: its files are removed, and it can no longer be retried or resumed.
+
+**Parameters:**
+
+- `id`: Import ID
+
+**Response:**
+
+- `204`: Cleaned up, or nothing to clean up
+- `404`: Import not found
+- `409`: `{ "code": "IMPORT_RUNNING" }`, a paused import that has not stopped yet
+
 #### `GET /imports`
 
-Get import status.
+Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`.
 
 ## Global Preferences
 

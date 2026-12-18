@@ -22,6 +22,13 @@ export const setImporterStateStatus = (
   status: ImporterStateStatus,
 ) => ImporterStateModel.findByIdAndUpdate(id, { status });
 
+// Unless it ended or failed meanwhile.
+export const pauseImporterState = (id: string) =>
+  ImporterStateModel.findOneAndUpdate(
+    { _id: id, status: "progress" },
+    { status: "paused" },
+  );
+
 export const getImporterState = <T extends ImporterStateType>(id: string) =>
   ImporterStateModel.findById<ImporterStateFromType<T>>(id);
 
@@ -51,10 +58,11 @@ export const getUserImporterState = async (userId: string) =>
 export const deleteUserImporterStates = (userId: string) =>
   ImporterStateModel.deleteMany({ user: userId });
 
-// The imports to resume at start or to retry, which need their files.
+// The imports to resume at start, to retry or to resume after a pause, which
+// need their files.
 export const getImporterStatesKeepingFiles = () =>
   ImporterStateModel.find<ImporterState>({
-    status: { $in: ["progress", "failure"] },
+    status: { $in: ["progress", "paused", "failure"] },
   });
 
 export const getRunningImporterStates = () =>

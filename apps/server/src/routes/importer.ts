@@ -15,10 +15,11 @@ import {
   canUserImport,
   cleanupImport,
   importFilesFolder,
+  pauseImport,
   removeFiles,
   startImporter,
 } from "../tools/importers/importer";
-import { ImporterStateType } from "../tools/importers/types";
+import { ImporterStateType, isResumable } from "../tools/importers/types";
 import {
   AlreadyImportingError,
   logged,
@@ -36,6 +37,15 @@ class ImportInitFailedError extends MusicMetricsError {
 
 // An import its data does not start is refused as malformed, one that fails
 // before it starts has already thrown, as unexpected.
+// One of the imports of this account.
+const ownImportState = async (id: string, user: LoggedRequest["user"]) => {
+  const importState = await getImporterState<ImporterStateType>(id);
+  if (!importState || importState.user.toString() !== user._id.toString()) {
+    throw new NotFoundError();
+  }
+  return importState;
+};
+
 const answerStart = (res: Response, started: boolean) => {
   if (!started) {
     throw new ImportInitFailedError();
@@ -109,13 +119,9 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { existingStateId } = validate(req.body, retrySchema);
 
-  const importState =
-    await getImporterState<ImporterStateType>(existingStateId);
-  if (!importState || importState.user.toString() !== user._id.toString()) {
-    throw new NotFoundError();
-  }
-
-  if (importState.status !== "failure") {
+  const importState = await ownImportState(existingStateId, user);
+  // A failed import is retried, a paused one resumed.
+  if (!isResumable(importState.status)) {
     throw new MalformedError();
   }
 
@@ -130,19 +136,22 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
   );
 });
 
-const cleanupImportSchema = z.object({ id: z.string() });
+const importIdSchema = z.object({ id: z.string() });
+
+router.post("/import/pause/:id", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, importIdSchema);
+
+  const importState = await ownImportState(id, user);
+  await pauseImport(importState._id.toString());
+  res.status(204).end();
+});
 
 router.delete("/import/clean/:id", logged, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { id } = validate(req.params, cleanupImportSchema);
+  const { id } = validate(req.params, importIdSchema);
 
-  const importState = await getImporterState(id);
-  if (!importState) {
-    throw new NotFoundError();
-  }
-  if (importState.user.toString() !== user._id.toString()) {
-    throw new NotFoundError();
-  }
+  const importState = await ownImportState(id, user);
   await cleanupImport(importState._id.toString());
   res.status(204).end();
 });

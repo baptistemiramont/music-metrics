@@ -49,8 +49,9 @@ The imports running together send Spotify about one request every 25 seconds, so
 
 ## When an import stops
 
-- **The Spotify quota is exceeded**: the import pauses until it resets, then resumes by itself. The logs of the server say until when.
-- **The server restarts**: the import resumes where it stopped, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`compose.yaml`](../compose.yaml) does, to keep them when the container is recreated. Those that no import needs any more are removed when the server starts.
+- **The Spotify quota is exceeded**: the import waits until it resets, then goes on by itself. The logs of the server say until when.
+- **You pause it**: from its menu in the **Settings** page. It stops before its next request to Spotify, even while it waits for the quota, and keeps its place in the files until it is resumed or cleaned up from the same menu.
+- **The server restarts**: the import resumes where it stopped, unless it was paused, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`compose.yaml`](../compose.yaml) does, to keep them when the container is recreated. Those that no import needs any more are removed when the server starts.
 - **The import does not start**: its files cannot be read, for instance. They are removed from the server at once: upload them again to retry.
 - **A request keeps failing**: the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there. With the extended streaming history, a version that Spotify does not have is skipped.
 
