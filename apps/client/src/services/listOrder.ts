@@ -11,9 +11,11 @@ export interface Sorting<S extends string = string> {
   order: Order;
 }
 
-// The order a list is shown in, and the text its items are searched for.
+// The order a list is shown in, the text its items are searched for and the
+// genre they are narrowed to.
 export interface ListOrder<S extends string = string> extends Sorting<S> {
   search: string;
+  genre: string;
 }
 
 const isOrder = (order: string | null): order is Order =>
@@ -46,6 +48,7 @@ export function readListOrder<S extends string>(
     sort,
     order: isOrder(order) ? order : columns[sort],
     search: query.get("q") ?? "",
+    genre: query.get("genre") ?? "",
   };
 }
 

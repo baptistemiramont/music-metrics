@@ -1,5 +1,5 @@
 import { Close, Search } from "@mui/icons-material";
-import Text from "../Text";
+import clsx from "clsx";
 import s from "./index.module.css";
 
 interface ListSearchProps {
@@ -16,7 +16,7 @@ export default function ListSearch({
   label,
 }: ListSearchProps) {
   return (
-    <label className={s.root}>
+    <label className={clsx(s.field, s.search)}>
       <Search fontSize="small" />
       <input
         className={s.input}
@@ -43,18 +43,5 @@ export default function ListSearch({
         </button>
       )}
     </label>
-  );
-}
-
-interface NoMatchProps {
-  search: string;
-}
-
-// What a list searched shows when nothing in it matches.
-export function NoMatch({ search }: NoMatchProps) {
-  return (
-    <Text element="div" size="normal" greyed className={s.nomatch}>
-      Nothing matches "{search.trim()}"
-    </Text>
   );
 }

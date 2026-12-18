@@ -123,6 +123,9 @@ export const statsApi = {
         album: Album;
       }[]
     >("/spotify/top/albums", { start, end, nb, offset, ...order }),
+  // The genres the lists of the period are narrowed to, the best first.
+  getTopGenres: (start: Date, end: Date) =>
+    get<string[]>("/spotify/top/genres", { start, end }),
   getBestSongsOfHour: (start: Date, end: Date) =>
     get<
       {

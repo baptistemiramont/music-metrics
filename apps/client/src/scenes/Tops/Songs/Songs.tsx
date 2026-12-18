@@ -11,7 +11,7 @@ import { selectRawIntervalDetail } from "../../../services/redux/modules/user/se
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { useListOrder } from "../../../services/hooks/useListOrder";
 import { topSongColumns } from "../../../services/listOrder";
-import ListSearch, { NoMatch } from "../../../components/ListSearch";
+import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import { useSelectTracks } from "../../../services/hooks/useSelectTrack";
 import {
   Selectable,
@@ -54,14 +54,12 @@ export default function Songs() {
           <TitleCard
             title="Top songs"
             right={
-              <div className={s.actions}>
-                <ListSearch
-                  search={listOrder.search}
-                  onSearch={listOrder.onSearch}
-                  label="Search the songs"
-                />
+              <ListFilters
+                listOrder={listOrder}
+                label="Search the songs"
+                interval={interval}>
                 <AddToPlaylist context={context} />
-              </div>
+              </ListFilters>
             }>
             <SelectableContextProvider
               selected={selectedTracks}
@@ -91,8 +89,8 @@ export default function Songs() {
                     </Selectable>
                   ))}
                 </GridWrapper>
-                {!hasMore && items.length === 0 && listOrder.searched && (
-                  <NoMatch search={listOrder.searched} />
+                {!hasMore && items.length === 0 && (
+                  <NoMatch listOrder={listOrder} />
                 )}
               </InfiniteScroll>
             </SelectableContextProvider>

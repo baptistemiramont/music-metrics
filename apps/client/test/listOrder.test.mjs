@@ -33,7 +33,12 @@ describe("the order a list reads from its address", () => {
   const read = (query) => readListOrder(new URLSearchParams(query), columns);
 
   it("is by its first column the way it sorts first, unsearched", () => {
-    assert.deepEqual(read(""), { sort: "rank", order: "asc", search: "" });
+    assert.deepEqual(read(""), {
+      sort: "rank",
+      order: "asc",
+      search: "",
+      genre: "",
+    });
   });
 
   it("reads the column, the way and the search", () => {
@@ -41,6 +46,16 @@ describe("the order a list reads from its address", () => {
       sort: "count",
       order: "asc",
       search: "zaz",
+      genre: "",
+    });
+  });
+
+  it("reads the genre the list is narrowed to", () => {
+    assert.deepEqual(read("q=zaz&genre=chanson+fran%C3%A7aise"), {
+      sort: "rank",
+      order: "asc",
+      search: "zaz",
+      genre: "chanson française",
     });
   });
 
@@ -49,11 +64,13 @@ describe("the order a list reads from its address", () => {
       sort: "rank",
       order: "asc",
       search: "",
+      genre: "",
     });
     assert.deepEqual(read("sort=count&order=up"), {
       sort: "count",
       order: "desc",
       search: "",
+      genre: "",
     });
   });
 });

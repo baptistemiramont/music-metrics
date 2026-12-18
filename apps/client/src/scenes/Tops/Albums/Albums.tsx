@@ -9,7 +9,7 @@ import { GridWrapper } from "../../../components/Grid";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { useListOrder } from "../../../services/hooks/useListOrder";
 import { topAlbumColumns } from "../../../services/listOrder";
-import ListSearch, { NoMatch } from "../../../components/ListSearch";
+import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import AlbumHeader from "./Album/AlbumHeader";
 import Album from "./Album";
 import s from "./index.module.css";
@@ -33,10 +33,10 @@ export default function Albums() {
         <TitleCard
           title="Top albums"
           right={
-            <ListSearch
-              search={listOrder.search}
-              onSearch={listOrder.onSearch}
+            <ListFilters
+              listOrder={listOrder}
               label="Search the albums"
+              interval={interval}
             />
           }>
           <InfiniteScroll
@@ -59,8 +59,8 @@ export default function Albums() {
                 />
               ))}
             </GridWrapper>
-            {!hasMore && items.length === 0 && listOrder.searched && (
-              <NoMatch search={listOrder.searched} />
+            {!hasMore && items.length === 0 && (
+              <NoMatch listOrder={listOrder} />
             )}
           </InfiniteScroll>
         </TitleCard>
