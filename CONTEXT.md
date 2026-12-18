@@ -60,6 +60,10 @@ _Avoid_: tag, style
 The year a **Song** first came out, the earliest release among its **Versions**.
 _Avoid_: release date (an album's, with its month and day), album year
 
+**Release delay**:
+The days from the release date of an album or a single to its first **Listen** as **Listened album**.
+_Avoid_: time to listen, reaction time
+
 **Musical age**:
 The age, in the year a period ends, of someone who was 17 in the median **Release year** of the period's **Listens**, never under 17.
 _Avoid_: taste age, music age
@@ -75,7 +79,7 @@ The place of an item in a top of the period, by its listens or its listening tim
 _Avoid_: position (its place in a list sorted by another column)
 
 **Era**:
-A stretch of at least three months when one artist clearly led the **Listens** of the account.
+A stretch of at least three months when one artist, or one **Genre**, clearly led the **Listens** of the account.
 _Avoid_: phase, period (the dates the statistics cover)
 
 **Deep dive**:
@@ -101,6 +105,14 @@ _Avoid_: new release (a song just out), find
 **Return**:
 An artist played again after 182 days or more without a **Listen**, having had 10 **Listens** at least before.
 _Avoid_: comeback (a **Hook**'s), dove in again (a **Deep dive**'s), rediscovery
+
+**Forgotten favorite**:
+A song or an artist with 10 **Listens** at least and none in the last 3 months, 6 months or year.
+_Avoid_: lost favorite, old favorite
+
+**Always there**:
+A song or an artist with **Listens** in 12 different months at least.
+_Avoid_: evergreen, loyal artist
 
 **Recap year**:
 The twelve months from one 1 December to the next, named after the year they end in, in the time zone of the statistics.
@@ -139,7 +151,8 @@ _Avoid_: cancelled import, stopped import
 - A **Blocked artist** is still counted
 - An item keeps its **Rank** in a top sorted by another column or narrowed by a search or a **Genre**
 - A list narrowed to a **Genre** keeps the songs and listens whose **Main artist** has it, the albums whose artist has it, and the artists that have it
-- An **Era** belongs to exactly one artist, who can have several
+- An **Era** belongs to exactly one artist or one **Genre**, which can have several
+- An **Era** of a **Genre** counts each **Listen** for the **Genre** most voted for its **Main artist** only, never for the others
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
 - A **Hook** belongs to exactly one song, which can have several
@@ -150,6 +163,9 @@ _Avoid_: cancelled import, stopped import
 - A song **Discovery** is by a known artist when its **Main artist** was credited on a **Listen** before the period
 - A **Recap** shows the **Discoveries** of its **Recap year** still played 30 days after their first **Listen**
 - A **Return** counts in the period its first **Listen** falls in, and an artist can have several
+- A **Forgotten favorite** artist played again after 6 months or more is a **Return**
+- Only an album or a single released on a known day, on the day of the first **Listen** of the account or later, has a **Release delay**, a compilation or a release of Various Artists never
+- An artist is heard fast by the median **Release delay** of the albums and singles that name them first, 3 at least
 - The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
 - The longest **Streak** of a period counts only the days in the period
 - A **Listen** falls in exactly one **Recap year**
