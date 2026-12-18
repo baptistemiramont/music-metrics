@@ -16,11 +16,19 @@ export function useInfiniteScroll<T>(
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [hasMore, setHasMore] = useState(true);
+  // The list the pages are for: a page that comes back for a list another one
+  // replaced since is dropped.
+  const list = useRef(0);
+  // Whether a page of the list is on its way: InfiniteScroll asks again as
+  // the list empties, and would have the same page sent twice.
+  const loading = useRef(false);
 
   const ref = useRef<(force?: boolean) => void>(() => {});
 
   ref.current = async (isNew = false) => {
-    if (!hasMore && !isNew) return;
+    if ((!hasMore || loading.current) && !isNew) return;
+    const asked = list.current;
+    loading.current = true;
     try {
       const result = await call(
         interval.start,
@@ -28,6 +36,7 @@ export function useInfiniteScroll<T>(
         DEFAULT_ITEMS_TO_LOAD,
         isNew ? 0 : items.length,
       );
+      if (asked !== list.current) return;
       const filteredData = filter ? result.data.filter(filter) : result.data;
       if (isNew) {
         setItems([...filteredData]);
@@ -37,10 +46,16 @@ export function useInfiniteScroll<T>(
       setHasMore(result.data.length === DEFAULT_ITEMS_TO_LOAD);
     } catch (e) {
       console.error(e);
+    } finally {
+      if (asked === list.current) {
+        loading.current = false;
+      }
     }
   };
 
   useEffect(() => {
+    list.current += 1;
+    loading.current = false;
     setHasMore(true);
     setItems([]);
     setTimeout(() => ref.current?.(true), 0);
