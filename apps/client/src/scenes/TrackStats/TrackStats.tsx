@@ -86,6 +86,22 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
                 />
               </TitleCard>
             </Grid>
+            {/* The albums it was played from, when there are several */}
+            {stats.listenedAlbums.length > 1 && (
+              <Grid size={{ xs: 12 }}>
+                <TitleCard title="Listened on">
+                  {stats.listenedAlbums.map(({ album, count }) => (
+                    <ImageTwoLines
+                      className={s.recentitem}
+                      key={album.id}
+                      image={<IdealImage images={album.images} size={48} />}
+                      first={<InlineAlbum album={album} size="normal" />}
+                      second={`${formatNumber(count)} ${count === 1 ? "time" : "times"}`}
+                    />
+                  ))}
+                </TitleCard>
+              </Grid>
+            )}
             <Grid size={{ xs: 12 }}>
               <KeyNumber title="Times listened" value={stats.total.count} />
             </Grid>
@@ -136,9 +152,9 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
               {stats.recentHistory.map((info) => (
                 <ImageTwoLines
                   className={s.recentitem}
-                  key={info.id}
-                  image={<IdealImage images={stats.album.images} size={48} />}
-                  first={stats.track.name}
+                  key={info._id}
+                  image={<IdealImage images={info.album.images} size={48} />}
+                  first={<InlineAlbum album={info.album} size="normal" />}
                   second={DateFormatter.toMinuteHourDayMonthYear(
                     new Date(info.played_at),
                   )}

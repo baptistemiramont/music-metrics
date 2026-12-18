@@ -18,12 +18,13 @@ const songs = {
 };
 
 // The listens of the account, a day apart from the first of June, each
-// listened for as long as it says.
+// listened for as long as it says, from the album of the primary version of
+// its song unless it says another.
 const listens = [
   ["rose", 200_000],
   ["champs", 30_000],
   ["ailleurs", 300_000],
-  ["rose", 100_000],
+  ["rose", 100_000, "bestof"],
 ];
 
 // The songs of the listens, in the order they come.
@@ -45,6 +46,7 @@ describe("a history sorted or searched", { skip: withoutDatabase }, () => {
     await AlbumModel.insertMany([
       { id: "bravo", name: "Bravo", artists: ["edith"], images: [] },
       { id: "akira", name: "Akira", artists: ["zaz"], images: [] },
+      { id: "bestof", name: "Best of Piaf", artists: ["edith"], images: [] },
     ]);
     await TrackModel.insertMany(
       Object.entries(songs).map(([id, song]) => ({
@@ -54,10 +56,10 @@ describe("a history sorted or searched", { skip: withoutDatabase }, () => {
       })),
     );
     await InfosModel.insertMany(
-      listens.map(([id, durationMs], day) => ({
+      listens.map(([id, durationMs, album], day) => ({
         owner,
         id,
-        albumId: songs[id].album,
+        albumId: album ?? songs[id].album,
         primaryArtistId: songs[id].artists[0],
         artistIds: songs[id].artists,
         durationMs,
@@ -112,6 +114,28 @@ describe("a history sorted or searched", { skip: withoutDatabase }, () => {
     });
 
     assert.deepEqual(ids(found), ["champs", "ailleurs"]);
+  });
+
+  it("finds a listen by the album it was played from, not the album of its primary version", async () => {
+    const bestOf = await history({
+      sort: "date",
+      order: "asc",
+      search: "best of",
+    });
+    const bravo = await history({
+      sort: "date",
+      order: "asc",
+      search: "bravo",
+    });
+
+    assert.deepEqual(
+      bestOf.map(({ id, durationMs }) => [id, durationMs]),
+      [["rose", 100_000]],
+    );
+    assert.deepEqual(
+      bravo.map(({ id, durationMs }) => [id, durationMs]),
+      [["rose", 200_000]],
+    );
   });
 
   it("narrows the listens to a genre of the main artist of their song", async () => {

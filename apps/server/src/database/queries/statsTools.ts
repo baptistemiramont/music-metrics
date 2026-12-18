@@ -6,6 +6,39 @@ import { LETTER_FOLDS } from "../../tools/text";
 import { Timesplit } from "../../tools/types";
 import { User } from "../schemas/user";
 
+// The album a listen was played from, set as album: the one at listenedField,
+// or the album of the primary version of its song, at primaryVersionField,
+// when the first is gone.
+export const albumPlayedFrom = (
+  listenedField: string,
+  primaryVersionField: string,
+): PipelineStage[] => [
+  {
+    $lookup: {
+      from: "albums",
+      localField: listenedField,
+      foreignField: "id",
+      as: "listenedAlbums",
+    },
+  },
+  {
+    $lookup: {
+      from: "albums",
+      localField: primaryVersionField,
+      foreignField: "id",
+      as: "primaryVersionAlbums",
+    },
+  },
+  {
+    $set: {
+      album: {
+        $first: { $concatArrays: ["$listenedAlbums", "$primaryVersionAlbums"] },
+      },
+    },
+  },
+  { $unset: ["listenedAlbums", "primaryVersionAlbums"] },
+];
+
 export const basicMatch = (
   userId: string | Types.ObjectId,
   start: Date,
