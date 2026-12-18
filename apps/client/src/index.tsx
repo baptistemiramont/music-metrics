@@ -3,6 +3,7 @@ import { Provider } from "react-redux";
 import App from "./App";
 import { registerServiceWorker } from "./services/offline";
 import store from "./services/redux";
+import { watchForUpdates } from "./services/update";
 import "./index.css";
 
 const element = document.getElementById("root");
@@ -15,3 +16,4 @@ root.render(
 );
 
 registerServiceWorker();
+watchForUpdates();

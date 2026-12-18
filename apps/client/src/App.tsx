@@ -5,6 +5,7 @@ import { ThemeProvider } from "@mui/system";
 import { useSelector } from "react-redux";
 import Layout from "./components/Layout";
 import Message from "./components/Message";
+import UpdateBanner from "./components/UpdateBanner";
 import PrivateRoute from "./components/PrivateRoute";
 import Wrapper from "./components/Wrapper";
 import Login from "./scenes/Account/Login";
@@ -62,6 +63,7 @@ function App() {
           <BrowserRouter>
             <Wrapper />
             <Message />
+            <UpdateBanner />
             <PlaylistDialog />
             <Layout>
               <Routes>

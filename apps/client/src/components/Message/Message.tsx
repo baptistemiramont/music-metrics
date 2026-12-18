@@ -12,13 +12,16 @@ interface AlertProps {
   ref?: Ref<HTMLDivElement>;
   message: string;
   level: AlertMessage["level"];
+  // What the message offers to do, before its close button.
+  action?: React.ReactNode;
   onClose: () => void;
 }
 
-function Alert({ message, level, onClose, ref }: AlertProps) {
+export function Alert({ message, level, action, onClose, ref }: AlertProps) {
   return (
     <div ref={ref} className={clsx(s.alert, s[level])}>
       <Text size="normal">{message}</Text>
+      {action}
       <IconButton size="small" onClick={onClose}>
         <Close className={s.icon} fontSize="small" />
       </IconButton>

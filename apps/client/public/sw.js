@@ -49,6 +49,9 @@ self.addEventListener("fetch", (event) => {
   ) {
     return;
   }
+  if (isUpdateCheck(request.mode, request.url, location.origin)) {
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(fromShell(event));
   } else if (url.pathname.startsWith("/static/")) {

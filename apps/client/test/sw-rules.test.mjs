@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const {
   isKeptRequest,
+  isUpdateCheck,
   keptKey,
   shellAssets,
 } = require("../public/sw-rules.js");
@@ -38,6 +39,36 @@ describe("shellAssets", () => {
     assert.deepEqual(shellAssets(withFont, "https://music.example"), [
       "https://music.example/variables.js",
     ]);
+  });
+});
+
+describe("isUpdateCheck", () => {
+  const origin = "https://music.example";
+
+  it("tells the page looking for an update", () => {
+    assert.equal(isUpdateCheck("cors", `${origin}/`, origin), true);
+  });
+
+  it("leaves the navigations to the kept index.html", () => {
+    assert.equal(isUpdateCheck("navigate", `${origin}/`, origin), false);
+    assert.equal(
+      isUpdateCheck("navigate", `${origin}/top/songs`, origin),
+      false,
+    );
+  });
+
+  it("leaves the other files of the client to their own rules", () => {
+    for (const path of [
+      "/manifest.json",
+      "/variables.js",
+      "/static/js/index.19993dc78d.js",
+    ]) {
+      assert.equal(isUpdateCheck("cors", `${origin}${path}`, origin), false);
+    }
+  });
+
+  it("leaves alone the root of another origin", () => {
+    assert.equal(isUpdateCheck("cors", "https://i.scdn.co/", origin), false);
   });
 });
 
