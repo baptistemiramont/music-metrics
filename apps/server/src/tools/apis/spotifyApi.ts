@@ -4,6 +4,7 @@ import { getUserFromField, storeInUser } from "../../database";
 import { SpotifyAlbum } from "../../database/schemas/album";
 import { SpotifyArtist } from "../../database/schemas/artist";
 import { SpotifyTrack } from "../../database/schemas/track";
+import { MusicMetricsError } from "../errors/error";
 import { logger } from "../logger";
 import { chunk } from "../arrays";
 import { spotifyProvider } from "../oauth/Provider";
@@ -16,6 +17,32 @@ const SEVERAL_TRACKS_MAX = 50;
 const REFUSAL_STATUSES = [400, 403, 404];
 const isRefusal = (error: unknown): error is HttpError =>
   error instanceof HttpError && REFUSAL_STATUSES.includes(error.status);
+
+// The player of Spotify refuses a play with a reason the client tells apart,
+// such as no active device or no premium account.
+class PlayerRefusedError extends MusicMetricsError {
+  type = "MALFORMED" as const;
+
+  constructor(reason: string, options: ErrorOptions) {
+    super(`The player of Spotify refused: ${reason}`, options);
+    this.code = reason;
+  }
+}
+
+// A refusal of the player as the reason Spotify gives, else the error itself.
+export function playerRefusalOf(error: unknown) {
+  if (!isRefusal(error)) {
+    return error;
+  }
+  try {
+    const reason = JSON.parse(error.body)?.error?.reason;
+    return typeof reason === "string"
+      ? new PlayerRefusedError(reason, { cause: error })
+      : error;
+  } catch {
+    return error;
+  }
+}
 
 export interface SpotifyMe {
   id: string;
@@ -70,7 +97,11 @@ export class SpotifyAPI {
 
   public async playTrack(trackUri: string) {
     const client = await this.checkToken();
-    return client.put("/me/player/play", { data: { uris: [trackUri] } });
+    return client
+      .put("/me/player/play", { data: { uris: [trackUri] } })
+      .catch((error) => {
+        throw playerRefusalOf(error);
+      });
   }
 
   public async me() {

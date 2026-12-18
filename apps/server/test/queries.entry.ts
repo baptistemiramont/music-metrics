@@ -2,6 +2,7 @@
 // must be the ones the queries read, connected by the same mongoose, and the
 // cache an importer reads the one the tests fill.
 export { connect, disconnect, Types } from "mongoose";
+export { app } from "../src/app";
 export {
   AlbumModel,
   ArtistModel,
@@ -25,6 +26,10 @@ export {
   getImporterState,
   getUserImporterState,
 } from "../src/database/queries/importer";
+export {
+  createPrivateData,
+  getPrivateData,
+} from "../src/database/queries/privateData";
 export {
   getBest,
   getMostListenedArtist,

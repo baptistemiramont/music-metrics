@@ -24,11 +24,8 @@ router.get(
     },
   }),
   async (_, res) => {
-    try {
-      res.set("Content-Type", register.contentType);
-      res.end(await register.metrics());
-    } catch {
-      res.status(500).end();
-    }
+    const metrics = await register.metrics();
+    res.set("Content-Type", register.contentType);
+    res.end(metrics);
   },
 );

@@ -38,7 +38,11 @@ export async function importBuilt(entry, env = {}) {
 // answer before reading it can be called.
 export async function startServer(env = {}) {
   const { app } = await importBuilt("./src/app.ts", env);
+  return serve(app);
+}
 
+// Listens with this application until the tests of the file are done.
+export async function serve(app) {
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   after(() => {

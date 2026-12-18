@@ -56,6 +56,8 @@ scrape_configs:
 
 ## API
 
+Every error of the routes below, as of an address the server does not serve, answers its status with a body that names it, `{ "code": string }`. A refused request has the code of its kind (`MALFORMED`, `NOT_FOUND`, `NOT_LOGGED`...) unless its route documents a more precise one. An unexpected error has `UNKNOWN`, its details stay in the logs.
+
 ## Authentication
 
 ### OAuth
@@ -90,7 +92,7 @@ Gets current user's Spotify profile.
 **Response:**
 
 - `200`: Spotify user profile
-- `500`: Error with code "SPOTIFY_ERROR"
+- `500`: `{ "code": "SPOTIFY_ERROR" }`, Spotify did not give the account
 
 ## User Management
 
@@ -162,7 +164,7 @@ Set user admin status (requires admin).
 **Response:**
 
 - `204`: Success
-- `400`: Error if trying to remove last admin
+- `400`: `{ "code": "CANNOT_HAVE_ZERO_ADMIN" }`, the last admin cannot be removed
 - `500`: Error
 
 #### `DELETE /account/:id`
@@ -281,7 +283,7 @@ Start playback of a track.
 **Response:**
 
 - `200`: Success
-- `400`: Invalid track or playback error
+- `400`: Invalid track, or `{ "code": "NO_ACTIVE_DEVICE" | "PREMIUM_REQUIRED" | ... }`, the reason the player of Spotify refused it
 - `500`: Server error
 
 ### Playlist Management
@@ -331,7 +333,8 @@ Create a new Spotify playlist or add tracks to existing playlist.
 **Response:**
 
 - `204`: Successfully created or updated playlist
-- `400`: Invalid request
+- `400`: Invalid request, or `{ "code": "NO_SPOTIFY_TRACKS" }`, the tracks to add are all local files
+- `404`: Artist not found
 - `500`: Server error
 
 ## History & Statistics
@@ -878,7 +881,7 @@ Retry failed import.
 **Response:**
 
 - `200`: `{ "code": "IMPORT_STARTED" }`
-- `400`: `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start, or no body if the import has not failed
+- `400`: Invalid request or import that has not failed, or `{ "code": "IMPORT_INIT_FAILED" }`, the import did not start
 - `404`: Import not found
 - `409`: `{ "code": "ALREADY_IMPORTING" }`, the account is importing
 - `500`: Error before the import started

@@ -11,6 +11,7 @@ import {
 import { getPrivateData } from "../database/queries/privateData";
 import { SpotifyMe } from "../tools/apis/spotifyApi";
 import { get, getWithDefault } from "../tools/env";
+import { MusicMetricsError } from "../tools/errors/error";
 import { logger } from "../tools/logger";
 import {
   limitPending,
@@ -134,6 +135,11 @@ router.get(
   }),
 );
 
+class SpotifyAccountError extends MusicMetricsError {
+  type = "UNKNOWN" as const;
+  code = "SPOTIFY_ERROR";
+}
+
 router.get("/spotify/me", logged, withHttpClient, async (req, res) => {
   const { client } = req as SpotifyRequest;
 
@@ -141,7 +147,8 @@ router.get("/spotify/me", logged, withHttpClient, async (req, res) => {
     const me = await client.me();
     res.status(200).send(me);
   } catch (e) {
-    logger.error(e);
-    res.status(500).send({ code: "SPOTIFY_ERROR" });
+    throw new SpotifyAccountError("Spotify did not give the account", {
+      cause: e,
+    });
   }
 });

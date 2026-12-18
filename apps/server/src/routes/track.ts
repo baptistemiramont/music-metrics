@@ -13,6 +13,7 @@ import {
   ItemType,
 } from "../database";
 import { getAlbums } from "../database/queries/album";
+import { NotFoundError } from "../tools/errors/error";
 import { isLoggedOrGuest, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
 
@@ -24,8 +25,7 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
   const { ids } = validate(req.params, getTracksSchema);
   const tracks = await getTracks(ids.split(","));
   if (!tracks || tracks.length === 0) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   res.status(200).send(tracks);
 });
@@ -42,8 +42,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   const [track] = await getTracks([id]);
   const [trackArtist] = track?.artists ?? [];
   if (!track || !trackArtist) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const promises = [
     getAlbums([track.album]),
@@ -78,8 +77,7 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
 
   const [track] = await getTracks([id]);
   if (!track) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const rank = await getRankOf(ItemType.track, user, id);
   res.status(200).send(rank);

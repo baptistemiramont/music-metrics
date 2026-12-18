@@ -26,6 +26,11 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
+import {
+  MalformedError,
+  MusicMetricsError,
+  NotFoundError,
+} from "../tools/errors/error";
 import { isLocalId } from "../tools/localFiles";
 import {
   affinityAllowed,
@@ -48,8 +53,7 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
 
   const track = await getTrackBySpotifyId(id);
   if (!track || track.is_local) {
-    res.status(400).end();
-    return;
+    throw new MalformedError();
   }
   await client.playTrack(track.uri);
   res.status(200).end();
@@ -316,13 +320,17 @@ const createPlaylist = z.discriminatedUnion("type", [
   createPlaylistBase.extend(createPlaylistFromArtistTop.shape),
 ]);
 
+class OnlyLocalFilesError extends MusicMetricsError {
+  type = "MALFORMED" as const;
+  code = "NO_SPOTIFY_TRACKS";
+}
+
 router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
   const { client, user } = req as LoggedRequest & SpotifyRequest;
   const body = validate(req.body, createPlaylist);
 
   if (!body.playlistId && !body.name) {
-    res.status(400).end();
-    return;
+    throw new MalformedError();
   }
 
   let playlistName = body.name;
@@ -360,8 +368,7 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
   } else if (body.type === "top-artist") {
     const [artist] = await getArtists([body.artistId]);
     if (!artist) {
-      res.status(404).end();
-      return;
+      throw new NotFoundError();
     }
     const mostListened = await getMostListenedSongOfArtist(
       user,
@@ -382,8 +389,7 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
   // sent along.
   spotifyIds = spotifyIds.filter((id) => !isLocalId(id));
   if (spotifyIds.length === 0) {
-    res.status(400).send({ code: "NO_SPOTIFY_TRACKS" });
-    return;
+    throw new OnlyLocalFilesError();
   }
   if (body.playlistId) {
     await client.addToPlaylist(body.playlistId, spotifyIds);
