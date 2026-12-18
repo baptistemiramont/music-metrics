@@ -16,6 +16,7 @@ import Home from "./scenes/Home";
 import Logout from "./scenes/Logout";
 import Recap from "./scenes/Recap";
 import Settings from "./scenes/Settings";
+import Taste from "./scenes/Taste";
 import Albums from "./scenes/Tops/Albums";
 import Artists from "./scenes/Tops/Artists";
 import Songs from "./scenes/Tops/Songs";
@@ -105,6 +106,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <AllStats />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/taste"
+                  element={
+                    <PrivateRoute>
+                      <Taste />
                     </PrivateRoute>
                   }
                 />
