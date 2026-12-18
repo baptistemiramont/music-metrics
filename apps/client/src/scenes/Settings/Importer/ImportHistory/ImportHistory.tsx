@@ -4,22 +4,16 @@ import SettingLine from "../../SettingLine";
 import { selectImportStates } from "../../../../services/redux/modules/import/selector";
 import {
   cleanupImport,
+  pauseImport,
   startImportPrivacy,
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
 import { compact } from "../../../../services/tools";
-import { ImporterStateStatus } from "../../../../services/redux/modules/import/types";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { DateFormatter } from "../../../../services/date";
+import { importStatus } from "../../../../services/importProgress";
 import s from "./index.module.css";
-
-const statusToString: Record<ImporterStateStatus, string> = {
-  "failure-removed": "Failed and cleaned",
-  failure: "Failed",
-  progress: "In progress",
-  success: "Success",
-};
 
 export default function ImportHistory() {
   const dispatch = useAppDispatch();
@@ -31,6 +25,10 @@ export default function ImportHistory() {
 
   const onImport = async (id: string) => {
     await dispatch(startImportPrivacy({ id }));
+  };
+
+  const onPause = async (id: string) => {
+    await dispatch(pauseImport(id));
   };
 
   if (!imports) {
@@ -55,15 +53,19 @@ export default function ImportHistory() {
           }
           right={
             <div className={s.right}>
-              <Text size="normal">
-                {statusToString[st.status]} ({st.current}/{st.total})
-              </Text>
+              <Text size="normal">{importStatus(st)}</Text>
               <ThreePoints
                 items={compact([
+                  st.status === "progress"
+                    ? { label: "Pause", onClick: () => onPause(st._id) }
+                    : undefined,
+                  st.status === "paused"
+                    ? { label: "Resume", onClick: () => onImport(st._id) }
+                    : undefined,
                   st.status === "failure"
                     ? { label: "Retry", onClick: () => onImport(st._id) }
                     : undefined,
-                  st.status === "failure"
+                  st.status === "failure" || st.status === "paused"
                     ? {
                         label: "Clean up",
                         onClick: () => cleanImport(st._id),

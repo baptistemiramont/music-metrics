@@ -1,8 +1,17 @@
 export type ImporterStateStatus =
   | "progress"
+  | "paused"
   | "success"
   | "failure"
   | "failure-removed";
+
+// What a run has to look up on Spotify, from where it started or resumed, and
+// what it has looked up: the versions of the extended streaming history, the
+// songs of the account data.
+export interface ImportLookups {
+  done: number;
+  total: number;
+}
 
 export enum ImporterStateType {
   privacy = "privacy",
@@ -17,6 +26,9 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  lookups?: ImportLookups;
+  // While the import waits for the Spotify quota to reset.
+  quotaWaitUntil?: string;
 }
 
 export interface PrivacyImporterState extends BaseImporterState {

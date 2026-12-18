@@ -59,6 +59,8 @@ export { up as markListensOfBlacklistedArtists } from "../src/migrations/1797614
 export { storeIterationOfLoop } from "../src/spotify/dbTools";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
+export { PrivacyImporter } from "../src/tools/importers/privacy";
+export { SpotifyAPI } from "../src/tools/apis/spotifyApi";
 export {
   canUserImport,
   cleanupImport,

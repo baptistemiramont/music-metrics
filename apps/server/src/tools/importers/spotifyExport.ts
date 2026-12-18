@@ -2,7 +2,11 @@ import { unlink } from "fs/promises";
 
 import { z } from "zod";
 
-import { setImporterStateCurrent } from "../../database/queries/importer";
+import {
+  setImporterStateCurrent,
+  setImporterStateLookups,
+  setImporterStateQuotaWait,
+} from "../../database/queries/importer";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
@@ -14,11 +18,13 @@ import { logger } from "../logger";
 import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
 import { importPace } from "./pace";
+import { ImportPausedError } from "./pause";
 import { waitForQuota } from "./quota";
 import {
   HistoryImporter,
   ImporterStateFromType,
   ImporterStateType,
+  ImportLookups,
 } from "./types";
 
 // What an import asks Spotify for
@@ -53,6 +59,11 @@ export abstract class SpotifyExportImporter<
 
   private fileSchema: z.ZodType<Item[]>;
 
+  private pauseController = new AbortController();
+
+  private lookups: ImportLookups = { done: 0, total: 0 };
+
+  // Its client stops at its next request once the import is paused.
   constructor(
     user: User,
     fileSchema: z.ZodType<Item[]>,
@@ -60,9 +71,32 @@ export abstract class SpotifyExportImporter<
   ) {
     this.user = user;
     this.userId = user._id.toString();
-    this.spotifyApi = client ?? new SpotifyAPI(this.userId, importPace);
+    this.spotifyApi =
+      client ??
+      new SpotifyAPI(this.userId, importPace, this.pauseController.signal);
     this.fileSchema = fileSchema;
   }
+
+  pause = () => this.pauseController.abort(new ImportPausedError());
+
+  protected stopIfPaused = () => this.pauseController.signal.throwIfAborted();
+
+  // Cut short by a pause, and kept on its state for the account to see the
+  // import is not stuck.
+  private quotaWaitOptions = {
+    signal: this.pauseController.signal,
+    onWaitChange: (until?: Date) => setImporterStateQuotaWait(this.id, until),
+  };
+
+  protected startLookups = (total: number) => {
+    this.lookups = { done: 0, total };
+    return setImporterStateLookups(this.id, this.lookups);
+  };
+
+  protected countLookups = (count: number) => {
+    this.lookups.done += count;
+    return setImporterStateLookups(this.id, this.lookups);
+  };
 
   abstract run: (id: string) => Promise<boolean>;
 
@@ -72,7 +106,12 @@ export abstract class SpotifyExportImporter<
   // A request that keeps failing fails the import after 10 attempts in a
   // row, while a spent quota is waited for.
   protected askSpotify = <R>(request: (api: ImportClient) => Promise<R>) =>
-    retryPromise(() => waitForQuota(() => request(this.spotifyApi)), 10, 30);
+    retryPromise(
+      () => waitForQuota(() => request(this.spotifyApi), this.quotaWaitOptions),
+      10,
+      30,
+      this.pauseController.signal,
+    );
 
   // As soon as Spotify returns them: a listen then needs no more than the ids
   // of its version, which a stored version gives as well. Gives the primary
@@ -87,7 +126,7 @@ export abstract class SpotifyExportImporter<
         );
       await storeTrackAlbumArtist({ tracks, albums, artists });
       return primaryIdOf;
-    });
+    }, this.quotaWaitOptions);
 
   // The import moves on once the batch is stored: stopped in between, it
   // stores the batch again, and its listens are then left out as duplicates.

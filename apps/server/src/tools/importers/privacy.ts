@@ -27,7 +27,7 @@ import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { fromSpotify } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { periodOfAccountData } from "./period";
-import { SpotifyExportImporter } from "./spotifyExport";
+import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
 
 const privacyFileSchema = z.array(
   z.object({
@@ -39,6 +39,19 @@ const privacyFileSchema = z.array(
 );
 
 export type PrivacyItem = Unpack<z.infer<typeof privacyFileSchema>>;
+
+// Looked up by name, an untitled play would be taken for a version that bears
+// its placeholder title, and a short one does not count.
+const isLeftOut = (content: PrivacyItem) =>
+  isUntitled(content) || content.msPlayed < MIN_PLAYED_MS;
+
+// The songs to search for, once each.
+const countSearched = (contents: PrivacyItem[]) =>
+  new Set(
+    contents.map(({ trackName, artistName }) =>
+      JSON.stringify([trackName, artistName]),
+    ),
+  ).size;
 
 // A listen of the account data, with the track the search found for it.
 interface FoundListen {
@@ -53,8 +66,8 @@ export class PrivacyImporter extends SpotifyExportImporter<
   // Of the playlists given along the history.
   private localFiles: LocalFile[] = [];
 
-  constructor(user: User) {
-    super(user, privacyFileSchema);
+  constructor(user: User, client?: ImportClient) {
+    super(user, privacyFileSchema, client);
   }
 
   search = (track: string, artist: string) =>
@@ -142,21 +155,19 @@ export class PrivacyImporter extends SpotifyExportImporter<
     if (period) {
       await setImporterStatePeriod(id, period);
     }
+    const kept = this.elements
+      .slice(this.currentItem)
+      .filter((content) => !isLeftOut(content));
+    const leftOut = this.elements.length - this.currentItem - kept.length;
+    if (leftOut > 0) {
+      logger.info(`${leftOut} untitled or too short plays left out`);
+    }
+    await this.startLookups(countSearched(kept));
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
+      this.stopIfPaused();
       this.currentItem = i;
       const content = this.elements[i]!;
-      if (isUntitled(content)) {
-        // Looked up by name, it would be taken for a track that bears it.
-        continue;
-      }
-      if (content.msPlayed < MIN_PLAYED_MS) {
-        logger.info(
-          `Track ${content.trackName} - ${
-            content.artistName
-          } was passed, only listened for ${Math.floor(
-            content.msPlayed / 1000,
-          )} seconds`,
-        );
+      if (isLeftOut(content)) {
         continue;
       }
       let item = getFromCache(
@@ -166,6 +177,7 @@ export class PrivacyImporter extends SpotifyExportImporter<
       );
       if (!item) {
         item = await this.trySearching(content.artistName, content.trackName);
+        await this.countLookups(1);
         setToCache(
           this.userId.toString(),
           content.trackName,

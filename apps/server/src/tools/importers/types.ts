@@ -6,6 +6,8 @@ export interface HistoryImporter<T extends ImporterStateType> {
     requiredData: ImporterStateFromType<T>["metadata"],
   ) => Promise<{ total: number } | null>;
   run: (id: string) => Promise<boolean>;
+  // Stops the run, which keeps its place in the files for the resume.
+  pause: () => void;
   cleanup: (
     requiredData: ImporterStateFromType<T>["metadata"],
   ) => Promise<void>;
@@ -13,9 +15,22 @@ export interface HistoryImporter<T extends ImporterStateType> {
 
 export type ImporterStateStatus =
   | "progress"
+  | "paused"
   | "success"
   | "failure"
   | "failure-removed";
+
+// What a run has to look up on Spotify, from where it started or resumed, and
+// what it has looked up: the versions of the extended streaming history, the
+// songs of the account data.
+// Failed or paused: its files are kept to resume it, until it is cleaned up.
+export const isResumable = (status: ImporterStateStatus) =>
+  status === "failure" || status === "paused";
+
+export interface ImportLookups {
+  done: number;
+  total: number;
+}
 
 export interface BaseImporterState {
   _id: Types.ObjectId;
@@ -24,6 +39,9 @@ export interface BaseImporterState {
   current: number;
   total: number;
   status: ImporterStateStatus;
+  lookups?: ImportLookups;
+  // While the import waits for the Spotify quota to reset.
+  quotaWaitUntil?: Date;
 }
 // From the first listen of the files to the end of the minute of their last.
 export interface ImportPeriod {

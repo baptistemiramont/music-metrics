@@ -12,6 +12,7 @@ import {
   getImporterStatesKeepingFiles,
   getRunningImporterStates,
   getUserImporterState,
+  pauseImporterState,
   setImporterStateStatus,
 } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
@@ -20,12 +21,14 @@ import { logger } from "../logger";
 import { Metrics } from "../metrics";
 import { clearCache } from "./cache";
 import { FullPrivacyImporter } from "./full_privacy";
+import { ImportPausedError } from "./pause";
 import { PrivacyImporter } from "./privacy";
 import {
   HistoryImporter,
   ImporterState,
   ImporterStateFromType,
   ImporterStateType,
+  isResumable,
 } from "./types";
 
 const importers: {
@@ -37,6 +40,9 @@ const importers: {
 
 const userImporters: { [userId: string]: HistoryImporter<any> } = {};
 
+// By their state, for their account to pause them until their run ends.
+const runningImports: { [stateId: string]: HistoryImporter<any> } = {};
+
 // An import would go on storing their listens and files.
 const accountsBeingDeleted = new Set<string>();
 
@@ -47,6 +53,22 @@ export function canUserImport(userId: string) {
 class ImportRunningError extends MusicMetricsError {
   type = "CONFLICT" as const;
   code = "IMPORT_RUNNING";
+}
+
+class ImportNotRunningError extends MusicMetricsError {
+  type = "CONFLICT" as const;
+  code = "IMPORT_NOT_RUNNING";
+}
+
+// Paused at once for its account, the import stops at its next element or
+// request to Spotify, and keeps its files for the resume.
+export async function pauseImport(stateId: string) {
+  const running = runningImports[stateId];
+  if (!running) {
+    throw new ImportNotRunningError();
+  }
+  running.pause();
+  await pauseImporterState(stateId);
 }
 
 // Runs the deletion of an account, refused while it imports, and keeps it
@@ -70,14 +92,18 @@ export async function withoutImports<T>(
 export function isAnyImportRunning() {
   return Object.keys(userImporters).length > 0;
 }
+// A failed or paused import, once it has stopped.
 export async function cleanupImport(existingStateId: string) {
   const importState = await getImporterState(existingStateId);
   if (!importState) {
     return;
   }
   const { type, status } = importState;
-  if (status !== "failure") {
+  if (!isResumable(status)) {
     return;
+  }
+  if (existingStateId in runningImports) {
+    throw new ImportRunningError();
   }
   await setImporterStateStatus(existingStateId, "failure-removed");
   const instanceClass = importers[type];
@@ -221,14 +247,23 @@ async function importHistory<T extends ImporterStateType>(
       )) as any as ImporterStateFromType<T>;
     }
     started = true;
+    runningImports[existingState._id.toString()] = instance;
     initDone(true);
     await instance.run(existingState._id.toString());
+    delete runningImports[existingState._id.toString()];
     await instance.cleanup(requiredInitData);
     await setImporterStateStatus(existingState._id.toString(), "success");
     Metrics.importsTotal
       .labels({ status: "success", user: userId, type: name })
       .inc();
   } catch (e) {
+    if (e instanceof ImportPausedError) {
+      if (existingState) {
+        await pauseImporterState(existingState._id.toString());
+      }
+      logger.info("The import was paused by its account");
+      return;
+    }
     if (existingState) {
       await setImporterStateStatus(existingState._id.toString(), "failure");
       Metrics.importsTotal
@@ -249,12 +284,16 @@ async function importHistory<T extends ImporterStateType>(
     // until the server restarts.
     clearCache(userId);
     delete userImporters[userId];
+    if (existingState) {
+      delete runningImports[existingState._id.toString()];
+    }
   }
 }
 
 // An import interrupted by a restart resumes where it stopped, as a retry from
 // the settings would. If its files cannot be read again, it is cleaned up as
-// from the settings. Failing later, it stays failed and retryable there.
+// from the settings. Failing later, it stays failed and retryable there. A
+// paused import stays paused.
 export async function resumeImportsAtStart() {
   const interrupted = await getRunningImporterStates();
   await fixRunningImportsAtStart();

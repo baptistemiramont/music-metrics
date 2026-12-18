@@ -58,15 +58,19 @@ interface SpotifyPlaylist {
 
 export class SpotifyAPI {
   // A paced client, an import's, waits its turn before each of its requests,
-  // as the quota is the application's and not the account's.
+  // as the quota is the application's and not the account's. Once its stop
+  // signal aborts, a paused import's, it sends none and throws the reason.
   constructor(
     private readonly userId: string,
     private readonly pace?: () => Promise<void>,
+    private readonly stop?: AbortSignal,
   ) {}
 
   // Before each request: its turn for a paced client, then a fresh token.
   private async checkToken() {
+    this.stop?.throwIfAborted();
     await this.pace?.();
+    this.stop?.throwIfAborted();
     const user = await getUserFromField(
       "_id",
       new Types.ObjectId(this.userId),
@@ -272,13 +276,15 @@ export class SpotifyAPI {
     return albums;
   }
 
+  // An artist Spotify fails to give is taken for one it does not have, but
+  // for a spent quota or a stopped client.
   async getArtist(id: string) {
     try {
       const client = await this.checkToken();
       const res = await client.get(`/artists/${id}`);
       return res.data as SpotifyArtist;
     } catch (error) {
-      if (error instanceof QuotaExceededError) {
+      if (error instanceof QuotaExceededError || this.stop?.aborted) {
         throw error;
       }
       return undefined;

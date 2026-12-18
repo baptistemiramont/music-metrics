@@ -13,6 +13,11 @@ import { selectImportStates } from "../../../services/redux/modules/import/selec
 import { ImporterStateType } from "../../../services/redux/modules/import/types";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
+import { DateFormatter } from "../../../services/date";
+import {
+  importPercent,
+  spotifyProgress,
+} from "../../../services/importProgress";
 import TitleCard from "../../../components/TitleCard";
 import ImportHistory from "./ImportHistory";
 import s from "./index.module.css";
@@ -80,13 +85,21 @@ export default function Importer() {
         {running && (
           <div>
             <Text className={s.progress} size="normal">
-              Importing {running.current} of {running.total}
+              Importing {running.current} of {running.total},{" "}
+              {importPercent(running)}%
             </Text>
             <LinearProgress
               style={{ width: "100%" }}
               variant="determinate"
-              value={(running.current / running.total) * 100}
+              value={importPercent(running)}
             />
+            {spotifyProgress(running, DateFormatter.listenedAt).map(
+              (detail) => (
+                <Text key={detail} className={s.detail} size="normal">
+                  {detail}
+                </Text>
+              ),
+            )}
           </div>
         )}
       </div>
