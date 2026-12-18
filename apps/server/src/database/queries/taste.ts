@@ -9,31 +9,11 @@ import {
   getTrackSortType,
   ranked,
   sortByTimeSplit,
+  yearOf,
 } from "./statsTools";
 
 // The artists named beside each genre.
 const ARTISTS_PER_GENRE = 3;
-
-// Spotify dates some albums 0000, and no song it plays came out before.
-const FIRST_RELEASE_YEAR = 1900;
-
-// The year of a release date, "1975", "1975-06" or "1975-06-01", or null when
-// it is empty or not a year.
-const yearOf = (releaseDate: string) => ({
-  $let: {
-    vars: {
-      year: {
-        $convert: {
-          input: { $first: { $split: [releaseDate, "-"] } },
-          to: "int",
-          onError: null,
-          onNull: null,
-        },
-      },
-    },
-    in: { $cond: [{ $gte: ["$$year", FIRST_RELEASE_YEAR] }, "$$year", null] },
-  },
-});
 
 export interface ReleaseYears {
   _id: Record<string, number> | null;

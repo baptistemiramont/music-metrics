@@ -174,6 +174,27 @@ export const getGroupByDateProjection = (userTimezone: string | undefined) => ({
   },
 });
 
+// Spotify dates some albums 0000, and nothing it plays came out before.
+const FIRST_RELEASE_YEAR = 1900;
+
+// The year of a release date, "1975", "1975-06" or "1975-06-01", or null when
+// it is empty or not a year.
+export const yearOf = (releaseDate: string) => ({
+  $let: {
+    vars: {
+      year: {
+        $convert: {
+          input: { $first: { $split: [releaseDate, "-"] } },
+          to: "int",
+          onError: null,
+          onNull: null,
+        },
+      },
+    },
+    in: { $cond: [{ $gte: ["$$year", FIRST_RELEASE_YEAR] }, "$$year", null] },
+  },
+});
+
 export const getTrackSumType = (user: User, idField = "$track.duration_ms") => {
   if (user.settings.metricUsed === "number") {
     return 1;
