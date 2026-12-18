@@ -100,8 +100,10 @@ export interface TrackInfo {
   artists: string[];
 }
 
+// A listen of the history, with the album it was played from
 export type TrackInfoWithFullArtistAlbum = TrackInfo & {
-  track: Track & { full_album: Album; full_artists: Artist[] };
+  album?: Album;
+  track: Track & { full_artists: Artist[] };
 };
 
 export interface DateId {
