@@ -111,6 +111,23 @@ describe("the turn of the imports and the ISRC lookups", () => {
     assert.equal(clock.time, DAY / 450);
   });
 
+  it("stops waiting its turn within a minute once its import is paused", async () => {
+    const clock = fakeClock();
+    // 54 requests left for the day: one every 27 minutes
+    const turn = createBackgroundTurn(
+      fakeUsage({ budget: 500, used: 440, background: 0 }),
+      clock,
+    );
+    await turn();
+    const pause = new AbortController();
+
+    const next = turn(pause.signal).catch((error) => error);
+    pause.abort(new Error("paused"));
+
+    assert.equal((await next).message, "paused");
+    assert.deepEqual(clock.waits, [60_000]);
+  });
+
   it("lets the requests of jobs running together leave one turn apart", async () => {
     const clock = fakeClock();
     const turn = createBackgroundTurn(

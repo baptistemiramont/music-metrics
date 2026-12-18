@@ -34,13 +34,13 @@ const realClock: Clock = {
 // Before each request of the imports and the ISRC lookups: their requests
 // leave one turn apart, the day divided by their share of the budget, in the
 // order they asked for it. Throws BudgetUsedUpError once the budget is used
-// up.
+// up, and the reason of the stop, a paused import's, within a minute.
 export function createBackgroundTurn(
   readUsage: () => Promise<BudgetUsage>,
   clock: Clock = realClock,
 ) {
   let lastTurn = -Infinity;
-  return async () => {
+  return async (stop?: AbortSignal) => {
     while (true) {
       const usage = await readUsage();
       if (usage.used >= usage.budget) {
@@ -56,6 +56,7 @@ export function createBackgroundTurn(
         return;
       }
       await clock.sleep(Math.min(due - now, RECHECK_MS));
+      stop?.throwIfAborted();
     }
   };
 }

@@ -64,14 +64,14 @@ export class SpotifyAPI {
   // signal aborts, a paused import's, it sends none and throws the reason.
   constructor(
     private readonly userId: string,
-    private readonly pace?: () => Promise<void>,
+    private readonly pace?: (stop?: AbortSignal) => Promise<void>,
     private readonly stop?: AbortSignal,
   ) {}
 
   // Before each request: its turn for a paced client, then a fresh token.
   private async checkToken() {
     this.stop?.throwIfAborted();
-    await this.pace?.();
+    await this.pace?.(this.stop);
     this.stop?.throwIfAborted();
     const user = await getUserFromField(
       "_id",
