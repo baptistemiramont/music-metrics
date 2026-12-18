@@ -2,7 +2,7 @@ import { Skeleton } from "@mui/material";
 import InlineArtist from "../../components/InlineArtist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { HooksOfPeriod } from "../../services/apis/habits";
+import { HookedSong, HooksOfPeriod } from "../../services/apis/habits";
 import { formatNumber, plural } from "../../services/numbers";
 import Row, { itemOf } from "../Recap/Row";
 import { formatDate, formatShare } from "./texts";
@@ -10,6 +10,34 @@ import s from "./index.module.css";
 
 // The songs shown while they load
 const SHOWN = 5;
+
+export const HOOKS_INFO =
+  "A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without";
+export const HOOKS_EMPTY = "No song hooked you in this period";
+
+interface HookRowProps {
+  hook: HookedSong;
+  place: number;
+}
+
+// A song that hooked the account, by its strongest hook in the period
+export function HookRow({ hook, place }: HookRowProps) {
+  const { name, images } = itemOf("songs", hook);
+  return (
+    <Row
+      place={place}
+      images={images}
+      name={name}
+      detail={
+        <Text size="small" greyed element="div">
+          <InlineArtist artist={hook.artist} size="small" greyed />
+          {`, ${hook.kind === "comeback" ? "came back" : "from"} ${formatDate(hook.start)} for ${plural(hook.weeks, "week")}`}
+        </Text>
+      }
+      value={plural(hook.plays, "listen")}
+    />
+  );
+}
 
 interface HookNumber {
   label: string;
@@ -58,9 +86,7 @@ export default function Hooks({ period }: HooksProps) {
     : [];
 
   return (
-    <TitleCard
-      title="Hooked songs"
-      info="A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without">
+    <TitleCard title="Hooked songs" info={HOOKS_INFO}>
       {period === null ? (
         <ol className={s.list}>
           {Array.from({ length: SHOWN }, (_, i) => (
@@ -69,7 +95,7 @@ export default function Hooks({ period }: HooksProps) {
         </ol>
       ) : period.hooks === 0 ? (
         <Text size="normal" greyed>
-          No song hooked you in this period
+          {HOOKS_EMPTY}
         </Text>
       ) : (
         <div className={s.hooks}>
@@ -91,24 +117,9 @@ export default function Hooks({ period }: HooksProps) {
             ))}
           </dl>
           <ol className={s.list}>
-            {period.songs.map((hook, i) => {
-              const { name, images } = itemOf("songs", hook);
-              return (
-                <Row
-                  key={hook.id}
-                  place={i + 1}
-                  images={images}
-                  name={name}
-                  detail={
-                    <Text size="small" greyed element="div">
-                      <InlineArtist artist={hook.artist} size="small" greyed />
-                      {`, ${hook.kind === "comeback" ? "came back" : "from"} ${formatDate(hook.start)} for ${plural(hook.weeks, "week")}`}
-                    </Text>
-                  }
-                  value={plural(hook.plays, "listen")}
-                />
-              );
-            })}
+            {period.songs.map((hook, i) => (
+              <HookRow key={hook.id} hook={hook} place={i + 1} />
+            ))}
           </ol>
         </div>
       )}

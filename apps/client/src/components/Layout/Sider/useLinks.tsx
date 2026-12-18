@@ -9,6 +9,8 @@ import {
   BarChartOutlined,
   CalendarMonth,
   CalendarMonthOutlined,
+  Explore,
+  ExploreOutlined,
   MusicNote,
   MusicNoteOutlined,
   Album,
@@ -67,6 +69,12 @@ export function useLinks() {
           link: "/habits",
           icon: <CalendarMonthOutlined />,
           iconOn: <CalendarMonth />,
+        },
+        {
+          label: "Discoveries",
+          link: "/discoveries",
+          icon: <ExploreOutlined />,
+          iconOn: <Explore />,
         },
         {
           label: "Taste",
