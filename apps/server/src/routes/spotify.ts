@@ -31,6 +31,7 @@ import {
   openRecapYearsOf,
   recapYearUnderWay,
 } from "../database/queries/recap";
+import { getReleaseYearsPer } from "../database/queries/taste";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import {
   MalformedError,
@@ -306,6 +307,8 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
   );
   res.status(200).send(result);
 });
+
+statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
 
 const recapYear = z.preprocess(toNumber, z.number().int());
 

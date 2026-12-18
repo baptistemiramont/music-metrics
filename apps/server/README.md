@@ -590,6 +590,34 @@ Get longest listening sessions.
 
 - `200`: Array of listening session data
 
+### Taste
+
+#### `GET /spotify/taste/release_years_per`
+
+The listens of each step of the period, counted for the release year of their song: the earliest release among its versions, even when a later one was played. The songs without a known release year are left out.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `timeSplit`: string - Time unit for grouping (all, hour, day, week, month, year)
+
+**Response:**
+
+```json
+[
+  {
+    "_id": { "year": 2026, "month": 1 },
+    "years": [
+      { "year": 1975, "count": 3, "duration_ms": 1800000 },
+      { "year": 1994, "count": 5, "duration_ms": 900000 }
+    ]
+  }
+]
+```
+
+With `timeSplit=all`, a single step whose `_id` is `null`.
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`
