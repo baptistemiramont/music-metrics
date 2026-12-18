@@ -213,7 +213,7 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
 // The songs a period shows
 const HOOKED_SHOWN = 5;
 
-type HookOfPeriod = CountedHook & { id: string };
+export type HookOfPeriod = CountedHook & { id: string };
 
 const strongestFirst = (a: HookOfPeriod, b: HookOfPeriod) =>
   b.plays - a.plays ||
@@ -223,7 +223,7 @@ const strongestFirst = (a: HookOfPeriod, b: HookOfPeriod) =>
 // The hooks and the comebacks of songs that start in the period, found over
 // the whole history up to now, as the weeks before and after a period count
 // too, the strongest first.
-async function hooksOfPeriod(
+export async function hooksOfPeriod(
   user: User,
   start: Date,
   end: Date,

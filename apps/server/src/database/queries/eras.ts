@@ -1,4 +1,9 @@
-import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
+import {
+  ERA_MIN_SHARE,
+  findEras,
+  GENRE_ERA_MIN_SHARE,
+  monthRange,
+} from "../../tools/eras";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
 import { onFirstRow, perCreditedArtist, unrankedArtists } from "./statsTools";
@@ -67,4 +72,34 @@ export const artistErasOf = (user: User, rows: ArtistMonth[]) => {
     }
   }
   return findEras(range, byArtist, totals, ERA_MIN_SHARE);
+};
+
+// The listens of each month that count for a genre: a listen counts for the
+// genre most voted for its main artist only. Counted for each of them, the
+// genres of an artist would tie and none would lead. genreOf: the genre of
+// each artist.
+export const genreListensOf = (
+  rows: ArtistMonth[],
+  genreOf: Map<string, string>,
+) =>
+  rows.flatMap(({ _id: { month, artist }, listens }) => {
+    const genre = genreOf.get(artist);
+    return genre && listens > 0 ? [{ month, artist, genre, listens }] : [];
+  });
+
+// The eras of the genres, their listens as genreListensOf counts them
+export const genreErasOf = (
+  rows: ArtistMonth[],
+  genreOf: Map<string, string>,
+) => {
+  if (rows.length === 0) {
+    return [];
+  }
+  const { range, index, totals } = monthsOf(rows);
+  const byGenre = range.map(() => new Map<string, number>());
+  for (const { month, genre, listens } of genreListensOf(rows, genreOf)) {
+    const counts = byGenre[index.get(month)!]!;
+    counts.set(genre, (counts.get(genre) ?? 0) + listens);
+  }
+  return findEras(range, byGenre, totals, GENRE_ERA_MIN_SHARE);
 };

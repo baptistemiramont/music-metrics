@@ -58,6 +58,13 @@ export {
   getRankOf,
   ItemType,
 } from "../src/database/queries/stats";
+export {
+  getAlwaysThere,
+  getEras,
+  getFastestArtists,
+  getForgottenFavorites,
+  getHooksPerYear,
+} from "../src/database/queries/journey";
 export { getGenres, getReleaseYearsPer } from "../src/database/queries/taste";
 export {
   getListenedAlbumsOfTrack,

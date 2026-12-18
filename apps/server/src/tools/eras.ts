@@ -1,12 +1,15 @@
-// Eras: stretches of months one artist clearly led. A month's leader is found
-// over the months around it, so one wild month is not an era. Taken from the
-// fork of Your Spotify by TheTastyHanuta.
+// Eras: stretches of months one artist, or one genre, clearly led. A month's
+// leader is found over the months around it, so one wild month is not an era.
+// Taken from the fork of Your Spotify by TheTastyHanuta.
 const ERA_WINDOW = 1; // months on each side
 const ERA_LEAD = 1.2; // times the plays of number two
 const ERA_MIN_MONTH_PLAYS = 30;
 const ERA_MAX_GAP = 1; // months without a leader bridged inside an era
 const ERA_MIN_MONTHS = 3;
 export const ERA_MIN_SHARE = 0.03; // of all plays
+// Of all plays too, higher for a genre, which gathers the plays of many
+// artists, as the fork has it
+export const GENRE_ERA_MIN_SHARE = 0.05;
 
 export interface Era {
   key: string;
