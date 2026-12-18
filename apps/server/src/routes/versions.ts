@@ -11,6 +11,7 @@ import {
   releaseMerge,
   startLookups,
 } from "../database/queries/versionMerge";
+import { MusicMetricsError } from "../tools/errors/error";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
 import { admin, logged, validate } from "../tools/middleware";
@@ -65,12 +66,16 @@ const mergeSchema = z.object({
   ),
 });
 
+class MergeRunningError extends MusicMetricsError {
+  type = "CONFLICT" as const;
+  code = "MERGE_RUNNING";
+}
+
 router.post("/merge", logged, admin, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { groups } = validate(req.body, mergeSchema);
   if (!(await claimMerge(user._id))) {
-    res.status(409).send({ code: "MERGE_RUNNING" });
-    return;
+    throw new MergeRunningError();
   }
   // The polling waits for the merge instead of writing listens in its middle
   await longWriteDbLock.lock();

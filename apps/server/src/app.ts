@@ -18,7 +18,11 @@ import { router as spotifyRouter } from "./routes/spotify";
 import { router as trackRouter } from "./routes/track";
 import { router as versionsRouter } from "./routes/versions";
 import { get } from "./tools/env";
-import { ErrorTypeToHTTPCode, MusicMetricsError } from "./tools/errors/error";
+import {
+  ErrorTypeToHTTPCode,
+  MusicMetricsError,
+  NotFoundError,
+} from "./tools/errors/error";
 import { logger, LogLevelAccepts } from "./tools/logger";
 import { measureRequestDuration, mountedAt } from "./tools/middleware";
 
@@ -109,15 +113,28 @@ for (const [mountPath, router] of routers) {
   app.use(mountPath, mountedAt(mountPath), router);
 }
 
+app.use(() => {
+  throw new NotFoundError();
+});
+
+// Every error is answered here, by its code alone: the details of the
+// unexpected ones stay in the logs.
 app.use((error: any, req: any, res: any, next: any) => {
   if (!error) {
     return next();
   }
-  logger.error(error);
-  if (error instanceof MusicMetricsError) {
-    return res.status(ErrorTypeToHTTPCode[error.type]).send(error);
+  if (!(error instanceof MusicMetricsError)) {
+    logger.error(error);
+    return res.status(500).send({ code: "UNKNOWN" });
   }
-  return res.status(500).send(error);
+  const status = ErrorTypeToHTTPCode[error.type];
+  // A refusal is part of the use of the app, unlike a failure.
+  if (status >= 500) {
+    logger.error(error);
+  } else {
+    logger.debug(`${req.method} ${req.path} refused: ${error.body.code}`);
+  }
+  return res.status(status).send(error.body);
 });
 
 export { app, routers };

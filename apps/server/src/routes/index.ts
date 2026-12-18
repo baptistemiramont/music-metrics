@@ -13,6 +13,7 @@ import {
   setUserPublicToken,
   storeInUser,
 } from "../database";
+import { MusicMetricsError, NotFoundError } from "../tools/errors/error";
 import {
   admin,
   isLoggedOrGuest,
@@ -106,14 +107,18 @@ const setAdmin = z.object({ id: z.string() });
 
 const setAdminBody = z.object({ status: z.preprocess(toBoolean, z.boolean()) });
 
+class LastAdminError extends MusicMetricsError {
+  type = "MALFORMED" as const;
+  code = "CANNOT_HAVE_ZERO_ADMIN";
+}
+
 router.put("/admin/:id", logged, admin, async (req, res) => {
   const { id } = validate(req.params, setAdmin);
   const { status } = validate(req.body, setAdminBody);
 
   const users = await getAllAdmins();
   if (users.length <= 1 && status === false) {
-    res.status(400).send({ code: "CANNOT_HAVE_ZERO_ADMIN" });
-    return;
+    throw new LastAdminError();
   }
   await setUserAdmin(id, status);
   res.status(204).end();
@@ -126,8 +131,7 @@ router.delete("/account/:id", logged, admin, async (req, res) => {
 
   const user = await getUserFromField("_id", new Types.ObjectId(id), false);
   if (!user) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   // Refused while the account imports.
   await deleteUser(id);

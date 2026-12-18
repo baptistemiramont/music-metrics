@@ -170,22 +170,17 @@ export const withGlobalPreferences = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const pref = await getGlobalPreferences();
-    if (!pref) {
-      logger.error(
-        "No global preferences, this is critical, try restarting the app",
-      );
-      return;
-    }
-    (req as GlobalPreferencesRequest).globalPreferences = pref;
-    next();
-  } catch {
-    res.status(500).end();
+  const pref = await getGlobalPreferences();
+  if (!pref) {
+    throw new Error(
+      "No global preferences, this is critical, try restarting the app",
+    );
   }
+  (req as GlobalPreferencesRequest).globalPreferences = pref;
+  next();
 };
 
-class AlreadyImportingError extends MusicMetricsError {
+export class AlreadyImportingError extends MusicMetricsError {
   type = "CONFLICT" as const;
   code = "ALREADY_IMPORTING";
 }

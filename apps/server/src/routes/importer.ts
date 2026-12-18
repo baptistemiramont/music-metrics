@@ -7,6 +7,11 @@ import {
   getUserImporterState,
 } from "../database/queries/importer";
 import {
+  MalformedError,
+  MusicMetricsError,
+  NotFoundError,
+} from "../tools/errors/error";
+import {
   canUserImport,
   cleanupImport,
   importFilesFolder,
@@ -14,18 +19,28 @@ import {
   startImporter,
 } from "../tools/importers/importer";
 import { ImporterStateType } from "../tools/importers/types";
-import { logged, notAlreadyImporting, validate } from "../tools/middleware";
+import {
+  AlreadyImportingError,
+  logged,
+  notAlreadyImporting,
+  validate,
+} from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
 
 export const router = Router();
 
-// An error before the import starts is answered by the error handler.
+class ImportInitFailedError extends MusicMetricsError {
+  type = "MALFORMED" as const;
+  code = "IMPORT_INIT_FAILED";
+}
+
+// An import its data does not start is refused as malformed, one that fails
+// before it starts has already thrown, as unexpected.
 const answerStart = (res: Response, started: boolean) => {
-  if (started) {
-    res.status(200).send({ code: "IMPORT_STARTED" });
-    return;
+  if (!started) {
+    throw new ImportInitFailedError();
   }
-  res.status(400).send({ code: "IMPORT_INIT_FAILED" });
+  res.status(200).send({ code: "IMPORT_STARTED" });
 };
 
 const upload = multer({
@@ -45,16 +60,14 @@ router.post(
     const { files, user } = req as LoggedRequest;
 
     if (!files) {
-      res.status(400).end();
-      return;
+      throw new MalformedError();
     }
     const paths = (files as Express.Multer.File[]).map((f) => f.path);
 
     // Again once they are stored: an import may have started meanwhile.
     if (!canUserImport(user._id.toString())) {
       await removeFiles(paths);
-      res.status(409).send({ code: "ALREADY_IMPORTING" });
-      return;
+      throw new AlreadyImportingError();
     }
 
     answerStart(
@@ -73,16 +86,14 @@ router.post(
     const { files, user } = req as LoggedRequest;
 
     if (!files) {
-      res.status(400).end();
-      return;
+      throw new MalformedError();
     }
     const paths = (files as Express.Multer.File[]).map((f) => f.path);
 
     // Again once they are stored: an import may have started meanwhile.
     if (!canUserImport(user._id.toString())) {
       await removeFiles(paths);
-      res.status(409).send({ code: "ALREADY_IMPORTING" });
-      return;
+      throw new AlreadyImportingError();
     }
 
     answerStart(
@@ -101,13 +112,11 @@ router.post("/import/retry", logged, notAlreadyImporting, async (req, res) => {
   const importState =
     await getImporterState<ImporterStateType>(existingStateId);
   if (!importState || importState.user.toString() !== user._id.toString()) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
 
   if (importState.status !== "failure") {
-    res.status(400).end();
-    return;
+    throw new MalformedError();
   }
 
   answerStart(
@@ -129,12 +138,10 @@ router.delete("/import/clean/:id", logged, async (req, res) => {
 
   const importState = await getImporterState(id);
   if (!importState) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   if (importState.user.toString() !== user._id.toString()) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   await cleanupImport(importState._id.toString());
   res.status(204).end();

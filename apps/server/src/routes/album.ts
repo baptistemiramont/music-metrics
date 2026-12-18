@@ -7,6 +7,7 @@ import {
   getAlbums,
   getFirstAndLastListenedAlbum,
 } from "../database/queries/album";
+import { NotFoundError } from "../tools/errors/error";
 import { isLoggedOrGuest, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
 
@@ -18,8 +19,7 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
   const { ids } = validate(req.params, getAlbumsSchema);
   const albums = await getAlbums(ids.split(","));
   if (!albums || albums.length === 0) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   res.status(200).send(albums);
 });
@@ -31,8 +31,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   const { id } = validate(req.params, getAlbumStats);
   const [album] = await getAlbums([id]);
   if (!album) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const promises = [
     getFirstAndLastListenedAlbum(user, id),
@@ -48,8 +47,7 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   const { id } = validate(req.params, getAlbumStats);
   const [album] = await getAlbums([id]);
   if (!album) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const rank = await getRankOf(ItemType.album, user, id);
   res.status(200).send(rank);

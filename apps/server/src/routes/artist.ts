@@ -17,6 +17,7 @@ import {
   getArtistTimeline,
 } from "../database";
 import { getArtistsLinkedTo } from "../database/queries/localFiles";
+import { MalformedError, NotFoundError } from "../tools/errors/error";
 import {
   linkLocalArtist,
   unlinkLocalArtist,
@@ -33,8 +34,7 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
   const { ids } = validate(req.params, getArtistsSchema);
   const artists = await getArtists(ids.split(","));
   if (!artists || artists.length === 0) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   res.status(200).send(artists);
 });
@@ -47,8 +47,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
 
   const [artist] = await getArtists([id]);
   if (!artist) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const promises = [
     getFirstAndLastListened(user, id),
@@ -73,8 +72,7 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
 
   const [artist] = await getArtists([id]);
   if (!artist) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   const rank = await getRankOf(ItemType.artist, user, id);
   res.status(200).send(rank);
@@ -137,12 +135,10 @@ router.post("/link/:id/:artistId", logged, async (req, res) => {
     getArtists([artistId]),
   ]);
   if (!localArtist || !artist) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   if (!isLinkable(localArtist.id) || isLocalId(artist.id)) {
-    res.status(400).end();
-    return;
+    throw new MalformedError();
   }
   await linkLocalArtist(user, localArtist, artist.id);
   res.status(204).end();
@@ -154,12 +150,10 @@ router.post("/unlink/:id", logged, async (req, res) => {
 
   const [localArtist] = await getArtists([id]);
   if (!localArtist) {
-    res.status(404).end();
-    return;
+    throw new NotFoundError();
   }
   if (!isLinkable(localArtist.id)) {
-    res.status(400).end();
-    return;
+    throw new MalformedError();
   }
   await unlinkLocalArtist(user, localArtist);
   res.status(204).end();
