@@ -204,6 +204,17 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
       );
     });
 
+    it("are all given without a number of them, for the menu that narrows a list", async () => {
+      const account = await accountListening(twoMonths);
+
+      const { genres: ranked } = await getGenres(account, start, end);
+
+      assert.deepEqual(
+        ranked.map(({ genre }) => genre),
+        ["rock", "pop", "soul"],
+      );
+    });
+
     it("name the 3 artists of each genre the most listened to, with the listens they count", async () => {
       const account = await accountListening(twoMonths);
 

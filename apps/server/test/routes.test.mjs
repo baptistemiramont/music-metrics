@@ -49,6 +49,7 @@ describe("the routes of the server", () => {
       "GET /spotify/top/songs",
       "GET /spotify/top/artists",
       "GET /spotify/top/albums",
+      "GET /spotify/top/genres",
       "GET /spotify/collaborative/top/songs",
       "GET /spotify/collaborative/top/albums",
       "GET /spotify/collaborative/top/artists",

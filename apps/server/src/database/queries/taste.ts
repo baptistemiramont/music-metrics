@@ -171,13 +171,13 @@ const summed = [
 
 // The best genres of the period, each listen counted for the genres of its
 // main artist, ranked as the tops rank, with their artists the most listened
-// to. Beside them, the listens of the period, and the ones whose main artist
-// has a genre.
+// to, all of them without a number. Beside them, the listens of the period,
+// and the ones whose main artist has a genre.
 export async function getGenres(
   user: User,
   start: Date,
   end: Date,
-  nb: number,
+  nb?: number,
 ) {
   const measure = getTrackSortType(user);
   const [result] = await InfosModel.aggregate<{
@@ -219,7 +219,7 @@ export async function getGenres(
           },
           ...ranked(measure),
           { $sort: { rank: 1 } },
-          { $limit: nb },
+          ...(nb ? [{ $limit: nb }] : []),
           { $set: { genre: "$_id" } },
           { $unset: "_id" },
         ],

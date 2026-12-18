@@ -86,7 +86,8 @@ _Avoid_: wrapped, year in review
 - A **Listen** whose **Song** has no known **Release year** counts for no year, and stays out of the **Musical age**
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
-- An item keeps its **Rank** in a top sorted by another column or narrowed by a search
+- An item keeps its **Rank** in a top sorted by another column or narrowed by a search or a **Genre**
+- A list narrowed to a **Genre** keeps the songs and listens whose **Main artist** has it, the albums whose artist has it, and the artists that have it
 - An **Era** belongs to exactly one artist, who can have several
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")

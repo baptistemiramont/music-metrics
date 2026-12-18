@@ -210,6 +210,49 @@ describe("a top sorted or searched", { skip: withoutDatabase }, () => {
     assert.deepEqual(found, []);
   });
 
+  it("narrows the songs to a genre of their main artist, keeping their rank", async () => {
+    const pop = await top("track", { ...byRank, genre: "pop" });
+    // MC Rap is only featured on the champs: no song is rap.
+    const rap = await top("track", { ...byRank, genre: "rap" });
+
+    assert.deepEqual(ranked(pop, "track"), [
+      ["champs", 2],
+      ["ailleurs", 3],
+    ]);
+    assert.deepEqual(rap, []);
+  });
+
+  it("narrows the artists to the ones of a genre", async () => {
+    const found = await top("artist", {
+      sort: "name",
+      order: "desc",
+      genre: "chanson",
+    });
+
+    assert.deepEqual(ranked(found, "artist"), [
+      ["zaz", 2],
+      ["edith", 1],
+    ]);
+  });
+
+  it("narrows the albums to a genre of the artist their row names", async () => {
+    const found = await top("album", { ...byRank, genre: "pop" });
+
+    assert.deepEqual(ranked(found, "album"), [["akira", 1]]);
+  });
+
+  it("narrows a search to a genre", async () => {
+    const chanson = await top("track", {
+      ...byRank,
+      search: "rose",
+      genre: "chanson",
+    });
+    const pop = await top("track", { ...byRank, search: "rose", genre: "pop" });
+
+    assert.deepEqual(ranked(chanson, "track"), [["rose", 1]]);
+    assert.deepEqual(pop, []);
+  });
+
   it("keeps the share of each item out of all the listens", async () => {
     const found = await top("track", { ...byRank, search: "rose" });
 
