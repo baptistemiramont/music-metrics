@@ -49,6 +49,7 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
     createPrivateData,
     getPrivateData,
     GlobalPreferencesModel,
+    Database,
     correctPlay,
     setCreditsOfPlays,
   } = queries ?? {};
@@ -359,6 +360,30 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
       played_at: at("21:00:00"),
     });
     assert.deepEqual(await reasons(), ["listen"]);
+  });
+
+  it("are left alone by the deletion of duplicates at startup", async () => {
+    const account = await newAccount(["rock-song"]);
+    const [removed] = account.listens["rock-song"];
+    // The same play stored twice, the first copy removed by the account
+    await InfosModel.create({
+      ...(await InfosModel.findById(removed).lean()),
+      _id: undefined,
+      played_at: at("21:00:10"),
+    });
+    await post(account, "/spotify/listens/remove", { ids: [removed] });
+
+    await Database.deletePossibleDuplicates();
+
+    const history = await answer(
+      account,
+      "/spotify/gethistory?number=20&offset=0",
+    );
+    assert.deepEqual(
+      history.body.map(({ played_at }) => played_at),
+      [at("21:00:10").toISOString()],
+    );
+    assert.deepEqual((await removedOf(account)).count, { count: 1 });
   });
 
   it("are refused to a public link", async () => {

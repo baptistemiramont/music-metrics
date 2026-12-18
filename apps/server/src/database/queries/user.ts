@@ -10,6 +10,7 @@ import {
 } from "../Models";
 import {
   Infos,
+  notRemoved,
   removed,
   unsetEmptyBlacklistedBy,
 } from "../schemas/info";
@@ -150,6 +151,8 @@ export const getUserInfoCount = async (userId: string) => {
   return InfosModel.countDocuments({ owner: new Types.ObjectId(userId) });
 };
 
+// Among the listens the account did not remove: when it removed one of two
+// copies of a play, deleting the other would leave the play counted nowhere.
 export const getPossibleDuplicates = async (
   userId: string,
   secondsPlusMinus: number,
@@ -157,7 +160,7 @@ export const getPossibleDuplicates = async (
   offset: number,
 ) => {
   return InfosModel.aggregate([
-    { $match: { owner: new Types.ObjectId(userId) } },
+    { $match: { owner: new Types.ObjectId(userId), ...notRemoved } },
     { $sort: { played_at: 1 } },
     { $skip: offset },
     { $limit: count },
