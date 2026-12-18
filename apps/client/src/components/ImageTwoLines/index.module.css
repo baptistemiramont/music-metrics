@@ -17,6 +17,8 @@
   display: flex;
   flex-direction: column;
   margin-left: 16px;
+  /* Narrower than its text, for a line that can wrap to wrap */
+  min-width: 0;
 }
 
 .content > :last-child {
