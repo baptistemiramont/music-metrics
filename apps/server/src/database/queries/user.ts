@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { PipelineStage, Types } from "mongoose";
 
 import { MAX_MERGE_CHAIN } from "../../tools/versions";
 import {
@@ -10,6 +10,8 @@ import {
 } from "../Models";
 import { Infos } from "../schemas/info";
 import { User } from "../schemas/user";
+import { direction, ListOrder } from "./listOrder";
+import { findSearchHits } from "./searchHits";
 
 export const getUserFromField = async <F extends keyof User>(
   field: F,
@@ -203,23 +205,48 @@ export const getPossibleDuplicates = async (
   ]);
 };
 
+// A history sorted by the date of its listens or the time they lasted.
+type HistoryOrder = ListOrder<"date" | "duration">;
+
+const latestFirst: HistoryOrder = { sort: "date", order: "desc" };
+
+// The listens of the account, sorted by a column and narrowed to the songs
+// searched for, from the offset on.
 export const getSongs = async (
   userId: string,
   offset: number,
   number: number,
   inter?: { start: Date; end: Date },
-) =>
-  InfosModel.aggregate([
-    {
-      $match: {
-        owner: new Types.ObjectId(userId),
-        ...(inter
-          ? { played_at: { $gt: inter.start, $lt: inter.end } }
-          : undefined),
-        blacklistedBy: { $exists: 0 },
-      },
+  { sort, order, search }: HistoryOrder = latestFirst,
+) => {
+  const match: PipelineStage.Match = {
+    $match: {
+      owner: new Types.ObjectId(userId),
+      ...(inter
+        ? { played_at: { $gt: inter.start, $lt: inter.end } }
+        : undefined),
+      blacklistedBy: { $exists: 0 },
     },
-    { $sort: { played_at: -1 } },
+  };
+  // The album a listen is found by is the one its row names: the album of
+  // the primary version of its song.
+  const hits = search ? await findSearchHits(search) : undefined;
+
+  return InfosModel.aggregate([
+    hits
+      ? {
+          $match: {
+            ...match.$match,
+            id: { $in: [...hits.songs, ...hits.songsOfAlbums] },
+          },
+        }
+      : match,
+    {
+      $sort:
+        sort === "duration"
+          ? { durationMs: direction(order), played_at: -1 }
+          : { played_at: direction(order) },
+    },
     {
       $lookup: {
         from: "tracks",
@@ -251,6 +278,7 @@ export const getSongs = async (
       },
     },
   ]);
+};
 
 export const getUserCount = () => UserModel.countDocuments();
 export const getUser = (nb: number) =>

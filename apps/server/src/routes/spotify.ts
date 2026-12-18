@@ -71,22 +71,28 @@ const listOrder = <S extends string>(
     search: z.string().trim().max(64).optional(),
   });
 
-const gethistorySchema = z.object({
-  number: z.preprocess(toNumber, z.number().max(20)),
-  offset: z.preprocess(toNumber, z.number()),
-  start: z.preprocess(toDate, z.date().optional()),
-  end: z.preprocess(toDate, z.date().optional()),
-});
+const gethistorySchema = z
+  .object({
+    number: z.preprocess(toNumber, z.number().max(20)),
+    offset: z.preprocess(toNumber, z.number()),
+    start: z.preprocess(toDate, z.date().optional()),
+    end: z.preprocess(toDate, z.date().optional()),
+  })
+  .extend(listOrder(["date", "duration"] as const, "desc").shape);
 
 router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { number, offset, start, end } = validate(req.query, gethistorySchema);
+  const { number, offset, start, end, sort, order, search } = validate(
+    req.query,
+    gethistorySchema,
+  );
 
   const tracks = await getSongs(
     user._id.toString(),
     offset,
     number,
     start && end ? { start, end } : undefined,
+    { sort, order, search },
   );
   res.status(200).send(tracks);
 });

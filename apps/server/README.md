@@ -349,6 +349,9 @@ Get user's listening history.
 - `offset`: number - Number of items to skip
 - `start`: date (optional) - Start date
 - `end`: date (optional) - End date
+- `sort`: string - Column to sort by, `date` or `duration` (the time listened) (default `date`)
+- `order`: string - Way to sort, `asc` or `desc` (default `desc`)
+- `search`: string (optional, 64 characters at most) - Keeps the listens of the songs whose title, credited artists or album hold it, whatever its case or accents
 
 **Response:**
 
