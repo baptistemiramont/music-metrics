@@ -11,6 +11,7 @@ import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
 import IdealImage from "../../../../components/IdealImage";
 import { useAlbumGrid } from "./AlbumGrid";
 import InlineAlbum from "../../../../components/InlineAlbum";
+import { pageOf } from "../../../../services/localFiles";
 
 interface AlbumProps {
   artists: Artist[];
@@ -94,5 +95,5 @@ export default function Album({
     },
   ];
 
-  return <GridRowWrapper columns={columns} />;
+  return <GridRowWrapper columns={columns} to={pageOf("album", album)} />;
 }

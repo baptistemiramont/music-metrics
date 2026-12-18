@@ -12,7 +12,11 @@ function hasAdditiveSelectKeyPressed(ctrlKey: boolean, metaKey: boolean) {
   return ctrlKey;
 }
 
-type EraseType = "yes" | "no" | "ifnotselected";
+// How a list whose items are selectable tells how to select them.
+export const SELECTION_HELP =
+  "A click on a song opens it. You can select songs by ctrl-clicking them, and shift-click to expand your selection";
+
+type EraseType = "yes" | "toggle" | "ifnotselected";
 
 interface SelectableContext {
   selected: number[];
@@ -40,8 +44,12 @@ export const SelectableContextProvider = ({
   const handleSelect = (index: number, erase: EraseType) => {
     if (erase === "yes") {
       setSelected([index]);
-    } else if (erase === "no") {
-      setSelected(uniq([...selected, index]));
+    } else if (erase === "toggle") {
+      setSelected(
+        selected.includes(index)
+          ? selected.filter((other) => other !== index)
+          : [...selected, index],
+      );
     } else if (erase === "ifnotselected") {
       const isSelected = selected.indexOf(index) !== -1;
       if (!isSelected) {
@@ -85,8 +93,11 @@ interface SelectableProps {
 export const Selectable = ({ children, index }: SelectableProps) => {
   const { selected, select, selectTo } = useContext(SelectableContext);
 
+  // A plain click opens the page of the item, a key held selects it or takes
+  // it out of the selection, or selects up to it
   const handleClick = (event: MouseEvent) => {
-    if (Pointer.type !== "mouse") {
+    const additive = hasAdditiveSelectKeyPressed(event.ctrlKey, event.metaKey);
+    if (Pointer.type !== "mouse" || (!additive && !event.shiftKey)) {
       return;
     }
 
@@ -95,12 +106,7 @@ export const Selectable = ({ children, index }: SelectableProps) => {
     if (event.shiftKey) {
       selectTo(index);
     } else {
-      select(
-        index,
-        hasAdditiveSelectKeyPressed(event.ctrlKey, event.metaKey)
-          ? "no"
-          : "yes",
-      );
+      select(index, "toggle");
     }
   };
 

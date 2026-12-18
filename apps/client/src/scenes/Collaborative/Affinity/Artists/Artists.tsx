@@ -14,6 +14,8 @@ import { AdminAccount } from "../../../../services/redux/modules/admin/reducer";
 import { selectAccounts } from "../../../../services/redux/modules/admin/selector";
 import { selectUser } from "../../../../services/redux/modules/user/selector";
 import { CollaborativeMode } from "../../../../services/types";
+import { useRowLink } from "../../../../components/Grid";
+import { pageOf } from "../../../../services/localFiles";
 import { AFFINITY_PREFIX } from "../types";
 import s from "./index.module.css";
 
@@ -22,6 +24,7 @@ export default function Artists() {
   const accounts = useSelector(selectAccounts);
   const { mode } = useParams();
   const [query] = useSearchParams();
+  const rowLink = useRowLink();
 
   const idsQuery = query.get("ids");
 
@@ -81,8 +84,13 @@ export default function Artists() {
             }
           }
 
+          const link = rowLink(pageOf("artist", res.artist));
+
           return (
-            <div key={res.artist.id} className={s.artist}>
+            <div
+              key={res.artist.id}
+              className={clsx(s.artist, link.className)}
+              onClick={link.onClick}>
               <Text
                 element="strong"
                 className={clsx("number", s.ranking)}

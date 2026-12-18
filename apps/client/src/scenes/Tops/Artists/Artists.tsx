@@ -8,7 +8,7 @@ import { api } from "../../../services/apis/api";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { useListOrder } from "../../../services/hooks/useListOrder";
 import { topArtistColumns } from "../../../services/listOrder";
-import ListSearch, { NoMatch } from "../../../components/ListSearch";
+import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import Artist from "./Artist";
 import ArtistHeader from "./Artist/ArtistHeader";
@@ -33,10 +33,10 @@ export default function Artists() {
         <TitleCard
           title="Top artists"
           right={
-            <ListSearch
-              search={listOrder.search}
-              onSearch={listOrder.onSearch}
+            <ListFilters
+              listOrder={listOrder}
               label="Search the artists"
+              interval={interval}
             />
           }>
           <InfiniteScroll
@@ -58,8 +58,8 @@ export default function Artists() {
                 />
               ))}
             </GridWrapper>
-            {!hasMore && items.length === 0 && listOrder.searched && (
-              <NoMatch search={listOrder.searched} />
+            {!hasMore && items.length === 0 && (
+              <NoMatch listOrder={listOrder} />
             )}
           </InfiniteScroll>
         </TitleCard>

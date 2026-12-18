@@ -1,8 +1,16 @@
 .root {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A field of the filters */
+.field {
+  display: flex;
   align-items: center;
   gap: 8px;
-  width: 220px;
   max-width: 100%;
   min-height: 36px;
   padding: 0 8px 0 10px;
@@ -11,18 +19,28 @@
   border: var(--content-border);
   border-radius: var(--radius);
   box-sizing: border-box;
+}
+
+.field:focus-within {
+  border-color: var(--primary);
+}
+
+.search {
+  width: 220px;
   cursor: text;
+}
+
+.genre {
+  width: 180px;
+  padding-right: 4px;
 }
 
 /* Beside the title of its card on a phone */
 @media screen and (max-width: 560px) {
-  .root {
+  .search,
+  .genre {
     width: 150px;
   }
-}
-
-.root:focus-within {
-  border-color: var(--primary);
 }
 
 .input {
@@ -34,6 +52,20 @@
   background: none;
   border: none;
   outline: none;
+}
+
+.select {
+  flex-grow: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  color: var(--text-on-light);
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
 }
 
 .clear {

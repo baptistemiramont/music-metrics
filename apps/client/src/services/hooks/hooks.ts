@@ -1,5 +1,5 @@
 import { useMediaQuery } from "@mui/material";
-import { TouchEvent, useEffect, useRef, useState } from "react";
+import { MouseEvent, TouchEvent, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { selectUser } from "../redux/modules/user/selector";
@@ -160,6 +160,8 @@ export function useLongPress(callback: () => void, ms = 300) {
   const currentTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  // Whether the touch going on was held long enough to press
+  const pressed = useRef(false);
 
   function stop() {
     document.removeEventListener("scroll", stop);
@@ -172,10 +174,23 @@ export function useLongPress(callback: () => void, ms = 300) {
     event.preventDefault();
     event.stopPropagation();
     clearTimeout(currentTimeout.current);
-    currentTimeout.current = setTimeout(callback, ms);
+    pressed.current = false;
+    currentTimeout.current = setTimeout(() => {
+      pressed.current = true;
+      callback();
+    }, ms);
   }
 
-  return { onTouchStart: start, onTouchEnd: stop };
+  // The click that ends a long press is not a click on the item
+  function swallow(event: MouseEvent<HTMLDivElement>) {
+    if (pressed.current) {
+      pressed.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  return { onTouchStart: start, onTouchEnd: stop, onClickCapture: swallow };
 }
 
 export function useBooleanState(): [boolean, () => void, () => void] {

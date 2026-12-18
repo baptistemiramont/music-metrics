@@ -66,8 +66,8 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
   res.status(200).end();
 });
 
-// The order a list is asked in: the column it is sorted by, which way, and the
-// text its items are searched for.
+// The order a list is asked in: the column it is sorted by, which way, the
+// text its items are searched for and the genre they are narrowed to.
 const listOrder = <S extends string>(
   sorts: readonly [S, ...S[]],
   order: "asc" | "desc",
@@ -76,6 +76,7 @@ const listOrder = <S extends string>(
     sort: z.enum(sorts).default(sorts[0]),
     order: z.enum(["asc", "desc"]).default(order),
     search: z.string().trim().max(64).optional(),
+    genre: z.string().max(128).optional(),
   });
 
 const gethistorySchema = z
@@ -89,7 +90,7 @@ const gethistorySchema = z
 
 router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { number, offset, start, end, sort, order, search } = validate(
+  const { number, offset, start, end, sort, order, search, genre } = validate(
     req.query,
     gethistorySchema,
   );
@@ -99,7 +100,7 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
     offset,
     number,
     start && end ? { start, end } : undefined,
-    { sort, order, search },
+    { sort, order, search, genre },
   );
   res.status(200).send(tracks);
 });
@@ -185,7 +186,7 @@ for (const [path, itemType] of topItems) {
 
   router.get(path, isLoggedOrGuest, async (req, res) => {
     const { user } = req as LoggedRequest;
-    const { start, end, nb, offset, sort, order, search } = validate(
+    const { start, end, nb, offset, sort, order, search, genre } = validate(
       req.query,
       topSchema,
     );
@@ -194,10 +195,20 @@ for (const [path, itemType] of topItems) {
       sort,
       order,
       search,
+      genre,
     });
     res.status(200).send(result);
   });
 }
+
+// The genres the lists of the period are narrowed to, the best first.
+router.get("/top/genres", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const { genres } = await getGenres(user, start, end);
+  res.status(200).send(genres.map(({ genre }) => genre));
+});
 
 const collaborativeSchema = intervalPerSchema.extend({
   otherIds: z.array(z.string()).min(1),

@@ -13,10 +13,11 @@ import { GridWrapper } from "../../components/Grid";
 import { useInfiniteScroll } from "../../services/hooks/scrolling";
 import { useListOrder } from "../../services/hooks/useListOrder";
 import { historyColumns } from "../../services/listOrder";
-import ListSearch, { NoMatch } from "../../components/ListSearch";
+import ListFilters, { NoMatch } from "../../components/ListFilters";
 import CheckboxWithText from "../../components/CheckboxWithText";
 import {
   Selectable,
+  SELECTION_HELP,
   SelectableContextProvider,
 } from "../../components/Selectable/Selectable.context";
 import { RightClickable } from "../../components/RightClickable/RightClickable";
@@ -50,20 +51,18 @@ export default function History() {
         <div className={s.content}>
           <TitleCard
             title="Your history"
-            info="You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection"
+            info={SELECTION_HELP}
             right={
-              <div className={s.actions}>
-                <ListSearch
-                  search={listOrder.search}
-                  onSearch={listOrder.onSearch}
-                  label="Search the history"
-                />
+              <ListFilters
+                listOrder={listOrder}
+                label="Search the history"
+                interval={followInterval ? interval : allInterval}>
                 <CheckboxWithText
                   checked={followInterval}
                   onChecked={setFollowInterval}
                   text="Follow interval"
                 />
-              </div>
+              </ListFilters>
             }>
             <SelectableContextProvider
               selected={selectedTracks}
@@ -89,8 +88,8 @@ export default function History() {
                     </Selectable>
                   ))}
                 </GridWrapper>
-                {!hasMore && items.length === 0 && listOrder.searched && (
-                  <NoMatch search={listOrder.searched} />
+                {!hasMore && items.length === 0 && (
+                  <NoMatch listOrder={listOrder} />
                 )}
               </InfiniteScroll>
             </SelectableContextProvider>

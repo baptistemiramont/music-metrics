@@ -4,8 +4,8 @@ import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
-import { direction, ListOrder } from "./listOrder";
-import { findSearchHits, SearchHits } from "./searchHits";
+import { direction, findNarrowing, ListOrder } from "./listOrder";
+import { SearchHits } from "./searchHits";
 import {
   basicMatch,
   folded,
@@ -85,6 +85,9 @@ export type ItemType = {
   sorts: Record<string, ColumnSort>;
   // The items of a top that a search keeps, by what it hits.
   searched: (hits: SearchHits) => PipelineStage.Match;
+  // The field of a row that holds the artist whose genres it is of: the artist
+  // it names, or the artist it is.
+  genreArtistField: string;
 };
 
 const unidentified = () => [UNIDENTIFIED_LOCAL_ID];
@@ -107,6 +110,7 @@ export const ItemType = {
     searched: ({ songs, albums }) => ({
       $match: { $or: [{ _id: { $in: songs } }, { albumId: { $in: albums } }] },
     }),
+    genreArtistField: "artistId",
   },
   album: {
     field: "$albumId",
@@ -125,6 +129,7 @@ export const ItemType = {
         ],
       },
     }),
+    genreArtistField: "artistId",
   },
   artist: {
     field: "$artistIds",
@@ -171,6 +176,7 @@ export const ItemType = {
     searched: ({ artists, artistsOfGenres }) => ({
       $match: { _id: { $in: [...artists, ...artistsOfGenres] } },
     }),
+    genreArtistField: "_id",
   },
 } as const satisfies Record<string, ItemType>;
 
@@ -558,7 +564,8 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
 };
 
 // The items of a top, each with its rank among all of them, sorted by a
-// column and narrowed to the ones searched for, from the offset on.
+// column and narrowed to the ones searched for and to a genre, from the
+// offset on.
 export const getBest = async (
   itemType: ItemType,
   user: User,
@@ -566,10 +573,10 @@ export const getBest = async (
   end: Date,
   nb: number,
   offset: number,
-  { sort, order, search }: ListOrder = byRank,
+  { sort, order, search, genre }: ListOrder = byRank,
 ) => {
   const column: ColumnSort = itemType.sorts[sort] ?? byCounts.rank;
-  const hits = search ? await findSearchHits(search) : undefined;
+  const [hits, genreArtists] = await findNarrowing({ search, genre });
 
   return InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
@@ -594,6 +601,15 @@ export const getBest = async (
           { $match: { _id: { $nin: itemType.unranked(user) } } },
           ...ranked(getTrackSortType(user)),
           ...(hits ? [itemType.searched(hits)] : []),
+          ...(genreArtists
+            ? [
+                {
+                  $match: {
+                    [itemType.genreArtistField]: { $in: genreArtists },
+                  },
+                },
+              ]
+            : []),
           ...(column.stages ?? []),
           { $sort: column.by(direction(order)) },
           { $skip: offset },

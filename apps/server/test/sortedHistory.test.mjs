@@ -38,9 +38,9 @@ describe("a history sorted or searched", { skip: withoutDatabase }, () => {
 
   before(async () => {
     await ArtistModel.insertMany([
-      { id: "edith", name: "Édith Piaf", genres: [], images: [] },
-      { id: "zaz", name: "Zaz", genres: [], images: [] },
-      { id: "rapper", name: "MC Rap", genres: [], images: [] },
+      { id: "edith", name: "Édith Piaf", genres: ["chanson"], images: [] },
+      { id: "zaz", name: "Zaz", genres: ["pop"], images: [] },
+      { id: "rapper", name: "MC Rap", genres: ["rap"], images: [] },
     ]);
     await AlbumModel.insertMany([
       { id: "bravo", name: "Bravo", artists: ["edith"], images: [] },
@@ -112,6 +112,15 @@ describe("a history sorted or searched", { skip: withoutDatabase }, () => {
     });
 
     assert.deepEqual(ids(found), ["champs", "ailleurs"]);
+  });
+
+  it("narrows the listens to a genre of the main artist of their song", async () => {
+    const pop = await history({ sort: "date", order: "asc", genre: "pop" });
+    // MC Rap is only featured on the champs: no listen is rap.
+    const rap = await history({ sort: "date", order: "asc", genre: "rap" });
+
+    assert.deepEqual(ids(pop), ["champs", "ailleurs"]);
+    assert.deepEqual(ids(rap), []);
   });
 
   it("finds the listens of an artist typed without accents", async () => {

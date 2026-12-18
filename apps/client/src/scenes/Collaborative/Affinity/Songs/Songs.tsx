@@ -19,6 +19,8 @@ import { selectAccounts } from "../../../../services/redux/modules/admin/selecto
 import { selectUser } from "../../../../services/redux/modules/user/selector";
 import { compact } from "../../../../services/tools";
 import { CollaborativeMode } from "../../../../services/types";
+import { useRowLink } from "../../../../components/Grid";
+import { pageOf } from "../../../../services/localFiles";
 import { AFFINITY_PREFIX } from "../types";
 import s from "./index.module.css";
 import { PlaylistContext } from "../../../../services/redux/modules/playlist/types";
@@ -28,6 +30,7 @@ export default function Songs() {
   const accounts = useSelector(selectAccounts);
   const { mode } = useParams();
   const [query] = useSearchParams();
+  const rowLink = useRowLink();
 
   const idsQuery = query.get("ids");
 
@@ -99,10 +102,13 @@ export default function Songs() {
             }
           }
 
+          const link = rowLink(pageOf("song", res.track));
+
           return (
             <div
               key={res.track.id}
-              className={clsx("play-button-holder", s.track)}>
+              className={clsx("play-button-holder", s.track, link.className)}
+              onClick={link.onClick}>
               <Text
                 element="strong"
                 className={clsx("number", s.ranking)}

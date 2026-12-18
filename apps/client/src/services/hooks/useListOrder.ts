@@ -62,13 +62,16 @@ export function useListOrder<S extends string>(columns: Columns<S>) {
     // The search in the field, and the one the list shows.
     search: typed,
     searched: listOrder.search,
+    genre: listOrder.genre,
     request: {
       sort: listOrder.sort,
       order: listOrder.order,
       search: listOrder.search.trim() || undefined,
+      genre: listOrder.genre || undefined,
     },
     onSort: (column: S) =>
       update({ ...sortByColumn(listOrder, column, columns) }),
     onSearch: setTyped,
+    onGenre: (genre: string) => update({ genre }),
   };
 }

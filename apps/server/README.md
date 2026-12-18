@@ -353,6 +353,7 @@ Get user's listening history.
 - `sort`: string - Column to sort by, `date` or `duration` (the time listened) (default `date`)
 - `order`: string - Way to sort, `asc` or `desc` (default `desc`)
 - `search`: string (optional, 64 characters at most) - Keeps the listens of the songs whose title, credited artists or album hold it, whatever its case or accents
+- `genre`: string (optional, 128 characters at most) - Keeps the listens of the songs whose main artist has this genre
 
 **Response:**
 
@@ -497,10 +498,11 @@ Get top songs in a time period.
 - `sort`: string - Column to sort by, `rank`, `name`, `album`, `duration` (of the song), `count` or `total` (the time listened) (default `rank`)
 - `order`: string - Way to sort, `asc` or `desc` (default `asc`)
 - `search`: string (optional, 64 characters at most) - Keeps the songs whose title, credited artists or album hold it, whatever its case or accents
+- `genre`: string (optional, 128 characters at most) - Keeps the songs whose main artist has this genre
 
 **Response:**
 
-- `200`: Array of top song objects, each with its `rank` among all of them, whatever the sort and the search
+- `200`: Array of top song objects, each with its `rank` among all of them, whatever the sort, the search and the genre
 
 #### `GET /spotify/top/artists`
 
@@ -515,10 +517,11 @@ Get top artists in a time period.
 - `sort`: string - Column to sort by, `rank`, `name`, `genres` (the artists without one last), `count` or `total` (the time listened) (default `rank`)
 - `order`: string - Way to sort, `asc` or `desc` (default `asc`)
 - `search`: string (optional, 64 characters at most) - Keeps the artists whose name or genres hold it, whatever its case or accents
+- `genre`: string (optional, 128 characters at most) - Keeps the artists that have this genre
 
 **Response:**
 
-- `200`: Array of top artist objects, each with its `rank` among all of them, whatever the sort and the search
+- `200`: Array of top artist objects, each with its `rank` among all of them, whatever the sort, the search and the genre
 
 #### `GET /spotify/top/albums`
 
@@ -533,10 +536,24 @@ Get top albums in a time period.
 - `sort`: string - Column to sort by, `rank`, `name`, `count` or `total` (the time listened) (default `rank`)
 - `order`: string - Way to sort, `asc` or `desc` (default `asc`)
 - `search`: string (optional, 64 characters at most) - Keeps the albums whose name or artists hold it, whatever its case or accents
+- `genre`: string (optional, 128 characters at most) - Keeps the albums whose `artist` has this genre
 
 **Response:**
 
-- `200`: Array of top album objects, each with its `rank` among all of them, whatever the sort and the search
+- `200`: Array of top album objects, each with its `rank` among all of them, whatever the sort, the search and the genre
+
+#### `GET /spotify/top/genres`
+
+Get the genres listened to in a time period, the lists can be narrowed to each of them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+- `200`: Array of genre names, the most listened first
 
 #### `GET /spotify/top/hour-repartition/songs`
 

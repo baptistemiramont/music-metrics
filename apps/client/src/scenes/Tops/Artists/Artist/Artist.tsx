@@ -9,6 +9,7 @@ import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
 import IdealImage from "../../../../components/IdealImage";
 import s from "./index.module.css";
 import { useArtistGrid } from "./ArtistGrid";
+import { pageOf } from "../../../../services/localFiles";
 
 interface ArtistProps {
   artist: ArtistType;
@@ -90,5 +91,5 @@ export default function Artist({
     },
   ];
 
-  return <GridRowWrapper columns={columns} />;
+  return <GridRowWrapper columns={columns} to={pageOf("artist", artist)} />;
 }

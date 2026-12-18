@@ -1,4 +1,4 @@
-import { PipelineStage, Types } from "mongoose";
+import { Types } from "mongoose";
 
 import { MAX_MERGE_CHAIN } from "../../tools/versions";
 import {
@@ -10,8 +10,7 @@ import {
 } from "../Models";
 import { Infos } from "../schemas/info";
 import { User } from "../schemas/user";
-import { direction, ListOrder } from "./listOrder";
-import { findSearchHits } from "./searchHits";
+import { direction, findNarrowing, ListOrder } from "./listOrder";
 
 export const getUserFromField = async <F extends keyof User>(
   field: F,
@@ -211,36 +210,35 @@ type HistoryOrder = ListOrder<"date" | "duration">;
 const latestFirst: HistoryOrder = { sort: "date", order: "desc" };
 
 // The listens of the account, sorted by a column and narrowed to the songs
-// searched for, from the offset on.
+// searched for and to a genre, from the offset on.
 export const getSongs = async (
   userId: string,
   offset: number,
   number: number,
   inter?: { start: Date; end: Date },
-  { sort, order, search }: HistoryOrder = latestFirst,
+  { sort, order, search, genre }: HistoryOrder = latestFirst,
 ) => {
-  const match: PipelineStage.Match = {
-    $match: {
-      owner: new Types.ObjectId(userId),
-      ...(inter
-        ? { played_at: { $gt: inter.start, $lt: inter.end } }
-        : undefined),
-      blacklistedBy: { $exists: 0 },
-    },
-  };
-  // The album a listen is found by is the one its row names: the album of
-  // the primary version of its song.
-  const hits = search ? await findSearchHits(search) : undefined;
+  const [hits, genreArtists] = await findNarrowing({ search, genre });
 
   return InfosModel.aggregate([
-    hits
-      ? {
-          $match: {
-            ...match.$match,
-            id: { $in: [...hits.songs, ...hits.songsOfAlbums] },
-          },
-        }
-      : match,
+    {
+      $match: {
+        owner: new Types.ObjectId(userId),
+        ...(inter
+          ? { played_at: { $gt: inter.start, $lt: inter.end } }
+          : undefined),
+        blacklistedBy: { $exists: 0 },
+        // The album a listen is found by is the one its row names: the album
+        // of the primary version of its song.
+        ...(hits
+          ? { id: { $in: [...hits.songs, ...hits.songsOfAlbums] } }
+          : undefined),
+        // A listen is of the genres of the main artist of its song.
+        ...(genreArtists
+          ? { primaryArtistId: { $in: genreArtists } }
+          : undefined),
+      },
+    },
     {
       $sort:
         sort === "duration"

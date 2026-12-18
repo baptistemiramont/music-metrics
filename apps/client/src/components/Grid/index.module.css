@@ -7,6 +7,15 @@
   border-bottom: 1px solid var(--divider);
 }
 
+.link {
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.link:hover {
+  background-color: var(--hover);
+}
+
 .rowwrapper.header {
   padding-top: 0;
 }
