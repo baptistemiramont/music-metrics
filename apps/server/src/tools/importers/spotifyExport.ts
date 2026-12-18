@@ -12,7 +12,7 @@ import {
 import { SpotifyAPI } from "../apis/spotifyApi";
 import { logger } from "../logger";
 import { retryPromise } from "../retry";
-import { Listen, storeListens } from "./listens";
+import { Listen, newImportMemory, storeListens } from "./listens";
 import { waitForQuota } from "./quota";
 import {
   HistoryImporter,
@@ -37,6 +37,9 @@ export abstract class SpotifyExportImporter<
 
   // The index of the element read last.
   protected currentItem = 0;
+
+  // Kept from one batch to the next, lost when the import resumes.
+  private memory = newImportMemory();
 
   private spotifyApi: SpotifyAPI;
 
@@ -78,7 +81,7 @@ export abstract class SpotifyExportImporter<
     listens: Listen[],
     resumeFrom = this.currentItem + 1,
   ) => {
-    await storeListens(this.userId, listens);
+    await storeListens(this.userId, listens, this.memory);
     await setImporterStateCurrent(this.id, resumeFrom);
   };
 

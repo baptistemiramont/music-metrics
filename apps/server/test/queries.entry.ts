@@ -53,7 +53,7 @@ export {
   startImporter,
 } from "../src/tools/importers/importer";
 export { lookUpGenres } from "../src/tools/genreLookups";
-export { storeListens } from "../src/tools/importers/listens";
+export { newImportMemory, storeListens } from "../src/tools/importers/listens";
 export { longWriteDbLock } from "../src/tools/lock";
 export { notAlreadyImporting } from "../src/tools/middleware";
 export { deleteUser } from "../src/tools/user";

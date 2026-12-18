@@ -12,8 +12,14 @@ const listenOf = (id, playedAt, artistIds = ["singer", "rapper"]) => ({
 });
 
 describe("the listens an import stores", { skip: withoutDatabase }, () => {
-  const { InfosModel, TrackModel, Types, UserModel, storeListens } =
-    queries ?? {};
+  const {
+    InfosModel,
+    TrackModel,
+    Types,
+    UserModel,
+    newImportMemory,
+    storeListens,
+  } = queries ?? {};
 
   // Each test on an account of its own, which no other test fills.
   const newAccount = async () => {
@@ -121,6 +127,121 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     assert.deepEqual(await storedListensOf(account), [
       { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
       { id: "song", playedAt: "2026-03-01T12:01:00.000Z" },
+    ]);
+  });
+
+  it("leave out one less than 15 minutes before a stored listen of the same song", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:14:59Z")]);
+
+    await storeListens(account, [listenOf("remaster", "2026-03-01T12:00:00Z")]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:14:59.000Z" },
+    ]);
+  });
+
+  it("keep one 15 minutes before a stored listen of the same song", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:15:00Z")]);
+
+    await storeListens(account, [listenOf("song", "2026-03-01T12:00:00Z")]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:15:00.000Z" },
+    ]);
+  });
+
+  it("leave out the closest of 2 plays a stored listen of the same song follows", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:05:00Z")]);
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("song", "2026-03-01T12:04:50Z"),
+    ]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:05:00.000Z" },
+    ]);
+  });
+
+  it("leave out one play for a stored listen, whatever batch of the import it falls in", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:02:00Z")]);
+    const memory = newImportMemory();
+
+    await storeListens(
+      account,
+      [listenOf("song", "2026-03-01T12:00:00Z")],
+      memory,
+    );
+    await storeListens(
+      account,
+      [listenOf("song", "2026-03-01T12:01:30Z")],
+      memory,
+    );
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:01:30.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:02:00.000Z" },
+    ]);
+  });
+
+  it("keep a play earlier than one of the same song the import stored before", async () => {
+    const account = await newAccount();
+    const memory = newImportMemory();
+
+    await storeListens(
+      account,
+      [listenOf("song", "2026-03-01T12:05:00Z")],
+      memory,
+    );
+    await storeListens(
+      account,
+      [listenOf("remaster", "2026-03-01T12:00:00Z")],
+      memory,
+    );
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+      { id: "song", playedAt: "2026-03-01T12:05:00.000Z" },
+    ]);
+  });
+
+  it("leave out a play listed twice across 2 batches of the import", async () => {
+    const account = await newAccount();
+    const memory = newImportMemory();
+
+    await storeListens(
+      account,
+      [listenOf("song", "2026-03-01T12:00:00Z")],
+      memory,
+    );
+    await storeListens(
+      account,
+      [listenOf("song", "2026-03-01T12:00:10Z")],
+      memory,
+    );
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:00.000Z" },
+    ]);
+  });
+
+  it("leave out a play listed twice that a stored listen already counts", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:00:05Z")]);
+
+    await storeListens(account, [
+      listenOf("song", "2026-03-01T12:00:00Z"),
+      listenOf("song", "2026-03-01T12:00:10Z"),
+    ]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:00:05.000Z" },
     ]);
   });
 
