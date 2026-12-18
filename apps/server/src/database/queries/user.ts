@@ -25,14 +25,11 @@ export const getUserFromField = async <F extends keyof User>(
 ) =>
   UserModel.findOne(
     { [field]: value },
-    includeTokens ? "-tracks" : "-tracks -accessToken -refreshToken",
+    includeTokens ? undefined : "-accessToken -refreshToken",
   );
 
 export const getAllUsers = (includeTokens: boolean) =>
-  UserModel.find(
-    {},
-    includeTokens ? "-tracks" : "-tracks -accessToken -refreshToken",
-  );
+  UserModel.find({}, includeTokens ? undefined : "-accessToken -refreshToken");
 
 export const createUser = (
   username: string,
@@ -109,11 +106,7 @@ export const addTrackIdsToUser = async (
     ...info,
     owner: new Types.ObjectId(id),
   }));
-  const infosSaved = await InfosModel.create(realInfos);
-  await UserModel.findByIdAndUpdate(id, {
-    $push: { tracks: { $each: infosSaved.map((e) => e._id) } },
-  });
-  return infosSaved;
+  return InfosModel.create(realInfos);
 };
 
 // The listens of the account of these songs played strictly between these

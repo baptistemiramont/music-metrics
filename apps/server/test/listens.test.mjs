@@ -17,6 +17,7 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     TrackModel,
     Types,
     UserModel,
+    forgetListensListedInAccounts,
     newImportMemory,
     removeListens,
     storeListens,
@@ -86,10 +87,22 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
         },
       ],
     );
-    const { tracks } = await UserModel.findById(account).select("+tracks");
-    assert.deepEqual(
-      tracks.map(String),
-      stored.map(({ _id }) => String(_id)),
+  });
+
+  it("are not listed in their account, which forgets those listed before", async () => {
+    const account = await newAccount();
+    const _id = new Types.ObjectId(account);
+    await UserModel.collection.updateOne(
+      { _id },
+      { $set: { tracks: [new Types.ObjectId()] } },
+    );
+
+    await forgetListensListedInAccounts();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:00:00Z")]);
+
+    assert.equal(
+      (await UserModel.collection.findOne({ _id })).tracks,
+      undefined,
     );
   });
 

@@ -44,6 +44,7 @@ import { up as create_private_data } from "./migrations/1708973485300-create_pri
 import { up as add_metadata_to_infos } from "./migrations/1708973485301-add_metadata_to_infos";
 import { up as add_language_to_user } from "./migrations/1708973485302-add_language_to_user";
 import { up as remove_left_import_files } from "./migrations/1797543837263-remove_left_import_files";
+import { up as forget_listens_listed_in_accounts } from "./migrations/1797614983893-forget_listens_listed_in_accounts";
 
 function noop() {}
 
@@ -81,6 +82,10 @@ export function runMigrations() {
         },
         "1797543837263-remove_left_import_files.js": {
           up: remove_left_import_files,
+          down: noop,
+        },
+        "1797614983893-forget_listens_listed_in_accounts.js": {
+          up: forget_listens_listed_in_accounts,
           down: noop,
         },
       },

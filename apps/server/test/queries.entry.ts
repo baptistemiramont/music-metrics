@@ -52,6 +52,7 @@ export {
 } from "../src/database/queries/track";
 export { getSongs, removeListens } from "../src/database/queries/user";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
+export { up as forgetListensListedInAccounts } from "../src/migrations/1797614983893-forget_listens_listed_in_accounts";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export {
