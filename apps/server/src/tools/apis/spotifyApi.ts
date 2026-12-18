@@ -57,9 +57,16 @@ interface SpotifyPlaylist {
 }
 
 export class SpotifyAPI {
-  constructor(private readonly userId: string) {}
+  // A paced client, an import's, waits its turn before each of its requests,
+  // as the quota is the application's and not the account's.
+  constructor(
+    private readonly userId: string,
+    private readonly pace?: () => Promise<void>,
+  ) {}
 
+  // Before each request: its turn for a paced client, then a fresh token.
   private async checkToken() {
+    await this.pace?.();
     const user = await getUserFromField(
       "_id",
       new Types.ObjectId(this.userId),

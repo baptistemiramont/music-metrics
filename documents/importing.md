@@ -43,6 +43,10 @@ The artists you told Spotify not to play are listed in `YourLibrary.json`, and n
 - **The last `YourLibrary.json` imported is the one that counts**: an artist you no longer block on Spotify loses the tag at the next import of this file. An import without it leaves the tags as they were.
 - **The blacklist of the app is another thing**: it hides an artist from the statistics, which the tag never does.
 
+## How long an import takes
+
+The imports running together send Spotify about one request every 25 seconds, some 3500 a day, so that the listens of the day keep coming in under the quota Spotify gives personal applications. The extended streaming history asks for its versions 50 at a time, the account data searches each of its versions, and both ask for the artists they do not know one by one: years of extended history take a day or more, the year of the account data takes days. Imported listens show up as the import goes.
+
 ## When an import stops
 
 - **The Spotify quota is exceeded**: the import pauses until it resets, then resumes by itself. The logs of the server say until when.

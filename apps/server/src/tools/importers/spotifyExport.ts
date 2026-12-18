@@ -13,6 +13,7 @@ import { SpotifyAPI } from "../apis/spotifyApi";
 import { logger } from "../logger";
 import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
+import { importPace } from "./pace";
 import { waitForQuota } from "./quota";
 import {
   HistoryImporter,
@@ -28,7 +29,8 @@ export type ImportClient = Pick<
 
 // The listens of the files Spotify exports on request, the account data or
 // the extended streaming history: their tracks are asked to Spotify, and
-// their listens stored a batch at a time.
+// their listens stored a batch at a time. Every request of an import waits
+// its turn at the pace of the imports.
 export abstract class SpotifyExportImporter<
   T extends ImporterStateType,
   Item,
@@ -58,7 +60,7 @@ export abstract class SpotifyExportImporter<
   ) {
     this.user = user;
     this.userId = user._id.toString();
-    this.spotifyApi = client ?? new SpotifyAPI(this.userId);
+    this.spotifyApi = client ?? new SpotifyAPI(this.userId, importPace);
     this.fileSchema = fileSchema;
   }
 
