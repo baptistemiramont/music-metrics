@@ -3,6 +3,7 @@ import type { RootState } from "../..";
 import * as http from "../../../apis/http";
 import { detailIntervalToQuery } from "../../../intervals";
 import { GLOBAL_PREFIX, KEPT_PERIOD_KEY } from "../../../keptPeriod";
+import { KEPT_TOKEN_KEY } from "../../../keptToken";
 import { SessionStorage } from "../../../storage";
 import { logout, setDataInterval } from "./reducer";
 import { selectPublicToken } from "./selector";
@@ -30,11 +31,18 @@ startUserListening({
   effect: () => SessionStorage.delete(KEPT_PERIOD_KEY),
 });
 
-// The requests carry the token of the public link the tab shows
+// The requests carry the token of the public link the tab shows, and the tab
+// keeps it each time it changes, for a reload to show the same account
 startUserListening({
   predicate: (_action, current, previous) =>
     selectPublicToken(current) !== selectPublicToken(previous),
   effect: (_action, { getState }) => {
-    http.setPublicToken(selectPublicToken(getState()));
+    const token = selectPublicToken(getState());
+    http.setPublicToken(token);
+    if (token) {
+      SessionStorage.set(KEPT_TOKEN_KEY, token);
+    } else {
+      SessionStorage.delete(KEPT_TOKEN_KEY);
+    }
   },
 });
