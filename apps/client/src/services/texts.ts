@@ -54,6 +54,8 @@ const en = {
       `Looked up on Spotify: ${done} of ${total}`,
     quotaWait: (time: string) =>
       `Waiting for the Spotify quota until ${time}, then goes on by itself`,
+    budgetWait: (time: string) =>
+      `The request budget is used up until ${time}, then goes on by itself`,
   },
 };
 
@@ -96,6 +98,8 @@ const fr: typeof en = {
       `Titres recherchés sur Spotify : ${formatNumber(done)} sur ${formatNumber(total)}`,
     quotaWait: (time) =>
       `En attente du quota Spotify jusqu'à ${time}, puis reprend tout seul`,
+    budgetWait: (time) =>
+      `Budget de requêtes épuisé jusqu'à ${time}, puis reprend tout seul`,
   },
 };
 

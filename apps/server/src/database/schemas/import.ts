@@ -1,5 +1,6 @@
 import { Schema } from "mongoose";
 
+import { WAIT_REASONS } from "../../tools/apis/heldBack";
 import { ImporterState } from "../../tools/importers/types";
 
 export const ImporterStateSchema = new Schema<ImporterState>(
@@ -17,6 +18,7 @@ export const ImporterStateSchema = new Schema<ImporterState>(
       required: false,
     },
     quotaWaitUntil: { type: Date, required: false },
+    waitReason: { type: String, enum: WAIT_REASONS, required: false },
     user: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
       type: String,

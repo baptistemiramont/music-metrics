@@ -1,5 +1,7 @@
 import { Types } from "mongoose";
 
+import { WaitReason } from "../apis/heldBack";
+
 export interface HistoryImporter<T extends ImporterStateType> {
   init: (
     existingState: ImporterStateFromType<T> | null,
@@ -40,8 +42,10 @@ export interface BaseImporterState {
   total: number;
   status: ImporterStateStatus;
   lookups?: ImportLookups;
-  // While the import waits for the Spotify quota to reset.
+  // While the import waits for the Spotify quota to reset, or for the request
+  // budget to have room again.
   quotaWaitUntil?: Date;
+  waitReason?: WaitReason;
 }
 // From the first listen of the files to the end of the minute of their last.
 export interface ImportPeriod {

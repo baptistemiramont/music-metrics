@@ -87,6 +87,8 @@ type ArtistsClient = Pick<SpotifyAPI, "getArtist">;
 // Artist images and genres take one request per artist. Past the Spotify
 // quota, artists are stored with what their tracks tell about them, and
 // completeArtists fills them in later: nothing waits for the quota to reset.
+// A used-up request budget is thrown instead, for the import to wait for it:
+// the recording of the listens would complete them outside the budget.
 const getArtistsOrIncomplete = async (
   userId: string,
   ids: string[],

@@ -9,6 +9,7 @@ import {
   storeInUser,
 } from "../database";
 import { getPrivateData } from "../database/queries/privateData";
+import { requestSource } from "../tools/apis/requestSource";
 import { SpotifyMe } from "../tools/apis/spotifyApi";
 import { get, getWithDefault } from "../tools/env";
 import { MusicMetricsError } from "../tools/errors/error";
@@ -95,9 +96,9 @@ router.get(
       const infos = await spotifyProvider.exchangeCode(code, cookie.state);
 
       const client = spotifyProvider.getHttpClient(infos.accessToken);
-      const { data: spotifyMe } = await client.get<SpotifyMe>("/me", {
-        priority: "high",
-      });
+      const { data: spotifyMe } = await requestSource.run("logins", () =>
+        client.get<SpotifyMe>("/me", { priority: "high" }),
+      );
       let user = await getUserFromField("spotifyId", spotifyMe.id, false);
       if (!user) {
         if (!globalPreferences.allowRegistrations) {

@@ -26,7 +26,7 @@ export function importStatus(state: ImporterState) {
 // Where a running import is with Spotify, the end of a wait for the quota
 // written by timeOf.
 export function spotifyProgress(
-  { status, lookups, quotaWaitUntil }: ImporterState,
+  { status, lookups, quotaWaitUntil, waitReason }: ImporterState,
   timeOf: (date: Date) => string,
 ) {
   if (status !== "progress") {
@@ -38,7 +38,10 @@ export function spotifyProgress(
     details.push(t.lookedUp(lookups.done, lookups.total));
   }
   if (quotaWaitUntil) {
-    details.push(t.quotaWait(timeOf(new Date(quotaWaitUntil))));
+    const until = timeOf(new Date(quotaWaitUntil));
+    details.push(
+      waitReason === "budget" ? t.budgetWait(until) : t.quotaWait(until),
+    );
   }
   return details;
 }

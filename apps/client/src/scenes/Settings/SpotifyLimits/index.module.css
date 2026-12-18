@@ -1,0 +1,18 @@
+.explain {
+  margin-bottom: 12px;
+}
+
+.limits {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.limit {
+  padding: 8px 0px;
+  border-top: var(--content-border);
+}
+
+.endpoint {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}

@@ -82,6 +82,7 @@ describe("the routes of the server", () => {
       "POST /spotify/playlist/create",
       "GET /global/preferences",
       "POST /global/preferences",
+      "GET /global/spotify-requests",
       "GET /artist/:ids",
       "GET /artist/:id/stats",
       "GET /artist/:id/rank",

@@ -11,6 +11,8 @@ export type VersionMergeStatus = {
   lookups: {
     state: IsrcLookupState;
     quotaUntil?: string;
+    // What the lookups wait for until quotaUntil
+    waitReason?: "quota" | "budget";
     // Versions Spotify gave an ISRC for, without one, and still to look up
     found: number;
     none: number;

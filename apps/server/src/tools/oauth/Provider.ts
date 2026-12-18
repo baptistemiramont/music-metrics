@@ -1,5 +1,6 @@
 import { spotifyHttpClientFactory } from "../apis/queuedHttpClient.providers";
 import { QueuedHttpClient } from "../apis/queueHttpClient";
+import { requestSource } from "../apis/requestSource";
 import { generateRandomString } from "../crypto";
 import { credentials } from "./credentials";
 
@@ -39,9 +40,8 @@ export class Spotify implements Provider {
   }
 
   async exchangeCode(code: string, state: string) {
-    const { data } = await this.client.post(
-      "https://accounts.spotify.com/api/token",
-      {
+    const { data } = await requestSource.run("logins", () =>
+      this.client.post("https://accounts.spotify.com/api/token", {
         params: {
           grant_type: "authorization_code",
           code,
@@ -51,7 +51,7 @@ export class Spotify implements Provider {
           state,
         },
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      },
+      }),
     );
 
     return {
@@ -61,10 +61,10 @@ export class Spotify implements Provider {
     };
   }
 
+  // Counted as a login, whatever work needed a fresh token
   async refresh(refresh: string) {
-    const { data } = await this.client.post(
-      "https://accounts.spotify.com/api/token",
-      {
+    const { data } = await requestSource.run("logins", () =>
+      this.client.post("https://accounts.spotify.com/api/token", {
         params: { grant_type: "refresh_token", refresh_token: refresh },
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -72,7 +72,7 @@ export class Spotify implements Provider {
             `${this.clientId}:${this.clientSecret}`,
           ).toString("base64")}`,
         },
-      },
+      }),
     );
 
     return {

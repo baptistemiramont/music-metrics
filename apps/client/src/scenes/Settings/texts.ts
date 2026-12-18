@@ -1,4 +1,5 @@
 import { createElement, Fragment, ReactNode } from "react";
+import { RequestSource } from "../../services/apis/admin";
 import { IsrcLookupState } from "../../services/apis/versions";
 import { translated } from "../../services/language";
 import { formatNumber, formatPercent, plural } from "../../services/numbers";
@@ -190,6 +191,47 @@ const en = {
     count: "Count",
     duration: "Duration",
   },
+  spotifyRequests: {
+    title: "Spotify requests",
+    explain:
+      "The requests the instance sent Spotify, every account counted. A request counts each time it is sent, also when Spotify refused it.",
+    hour: "Last hour",
+    day: "24 hours",
+    week: "7 days",
+    sources: {
+      listens: "Recording the listens",
+      imports: "Imports",
+      isrc: "ISRC lookups",
+      tracklists: "Album tracklists",
+      logins: "Logins and tokens",
+      other: "Everything else",
+    } satisfies Record<RequestSource, string>,
+    total: "Total",
+    budget: "Request budget",
+    budgetExplain: `The requests the instance may send Spotify over the last 24 hours. The imports and the ISRC lookups spread over the day ${formatPercent(90)} of what the other requests leave of it, and wait once it is used up. The recording of the listens and the pages are never held back.`,
+    used: (used: number, budget: number) =>
+      `${formatNumber(used)} of ${formatNumber(budget)} used over the last 24 hours`,
+    freedAt: (time: string) => `Used up, the imports resume on ${time}`,
+    budgetLabel: "Requests over 24 hours",
+    tooLow: (min: number) => `${formatNumber(min)} requests at least`,
+    saved: (budget: number) => `Request budget set to ${formatNumber(budget)}`,
+    notSaved: "Could not save the request budget",
+    loadFailed: "Could not retrieve the requests sent Spotify",
+  },
+  spotifyLimits: {
+    title: "Limits reached",
+    explain:
+      "The rate limits and the quotas Spotify answered over the last 7 days, the latest first.",
+    none: "No limit reached over the last 7 days",
+    rateLimited: (count: number, wait: string) =>
+      count > 1
+        ? `Rate limit, ${formatNumber(count)} times, ${wait} to wait`
+        : `Rate limit, ${wait} to wait`,
+    quota: (until: string) => `Quota, requests refused until ${until}`,
+    // When a request last met it, and the work it was sent for
+    lastMet: (time: string, source: string) => `${time}, ${source}`,
+    seconds: (seconds: number) => `${formatNumber(seconds)} s`,
+  },
   mergeVersions: {
     title: "Merge song versions",
     lookupStates: {
@@ -208,6 +250,8 @@ const en = {
       `${plural(found, "version")} with an ISRC, ${formatNumber(none)} without, ${formatNumber(remaining)} left to look up`,
     quotaWait: (until: string) =>
       `Waiting for the Spotify quota until ${until}`,
+    budgetWait: (until: string) =>
+      `The request budget is used up until ${until}`,
     section: "Merge",
     merge: "Merge",
     lastMerge: (date: string, versions: number, listens: number) =>
@@ -428,6 +472,47 @@ const fr: typeof en = {
     count: "Nombre d'écoutes",
     duration: "Temps d'écoute",
   },
+  spotifyRequests: {
+    title: "Requêtes Spotify",
+    explain:
+      "Les requêtes que l'instance a envoyées à Spotify, tous comptes confondus. Une requête compte à chaque envoi, même quand Spotify l'a refusée.",
+    hour: "Dernière heure",
+    day: "24 heures",
+    week: "7 jours",
+    sources: {
+      listens: "Relevé des écoutes",
+      imports: "Imports",
+      isrc: "Recherches d'ISRC",
+      tracklists: "Tracklists des albums",
+      logins: "Connexions et jetons",
+      other: "Le reste",
+    },
+    total: "Total",
+    budget: "Budget de requêtes",
+    budgetExplain: `Les requêtes que l'instance peut envoyer à Spotify sur les dernières 24 heures. Les imports et les recherches d'ISRC étalent sur la journée ${formatPercent(90)} de ce que les autres requêtes en laissent, et attendent une fois le budget épuisé. Le relevé des écoutes et les pages ne sont jamais retenus.`,
+    used: (used: number, budget: number) =>
+      `${formatNumber(used)} sur ${formatNumber(budget)} utilisées sur les dernières 24 heures`,
+    freedAt: (time: string) => `Épuisé, les imports reprennent le ${time}`,
+    budgetLabel: "Requêtes sur 24 heures",
+    tooLow: (min: number) => `Au moins ${formatNumber(min)} requêtes`,
+    saved: (budget: number) =>
+      `Budget de requêtes réglé sur ${formatNumber(budget)}`,
+    notSaved: "Le budget de requêtes n'a pas pu être enregistré",
+    loadFailed: "Les requêtes envoyées à Spotify n'ont pas pu être récupérées",
+  },
+  spotifyLimits: {
+    title: "Limites atteintes",
+    explain:
+      "Les limites de débit et les quotas que Spotify a opposés sur les 7 derniers jours, les plus récents d'abord.",
+    none: "Aucune limite atteinte sur les 7 derniers jours",
+    rateLimited: (count: number, wait: string) =>
+      count > 1
+        ? `Limite de débit, ${formatNumber(count)} fois, ${wait} d'attente`
+        : `Limite de débit, ${wait} d'attente`,
+    quota: (until: string) => `Quota, requêtes refusées jusqu'au ${until}`,
+    lastMet: (time: string, source: string) => `${time}, ${source}`,
+    seconds: (seconds: number) => `${formatNumber(seconds)} s`,
+  },
   mergeVersions: {
     title: "Fusionner les versions des titres",
     lookupStates: {
@@ -446,6 +531,8 @@ const fr: typeof en = {
       `${plural(found, "version")} avec un ISRC, ${formatNumber(none)} sans, ${formatNumber(remaining)} encore à chercher`,
     quotaWait: (until: string) =>
       `En attente du quota de Spotify jusqu'au ${until}`,
+    budgetWait: (until: string) =>
+      `Budget de requêtes épuisé jusqu'au ${until}`,
     section: "Fusion",
     merge: "Fusionner",
     lastMerge: (date: string, versions: number, listens: number) =>

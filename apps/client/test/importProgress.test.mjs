@@ -97,6 +97,23 @@ describe("where a running import is with Spotify", () => {
     );
   });
 
+  it("tells until when it waits for the request budget to have room again", () => {
+    assert.deepEqual(
+      spotifyProgress(
+        anImport({
+          lookups: { done: 100, total: 120 },
+          quotaWaitUntil: "2026-12-18T14:32:00.000Z",
+          waitReason: "budget",
+        }),
+        timeOf,
+      ),
+      [
+        "Looked up on Spotify: 100 of 120",
+        "The request budget is used up until 14:32, then goes on by itself",
+      ],
+    );
+  });
+
   it("says nothing of the songs when none is to look up", () => {
     assert.deepEqual(
       spotifyProgress(anImport({ lookups: { done: 0, total: 0 } }), timeOf),

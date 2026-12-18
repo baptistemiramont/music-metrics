@@ -6,6 +6,8 @@ export type UnboxPromise<T extends Promise<any>> =
 export interface GlobalPreferences {
   allowRegistrations: boolean;
   allowAffinity: boolean;
+  // The requests to Spotify the instance may send over the last 24 hours
+  requestBudget: number;
 }
 
 export enum Timesplit {

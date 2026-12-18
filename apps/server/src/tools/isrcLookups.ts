@@ -1,25 +1,26 @@
 import { getUserFromField } from "../database";
 import {
-  endLookupsQuotaWait,
+  endLookupsWait,
   getVersionIdsToLookUp,
   getVersionMergeJob,
   resetMergeAtStart,
   stopLookups,
   storeIsrcLookups,
-  waitLookupsForQuota,
+  waitLookups,
 } from "../database/queries/versionMerge";
-import { QuotaExceededError } from "./apis/queueHttpClient";
+import { backgroundTurn } from "./apis/backgroundTurn";
+import { HeldBackError } from "./apis/heldBack";
+import { requestSource } from "./apis/requestSource";
 import { SpotifyAPI } from "./apis/spotifyApi";
 import { isAnyImportRunning } from "./importers/importer";
 import { isrcOf } from "./isrc";
 import { logger } from "./logger";
 import { wait } from "./retry";
 
-// A single request to Spotify
+// A single request to Spotify, which waits its turn in the request budget
+// like those of the imports: the fork they come from ran into the quota at
+// one request a version
 const BATCH_SIZE = 50;
-// 6000 versions an hour, far from the quota that the lookups of the fork
-// they come from ran into at one request a version
-const BETWEEN_BATCHES_MS = 30 * 1000;
 const WAIT_MS = 60 * 1000;
 const IDLE_MS = 10 * 60 * 1000;
 const RESUME_MARGIN_MS = 5 * 1000;
@@ -47,9 +48,10 @@ async function lookUpBatch() {
   }
 
   try {
-    const tracks = await new SpotifyAPI(user._id.toString()).getSeveralTracks(
-      ids,
-    );
+    const tracks = await new SpotifyAPI(
+      user._id.toString(),
+      backgroundTurn,
+    ).getSeveralTracks(ids);
     await storeIsrcLookups(
       ids.map((versionId, index) => ({
         versionId,
@@ -57,17 +59,17 @@ async function lookUpBatch() {
       })),
     );
     if (job.quotaUntil) {
-      await endLookupsQuotaWait();
+      await endLookupsWait();
     }
     logger.info(`[isrc] looked up ${ids.length} versions on Spotify`);
-    return BETWEEN_BATCHES_MS;
+    return 0;
   } catch (error) {
-    if (!(error instanceof QuotaExceededError)) {
+    if (!(error instanceof HeldBackError)) {
       throw error;
     }
-    await waitLookupsForQuota(error.retryAt);
+    await waitLookups(error.retryAt, error.reason);
     logger.warn(
-      `[isrc] lookups paused until ${error.retryAt.toISOString()}, when the Spotify quota for /${error.bucket} resets`,
+      `[isrc] lookups paused until ${error.retryAt.toISOString()}, ${error.resumesWhen}`,
     );
     return error.retryAt.getTime() - Date.now() + RESUME_MARGIN_MS;
   }
@@ -76,7 +78,10 @@ async function lookUpBatch() {
 // Runs for good, and only sends requests once an admin started the lookups.
 // What is left is read from the database, so a restart continues where the
 // last run stopped.
-export async function isrcLookupLoop() {
+export const isrcLookupLoop = () =>
+  requestSource.run("isrc", lookUpBatchesForever);
+
+async function lookUpBatchesForever() {
   await resetMergeAtStart().catch(logger.error);
   while (true) {
     let waitMs = IDLE_MS;

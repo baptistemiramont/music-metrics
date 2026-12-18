@@ -201,7 +201,9 @@ export default function MergeVersions() {
       </Text>
       {quotaUntil && (
         <Text element="div" size="normal" className={s.warning}>
-          {t.quotaWait(DateFormatter.toMinuteHourDayMonthYear(quotaUntil))}
+          {(lookups.waitReason === "budget" ? t.budgetWait : t.quotaWait)(
+            DateFormatter.toMinuteHourDayMonthYear(quotaUntil),
+          )}
         </Text>
       )}
       <Text element="h3" size="big" className={s.subtitle}>

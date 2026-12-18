@@ -1,0 +1,47 @@
+.explain {
+  margin-bottom: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 0px;
+  text-align: right;
+  font-weight: normal;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table th + th,
+.table th + td,
+.table td + td {
+  padding-left: 12px;
+}
+
+.total th,
+.total td {
+  border-top: var(--content-border);
+}
+
+.subtitle {
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.warning {
+  color: var(--warning);
+  margin-top: 4px;
+}
+
+.budget {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}

@@ -1,4 +1,12 @@
 import { logger } from "../logger";
+import { HeldBackError } from "./heldBack";
+import {
+  RequestSource,
+  SentOutcome,
+  SentRequest,
+  endpointOf,
+  requestSource,
+} from "./requestSource";
 
 export type RequestPriority = "normal" | "high";
 
@@ -22,6 +30,7 @@ interface QueueItem<T = any> {
   resolve: (value: HttpClientResponse<T>) => void;
   reject: (reason?: unknown) => void;
   retry429AttemptCount: number;
+  source: RequestSource;
 }
 
 interface QueueState {
@@ -47,16 +56,19 @@ export class HttpError extends Error {
   }
 }
 
-export class QuotaExceededError extends Error {
+export class QuotaExceededError extends HeldBackError {
   public readonly bucket: string;
-  public readonly retryAt: Date;
 
   constructor(bucket: string, retryAt: Date) {
     super(
       `Quota exceeded for /${bucket}, requests are paused until ${retryAt.toISOString()}`,
+      {
+        reason: "quota",
+        retryAt,
+        resumesWhen: `when the Spotify quota for /${bucket} resets`,
+      },
     );
     this.bucket = bucket;
-    this.retryAt = retryAt;
   }
 }
 
@@ -90,6 +102,8 @@ export class QueuedHttpClientFactory {
     private readonly options: {
       baseURL: string;
       headers: Record<string, string>;
+      // Told of each request sent, never to hold it up
+      onSent?: (request: SentRequest) => void;
     },
   ) {}
 
@@ -99,6 +113,7 @@ export class QueuedHttpClientFactory {
       this.options.baseURL,
       mergedHeaders,
       this.queueState,
+      this.options.onSent,
     );
   }
 }
@@ -108,6 +123,7 @@ export class QueuedHttpClient {
     private readonly baseURL: string,
     private readonly headers: Record<string, string>,
     private readonly queueState: QueueState = createQueueState(),
+    private readonly onSent?: (request: SentRequest) => void,
   ) {}
 
   request<T = any>(
@@ -125,6 +141,7 @@ export class QueuedHttpClient {
         resolve,
         reject,
         retry429AttemptCount: 0,
+        source: requestSource.getStore() ?? "other",
       };
 
       this.enqueue(queueItem);
@@ -194,12 +211,32 @@ export class QueuedHttpClient {
       credentials: "include",
     };
 
-    const response = await fetch(url, payload);
+    const sentAt = new Date();
+    const report = (
+      outcome: SentOutcome,
+      wait: { retryAfterMs?: number; until?: Date } = {},
+    ) =>
+      this.onSent?.({
+        source: queueItem.source,
+        outcome,
+        sentAt,
+        endpoint: endpointOf(this.getPath(url)),
+        ...wait,
+      });
+
+    let response: Response;
+    try {
+      response = await fetch(url, payload);
+    } catch (error) {
+      report("failed");
+      throw error;
+    }
 
     if (!response.ok) {
       const text = await response.text();
 
       if (response.status !== 429) {
+        report("failed");
         throw new HttpError({
           status: response.status,
           statusText: response.statusText,
@@ -211,6 +248,7 @@ export class QueuedHttpClient {
 
       if (isQuotaExceeded(text) || retryAfterMs > MAX_QUEUE_WAIT_MS) {
         const retryAt = new Date(Date.now() + retryAfterMs);
+        report("quota", { retryAfterMs, until: retryAt });
         this.queueState.quotaBlockedUntil.set(bucket, retryAt.getTime());
         logger.warn(
           `Quota exceeded for /${bucket}, its requests are paused until ${retryAt.toISOString()}`,
@@ -218,6 +256,7 @@ export class QueuedHttpClient {
         throw new QuotaExceededError(bucket, retryAt);
       }
 
+      report("rateLimited", { retryAfterMs });
       if (queueItem.retry429AttemptCount >= RETRY_429_MAX_ATTEMPTS) {
         throw new HttpError({
           status: response.status,
@@ -233,6 +272,7 @@ export class QueuedHttpClient {
       return;
     }
 
+    report("answered");
     // A success may carry no content, as a play Spotify starts.
     const content = await response.text();
     const data = content ? JSON.parse(content) : undefined;
@@ -270,10 +310,16 @@ export class QueuedHttpClient {
   // Spotify does not publish how its quota buckets group endpoints, so
   // requests are grouped by the first segment of their path (artists, me...).
   private getQuotaBucket(url: URL) {
-    const path = url.href.startsWith(this.baseURL)
+    const path = this.getPath(url);
+    return path.split(/[/?]/).find(Boolean) ?? path;
+  }
+
+  // The path of a request under the base of the client, its parameters
+  // included
+  private getPath(url: URL) {
+    return url.href.startsWith(this.baseURL)
       ? url.href.slice(this.baseURL.length)
       : url.pathname;
-    return path.split(/[/?]/).find(Boolean) ?? path;
   }
 
   private parseRetryAfterHeader(response: Response) {

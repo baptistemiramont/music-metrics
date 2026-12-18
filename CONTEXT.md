@@ -130,6 +130,22 @@ _Avoid_: share link, guest link, public token (the secret the link carries)
 An import its account stopped, which keeps its place in the files and resumes from it.
 _Avoid_: cancelled import, stopped import
 
+**Request source**:
+The work of the server a request to Spotify is sent for: recording the listens, an import, the ISRC lookups, a **Tracklist**, a login or a fresh token, or anything else.
+_Avoid_: caller, origin
+
+**Rate limit**:
+A refusal by Spotify of a request sent too soon after others, to send again a few seconds later.
+_Avoid_: throttling, 429 (also a **Quota**)
+
+**Quota**:
+A refusal by Spotify of the requests of the application until a time it gives, often hours later.
+_Avoid_: ban, block
+
+**Request budget**:
+The requests to Spotify an admin allows the instance over the last 24 hours, every **Request source** counted.
+_Avoid_: quota (Spotify's), daily limit
+
 ## Relationships
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
@@ -173,6 +189,9 @@ _Avoid_: cancelled import, stopped import
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again
 - A tab opened from a **Public link** keeps showing its account until the tab is closed, its visitor logs out, or the account replaces or removes the link
 - A **Paused import** stays paused until its account resumes it or cleans it up, even across a restart of the server, which resumes the imports it interrupted
+- A request to Spotify counts for exactly one **Request source**, each time it is sent, a request sent again after a **Rate limit** included
+- The requests of a **Request source** are those of the whole instance, whatever account they are sent for
+- The imports and the ISRC lookups spread over the day the part of the **Request budget** the other **Request sources** leave them, and wait once it is used up, while the recording of the listens and the pages are never held back (ADR 0003)
 
 ## Example dialogue
 

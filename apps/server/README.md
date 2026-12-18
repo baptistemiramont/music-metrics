@@ -198,6 +198,7 @@ The ISRC lookups and the last merge.
   "lookups": {
     "state": "not-started" | "running" | "paused" | "user-missing",
     "quotaUntil": "2026-12-17T10:00:00.000Z",
+    "waitReason": "quota" | "budget",
     "found": number,
     "none": number,
     "remaining": number
@@ -207,11 +208,11 @@ The ISRC lookups and the last merge.
 }
 ```
 
-`found` counts the versions Spotify gave an ISRC for, `none` those it gave none, `remaining` those left to look up. `quotaUntil` is set while the lookups wait for the Spotify quota.
+`found` counts the versions Spotify gave an ISRC for, `none` those it gave none, `remaining` those left to look up. `quotaUntil` is set while the lookups wait for the Spotify quota, or for the request budget to have room again, which `waitReason` tells apart.
 
 #### `POST /versions/merge/lookups/start`
 
-Starts the ISRC lookups, or resumes them, with the account of this admin. They ask Spotify about 50 versions every 30 seconds, and give way to imports.
+Starts the ISRC lookups, or resumes them, with the account of this admin. They ask Spotify about 50 versions at once, each request taking its turn in the request budget with those of the imports, and give way to imports.
 
 **Response:**
 
@@ -1495,7 +1496,7 @@ Clean up a failed or paused import: its files are removed, and it can no longer 
 
 #### `GET /imports`
 
-Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`. While it runs, `lookups` gives what it has looked up on Spotify since it started or resumed, the versions of the extended streaming history or the songs of the account data, `done` out of `total`, and `quotaWaitUntil` the end of a wait for the Spotify quota.
+Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`. While it runs, `lookups` gives what it has looked up on Spotify since it started or resumed, the versions of the extended streaming history or the songs of the account data, `done` out of `total`, and `quotaWaitUntil` the end of a wait for the Spotify quota, or for the request budget to have room again, which `waitReason` (`quota` or `budget`) tells apart.
 
 ## Global Preferences
 
@@ -1511,9 +1512,43 @@ Update global preferences (admin only).
 
 ```json
 {
-  "allowRegistrations": boolean
+  "allowRegistrations": boolean?,
+  "allowAffinity": boolean?,
+  "requestBudget": number? // 500 at least
 }
 ```
+
+`requestBudget` is the requests to Spotify the instance may send over the last 24 hours, 4500 by default. The imports and the ISRC lookups spread over the day 90% of what the other requests leave of it, and wait once it is used up. The recording of the listens and the pages are never held back.
+
+#### `GET /global/spotify-requests`
+
+The requests the instance sent Spotify, by source, over the last hour, 24 hours and 7 days, the limits they met over the 7 days, the latest first, and the request budget (admin only). A request counts each time it is sent, a request sent again after a rate limit included.
+
+**Response:**
+
+```json
+{
+  "sources": {
+    "listens" | "imports" | "isrc" | "tracklists" | "logins" | "other": { "hour": number, "day": number, "week": number }
+  },
+  "total": { "hour": number, "day": number, "week": number },
+  "budget": { "budget": number, "used": number, "freedAt": "2026-12-17T10:00:00.000Z" | null },
+  "limits": [
+    {
+      "kind": "rateLimited" | "quota",
+      "source": string,
+      "endpoint": "/albums/{id}/tracks",
+      "at": "2026-12-17T09:00:00.000Z",
+      "lastAt": "2026-12-17T09:04:00.000Z",
+      "count": number,
+      "retryAfterMs": number?,
+      "until": "2026-12-17T12:00:00.000Z"?
+    }
+  ]
+}
+```
+
+`listens` counts the recording of the listens and the artists it completes, `logins` the logins and the fresh tokens, `other` the playlists, the player and the pages. `used` counts the requests of the last 24 hours, and `freedAt` is when enough of them leave the 24 hours for the imports to resume, null while there is room. The rate limits of a source on an endpoint less than 5 minutes apart are one limit, which `count` counts.
 
 ## Account Settings
 

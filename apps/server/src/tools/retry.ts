@@ -1,4 +1,4 @@
-import { QuotaExceededError } from "./apis/queueHttpClient";
+import { HeldBackError } from "./apis/heldBack";
 import { logger } from "./logger";
 
 // Cut short by the signal, if any, with its reason.
@@ -37,8 +37,9 @@ export const retryPromise = async <T>(
       const res = await fn();
       return res;
     } catch (e) {
-      // The quota lasts for hours: a retry in a few seconds is refused again.
-      if (e instanceof QuotaExceededError) {
+      // The quota or the request budget lasts for hours: a retry in a few
+      // seconds is refused again.
+      if (e instanceof HeldBackError) {
         throw e;
       }
       signal?.throwIfAborted();
