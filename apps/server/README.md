@@ -1530,10 +1530,13 @@ Update user settings.
   "nbElements": number?, // 5-50
   "metricUsed": "number" | "duration"?,
   "darkMode": "follow" | "dark" | "light"?,
+  "language": "follow" | "en" | "fr"?, // "follow": the browser's
   "timezone": string?,
   "dateFormat": string?
 }
 ```
+
+`language` is the language of the interface, English or French, or the first of the browser's the app speaks with `follow`, the default.
 
 #### `POST /generate-public-token`
 

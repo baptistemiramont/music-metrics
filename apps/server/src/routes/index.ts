@@ -13,6 +13,7 @@ import {
   setUserPublicToken,
   storeInUser,
 } from "../database";
+import { LANGUAGE_SETTINGS } from "../database/schemas/user";
 import { MusicMetricsError, NotFoundError } from "../tools/errors/error";
 import {
   admin,
@@ -45,6 +46,7 @@ const settingsSchema = z.object({
   ),
   metricUsed: z.enum(["number", "duration"]).optional(),
   darkMode: z.enum(["follow", "dark", "light"]).optional(),
+  language: z.enum(LANGUAGE_SETTINGS).optional(),
   timezone: z
     .string()
     .nullable()
