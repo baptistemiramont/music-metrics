@@ -6,6 +6,7 @@ export { app } from "../src/app";
 export {
   AlbumModel,
   ArtistModel,
+  GlobalPreferencesModel,
   InfosModel,
   TrackModel,
   UserModel,
@@ -30,6 +31,10 @@ export {
   createPrivateData,
   getPrivateData,
 } from "../src/database/queries/privateData";
+export {
+  correctPlay,
+  setCreditsOfPlays,
+} from "../src/database/queries/localFiles";
 export { generateRecap, getRecap } from "../src/database/queries/recap";
 export { findSearchHits } from "../src/database/queries/searchHits";
 export {
@@ -45,7 +50,7 @@ export {
   getListenedAlbumsOfTrack,
   getTrackRecentHistory,
 } from "../src/database/queries/track";
-export { getSongs } from "../src/database/queries/user";
+export { getSongs, removeListens } from "../src/database/queries/user";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
@@ -58,6 +63,7 @@ export {
 } from "../src/tools/importers/importer";
 export { lookUpGenres } from "../src/tools/genreLookups";
 export { newImportMemory, storeListens } from "../src/tools/importers/listens";
+export { Database } from "../src/tools/database";
 export { longWriteDbLock } from "../src/tools/lock";
 export { notAlreadyImporting } from "../src/tools/middleware";
 export { deleteUser } from "../src/tools/user";

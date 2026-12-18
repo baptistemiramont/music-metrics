@@ -97,5 +97,14 @@ export function useInfiniteScroll<T, O = undefined>(
     }
   }, [items.length, hasMore]);
 
-  return { items, hasMore, onNext: () => load(), listKey };
+  // Changes the items received as the server changed its list: the next page
+  // starts after as many items as the list keeps.
+  const updateItems = (update: (items: T[]) => T[]) =>
+    setPages((former) =>
+      former.listKey === listKey
+        ? { ...former, items: update(former.items) }
+        : former,
+    );
+
+  return { items, hasMore, onNext: () => load(), listKey, updateItems };
 }

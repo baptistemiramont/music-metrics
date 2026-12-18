@@ -163,7 +163,7 @@ const creditsOf = (
     primaryArtistId,
     artistIds: [...artists],
     ...(user.settings.blacklistedArtists.includes(primaryArtistId)
-      ? { blacklistedBy: "artist" as const }
+      ? { blacklistedBy: ["artist" as const] }
       : {}),
   };
 };

@@ -5,6 +5,7 @@ import {
   StoredVersion,
 } from "../../tools/versions";
 import { InfosModel, TrackModel } from "../Models";
+import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import {
   albumPlayedFrom,
@@ -39,14 +40,18 @@ export const searchTrack = (str: string) =>
     .populate("full_artists");
 
 export const getTrackListenedCount = (user: User, trackId: string) =>
-  InfosModel.where({ owner: user._id, id: trackId }).countDocuments();
+  InfosModel.where({
+    owner: user._id,
+    id: trackId,
+    ...notRemoved,
+  }).countDocuments();
 
 export const getTrackFirstAndLastListened = async (
   user: User,
   trackId: string,
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, id: trackId } },
+    { $match: { owner: user._id, id: trackId, ...notRemoved } },
     { $sort: { played_at: 1 } },
     {
       $group: {
@@ -61,7 +66,7 @@ export const getTrackFirstAndLastListened = async (
 
 export const bestPeriodOfTrack = async (user: User, trackId: string) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, id: trackId } },
+    { $match: { owner: user._id, id: trackId, ...notRemoved } },
     {
       $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
     },
@@ -86,7 +91,7 @@ export const bestPeriodOfTrack = async (user: User, trackId: string) => {
 // each, the most listened first.
 export const getListenedAlbumsOfTrack = (user: User, song: PrimaryVersion) =>
   InfosModel.aggregate([
-    { $match: { owner: user._id, id: song.id } },
+    { $match: { owner: user._id, id: song.id, ...notRemoved } },
     { $group: { _id: "$albumId", count: { $sum: 1 } } },
     withPrimaryVersionAlbum(song),
     ...albumPlayedFrom("_id", "primaryVersionAlbum"),
@@ -106,7 +111,7 @@ export const getListenedAlbumsOfTrack = (user: User, song: PrimaryVersion) =>
 // The latest listens of a song, each with the album it was played from.
 export const getTrackRecentHistory = (user: User, song: PrimaryVersion) =>
   InfosModel.aggregate([
-    { $match: { owner: user._id, id: song.id } },
+    { $match: { owner: user._id, id: song.id, ...notRemoved } },
     { $sort: { played_at: -1 } },
     { $limit: 10 },
     withPrimaryVersionAlbum(song),

@@ -23,6 +23,8 @@ interface TrackProps {
   track: TrackType;
   artists: Artist[];
   album?: Album;
+  // Takes the listen out of the statistics, for the account itself only
+  onRemove?: () => void;
 }
 
 export default function Track({
@@ -31,6 +33,7 @@ export default function Track({
   artists,
   listenedAt,
   listenedFor,
+  onRemove,
 }: TrackProps) {
   const [isMobile, isTablet] = useMobile();
 
@@ -90,11 +93,14 @@ export default function Track({
         </Text>
       ),
     },
-    { ...trackGrid.option, node: !isMobile && <TrackOptions track={track} /> },
+    {
+      ...trackGrid.option,
+      node: !isMobile && <TrackOptions track={track} onRemove={onRemove} />,
+    },
   ];
 
   return (
-    <LongClickableTrack track={track}>
+    <LongClickableTrack track={track} onRemove={onRemove}>
       <GridRowWrapper
         className="play-button-holder"
         columns={columns}

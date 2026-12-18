@@ -8,11 +8,14 @@ import { MenuItem } from "../ui/MenuItem/MenuItem";
 interface TrackOptionsContentProps {
   onClose: () => void;
   track: Track;
+  // On a listen of the history: takes it out of the statistics
+  onRemove?: () => void;
 }
 
 export default function TrackOptionsContent({
   onClose,
   track,
+  onRemove,
 }: TrackOptionsContentProps) {
   const dispatch = useAppDispatch();
   const [isMobile] = useMobile();
@@ -26,10 +29,17 @@ export default function TrackOptionsContent({
     dispatch(playTrack(track.id)).catch(console.error);
   };
 
+  const remove = () => {
+    onClose();
+    onRemove?.();
+  };
+
+  // Nothing can be asked of Spotify about a local file.
   return (
     <>
-      {isMobile && <MenuItem onClick={play}>Play</MenuItem>}
-      <MenuItem onClick={add}>Add to playlist</MenuItem>
+      {isMobile && !track.is_local && <MenuItem onClick={play}>Play</MenuItem>}
+      {!track.is_local && <MenuItem onClick={add}>Add to playlist</MenuItem>}
+      {onRemove && <MenuItem onClick={remove}>Remove from stats</MenuItem>}
     </>
   );
 }

@@ -4,17 +4,24 @@ import { VirtualElement } from "../RightClickable/RightClickable";
 import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
 import { MenuItem } from "../ui/MenuItem/MenuItem";
 import { MenuTitle } from "../MenuTitle/MenuTitle";
+import { plural } from "../../services/numbers";
 
 interface TrackSelectionPopupProps {
   anchor: VirtualElement | undefined;
   onClose: () => void;
   songIds: string[];
+  // On listens of the history: how many are selected, and takes them out of
+  // the statistics
+  listenCount?: number;
+  onRemove?: () => void;
 }
 
 export function TrackSelectionPopup({
   anchor,
   onClose,
   songIds,
+  listenCount,
+  onRemove,
 }: TrackSelectionPopupProps) {
   const dispatch = useDispatch();
 
@@ -31,8 +38,20 @@ export function TrackSelectionPopup({
       // PaperProps={{ className: s.root }}
       transformOrigin={{ horizontal: "left", vertical: "top" }}
       anchorOrigin={{ horizontal: "left", vertical: "bottom" }}>
-      <MenuTitle>{songIds.length} songs selected</MenuTitle>
+      <MenuTitle>
+        {plural(listenCount ?? songIds.length, listenCount ? "listen" : "song")}{" "}
+        selected
+      </MenuTitle>
       <MenuItem onClick={handlePlaylist}>Add to playlist</MenuItem>
+      {onRemove && listenCount ? (
+        <MenuItem
+          onClick={() => {
+            onClose();
+            onRemove();
+          }}>
+          Remove {plural(listenCount, "listen")} from stats
+        </MenuItem>
+      ) : null}
     </Popover>
   );
 }

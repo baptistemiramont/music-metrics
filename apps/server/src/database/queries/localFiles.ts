@@ -4,7 +4,7 @@ import { LOCAL_ID, toLocalId, UNTITLED } from "../../tools/localFiles";
 import { AlbumModel, ArtistModel, InfosModel, TrackModel } from "../Models";
 import { Album } from "../schemas/album";
 import { Artist } from "../schemas/artist";
-import { Infos } from "../schemas/info";
+import { Infos, unsetEmptyBlacklistedBy } from "../schemas/info";
 import { Track } from "../schemas/track";
 
 // The plays of local files, and the ones stored under a homonym of their
@@ -18,19 +18,35 @@ export const getStoredLocalPlays = async (userId: string) => {
   });
 };
 
-// A play is blocked or not by what it is set to, never by what it was.
+// A play is blocked by its artist or not by what it is set to, never by what
+// it was. A play the account removed stays removed.
 const toPlayUpdate = <Info extends Pick<Infos, "blacklistedBy">>({
-  blacklistedBy,
+  blacklistedBy = [],
   ...info
-}: Info) =>
-  blacklistedBy
-    ? { $set: { ...info, blacklistedBy } }
-    : { $set: info, $unset: { blacklistedBy: 1 } };
+}: Info) => [
+  {
+    $set: {
+      ...Object.fromEntries(
+        Object.entries(info).map(([key, value]) => [key, { $literal: value }]),
+      ),
+      blacklistedBy: {
+        $setUnion: [
+          { $setDifference: [{ $ifNull: ["$blacklistedBy", []] }, ["artist"]] },
+          blacklistedBy,
+        ],
+      },
+    },
+  },
+  unsetEmptyBlacklistedBy,
+];
 
 export const correctPlay = (
   infoId: Types.ObjectId,
   info: Omit<Infos, "owner">,
-) => InfosModel.updateOne({ _id: infoId }, toPlayUpdate(info));
+) =>
+  InfosModel.updateOne({ _id: infoId }, toPlayUpdate(info), {
+    updatePipeline: true,
+  });
 
 // The artist of Spotify with this name that the user listens to there, main or
 // featured, the most listened when several have it: the others may be
@@ -132,4 +148,5 @@ export const setCreditsOfPlays = (
   InfosModel.updateMany(
     { owner: new Types.ObjectId(userId), id: trackId },
     toPlayUpdate(credits),
+    { updatePipeline: true },
   );
