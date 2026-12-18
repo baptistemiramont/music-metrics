@@ -1,0 +1,77 @@
+import clsx from "clsx";
+import IdealImage from "../../components/IdealImage";
+import InlineAlbum from "../../components/InlineAlbum";
+import InlineArtist from "../../components/InlineArtist";
+import InlineTrack from "../../components/InlineTrack";
+import { RecapDiscovery, RecapTopItem } from "../../services/apis/recap";
+import { SpotifyImage } from "../../services/types";
+import s from "./index.module.css";
+
+export type Kind = "songs" | "artists" | "albums";
+
+// The name of an item of each kind, the artist under it, and its picture
+export function itemOf(
+  kind: Kind,
+  { track, album, artist }: RecapTopItem | RecapDiscovery,
+) {
+  const by = artist && (
+    <InlineArtist artist={artist} size="small" greyed element="div" />
+  );
+  if (kind === "songs" && track) {
+    return {
+      name: <InlineTrack track={track} size="normal" element="div" />,
+      detail: by,
+      images: album?.images,
+    };
+  }
+  if (kind === "albums" && album) {
+    return {
+      name: <InlineAlbum album={album} size="normal" element="div" />,
+      detail: by,
+      images: album.images,
+    };
+  }
+  return {
+    name: artist && (
+      <InlineArtist artist={artist} size="normal" element="div" />
+    ),
+    images: artist?.images,
+    round: true,
+  };
+}
+
+interface RowProps {
+  place: number;
+  images: SpotifyImage[] | undefined;
+  round?: boolean;
+  name: React.ReactNode;
+  detail?: React.ReactNode;
+  value: string;
+  movement?: React.ReactNode;
+}
+
+// An item of a list of the recap, at its place
+export default function Row({
+  place,
+  images,
+  round,
+  name,
+  detail,
+  value,
+  movement,
+}: RowProps) {
+  return (
+    <li className={s.row}>
+      <span className={s.place}>{place}</span>
+      <div className={clsx(s.cover, round && s.round)}>
+        <IdealImage images={images ?? null} size={48} />
+      </div>
+      <div className={s.names}>
+        {name}
+        {detail}
+      </div>
+      <span className={s.value}>{value}</span>
+      {movement}
+    </li>
+  );
+}

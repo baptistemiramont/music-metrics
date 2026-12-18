@@ -7,6 +7,7 @@ import { ImporterStateSchema } from "./schemas/import";
 import { InfosSchema } from "./schemas/info";
 import { MigrationSchema } from "./schemas/migration";
 import { PrivateDataSchema } from "./schemas/privateData";
+import { RecapSchema } from "./schemas/recap";
 import { TrackSchema } from "./schemas/track";
 import { UserSchema } from "./schemas/user";
 import {
@@ -26,6 +27,7 @@ export const GlobalPreferencesModel = model(
 );
 export const ImporterStateModel = model("ImporterState", ImporterStateSchema);
 export const PrivateDataModel = model("PrivateData", PrivateDataSchema);
+export const RecapModel = model("Recap", RecapSchema);
 export const IsrcLookupModel = model("IsrcLookup", IsrcLookupSchema);
 export const VersionMergeJobModel = model(
   "VersionMergeJob",

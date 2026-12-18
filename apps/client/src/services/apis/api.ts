@@ -6,6 +6,7 @@ import { collaborativeApi } from "./collaborative";
 import { historyApi } from "./history";
 import { importsApi } from "./imports";
 import { playlistsApi } from "./playlists";
+import { recapApi } from "./recap";
 import { searchApi } from "./search";
 import { statsApi } from "./stats";
 import { tracksApi } from "./tracks";
@@ -24,5 +25,6 @@ export const api = {
   ...collaborativeApi,
   ...importsApi,
   ...playlistsApi,
+  ...recapApi,
   ...versionsApi,
 };

@@ -14,6 +14,7 @@ import ArtistStats from "./scenes/ArtistStats";
 import History from "./scenes/History";
 import Home from "./scenes/Home";
 import Logout from "./scenes/Logout";
+import Recap from "./scenes/Recap";
 import Settings from "./scenes/Settings";
 import Albums from "./scenes/Tops/Albums";
 import Artists from "./scenes/Tops/Artists";
@@ -72,6 +73,14 @@ function App() {
                   element={
                     <PrivateRoute>
                       <Home />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/recap"
+                  element={
+                    <PrivateRoute>
+                      <Recap />
                     </PrivateRoute>
                   }
                 />

@@ -54,6 +54,14 @@ _Avoid_: phase, period (the dates the statistics cover)
 A stretch of weeks when an artist took a far bigger share of the **Listens** than usual.
 _Avoid_: hook (a song's, not an artist's), binge, phase
 
+**Recap year**:
+The twelve months from one 1 December to the next, named after the year they end in, in the time zone of the statistics.
+_Avoid_: year (the "this year" period, from 1 January)
+
+**Recap**:
+The listening of an account over a **Recap year**, set beside the **Recap year** before.
+_Avoid_: wrapped, year in review
+
 ## Relationships
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
@@ -67,6 +75,9 @@ _Avoid_: hook (a song's, not an artist's), binge, phase
 - An **Era** belongs to exactly one artist, who can have several
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
+- A **Listen** falls in exactly one **Recap year**
+- A **Recap** opens once its **Recap year** is over, on 1 December, never before
+- A **Recap** counts the **Listens** known when it was generated, until it is generated again
 
 ## Example dialogue
 
@@ -86,3 +97,4 @@ _Avoid_: hook (a song's, not an artist's), binge, phase
 - "featuring" meant a guest named after "feat." in a title, while Spotify credits a guest and a second headliner alike: resolved, a **Featured artist** is any credited artist but the first.
 - "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
 - "week" could start on Sunday or Monday; resolved: on Sunday, like the "this week" period.
+- "year" meant both the "this year" period, from 1 January to today, and the twelve months a recap counts: resolved, a **Recap year** runs from 1 December and is named after the year it ends in.
