@@ -86,6 +86,10 @@ _Avoid_: year (the "this year" period, from 1 January)
 The listening of an account over a **Recap year**, set beside the **Recap year** before.
 _Avoid_: wrapped, year in review
 
+**Public link**:
+A link that shows the statistics of an account to anyone who opens it, without logging in.
+_Avoid_: share link, guest link, public token (the secret the link carries)
+
 ## Relationships
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
@@ -111,6 +115,7 @@ _Avoid_: wrapped, year in review
 - A **Listen** falls in exactly one **Recap year**
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again
+- A tab opened from a **Public link** keeps showing its account until the tab is closed, its visitor logs out, or the account replaces or removes the link
 
 ## Example dialogue
 

@@ -7,6 +7,11 @@ import {
   KEPT_PERIOD_KEY,
   openingPeriod,
 } from "../../services/keptPeriod";
+import {
+  KEPT_TOKEN_KEY,
+  openingToken,
+  TOKEN_WORD,
+} from "../../services/keptToken";
 import { getAccounts } from "../../services/redux/modules/admin/thunk";
 import { getSettings } from "../../services/redux/modules/settings/thunk";
 import {
@@ -28,7 +33,7 @@ export default function Wrapper() {
   const publicToken = useSelector(selectPublicToken);
   const [query, setQuery] = useSearchParams();
 
-  const urlToken = query.get("token");
+  const token = openingToken(query, SessionStorage.get(KEPT_TOKEN_KEY));
 
   useEffect(() => {
     const opening = openingPeriod(query, SessionStorage.get(KEPT_PERIOD_KEY));
@@ -38,7 +43,7 @@ export default function Wrapper() {
       ),
     );
     const fieldsToDelete = [
-      "token",
+      TOKEN_WORD,
       `${GLOBAL_PREFIX}type`,
       `${GLOBAL_PREFIX}start`,
       `${GLOBAL_PREFIX}end`,
@@ -52,14 +57,14 @@ export default function Wrapper() {
 
   useEffect(() => {
     async function init() {
-      await dispatch(setPublicToken(urlToken));
+      await dispatch(setPublicToken(token));
       await dispatch(checkLogged());
       await dispatch(getSettings());
     }
     if (!publicToken) {
       init().catch(console.error);
     }
-  }, [dispatch, publicToken, urlToken]);
+  }, [dispatch, publicToken, token]);
 
   useEffect(() => {
     async function init() {

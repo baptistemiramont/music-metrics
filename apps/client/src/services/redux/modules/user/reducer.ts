@@ -1,6 +1,6 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
-import * as http from "../../../apis/http";
 import { defaultIntervalDetail } from "../../../intervals";
+import { recognizedToken } from "../../../keptToken";
 import {
   changeUsername,
   checkLogged,
@@ -38,18 +38,19 @@ export default createReducer(initialState, (builder) => {
   builder.addCase(logout, (state) => {
     state.user = null;
     state.publicToken = null;
-    http.setPublicToken(null);
   });
 
   builder.addCase(setPublicToken, (state, { payload }) => {
     state.publicToken = payload;
-    http.setPublicToken(payload);
   });
 
   builder.addCase(checkLogged.fulfilled, (state, { payload }) => {
     state.user = payload;
     state.loaded = true;
     state.unreachable = false;
+    // A token the server no longer knows shows no account: the tab forgets it
+    // and shows the session, if any, as its own.
+    state.publicToken = recognizedToken(state.publicToken, payload);
     if (state.user) {
       state.user.isGuest = !!state.publicToken;
     }
