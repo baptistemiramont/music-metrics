@@ -20,6 +20,14 @@ _Avoid_: duplicate, secondary track
 The version a song is shown and counted under, the one its listens point to once its versions are merged.
 _Avoid_: canonical track, main track
 
+**Recorded listen**:
+A **Listen** the server reads from what Spotify lists as recently played, from a few seconds to some minutes after the play ended.
+_Avoid_: polled listen, live listen
+
+**Imported listen**:
+A **Listen** read from an export the account asked Spotify for, at the time the play ended.
+_Avoid_: exported listen, backfilled listen
+
 **Listened album**:
 The album of the version a listen was played from, which the listen keeps after a merge.
 _Avoid_: played album, album context
@@ -79,6 +87,8 @@ _Avoid_: wrapped, year in review
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
 - A **Listen** counts for the **Song** of its **Primary version**, and for its **Listened album**
 - Two **Versions** with the same ISRC are the same **Song**
+- An **Imported listen** is the same play as a **Listen** of its **Song** stored before the import, a **Recorded listen** or one imported earlier, that follows it by less than 15 minutes or precedes it by less than a minute, and is not stored again
+- A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
 - A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
 - A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
