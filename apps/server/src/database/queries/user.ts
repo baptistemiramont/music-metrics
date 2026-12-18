@@ -130,22 +130,18 @@ export const getListensOfSongsBetween = (
     .sort({ played_at: 1 })
     .lean();
 
-export const getCloseTrackId = async (
+export const getCloseTrackId = (
   userId: string,
   trackId: string,
   date: Date,
   secondsPlusMinus: number,
-) => {
-  const startDate = new Date(date.getTime());
-  const endDate = new Date(date.getTime());
-  startDate.setSeconds(startDate.getSeconds() - secondsPlusMinus);
-  endDate.setSeconds(endDate.getSeconds() + secondsPlusMinus);
-  return InfosModel.find({
-    owner: userId,
-    id: trackId,
-    played_at: { $gt: startDate, $lt: endDate },
-  });
-};
+) =>
+  getListensOfSongsBetween(
+    userId,
+    [trackId],
+    new Date(date.getTime() - secondsPlusMinus * 1000),
+    new Date(date.getTime() + secondsPlusMinus * 1000),
+  );
 
 export const getUserInfoCount = async (userId: string) => {
   return InfosModel.countDocuments({ owner: new Types.ObjectId(userId) });
