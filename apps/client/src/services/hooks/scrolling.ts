@@ -1,8 +1,18 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Interval } from "../intervals";
 
 // The items a page of an infinite list asks the server for.
 export const DEFAULT_ITEMS_TO_LOAD = 20;
+
+// The pages of a list received so far, with the list they are for.
+interface Pages<T> {
+  listKey: string;
+  items: T[];
+  hasMore: boolean;
+}
+
+// The items of a list that starts over, the same from a render to the next.
+const NO_ITEMS: never[] = [];
 
 // The items of a list the server sends a page at a time, in the order asked
 // for, from the start again whenever the period or the order changes.
@@ -17,8 +27,19 @@ export function useInfiniteScroll<T, O = undefined>(
   ) => Promise<{ data: T[] }>,
   order?: O,
 ) {
-  const [items, setItems] = useState<T[]>([]);
-  const [hasMore, setHasMore] = useState(true);
+  // The list by the period and the order it is for: a key that changes as the
+  // list starts over.
+  const listKey = JSON.stringify([interval.start, interval.end, order]);
+  const [pages, setPages] = useState<Pages<T>>({
+    listKey,
+    items: [],
+    hasMore: true,
+  });
+  // The pages kept are for a list another one replaced: it starts empty.
+  const { items, hasMore } =
+    pages.listKey === listKey
+      ? pages
+      : { items: NO_ITEMS as T[], hasMore: true };
   // The list the pages are for: a page that comes back for a list another one
   // replaced since is dropped.
   const list = useRef(0);
@@ -26,46 +47,45 @@ export function useInfiniteScroll<T, O = undefined>(
   // the list empties, and would have the same page sent twice.
   const loading = useRef(false);
 
-  const ref = useRef<(force?: boolean) => void>(() => {});
-
-  ref.current = async (isNew = false) => {
+  // Asks for the next page of the list, or for its first one again.
+  const load = (isNew = false) => {
     if ((!hasMore || loading.current) && !isNew) return;
     const asked = list.current;
     loading.current = true;
-    try {
-      const result = await call(
-        interval.start,
-        interval.end,
-        DEFAULT_ITEMS_TO_LOAD,
-        isNew ? 0 : items.length,
-        order,
-      );
-      if (asked !== list.current) return;
-      if (isNew) {
-        setItems([...result.data]);
-      } else {
-        setItems([...items, ...result.data]);
-      }
-      setHasMore(result.data.length === DEFAULT_ITEMS_TO_LOAD);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (asked === list.current) {
-        loading.current = false;
-      }
-    }
+    call(
+      interval.start,
+      interval.end,
+      DEFAULT_ITEMS_TO_LOAD,
+      isNew ? 0 : items.length,
+      order,
+    )
+      .then((result) => {
+        if (asked !== list.current) return;
+        const more = result.data.length === DEFAULT_ITEMS_TO_LOAD;
+        setPages((former) => ({
+          listKey,
+          items:
+            isNew || former.listKey !== listKey
+              ? [...result.data]
+              : [...former.items, ...result.data],
+          hasMore: more,
+        }));
+      })
+      .catch(console.error)
+      .finally(() => {
+        if (asked === list.current) {
+          loading.current = false;
+        }
+      });
   };
-
-  // The order by its value: the page gives a new one at each render.
-  const orderKey = JSON.stringify(order);
+  const startList = useEffectEvent(() => load(true));
+  const loadMore = useEffectEvent(() => load());
 
   useEffect(() => {
     list.current += 1;
     loading.current = false;
-    setHasMore(true);
-    setItems([]);
-    setTimeout(() => ref.current?.(true), 0);
-  }, [interval, orderKey]);
+    startList();
+  }, [listKey]);
 
   // InfiniteScroll asks for more when the end of the list comes into view. On a
   // tall screen the first items leave it in view, and nothing would ask again.
@@ -73,13 +93,9 @@ export function useInfiniteScroll<T, O = undefined>(
     const fillsScreen =
       document.documentElement.scrollHeight > window.innerHeight * 1.5;
     if (items.length > 0 && hasMore && !fillsScreen) {
-      ref.current();
+      loadMore();
     }
   }, [items.length, hasMore]);
 
-  // The list by the period and the order it is for: a key that changes as the
-  // list starts over.
-  const listKey = JSON.stringify([interval.start, interval.end, order]);
-
-  return { items, hasMore, onNext: ref.current, listKey };
+  return { items, hasMore, onNext: () => load(), listKey };
 }
