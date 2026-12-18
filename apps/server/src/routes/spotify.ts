@@ -49,6 +49,7 @@ import {
   JOURNEY_ITEMS,
   QUIET_FOR,
 } from "../database/queries/journey";
+import { getOnThisDay } from "../database/queries/onThisDay";
 import {
   generateRecap,
   getRecap,
@@ -539,6 +540,14 @@ router.get("/journey/hooks", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
 
   const result = await getHooksPerYear(user, new Date());
+  res.status(200).send(result);
+});
+
+// Today's date in the earlier years of the account.
+router.get("/on-this-day", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+
+  const result = await getOnThisDay(user, new Date());
   res.status(200).send(result);
 });
 

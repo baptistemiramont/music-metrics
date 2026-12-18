@@ -1069,6 +1069,36 @@ The 3 strongest first hooks of each year up to now, the latest year first. A com
 ]
 ```
 
+### On this day
+
+#### `GET /spotify/on-this-day`
+
+Today's date in each earlier year with a listen of an identified song on it, the latest year first, with the listens of that day and its song listened the most, by listens or by listening time as the account ranks its tops, the one heard first that day when they tie. A removed listen, or one whose main artist is blacklisted, counts nowhere, and an unidentified local file counts in the day but is never its song: a day of them only is left out. Days are those of the time zone of the statistics, whose `timezone` comes with them: a 29 February comes back only on a 29 February.
+
+**Response:**
+
+```json
+{
+  "today": "2026-12-19",
+  "timezone": "Europe/Paris",
+  "years": [
+    {
+      "day": "2025-12-19",
+      "listens": 42,
+      "durationMs": 7560000,
+      "song": {
+        "id": "spotify-track-id",
+        "listens": 6,
+        "durationMs": 1080000,
+        "track": { "id": "spotify-track-id", "name": "Song" },
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    }
+  ]
+}
+```
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`
