@@ -16,6 +16,7 @@
   - [History & Statistics](#history--statistics)
     - [Top Items](#top-items)
     - [Collaborative Features](#collaborative-features)
+    - [Recap](#recap)
   - [Search](#search)
   - [Artist](#artist)
   - [Album](#album)
@@ -638,6 +639,88 @@ Get shared top artists between multiple users.
 **Response:**
 
 - `200`: Array of shared top artists
+
+### Recap
+
+A recap counts the listening of a recap year, from 1 December to the next in the stats timezone, beside the recap year before. It opens on 1 December, is generated the first time it is read and stays as it was until it is generated again.
+
+#### `GET /spotify/recap`
+
+A recap, as it was generated.
+
+**Query Parameters:**
+
+- `year`: number - The year the recap year ends in (defaults to the latest one open)
+
+**Response:**
+
+```json
+{
+  "years": [2026, 2025, 2024],
+  "year": 2026,
+  "generatedAt": "2026-12-18T09:12:44.512Z",
+  "recap": {
+    "start": "2025-11-30T23:00:00.000Z",
+    "end": "2026-11-30T23:00:00.000Z",
+    "rankedBy": "duration",
+    "totals": {
+      "listens": 10421,
+      "durationMs": 1987654321,
+      "songs": 2310,
+      "artists": 801,
+      "newSongs": 1203,
+      "newArtists": 344
+    },
+    "previous": {
+      "listens": 9120,
+      "durationMs": 1712345678,
+      "songs": 2004,
+      "artists": 702
+    },
+    "tops": { "songs": [], "artists": [], "albums": [] },
+    "months": [
+      { "year": 2025, "month": 12, "listens": 842, "durationMs": 160123456 }
+    ],
+    "busiestDay": {
+      "date": "2026-03-01",
+      "listens": 120,
+      "durationMs": 25200000
+    },
+    "longestStreak": { "days": 74, "start": "2026-01-05", "end": "2026-03-19" },
+    "goldenHour": {
+      "hour": 18,
+      "listens": 901,
+      "durationMs": 171000000,
+      "share": 0.086
+    },
+    "discoveries": { "songs": [], "artists": [] }
+  }
+}
+```
+
+- `years`: the years whose recap can be read, the latest first, from the recap year of the first listen
+- `rankedBy`: `number` or `duration`, what the tops, `busiestDay` and `goldenHour` rank by, the stats measurement of the account when the recap was generated
+- `tops`: the 5 best songs, artists and albums, like `/spotify/top/*`, each with its `previousRank` in the recap year before, `null` when it was not ranked then
+- `previous`: `null` when nothing was played in the recap year before
+- `months`: the 12 months of the recap year, from December
+- `busiestDay`, `longestStreak`: days as `YYYY-MM-DD` in the stats timezone
+- `goldenHour`: the hour listened the most, with its `share` of the listens or of the time, as `rankedBy` says
+- `discoveries`: the 5 songs and artists first heard in the recap year that were the most listened, among those still played 30 days after their first listen, each with `firstListenedOn`, the day of its first listen
+- `{ "years": [], "underWay": 2027, "recap": null }` when no recap is open yet, `underWay` being the recap year under way, whose recap opens at its end
+- `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
+
+#### `POST /spotify/recap/:year/generate`
+
+Counts the recap of the year again, with the listens imported since, in place of the one stored. Refused to a public link.
+
+**Parameters:**
+
+- `year`: The year the recap year ends in
+
+**Response:**
+
+- `200`: The recap, as `GET /spotify/recap` answers it
+- `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
 
 ## Search
 
