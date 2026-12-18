@@ -17,6 +17,9 @@ interface BarProps<D extends { x: number; y: number }> {
   customXTick?: React.ComponentProps<typeof XAxis>["tick"];
   xFormat?: React.ComponentProps<typeof XAxis>["tickFormatter"];
   yFormat?: React.ComponentProps<typeof YAxis>["tickFormatter"];
+  // The least room between two labels of the x axis, the ones that would come
+  // closer left out
+  xTickGap?: number;
   highlighted: D | undefined;
   onHover: (x: number | undefined) => void;
   // The colour of a bar that is not highlighted
@@ -30,6 +33,7 @@ export default function Bar<D extends { x: number; y: number }>({
   xFormat,
   yFormat,
   customXTick,
+  xTickGap,
   highlighted,
   onHover,
   fillOf,
@@ -57,6 +61,7 @@ export default function Bar<D extends { x: number; y: number }>({
           tickFormatter={xFormat}
           tick={customXTick ?? axisProps.tick}
           height={customXTick ? 46 : undefined}
+          minTickGap={xTickGap}
         />
         <YAxis
           {...axisProps}
