@@ -3,6 +3,7 @@ import { adminApi } from "./admin";
 import { albumsApi } from "./albums";
 import { artistsApi } from "./artists";
 import { collaborativeApi } from "./collaborative";
+import { habitsApi } from "./habits";
 import { historyApi } from "./history";
 import { importsApi } from "./imports";
 import { playlistsApi } from "./playlists";
@@ -28,5 +29,6 @@ export const api = {
   ...playlistsApi,
   ...recapApi,
   ...tasteApi,
+  ...habitsApi,
   ...versionsApi,
 };

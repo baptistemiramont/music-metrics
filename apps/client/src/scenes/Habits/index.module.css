@@ -1,0 +1,159 @@
+.content {
+  padding: var(--page-padding);
+}
+
+.card {
+  height: 100%;
+}
+
+/* A link inside a sentence, as its words */
+.inlineLink {
+  vertical-align: baseline !important;
+  font: inherit !important;
+}
+
+/* The calendar scrolls sideways on a narrow screen */
+.calendarScroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+/* The weeks share the width, each at least --cell wide, the days square */
+.calendar {
+  --cell: 12px;
+  --gap: 3px;
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+}
+
+.month,
+.weekday {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-grey);
+  white-space: nowrap;
+}
+
+.month {
+  padding-bottom: 4px;
+}
+
+.weekday {
+  align-self: center;
+  padding-right: 6px;
+}
+
+/* A day, shaded by its rank among the days with listening */
+.cell {
+  min-width: var(--cell, 12px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background-color: var(--hover);
+}
+
+button.cell {
+  cursor: pointer;
+}
+
+button.cell:focus-visible {
+  outline: 2px solid var(--text-grey);
+  outline-offset: 1px;
+}
+
+.cell[data-level="1"] {
+  background-color: color-mix(in oklab, var(--series-1) 30%, var(--hover));
+}
+
+.cell[data-level="2"] {
+  background-color: color-mix(in oklab, var(--series-1) 55%, var(--hover));
+}
+
+.cell[data-level="3"] {
+  background-color: color-mix(in oklab, var(--series-1) 80%, var(--hover));
+}
+
+.cell[data-level="4"] {
+  background-color: var(--series-1);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 12px;
+}
+
+.legend > .cell {
+  width: 12px;
+}
+
+.legend > :first-child {
+  margin-right: 4px;
+}
+
+.legend > :last-child {
+  margin-left: 4px;
+}
+
+.tabs {
+  min-height: 0 !important;
+}
+
+.tab {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 4px 10px !important;
+  text-transform: none !important;
+}
+
+/* The parts of the day side by side, as they fit */
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.partTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hooks {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.numbers dd {
+  margin: 0;
+}
+
+/* As the moments, smaller */
+.number {
+  font-family: var(--font-title);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}

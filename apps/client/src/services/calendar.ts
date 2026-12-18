@@ -1,0 +1,135 @@
+// The calendar of the listening of a period, a year at a time: a cell per day
+// in columns of weeks from Sunday, shaded by the listening of the day. The
+// days are "YYYY-MM-DD" of the time zone of the statistics, counted in UTC
+// whatever the zone of the browser.
+
+export interface CalendarCell {
+  day: string;
+  value: number;
+  // 0 without listening, then 1 to 4 by its rank among the days with some
+  level: number;
+}
+
+export interface Calendar {
+  // Columns of 7 days from Sunday, null for the days not shown
+  weeks: (CalendarCell | null)[][];
+  // The week of the first day shown of each month
+  months: { year: number; month: number; week: number }[];
+}
+
+const DAY_MS = 86_400_000;
+const LEVELS = 4;
+
+const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+const dayOfNumber = (n: number) =>
+  new Date(n * DAY_MS).toISOString().slice(0, 10);
+// 1970-01-01 (day 0) was a Thursday
+const weekday = (n: number) => (((n + 4) % 7) + 7) % 7;
+
+// The years a period spans, the latest first. first and last are its days.
+export const calendarYears = (first: string, last: string) => {
+  const from = Number(first.slice(0, 4));
+  return Array.from(
+    { length: Number(last.slice(0, 4)) - from + 1 },
+    (_, i) => from + i,
+  ).reverse();
+};
+
+// The days of the period in the year, each with its value in values, which
+// holds the days with listening.
+export function calendarOf(
+  first: string,
+  last: string,
+  year: number,
+  values: Record<string, number>,
+): Calendar {
+  const from = Math.max(dayNumber(first), dayNumber(`${year}-01-01`));
+  const to = Math.min(dayNumber(last), dayNumber(`${year}-12-31`));
+  const start = from - weekday(from);
+
+  const listened = Object.entries(values)
+    .filter(
+      ([day, value]) =>
+        value > 0 && dayNumber(day) >= from && dayNumber(day) <= to,
+    )
+    .map(([, value]) => value)
+    .sort((a, b) => a - b);
+  // The share of the days with listening at or under the value
+  const levelOf = (value: number) => {
+    if (value <= 0) {
+      return 0;
+    }
+    const atOrUnder = listened.filter((other) => other <= value).length;
+    return Math.ceil((LEVELS * atOrUnder) / listened.length);
+  };
+
+  const weeks: (CalendarCell | null)[][] = [];
+  const months: Calendar["months"] = [];
+  for (let n = start; n <= to; n += 1) {
+    const week = Math.floor((n - start) / 7);
+    weeks[week] ??= [];
+    if (n < from) {
+      weeks[week].push(null);
+      continue;
+    }
+    const day = dayOfNumber(n);
+    const value = values[day] ?? 0;
+    weeks[week].push({ day, value, level: levelOf(value) });
+    if (n === from || day.endsWith("-01")) {
+      months.push({
+        year: Number(day.slice(0, 4)),
+        month: Number(day.slice(5, 7)),
+        week,
+      });
+    }
+  }
+  const lastWeek = weeks.at(-1);
+  while (lastWeek && lastWeek.length < 7) {
+    lastWeek.push(null);
+  }
+  return { weeks, months };
+}
+
+// How far ahead of UTC the time zone is at an instant, in milliseconds, the
+// instant on a whole second
+const offsetAt = (timezone: string, instant: number) => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    })
+      .formatToParts(instant)
+      .map(({ type, value }) => [type, Number(value)]),
+  );
+  return (
+    Date.UTC(
+      parts.year!,
+      parts.month! - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second,
+    ) - instant
+  );
+};
+
+// The first instant of a day in the time zone: its midnight with the offset
+// of the night before, then with the offset at the instant that gives, which
+// differs when the clocks change that night
+const startOfDayIn = (timezone: string, day: string) => {
+  const midnight = Date.parse(`${day}T00:00:00Z`);
+  return midnight - offsetAt(timezone, midnight - offsetAt(timezone, midnight));
+};
+
+// A day of the time zone of the statistics as the instants it runs between,
+// for the tops of the app to cover the day the calendar shows
+export const instantsOfDay = (timezone: string, day: string) => ({
+  start: new Date(startOfDayIn(timezone, day)),
+  end: new Date(startOfDayIn(timezone, dayOfNumber(dayNumber(day) + 1)) - 1),
+});
