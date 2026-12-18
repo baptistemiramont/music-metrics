@@ -95,6 +95,7 @@ export const changeSetting = <F extends keyof User>(
   );
 };
 
+// Gives the listens stored, with their ids.
 export const addTrackIdsToUser = async (
   id: string,
   infos: Omit<Infos, "owner">[],
@@ -104,10 +105,30 @@ export const addTrackIdsToUser = async (
     owner: new Types.ObjectId(id),
   }));
   const infosSaved = await InfosModel.create(realInfos);
-  return UserModel.findByIdAndUpdate(id, {
+  await UserModel.findByIdAndUpdate(id, {
     $push: { tracks: { $each: infosSaved.map((e) => e._id) } },
   });
+  return infosSaved;
 };
+
+// The listens of the account of these songs played strictly between these
+// dates, by time.
+export const getListensOfSongsBetween = (
+  userId: string,
+  songIds: string[],
+  start: Date,
+  end: Date,
+) =>
+  InfosModel.find(
+    {
+      owner: userId,
+      id: { $in: songIds },
+      played_at: { $gt: start, $lt: end },
+    },
+    { id: 1, played_at: 1 },
+  )
+    .sort({ played_at: 1 })
+    .lean();
 
 export const getCloseTrackId = async (
   userId: string,
