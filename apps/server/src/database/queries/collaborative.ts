@@ -73,10 +73,18 @@ const getCollaborativeBest = async (
         { $literal: totalOf(owner) },
       ]),
     },
+    // An account that listened to nothing in the period gives each item no
+    // share, as it gives none to an item it never played.
     {
       $addFields: perAccount((_, id) => [
         `percent_${id}`,
-        { $divide: [`$${id}`, `$total_${id}`] },
+        {
+          $cond: [
+            { $eq: [`$total_${id}`, 0] },
+            0,
+            { $divide: [`$${id}`, `$total_${id}`] },
+          ],
+        },
       ]),
     },
     {
