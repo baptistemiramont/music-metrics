@@ -162,35 +162,3 @@ export const getPrimaryIds = async (ids: string[]) => {
     }),
   );
 };
-
-export const checkBlacklistConsistency = () =>
-  InfosModel.updateMany(
-    { blacklistedBy: { $size: 0 } },
-    { $unset: { blacklistedBy: 1 } },
-  );
-
-export const unblacklistByArtist = async (userId: string, artistId: string) => {
-  const tracks = await TrackModel.find({ "artists.0": artistId });
-  const trackIds = tracks.map((t) => t.id);
-  await InfosModel.updateMany(
-    {
-      owner: userId,
-      id: { $in: trackIds },
-      blacklistedBy: { $elemMatch: { $eq: "artist" } },
-    },
-    { $pull: { blacklistedBy: "artist" } },
-  );
-  await InfosModel.updateMany(
-    { owner: userId, blacklistedBy: { $size: 0 } },
-    { $unset: { blacklistedBy: 1 } },
-  );
-};
-
-export const blacklistByArtist = async (userId: string, artistId: string) => {
-  const tracks = await TrackModel.find({ "artists.0": artistId });
-  const trackIds = tracks.map((t) => t.id);
-  return InfosModel.updateMany(
-    { owner: userId, id: { $in: trackIds } },
-    { $addToSet: { blacklistedBy: "artist" } },
-  );
-};

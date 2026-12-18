@@ -10,7 +10,6 @@ export interface User {
   accessToken: string;
   refreshToken: string;
   lastTimestamp: number;
-  tracks: string[];
   settings: {
     historyLine: boolean;
     preferredStatsPeriod: string;

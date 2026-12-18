@@ -11,7 +11,6 @@ export interface User {
   accessToken: string | null;
   refreshToken: string | null;
   lastTimestamp: number;
-  tracks: Schema.Types.ObjectId[];
   settings: {
     historyLine: boolean;
     preferredStatsPeriod: string;
@@ -39,12 +38,6 @@ export const UserSchema = new Schema<User>(
     accessToken: { type: String, default: null },
     refreshToken: { type: String, default: null },
     lastTimestamp: { type: Number, default: 0 },
-    tracks: {
-      type: [Schema.Types.ObjectId],
-      ref: "Infos",
-      select: false,
-      default: [],
-    },
     settings: {
       historyLine: { type: Boolean, default: true },
       preferredStatsPeriod: { type: String, default: "day" },

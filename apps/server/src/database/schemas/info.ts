@@ -21,20 +21,6 @@ export const removed = { blacklistedBy: "listen" as const };
 // listen leave them out already.
 export const notRemoved = { blacklistedBy: { $ne: removed.blacklistedBy } };
 
-// The stage of an update that lets a listen left without a reason to count
-// nowhere count again.
-export const unsetEmptyBlacklistedBy = {
-  $set: {
-    blacklistedBy: {
-      $cond: [
-        { $eq: [{ $size: { $ifNull: ["$blacklistedBy", []] } }, 0] },
-        "$$REMOVE",
-        "$blacklistedBy",
-      ],
-    },
-  },
-};
-
 export const InfosSchema = new Schema<Infos>(
   {
     owner: { type: Schema.Types.ObjectId, ref: "User" },

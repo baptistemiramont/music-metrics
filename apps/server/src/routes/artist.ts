@@ -9,8 +9,6 @@ import {
   searchArtist,
   blacklistArtist,
   unblacklistArtist,
-  blacklistByArtist,
-  unblacklistByArtist,
   getMostListenedAlbumOfArtist,
   getRankOf,
   ItemType,
@@ -106,7 +104,6 @@ router.post("/blacklist/:id", logged, async (req, res) => {
   const { id } = validate(req.params, blacklist);
 
   await blacklistArtist(user._id.toString(), id);
-  await blacklistByArtist(user._id.toString(), id);
   res.status(204).end();
 });
 
@@ -115,7 +112,6 @@ router.post("/unblacklist/:id", logged, async (req, res) => {
   const { id } = validate(req.params, blacklist);
 
   await unblacklistArtist(user._id.toString(), id);
-  await unblacklistByArtist(user._id.toString(), id);
   res.status(204).end();
 });
 

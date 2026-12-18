@@ -33,9 +33,10 @@ export {
   getPrivateData,
 } from "../src/database/queries/privateData";
 export {
-  correctPlay,
-  setCreditsOfPlays,
-} from "../src/database/queries/localFiles";
+  correctListen,
+  creditListensOf,
+  removeListens,
+} from "../src/database/queries/listens";
 export { generateRecap, getRecap } from "../src/database/queries/recap";
 export { findSearchHits } from "../src/database/queries/searchHits";
 export {
@@ -51,8 +52,11 @@ export {
   getListenedAlbumsOfTrack,
   getTrackRecentHistory,
 } from "../src/database/queries/track";
-export { getSongs, removeListens } from "../src/database/queries/user";
+export { getSongs } from "../src/database/queries/user";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
+export { up as forgetListensListedInAccounts } from "../src/migrations/1797614983893-forget_listens_listed_in_accounts";
+export { up as markListensOfBlacklistedArtists } from "../src/migrations/1797614983894-mark_listens_of_blacklisted_artists";
+export { storeIterationOfLoop } from "../src/spotify/dbTools";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export {
