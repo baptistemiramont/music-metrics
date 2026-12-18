@@ -208,6 +208,8 @@ const en = {
       `${plural(found, "version")} with an ISRC, ${formatNumber(none)} without, ${formatNumber(remaining)} left to look up`,
     quotaWait: (until: string) =>
       `Waiting for the Spotify quota until ${until}`,
+    budgetWait: (until: string) =>
+      `The request budget is used up until ${until}`,
     section: "Merge",
     merge: "Merge",
     lastMerge: (date: string, versions: number, listens: number) =>
@@ -446,6 +448,8 @@ const fr: typeof en = {
       `${plural(found, "version")} avec un ISRC, ${formatNumber(none)} sans, ${formatNumber(remaining)} encore à chercher`,
     quotaWait: (until: string) =>
       `En attente du quota de Spotify jusqu'au ${until}`,
+    budgetWait: (until: string) =>
+      `Budget de requêtes épuisé jusqu'au ${until}`,
     section: "Fusion",
     merge: "Fusionner",
     lastMerge: (date: string, versions: number, listens: number) =>

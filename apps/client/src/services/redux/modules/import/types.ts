@@ -27,8 +27,10 @@ export interface BaseImporterState {
   total: number;
   status: ImporterStateStatus;
   lookups?: ImportLookups;
-  // While the import waits for the Spotify quota to reset.
+  // While the import waits for the Spotify quota to reset, or for the request
+  // budget to have room again.
   quotaWaitUntil?: string;
+  waitReason?: "quota" | "budget";
 }
 
 export interface PrivacyImporterState extends BaseImporterState {
