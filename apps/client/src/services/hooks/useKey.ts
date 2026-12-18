@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 export function useKey(key: string, callback: () => void) {
-  const ref = useRef(callback);
-  ref.current = callback;
+  const onKey = useEffectEvent(callback);
 
   useEffect(() => {
     function handler(event: KeyboardEvent) {
@@ -10,7 +9,7 @@ export function useKey(key: string, callback: () => void) {
         return;
       }
       event.preventDefault();
-      ref.current();
+      onKey();
     }
 
     document.addEventListener("keydown", handler);

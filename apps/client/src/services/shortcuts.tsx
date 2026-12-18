@@ -1,4 +1,11 @@
-import { createContext, ReactNode, useContext, useEffect, useRef } from "react";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+} from "react";
 import { noop } from "./tools";
 
 interface ShortcutsContext {
@@ -117,12 +124,11 @@ export function ShortcutsContextProvider({
 }
 
 export function useRegisterShortcut(sequence: string, callback: () => void) {
-  const ref = useRef(callback);
-  ref.current = callback;
+  const onShortcut = useEffectEvent(callback);
 
   const { register } = useContext(ShortcutsContext);
 
   useEffect(() => {
-    return register(sequence, () => ref.current());
+    return register(sequence, () => onShortcut());
   }, [register, sequence]);
 }

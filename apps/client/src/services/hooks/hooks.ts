@@ -6,28 +6,81 @@ import { selectUser } from "../redux/modules/user/selector";
 import { UnboxPromise } from "../types";
 import { useNavigate } from "./useNavigate";
 
+// A response with the request it answers: the call and its arguments.
+interface Answer<D> {
+  request: unknown[];
+  data: D;
+}
+
+// The call and its arguments as an effect compares them, a date by its time:
+// a period read from the link gives new ones at each render.
+function requestOf(call: unknown, args: unknown[]): unknown[] {
+  return [...args, call].map((value) =>
+    value instanceof Date ? value.getTime() : value,
+  );
+}
+
+// Whether the answer is to this request, compared as the dependencies of an
+// effect are.
+function answers<D>(
+  answer: Answer<D> | null,
+  request: unknown[],
+): answer is Answer<D> {
+  return (
+    answer !== null &&
+    answer.request.length === request.length &&
+    answer.request.every((value, i) => Object.is(value, request[i]))
+  );
+}
+
+// The latest answer to the request while it is on, kept as the next one loads
+// and forgotten as it goes off. A response to a request replaced since is
+// dropped.
+function useAnswer<D>(
+  request: unknown[],
+  on: boolean,
+  ask: () => Promise<{ data: D }>,
+): Answer<D> | null {
+  const [answer, setAnswer] = useState<Answer<D> | null>(null);
+  if (!on && answer !== null) {
+    setAnswer(null);
+  }
+
+  useEffect(() => {
+    if (!on) {
+      return undefined;
+    }
+    let replaced = false;
+    async function fetch() {
+      const result = await ask();
+      if (!replaced) {
+        setAnswer({ request, data: result.data });
+      }
+    }
+
+    fetch().catch(console.error);
+    return () => {
+      replaced = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, ...request]);
+
+  return answer;
+}
+
+// The data of the call, null until it answers and again as soon as its
+// arguments change. A response to arguments changed since is dropped.
 export function useAPI<Fn extends (...ags: any[]) => Promise<{ data: D }>, D>(
   call: Fn,
   ...args: Parameters<Fn>
 ): null | UnboxPromise<ReturnType<Fn>>["data"] {
-  // Allows for instant nullify of request in case of deps change
-  const [value, setValue] = useState<
-    UnboxPromise<ReturnType<Fn>>["data"] | null
-  >(null);
-  useEffect(() => {
-    async function fetch() {
-      const result = await call(...args);
-      setValue(result.data);
-    }
-
-    setValue(null);
-    fetch().catch(console.error);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...args, call]);
-
-  return value;
+  const request = requestOf(call, args);
+  const answer = useAnswer(request, true, () => call(...args));
+  return answers(answer, request) ? answer.data : null;
 }
 
+// The data of the call while the condition holds, null as soon as it does
+// not. As its arguments change, it keeps the former data while it loads.
 export function useConditionalAPI<
   Fn extends (...ags: any[]) => Promise<{ data: D }>,
   D,
@@ -36,28 +89,12 @@ export function useConditionalAPI<
   call: Fn,
   ...args: Parameters<Fn>
 ): [null | UnboxPromise<ReturnType<Fn>>["data"], boolean] {
-  const [value, setValue] = useState<
-    UnboxPromise<ReturnType<Fn>>["data"] | null
-  >(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    async function fetch() {
-      const result = await call(...args);
-      setLoading(false);
-      setValue(result.data);
-    }
-
-    if (condition) {
-      setLoading(true);
-      fetch().catch(console.error);
-    } else {
-      setValue(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...args, condition, call]);
-
-  return [value, loading];
+  const request = requestOf(call, args);
+  const answer = useAnswer(request, condition, () => call(...args));
+  if (!condition) {
+    return [null, false];
+  }
+  return [answer?.data ?? null, !answers(answer, request)];
 }
 
 // Loads the items of the given ids, all of them again as soon as one is

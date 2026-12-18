@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { MoreHoriz, MoreVert } from "@mui/icons-material";
 import {
   Button,
@@ -26,7 +26,8 @@ interface ThreePointsProps {
 
 export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
   const [open, setOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  // The button the menu opens from, once it is on the page
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
 
   const internClick = (index: number) => {
     items[index]?.onClick();
@@ -38,7 +39,7 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
       <div>
         <IconButton
           size="small"
-          ref={buttonRef}
+          ref={setButton}
           onClick={() => setOpen((v) => !v)}>
           {horizontal ? (
             <MoreHoriz fontSize="small" />
@@ -48,7 +49,7 @@ export default function ThreePoints({ items, horizontal }: ThreePointsProps) {
         </IconButton>
         <Popper
           open={open}
-          anchorEl={buttonRef.current}
+          anchorEl={button}
           popperOptions={{ placement: "auto-start" }}
           // Above the bars, the header stuck at the top of the page included
           sx={{ zIndex: "modal" }}
