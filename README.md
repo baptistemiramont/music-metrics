@@ -44,7 +44,7 @@
 - **Longest sessions**: the five longest stretches of music without a break, song by song.
 - **Affinity**: what several accounts of the same instance listen to in common.
 - **History import**: the last year or the whole history since the creation of the account, from the files Spotify provides ([Importing past history](documents/importing.md)).
-- **Share a page** with a public link, without giving an account.
+- **Share your stats** with a public link made in the settings, without giving an account.
 - **Light, dark or system theme**.
 
 <picture>
