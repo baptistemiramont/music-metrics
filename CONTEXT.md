@@ -40,6 +40,14 @@ _Avoid_: guest, feat
 A kind of music an artist is known for, as the MusicBrainz community votes it, or as Spotify gives it when MusicBrainz has none.
 _Avoid_: tag, style
 
+**Release year**:
+The year a **Song** first came out, the earliest release among its **Versions**.
+_Avoid_: release date (an album's, with its month and day), album year
+
+**Musical age**:
+The age, in the year a period ends, of someone who was 17 in the median **Release year** of the period's **Listens**, never under 17.
+_Avoid_: taste age, music age
+
 **Blacklisted artist**:
 An artist that the account asked the app to leave out of its statistics.
 
@@ -74,6 +82,8 @@ _Avoid_: wrapped, year in review
 - A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
 - A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
+- A **Listen** counts for the **Release year** of its **Song**, whatever **Version** was played
+- A **Listen** whose **Song** has no known **Release year** counts for no year, and stays out of the **Musical age**
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
 - An item keeps its **Rank** in a top sorted by another column or narrowed by a search
@@ -103,3 +113,4 @@ _Avoid_: wrapped, year in review
 - "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
 - "week" could start on Sunday or Monday; resolved: on Sunday, like the "this week" period.
 - "year" meant both the "this year" period, from 1 January to today, and the twelve months a recap counts: resolved, a **Recap year** runs from 1 December and is named after the year it ends in.
+- "release date" meant both the date of the **Listened album** and the year a **Song** first came out: resolved, a **Release year** is the song's, and the average album release date stays the listened album's.
