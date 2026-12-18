@@ -10,7 +10,7 @@ import { chunk } from "../arrays";
 import { spotifyProvider } from "../oauth/Provider";
 import { HttpError, QuotaExceededError } from "./queueHttpClient";
 
-const SEVERAL_TRACKS_MAX = 50;
+export const SEVERAL_TRACKS_MAX = 50;
 const TRACKLIST_PAGE_MAX = 50;
 
 // What Spotify answers to an id or an endpoint it does not serve, unlike a

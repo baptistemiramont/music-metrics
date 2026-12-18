@@ -64,7 +64,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 
 - **Listens retrieved every 10 minutes**, rather than 2, for a fifth of the requests: a listen shows up to 10 minutes after it is played. Spotify returns the last 50, hours of music, so none is missed while requests go through. The incomplete artists are completed at the same pace.
 - **The import waits**: past the quota, it pauses until the reset and resumes where it stopped, without holding back the other requests.
-- **Fewer requests**: the tracks and albums a search already returned are stored as they are, instead of being requested again.
+- **Fewer requests**: the extended streaming history asks Spotify about 50 versions at once, and the versions and albums a search already returned are stored as they are, instead of being requested again.
 - **Artists completed later**: past the quota, they are stored without their image, which comes once requests are allowed again.
 - **Restarts**: an import interrupted by a restart of the server resumes by itself.
 - **Login refused**: past the quota, Spotify refuses the profile a login needs. The login page says until when, instead of sending back to Spotify in a loop with **Remember me**.

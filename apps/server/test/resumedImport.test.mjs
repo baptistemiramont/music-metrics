@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import { importQueries, withoutDatabase } from "./database.mjs";
+import { playsOf, spotifyVersionOf } from "./extendedHistory.mjs";
 
 const queries = await importQueries();
 
@@ -13,28 +14,8 @@ const queries = await importQueries();
 const cachedIds = Array.from({ length: 20 }, (_, i) => `cached-${i}`);
 
 // Stored by the polling: the import looks for them with the next versions it
-// does not know, 45 at a time.
-const storedIds = Array.from({ length: 45 }, (_, i) => `stored-${i}`);
-
-// The plays of the extended streaming history of these versions, by their
-// Spotify ids, one a day from the first of March.
-const playsOf = (ids) =>
-  ids.map((id, day) => ({
-    ts: new Date(Date.UTC(2026, 2, 1 + day, 12)).toISOString(),
-    ms_played: 180_000,
-    spotify_track_uri: `spotify:track:${id}`,
-    master_metadata_track_name: id,
-    master_metadata_album_artist_name: "singer",
-  }));
-
-// A version as Spotify returns it.
-const spotifyVersionOf = (id) => ({
-  id,
-  name: id,
-  duration_ms: 180_000,
-  album: { id: "album" },
-  artists: [{ id: "singer", name: "singer" }],
-});
+// does not know, 50 at a time.
+const storedIds = Array.from({ length: 50 }, (_, i) => `stored-${i}`);
 
 describe(
   "an extended streaming history import stopped after a batch",
