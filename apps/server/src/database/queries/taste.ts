@@ -1,12 +1,18 @@
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
+import { listensPerMainArtist } from "./genres";
 import {
   basicMatch,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
+  getTrackSortType,
+  ranked,
   sortByTimeSplit,
 } from "./statsTools";
+
+// The artists named beside each genre.
+const ARTISTS_PER_GENRE = 3;
 
 // Spotify dates some albums 0000, and no song it plays came out before.
 const FIRST_RELEASE_YEAR = 1900;
@@ -132,3 +138,98 @@ export const getReleaseYearsPer = (
     },
     ...sortByTimeSplit(timeSplit, "_id"),
   ]);
+
+// The listens counted, and their time, as the tops count them.
+interface Counts {
+  count: number;
+  duration_ms: number;
+}
+
+export interface Genres {
+  listened: Counts;
+  known: Counts;
+  genres: (Counts & {
+    genre: string;
+    rank: number;
+    artists: (Counts & {
+      artist: { id: string; name: string; images: unknown[] };
+    })[];
+  })[];
+}
+
+// The counts of all the rows, added up.
+const summed = [
+  {
+    $group: {
+      _id: null,
+      count: { $sum: "$count" },
+      duration_ms: { $sum: "$duration_ms" },
+    },
+  },
+  { $unset: "_id" },
+];
+
+// The best genres of the period, each listen counted for the genres of its
+// main artist, ranked as the tops rank, with their artists the most listened
+// to. Beside them, the listens of the period, and the ones whose main artist
+// has a genre.
+export async function getGenres(
+  user: User,
+  start: Date,
+  end: Date,
+  nb: number,
+) {
+  const measure = getTrackSortType(user);
+  const [result] = await InfosModel.aggregate<{
+    listened: Counts[];
+    known: Counts[];
+    genres: Genres["genres"];
+  }>([
+    ...listensPerMainArtist(user, start, end),
+    {
+      $facet: {
+        listened: summed,
+        known: [
+          { $match: { "artist.genres.0": { $exists: true } } },
+          ...summed,
+        ],
+        genres: [
+          { $unwind: "$artist.genres" },
+          {
+            $group: {
+              _id: "$artist.genres",
+              count: { $sum: "$count" },
+              duration_ms: { $sum: "$duration_ms" },
+              artists: {
+                $topN: {
+                  n: ARTISTS_PER_GENRE,
+                  sortBy: { [measure]: -1, _id: 1 },
+                  output: {
+                    artist: {
+                      id: "$_id",
+                      name: "$artist.name",
+                      images: "$artist.images",
+                    },
+                    count: "$count",
+                    duration_ms: "$duration_ms",
+                  },
+                },
+              },
+            },
+          },
+          ...ranked(measure),
+          { $sort: { rank: 1 } },
+          { $limit: nb },
+          { $set: { genre: "$_id" } },
+          { $unset: "_id" },
+        ],
+      },
+    },
+  ]);
+  const nothing = { count: 0, duration_ms: 0 };
+  return {
+    listened: result?.listened[0] ?? nothing,
+    known: result?.known[0] ?? nothing,
+    genres: result?.genres ?? [],
+  } satisfies Genres;
+}

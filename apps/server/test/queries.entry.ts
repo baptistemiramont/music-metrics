@@ -39,7 +39,7 @@ export {
   getRankOf,
   ItemType,
 } from "../src/database/queries/stats";
-export { getReleaseYearsPer } from "../src/database/queries/taste";
+export { getGenres, getReleaseYearsPer } from "../src/database/queries/taste";
 export { getSongs } from "../src/database/queries/user";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";

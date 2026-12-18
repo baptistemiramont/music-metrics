@@ -56,6 +56,7 @@ describe("the routes of the server", () => {
       "GET /spotify/top/hour-repartition/albums",
       "GET /spotify/top/hour-repartition/artists",
       "GET /spotify/top/sessions",
+      "GET /spotify/taste/genres",
       "GET /spotify/taste/release_years_per",
       "GET /spotify/recap",
       "POST /spotify/recap/:year/generate",

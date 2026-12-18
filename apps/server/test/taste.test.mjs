@@ -48,7 +48,7 @@ const end = new Date("2026-03-01T00:00:00Z");
 describe("the taste of a period", { skip: withoutDatabase }, () => {
   const { AlbumModel, ArtistModel, InfosModel, TrackModel, Types } =
     queries ?? {};
-  const { getReleaseYearsPer } = queries ?? {};
+  const { getGenres, getReleaseYearsPer } = queries ?? {};
 
   before(async () => {
     const credited = Object.values(versions).flatMap(
@@ -177,6 +177,70 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
             ],
           ],
         ],
+      );
+    });
+  });
+
+  describe("its genres", () => {
+    it("count each listen for the genres of its main artist, beside the listens of the period", async () => {
+      const account = await accountListening(twoMonths);
+
+      const result = await getGenres(account, start, end, 10);
+
+      assert.deepEqual(result.listened, { count: 16, duration_ms: 3_900_000 });
+      assert.deepEqual(result.known, { count: 14, duration_ms: 3_540_000 });
+      assert.deepEqual(
+        result.genres.map(({ genre, rank, count, duration_ms }) => [
+          genre,
+          rank,
+          count,
+          duration_ms,
+        ]),
+        [
+          ["rock", 1, 10, 3_060_000],
+          ["pop", 2, 4, 480_000],
+          ["soul", 3, 3, 1_800_000],
+        ],
+      );
+    });
+
+    it("name the 3 artists of each genre the most listened to, with the listens they count", async () => {
+      const account = await accountListening(twoMonths);
+
+      const { genres: ranked } = await getGenres(account, start, end, 10);
+
+      const rock = ranked.find(({ genre }) => genre === "rock");
+      assert.deepEqual(
+        rock.artists.map(({ artist, count }) => [
+          artist.id,
+          artist.name,
+          count,
+        ]),
+        [
+          ["nineties-band", "nineties-band", 4],
+          ["seventies-band", "seventies-band", 3],
+          ["garage-band", "garage-band", 2],
+        ],
+      );
+    });
+
+    it("are ranked by their listening time when the account measures it", async () => {
+      const account = await accountListening(twoMonths, {
+        metricUsed: "duration",
+      });
+
+      const { genres: ranked } = await getGenres(account, start, end, 2);
+
+      assert.deepEqual(
+        ranked.map(({ genre, rank }) => [genre, rank]),
+        [
+          ["rock", 1],
+          ["soul", 2],
+        ],
+      );
+      assert.deepEqual(
+        ranked[0].artists.map(({ artist }) => artist.id),
+        ["seventies-band", "nineties-band", "garage-band"],
       );
     });
   });
