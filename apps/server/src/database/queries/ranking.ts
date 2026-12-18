@@ -25,3 +25,16 @@ export function most<Slice extends Listened>(
     null,
   );
 }
+
+// The items as the tops rank them, by id when they tie
+export const rankedAsTops = <Item extends Listened & { _id: string }>(
+  user: User,
+  items: Item[],
+) => {
+  const rankedBy = rankedByOf(user);
+  return items.sort(
+    (a, b) =>
+      measured(rankedBy, b) - measured(rankedBy, a) ||
+      a._id.localeCompare(b._id),
+  );
+};

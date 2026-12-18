@@ -94,6 +94,14 @@ _Avoid_: run, chain
 The morning from 5 to 11, the afternoon from 11 to 17, the evening from 17 to 22 or the night from 22 to 5, in the time zone of the statistics.
 _Avoid_: time of day (an hour), moment
 
+**Discovery**:
+A song or an artist the account heard for the first time, in the period of its first **Listen**.
+_Avoid_: new release (a song just out), find
+
+**Return**:
+An artist played again after 182 days or more without a **Listen**, having had 10 **Listens** at least before.
+_Avoid_: comeback (a **Hook**'s), dove in again (a **Deep dive**'s), rediscovery
+
 **Recap year**:
 The twelve months from one 1 December to the next, named after the year they end in, in the time zone of the statistics.
 _Avoid_: year (the "this year" period, from 1 January)
@@ -138,6 +146,10 @@ _Avoid_: cancelled import, stopped import
 - A song's first **Hook** counts in the period it starts in, and so does a later one after 12 weeks without one ("Came back"), while a sooner one counts nowhere
 - A song's first **Hook** clicked late when it starts 60 days or more after the song's first **Listen**
 - A song's first **Hook** still holds a year later when the song is played in the 90 days from a year after it starts
+- An artist is a **Discovery** at the first **Listen** that credits them, as **Main artist** or **Featured artist**
+- A song **Discovery** is by a known artist when its **Main artist** was credited on a **Listen** before the period
+- A **Recap** shows the **Discoveries** of its **Recap year** still played 30 days after their first **Listen**
+- A **Return** counts in the period its first **Listen** falls in, and an artist can have several
 - The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
 - The longest **Streak** of a period counts only the days in the period
 - A **Listen** falls in exactly one **Recap year**

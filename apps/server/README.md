@@ -784,6 +784,134 @@ The songs that hooked the account in the period, or came back: a hook is a stret
 
 `clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook.
 
+### Discoveries
+
+The songs and the artists first heard in the period, the artists back after a long break and the songs hooked in it. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
+
+#### `GET /spotify/discoveries/songs`
+
+The songs first heard in the period, ranked as the tops rank them, with those by an artist credited before the period, and their listening against all the listening of the period.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 42,
+  "byKnownArtists": 30,
+  "listened": { "listens": 310, "durationMs": 55800000 },
+  "periodListened": { "listens": 1200, "durationMs": 216000000 },
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "listens": 14,
+      "durationMs": 2520000,
+      "firstListenedOn": "2026-03-02",
+      "byKnownArtist": true,
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`firstListenedOn` is a day of the time zone of the statistics. `listened` sums the listens of the new songs in the period, all of them, listed or not.
+
+#### `GET /spotify/discoveries/artists`
+
+The artists first credited on a listen in the period, as main or featured artists, ranked as the tops rank them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 12,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "listens": 30,
+      "durationMs": 5400000,
+      "firstListenedOn": "2026-03-02",
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+#### `GET /spotify/discoveries/returns`
+
+The artists played again in the period 182 days or more after their last listen, days of the time zone of the statistics, having had 10 listens at least before, ranked as the tops rank them by their listening from their first return in the period. A return counts in the period it falls in, even after a break inside the period.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 3,
+  "returns": 4,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "returns": 2,
+      "backOn": "2026-03-02",
+      "lastHeardOn": "2025-08-14",
+      "listens": 25,
+      "durationMs": 4500000,
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`count` counts the artists and `returns` their returns. `backOn` is the day of the first return of the artist in the period, `lastHeardOn` the day of the listen before it.
+
+#### `GET /spotify/discoveries/hooked`
+
+The songs hooked in the period, each once by its strongest hook, as `GET /spotify/habits/hooks` finds them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 7,
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "kind": "first",
+      "start": "2026-03-02",
+      "weeks": 6,
+      "plays": 31,
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`

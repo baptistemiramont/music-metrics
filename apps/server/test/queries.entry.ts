@@ -24,6 +24,12 @@ export {
   getCollaborativeBestSongs,
 } from "../src/database/queries/collaborative";
 export {
+  getNewArtists,
+  getNewSongs,
+  getReturns,
+} from "../src/database/queries/discoveries";
+export {
+  getHookedSongs,
   getHooksOfPeriod,
   getListeningDays,
   getPartsOfDay,
