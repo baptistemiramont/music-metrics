@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { readListOrder, sortByColumn } from "../src/services/listOrder.ts";
+import {
+  changeAddress,
+  readListOrder,
+  sortByColumn,
+} from "../src/services/listOrder.ts";
 
 // The columns of the top songs, each with the way it sorts first.
 const columns = { rank: "asc", name: "asc", count: "desc" };
@@ -72,5 +76,30 @@ describe("the order a list reads from its address", () => {
       search: "",
       genre: "",
     });
+  });
+});
+
+describe("the address of a list once some of its parameters change", () => {
+  const change = (query, changes) =>
+    changeAddress(new URLSearchParams(query), changes).toString();
+
+  it("gives a parameter its new value", () => {
+    assert.equal(
+      change("sort=rank&genre=jazz&token=abc", {
+        sort: "count",
+        genre: "folk",
+      }),
+      "sort=count&genre=folk&token=abc",
+    );
+  });
+
+  it("loses the search and the genre of a reset, sorted the same way", () => {
+    assert.equal(
+      change("sort=count&order=asc&q=zaz&genre=jazz&token=abc", {
+        q: "",
+        genre: "",
+      }),
+      "sort=count&order=asc&token=abc",
+    );
   });
 });

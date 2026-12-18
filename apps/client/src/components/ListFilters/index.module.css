@@ -8,7 +8,7 @@
   margin-left: auto;
 }
 
-/* The search and the genre, on one line */
+/* The search, the genre and their reset, on one line */
 .fields {
   display: flex;
   align-items: center;
@@ -83,6 +83,22 @@
   border: none;
   outline: none;
   cursor: pointer;
+}
+
+.reset {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.reset:hover {
+  color: var(--text-on-light);
+}
+
+.reset:focus-visible {
+  outline: none;
 }
 
 .clear {
