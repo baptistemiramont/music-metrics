@@ -10,7 +10,7 @@ import InlineTrack from "../../components/InlineTrack";
 import TitleCard from "../../components/TitleCard";
 import Text from "../../components/Text";
 import ImageTwoLines from "../../components/ImageTwoLines";
-import { formatNumber } from "../../services/numbers";
+import { formatListensOnAlbum } from "../../services/numbers";
 import { msToDuration } from "../../services/stats";
 import s from "./index.module.css";
 import InlineAlbum from "../../components/InlineAlbum";
@@ -114,7 +114,7 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
           </Grid>
           <Grid size={{ xs: 12, lg: 6 }}>
             <TitleCard title="Most listened tracks">
-              {stats.tracks.map(({ track, count }, k) => (
+              {stats.tracks.map(({ track, count, fromAlbum }, k) => (
                 <div key={track.id} className={s.ml}>
                   <Text element="strong" size="big" className={s.mlrank}>
                     #{k + 1}
@@ -129,7 +129,17 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
                       />
                     }
                     first={<InlineTrack size="normal" track={track} />}
-                    second={`${formatNumber(count)} times`}
+                    second={
+                      <span className={s.mllistens}>
+                        {formatListensOnAlbum(count, fromAlbum).map(
+                          (part, i, all) => (
+                            <span key={part}>
+                              {i < all.length - 1 ? `${part},` : part}
+                            </span>
+                          ),
+                        )}
+                      </span>
+                    }
                   />
                 </div>
               ))}

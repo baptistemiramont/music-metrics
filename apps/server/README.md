@@ -966,9 +966,11 @@ Get album statistics.
   "album": AlbumObject,
   "artists": Artist[],
   "firstLast": FirstLastObject,
-  "tracks": Track[]
+  "tracks": [{ "track": TrackObject, "count": number, "fromAlbum": number }]
 }
 ```
+
+`tracks` holds the songs of the album, the most listened first, each with all its listens under `count`, wherever they were played from, and those played from the album under `fromAlbum`. A song belongs to the album when one of its versions is on the tracklist of the album, found by its ISRC when the account never played that version. The first request for an album asks Spotify for its tracklist and keeps it, waiting 3 seconds at most: until Spotify lists it, `tracks` holds the songs played from the album. `firstLast` counts only the listens played from the album.
 
 #### `GET /album/:id/rank`
 

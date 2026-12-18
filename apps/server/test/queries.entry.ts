@@ -11,6 +11,7 @@ export {
   TrackModel,
   UserModel,
 } from "../src/database/Models";
+export { getAlbumSongs } from "../src/database/queries/album";
 export {
   getArtistTimeline,
   getFirstAndLastListened,
@@ -62,6 +63,7 @@ export {
   startImporter,
 } from "../src/tools/importers/importer";
 export { lookUpGenres } from "../src/tools/genreLookups";
+export { keepTracklist } from "../src/tools/tracklist";
 export { newImportMemory, storeListens } from "../src/tools/importers/listens";
 export { Database } from "../src/tools/database";
 export { longWriteDbLock } from "../src/tools/lock";

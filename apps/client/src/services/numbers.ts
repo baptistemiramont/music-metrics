@@ -16,3 +16,13 @@ export const formatPercent = (value: number) => `${value}%`;
 // For the axes of the charts: 6000 is written 6k
 export const formatCompactNumber = (value: number) =>
   compact.format(value).replace("K", "k");
+
+// The listens of a song on the page of its album: all of them, wherever they
+// were played from, then those played from the album when they differ. Apart,
+// for a narrow screen to show the second under the first.
+export const formatListensOnAlbum = (count: number, fromAlbum: number) => [
+  `${formatNumber(count)} times`,
+  ...(count === fromAlbum
+    ? []
+    : [`${formatNumber(fromAlbum)} from this album`]),
+];

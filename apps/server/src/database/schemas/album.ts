@@ -4,6 +4,12 @@ import { Artist } from "./artist";
 import { Track } from "./track";
 import { SpotifyImage } from "./types";
 
+// A version on the tracklist of an album, with the ISRC that names its song.
+export interface TracklistVersion {
+  id: string;
+  isrc?: string;
+}
+
 export interface Album {
   album_type: string;
   artists: string[];
@@ -18,6 +24,8 @@ export interface Album {
   release_date_precision: string;
   type: string;
   uri: string;
+  // Missing until Spotify listed it
+  tracklist?: TracklistVersion[];
 }
 
 export type SpotifyAlbum = Omit<Album, "artists"> & {
@@ -40,6 +48,10 @@ export const AlbumSchema = new Schema<Album>(
     release_date_precision: String,
     type: String,
     uri: String,
+    tracklist: {
+      type: [{ _id: false, id: String, isrc: String }],
+      default: undefined,
+    },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
