@@ -292,6 +292,25 @@ const topKinds = {
   },
 };
 
+interface Ranked {
+  _id: string;
+  rank: number;
+  count: number;
+  duration_ms: number;
+}
+
+// An item of a top of the recap, with its rank in the recap year before.
+const topItem = (
+  { _id, rank, count, duration_ms }: Ranked,
+  previousRanks: Map<string, number>,
+): RecapTopItem => ({
+  id: _id,
+  rank,
+  previousRank: previousRanks.get(_id) ?? null,
+  count,
+  duration_ms,
+});
+
 async function topOf(
   { itemType, shown }: (typeof topKinds)[keyof typeof topKinds],
   user: User,
@@ -313,13 +332,76 @@ async function topOf(
     items.map(({ _id }) => _id),
   );
   return items.map((item) => ({
-    id: item._id,
-    rank: item.rank,
-    previousRank: previousRanks.get(item._id) ?? null,
-    count: item.count,
-    duration_ms: item.duration_ms,
+    ...topItem(item, previousRanks),
     ...shown(item),
   }));
+}
+
+// The genres of the main artist of each listen of the period, all of them
+// ranked as the tops rank, and the listens whose main artist has a genre.
+async function genresOfListens(user: User, { start, end }: Period) {
+  const [result] = await InfosModel.aggregate<{
+    known: { listens: number }[];
+    ranked: Ranked[];
+  }>([
+    ...basicMatch(user._id, start, end),
+    {
+      $group: {
+        _id: "$primaryArtistId",
+        count: { $sum: 1 },
+        duration_ms: { $sum: "$durationMs" },
+      },
+    },
+    {
+      $lookup: {
+        from: "artists",
+        localField: "_id",
+        foreignField: "id",
+        pipeline: [{ $project: { _id: 0, genres: 1 } }],
+        as: "artist",
+      },
+    },
+    { $set: { genres: { $ifNull: [{ $first: "$artist.genres" }, []] } } },
+    { $match: { "genres.0": { $exists: true } } },
+    {
+      $facet: {
+        known: [{ $group: { _id: null, listens: { $sum: "$count" } } }],
+        ranked: [
+          { $unwind: "$genres" },
+          {
+            $group: {
+              _id: "$genres",
+              count: { $sum: "$count" },
+              duration_ms: { $sum: "$duration_ms" },
+            },
+          },
+          ...ranked(getTrackSortType(user)),
+          { $sort: { rank: 1 } },
+        ],
+      },
+    },
+  ]);
+  return {
+    knownListens: result?.known[0]?.listens ?? 0,
+    ranked: result?.ranked ?? [],
+  };
+}
+
+// The best genres of the period, each with its rank in the period before.
+async function topGenresOf(user: User, period: Period, previous: Period) {
+  const [genres, previousGenres] = await Promise.all([
+    genresOfListens(user, period),
+    genresOfListens(user, previous),
+  ]);
+  const previousRanks = new Map(
+    previousGenres.ranked.map(({ _id, rank }) => [_id, rank]),
+  );
+  return {
+    knownListens: genres.knownListens,
+    top: genres.ranked
+      .slice(0, TOP_SIZE)
+      .map((genre) => topItem(genre, previousRanks)),
+  };
 }
 
 // What the songs and the artists are counted by, and shown with.
@@ -430,6 +512,7 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     albums,
     songDiscoveries,
     artistDiscoveries,
+    genres,
   ] = await Promise.all([
     totalsOf(user, period),
     totalsOf(user, previousPeriod),
@@ -439,6 +522,7 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     topOf(topKinds.albums, user, period, previousPeriod),
     discoveriesOf(discoveryKinds.songs, user, period),
     discoveriesOf(discoveryKinds.artists, user, period),
+    topGenresOf(user, period, previousPeriod),
   ]);
   return {
     ...bounds,
@@ -449,7 +533,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       newArtists: artistDiscoveries.count,
     },
     previous: previous.listens > 0 ? previous : null,
-    tops: { songs, artists, albums },
+    tops: { songs, artists, albums, genres: genres.top },
+    knownGenreShare:
+      totals.listens > 0 ? genres.knownListens / totals.listens : 0,
     months: monthsOf(year, days),
     busiestDay: busiestDayOf(days, rankedBy),
     longestStreak: longestStreakOf(days),
