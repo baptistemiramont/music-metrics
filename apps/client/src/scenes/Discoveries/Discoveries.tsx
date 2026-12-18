@@ -2,6 +2,7 @@ import { Grid } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
+import ListCard, { useList } from "../../components/ListCard";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
 import {
@@ -12,9 +13,7 @@ import { HOOKS_EMPTY, HOOKS_INFO, HookRow } from "../Habits/Hooks";
 import { formatDate } from "../Habits/texts";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
-import ListCard from "./ListCard";
 import DiscoveryNumbers from "./DiscoveryNumbers";
-import { useList } from "./useList";
 import s from "./index.module.css";
 
 const LIST = { xs: 12, lg: 6 };
@@ -24,10 +23,10 @@ const LIST = { xs: 12, lg: 6 };
 export default function Discoveries() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const measure = useSelector(selectStatMeasurement);
-  const songs = useList(api.getNewSongs, interval);
-  const artists = useList(api.getNewArtists, interval);
-  const returns = useList(api.getReturns, interval);
-  const hooked = useList(api.getHookedSongs, interval);
+  const songs = useList(api.getNewSongs, interval.start, interval.end);
+  const artists = useList(api.getNewArtists, interval.start, interval.end);
+  const returns = useList(api.getReturns, interval.start, interval.end);
+  const hooked = useList(api.getHookedSongs, interval.start, interval.end);
 
   return (
     <div>

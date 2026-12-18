@@ -1,6 +1,6 @@
 import { Button, Skeleton } from "@mui/material";
-import Text from "../../components/Text";
-import TitleCard from "../../components/TitleCard";
+import Text from "../Text";
+import TitleCard from "../TitleCard";
 import { CountedList } from "../../services/apis/discoveries";
 import { formatNumber } from "../../services/numbers";
 import { ListState, SHOWN } from "./useList";
@@ -9,13 +9,13 @@ import s from "./index.module.css";
 interface ListCardProps<Item> {
   title: string;
   info: string;
-  // Told when the period has none
+  // Told when there is none
   empty: string;
   state: ListState<CountedList<Item>>;
   row: (item: Item, place: number) => React.ReactNode;
 }
 
-// A list of the period, its first items and all of them on demand
+// A list, its first items and all of them on demand
 export default function ListCard<Item>({
   title,
   info,

@@ -1,0 +1,35 @@
+import { useState } from "react";
+import { useAPI, useConditionalAPI } from "../../services/hooks/hooks";
+
+// What a list shows at first
+export const SHOWN = 10;
+
+export interface ListState<List> {
+  // Null while it loads
+  list: List | null;
+  // All of it was asked for, and is still loading
+  all: boolean;
+  loadingAll: boolean;
+  showAll: () => void;
+}
+
+// A list asked with these arguments, then how many items to list: its SHOWN
+// first, all of it once asked for, until the arguments change
+export function useList<Args extends (Date | string)[], List>(
+  call: (...args: [...Args, number | undefined]) => Promise<{ data: List }>,
+  ...args: Args
+): ListState<List> {
+  const asked = args
+    .map((arg) => (arg instanceof Date ? arg.getTime() : arg))
+    .join(" ");
+  const [allAskedFor, setAllAskedFor] = useState<string>();
+  const all = allAskedFor === asked;
+  const first = useAPI(call, ...args, SHOWN);
+  const [full] = useConditionalAPI(all, call, ...args, undefined);
+  return {
+    list: full ?? first,
+    all,
+    loadingAll: all && full === null,
+    showAll: () => setAllAskedFor(asked),
+  };
+}
