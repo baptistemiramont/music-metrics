@@ -18,6 +18,7 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
     Types,
     UserModel,
     newImportMemory,
+    removeListens,
     storeListens,
   } = queries ?? {};
 
@@ -242,6 +243,22 @@ describe("the listens an import stores", { skip: withoutDatabase }, () => {
 
     assert.deepEqual(await storedListensOf(account), [
       { id: "song", playedAt: "2026-03-01T12:00:05.000Z" },
+    ]);
+  });
+
+  it("leave out one that a listen of the same song the account removed counts", async () => {
+    const account = await newAccount();
+    await storeListens(account, [listenOf("song", "2026-03-01T12:02:00Z")]);
+    const [removed] = await InfosModel.find({ owner: account });
+    await removeListens(account, [removed._id.toString()]);
+
+    await storeListens(account, [listenOf("remaster", "2026-03-01T12:00:00Z")]);
+
+    assert.deepEqual(await storedListensOf(account), [
+      { id: "song", playedAt: "2026-03-01T12:02:00.000Z" },
+    ]);
+    assert.deepEqual((await InfosModel.findById(removed._id)).blacklistedBy, [
+      "listen",
     ]);
   });
 

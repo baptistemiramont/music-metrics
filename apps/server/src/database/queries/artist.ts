@@ -2,6 +2,7 @@ import { findDives, listeningOf, PlaysOnDay } from "../../tools/deepDives";
 import { getWithDefault } from "../../tools/env";
 import { ERA_MIN_SHARE, findEras, monthRange } from "../../tools/eras";
 import { ArtistModel, InfosModel } from "../Models";
+import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import {
   identified,
@@ -17,9 +18,9 @@ export const searchArtist = (str: string) =>
   ArtistModel.find({ name: { $regex: new RegExp(str, "i") }, ...identified() });
 
 // The listens of an artist on their page: every one they are credited on, main
-// or featured, whatever the blacklist.
+// or featured, whatever the blacklist, but the ones the account removed.
 const listensOf = (user: User, artistId: string) => ({
-  $match: { owner: user._id, artistIds: artistId },
+  $match: { owner: user._id, artistIds: artistId, ...notRemoved },
 });
 
 export const getFirstAndLastListened = async (user: User, artistId: string) => {
@@ -297,6 +298,7 @@ export const getArtistTimeline = async (user: User, artistId: string) => {
     {
       $match: {
         owner: user._id,
+        ...notRemoved,
         played_at: {
           $gte: new Date(range.first.getTime() - MONTH_MARGIN_MS),
           $lte: new Date(range.last.getTime() + MONTH_MARGIN_MS),

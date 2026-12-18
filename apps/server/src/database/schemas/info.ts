@@ -8,8 +8,32 @@ export interface Infos {
   artistIds: string[];
   durationMs: number;
   played_at: Date;
-  blacklistedBy?: "artist";
+  // Why the listen counts nowhere: its main artist is blacklisted, though
+  // their own page still counts it, or the account removed it.
+  blacklistedBy?: ("artist" | "listen")[];
 }
+
+// The listens the account removed.
+export const removed = { blacklistedBy: "listen" as const };
+
+// Leaves out the listens the account removed, for the queries that count the
+// listens of a blacklisted artist. Those that leave out every blacklisted
+// listen leave them out already.
+export const notRemoved = { blacklistedBy: { $ne: removed.blacklistedBy } };
+
+// The stage of an update that lets a listen left without a reason to count
+// nowhere count again.
+export const unsetEmptyBlacklistedBy = {
+  $set: {
+    blacklistedBy: {
+      $cond: [
+        { $eq: [{ $size: { $ifNull: ["$blacklistedBy", []] } }, 0] },
+        "$$REMOVE",
+        "$blacklistedBy",
+      ],
+    },
+  },
+};
 
 export const InfosSchema = new Schema<Infos>(
   {
@@ -25,7 +49,7 @@ export const InfosSchema = new Schema<Infos>(
     played_at: { type: Date, index: true },
     blacklistedBy: {
       type: [String],
-      enum: ["artist"],
+      enum: ["artist", "listen"],
       required: false,
       default: undefined,
     },

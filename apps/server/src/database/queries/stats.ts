@@ -3,6 +3,7 @@ import { PipelineStage } from "mongoose";
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
+import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import { SearchHits } from "./searchHits";
@@ -827,7 +828,7 @@ export const getRankOf = async (
   itemId: string,
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id } },
+    { $match: { owner: user._id, ...notRemoved } },
     ...itemType.rows,
     identifiedMatch(itemType.field.slice(1)),
     { $group: { _id: itemType.field, count: { $sum: 1 } } },

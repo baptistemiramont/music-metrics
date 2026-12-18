@@ -6,6 +6,7 @@ export { app } from "../src/app";
 export {
   AlbumModel,
   ArtistModel,
+  GlobalPreferencesModel,
   InfosModel,
   TrackModel,
   UserModel,
@@ -41,7 +42,7 @@ export {
   ItemType,
 } from "../src/database/queries/stats";
 export { getGenres, getReleaseYearsPer } from "../src/database/queries/taste";
-export { getSongs } from "../src/database/queries/user";
+export { getSongs, removeListens } from "../src/database/queries/user";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";

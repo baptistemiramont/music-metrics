@@ -1,0 +1,29 @@
+.text {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.none {
+  color: var(--text-grey);
+}
+
+.listen {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.cover {
+  flex-shrink: 0;
+  margin-right: 8px;
+  border-radius: var(--radius-cover);
+}
+
+.names {
+  min-width: 0;
+}
+
+.restore {
+  margin-left: auto !important;
+}

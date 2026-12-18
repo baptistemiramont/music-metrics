@@ -9,9 +9,10 @@ import s from "./index.module.css";
 
 interface TrackOptionsProps {
   track: Track;
+  onRemove?: () => void;
 }
 
-export default function TrackOptions({ track }: TrackOptionsProps) {
+export default function TrackOptions({ track, onRemove }: TrackOptionsProps) {
   const ref = useRef(null);
   const [isOpen, open, close] = useBooleanState();
   const isGuest = useIsGuest();
@@ -21,7 +22,7 @@ export default function TrackOptions({ track }: TrackOptionsProps) {
     open();
   };
 
-  if (isGuest || track.is_local) {
+  if (isGuest || (track.is_local && !onRemove)) {
     return <div className={s.guest} />;
   }
 
@@ -37,7 +38,11 @@ export default function TrackOptions({ track }: TrackOptionsProps) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}>
         <MenuTitle>{track.name}</MenuTitle>
-        <TrackOptionsContent onClose={close} track={track} />
+        <TrackOptionsContent
+          onClose={close}
+          track={track}
+          onRemove={onRemove}
+        />
       </Popover>
     </>
   );

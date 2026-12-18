@@ -5,6 +5,7 @@ import {
   StoredVersion,
 } from "../../tools/versions";
 import { InfosModel, TrackModel } from "../Models";
+import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import {
   getGroupByDateProjection,
@@ -27,14 +28,18 @@ export const searchTrack = (str: string) =>
     .populate("full_artists");
 
 export const getTrackListenedCount = (user: User, trackId: string) =>
-  InfosModel.where({ owner: user._id, id: trackId }).countDocuments();
+  InfosModel.where({
+    owner: user._id,
+    id: trackId,
+    ...notRemoved,
+  }).countDocuments();
 
 export const getTrackFirstAndLastListened = async (
   user: User,
   trackId: string,
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, id: trackId } },
+    { $match: { owner: user._id, id: trackId, ...notRemoved } },
     { $sort: { played_at: 1 } },
     {
       $group: {
@@ -49,7 +54,7 @@ export const getTrackFirstAndLastListened = async (
 
 export const bestPeriodOfTrack = async (user: User, trackId: string) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, id: trackId } },
+    { $match: { owner: user._id, id: trackId, ...notRemoved } },
     {
       $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
     },
@@ -72,7 +77,7 @@ export const bestPeriodOfTrack = async (user: User, trackId: string) => {
 
 export const getTrackRecentHistory = async (user: User, trackId: string) =>
   InfosModel.find()
-    .where({ owner: user._id, id: trackId })
+    .where({ owner: user._id, id: trackId, ...notRemoved })
     .limit(10)
     .sort({ played_at: -1 });
 

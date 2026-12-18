@@ -1,4 +1,5 @@
 import { AlbumModel, InfosModel } from "../Models";
+import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import { identified } from "./statsTools";
 
@@ -23,7 +24,7 @@ export const getFirstAndLastListenedAlbum = async (
   albumId: string,
 ) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, albumId: albumId } },
+    { $match: { owner: user._id, albumId: albumId, ...notRemoved } },
     ...getAlbumInfos(albumId),
     { $sort: { played_at: 1 } },
     {
@@ -52,7 +53,7 @@ export const getFirstAndLastListenedAlbum = async (
 
 export const getAlbumSongs = async (user: User, albumId: string) => {
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, albumId: albumId } },
+    { $match: { owner: user._id, albumId: albumId, ...notRemoved } },
     ...getAlbumInfos(albumId),
     { $group: { _id: "$id", count: { $sum: 1 } } },
     { $sort: { count: -1 } },

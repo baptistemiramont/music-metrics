@@ -23,6 +23,7 @@ import Importer from "./Importer";
 import s from "./index.module.css";
 import PublicToken from "./PublicToken";
 import RelogToSpotify from "./RelogToSpotify";
+import RemovedListens from "./RemovedListens";
 import SetAdmin from "./SetAdmin";
 import SpotifyAccountInfos from "./SpotifyAccountInfos";
 import Timezone from "./Timezone";
@@ -116,6 +117,7 @@ export default function Settings() {
             element={
               <Masonry>
                 {!isPublic && <BlacklistArtist />}
+                {!isPublic && <RemovedListens />}
                 {!isPublic && <Timezone />}
                 {!isPublic && <DateFormat />}
                 {!isPublic && <StatMeasurement />}

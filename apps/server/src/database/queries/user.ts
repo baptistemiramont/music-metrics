@@ -8,7 +8,11 @@ import {
   TrackModel,
   UserModel,
 } from "../Models";
-import { Infos } from "../schemas/info";
+import {
+  Infos,
+  removed,
+  unsetEmptyBlacklistedBy,
+} from "../schemas/info";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 
@@ -226,6 +230,39 @@ type HistoryOrder = ListOrder<"date" | "duration">;
 
 const latestFirst: HistoryOrder = { sort: "date", order: "desc" };
 
+// The stages that give a page of listens from the offset on, each with its
+// song, the album and the artists of the song.
+const pageOfListens = (offset: number, number: number) => [
+  {
+    $lookup: {
+      from: "tracks",
+      localField: "id",
+      foreignField: "id",
+      as: "track",
+    },
+  },
+  { $unwind: "$track" },
+  { $skip: offset },
+  { $limit: number },
+  {
+    $lookup: {
+      from: "albums",
+      localField: "track.album",
+      foreignField: "id",
+      as: "track.full_album",
+    },
+  },
+  { $unwind: { path: "$track.full_album", preserveNullAndEmptyArrays: true } },
+  {
+    $lookup: {
+      from: "artists",
+      localField: "track.artists",
+      foreignField: "id",
+      as: "track.full_artists",
+    },
+  },
+];
+
 // The listens of the account, sorted by a column and narrowed to the songs
 // searched for and to a genre, from the offset on.
 export const getSongs = async (
@@ -262,38 +299,56 @@ export const getSongs = async (
           ? { durationMs: direction(order), played_at: -1 }
           : { played_at: direction(order) },
     },
-    {
-      $lookup: {
-        from: "tracks",
-        localField: "id",
-        foreignField: "id",
-        as: "track",
-      },
-    },
-    { $unwind: "$track" },
-    { $skip: offset },
-    { $limit: number },
-    {
-      $lookup: {
-        from: "albums",
-        localField: "track.album",
-        foreignField: "id",
-        as: "track.full_album",
-      },
-    },
-    {
-      $unwind: { path: "$track.full_album", preserveNullAndEmptyArrays: true },
-    },
-    {
-      $lookup: {
-        from: "artists",
-        localField: "track.artists",
-        foreignField: "id",
-        as: "track.full_artists",
-      },
-    },
+    ...pageOfListens(offset, number),
   ]);
 };
+
+// The listens the account removed, the latest first, from the offset on.
+export const getRemovedListens = (
+  userId: string,
+  offset: number,
+  number: number,
+) =>
+  InfosModel.aggregate([
+    { $match: { owner: new Types.ObjectId(userId), ...removed } },
+    { $sort: { played_at: -1 } },
+    ...pageOfListens(offset, number),
+  ]);
+
+export const countRemovedListens = (userId: string) =>
+  InfosModel.countDocuments({ owner: new Types.ObjectId(userId), ...removed });
+
+const listenIdsOf = (userId: string, listenIds: string[]) => ({
+  owner: new Types.ObjectId(userId),
+  _id: { $in: listenIds.map((id) => new Types.ObjectId(id)) },
+});
+
+// They stay stored, so that the polling and the imports still know them as
+// the same plays and do not store them again.
+export const removeListens = (userId: string, listenIds: string[]) =>
+  InfosModel.updateMany(listenIdsOf(userId, listenIds), { $addToSet: removed });
+
+// These listens of the account, or all those it removed, count again.
+export const restoreListens = (userId: string, listenIds?: string[]) =>
+  InfosModel.updateMany(
+    {
+      ...(listenIds
+        ? listenIdsOf(userId, listenIds)
+        : { owner: new Types.ObjectId(userId) }),
+      ...removed,
+    },
+    [
+      {
+        $set: {
+          blacklistedBy: {
+            $setDifference: ["$blacklistedBy", [removed.blacklistedBy]],
+          },
+        },
+      },
+      unsetEmptyBlacklistedBy,
+    ],
+    { updatePipeline: true },
+  );
 
 export const getUserCount = () => UserModel.countDocuments();
 export const getUser = (nb: number) =>
