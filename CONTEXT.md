@@ -86,6 +86,7 @@ _Avoid_: wrapped, year in review
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
 - A **Listen** counts for the **Song** of its **Primary version**, and for its **Listened album**
+- A **Listen** shows its **Listened album** in the history and on the page of its **Song**
 - Two **Versions** with the same ISRC are the same **Song**
 - An **Imported listen** is the same play as a **Listen** of its **Song** stored before the import, a **Recorded listen** or one imported earlier, that follows it by less than 15 minutes or precedes it by less than a minute, and is not stored again
 - A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
