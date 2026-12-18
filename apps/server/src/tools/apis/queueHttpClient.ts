@@ -233,7 +233,9 @@ export class QueuedHttpClient {
       return;
     }
 
-    const data = await response.json();
+    // A success may carry no content, as a play Spotify starts.
+    const content = await response.text();
+    const data = content ? JSON.parse(content) : undefined;
     queueItem.resolve({
       data,
       status: response.status,
