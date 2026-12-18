@@ -6,6 +6,7 @@ import {
   Track,
   TrackWithAlbum,
 } from "../types";
+import { ListOrder } from "../listOrder";
 import { get } from "./http";
 
 export const statsApi = {
@@ -67,9 +68,16 @@ export const statsApi = {
         count: number;
       }[]
     >("/spotify/time_per_hour_of_day", { start, end }),
-  getBestSongs: (start: Date, end: Date, nb: number, offset: number) =>
+  getBestSongs: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order?: Partial<ListOrder>,
+  ) =>
     get<
       {
+        rank: number;
         count: number;
         duration_ms: number;
         total_count: number;
@@ -78,10 +86,17 @@ export const statsApi = {
         artist: Artist;
         track: Track;
       }[]
-    >("/spotify/top/songs", { start, end, nb, offset }),
-  getBestArtists: (start: Date, end: Date, nb: number, offset: number) =>
+    >("/spotify/top/songs", { start, end, nb, offset, ...order }),
+  getBestArtists: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order?: Partial<ListOrder>,
+  ) =>
     get<
       {
+        rank: number;
         count: number;
         duration_ms: number;
         total_count: number;
@@ -89,10 +104,17 @@ export const statsApi = {
         artist: Artist;
         differents: number;
       }[]
-    >("/spotify/top/artists", { start, end, nb, offset }),
-  getBestAlbums: (start: Date, end: Date, nb: number, offset: number) =>
+    >("/spotify/top/artists", { start, end, nb, offset, ...order }),
+  getBestAlbums: (
+    start: Date,
+    end: Date,
+    nb: number,
+    offset: number,
+    order?: Partial<ListOrder>,
+  ) =>
     get<
       {
+        rank: number;
         count: number;
         duration_ms: number;
         total_count: number;
@@ -100,7 +122,7 @@ export const statsApi = {
         artist: Artist;
         album: Album;
       }[]
-    >("/spotify/top/albums", { start, end, nb, offset }),
+    >("/spotify/top/albums", { start, end, nb, offset, ...order }),
   getBestSongsOfHour: (start: Date, end: Date) =>
     get<
       {

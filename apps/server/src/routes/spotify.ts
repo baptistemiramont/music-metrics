@@ -59,22 +59,40 @@ router.post("/play", logged, withHttpClient, async (req, res) => {
   res.status(200).end();
 });
 
-const gethistorySchema = z.object({
-  number: z.preprocess(toNumber, z.number().max(20)),
-  offset: z.preprocess(toNumber, z.number()),
-  start: z.preprocess(toDate, z.date().optional()),
-  end: z.preprocess(toDate, z.date().optional()),
-});
+// The order a list is asked in: the column it is sorted by, which way, and the
+// text its items are searched for.
+const listOrder = <S extends string>(
+  sorts: readonly [S, ...S[]],
+  order: "asc" | "desc",
+) =>
+  z.object({
+    sort: z.enum(sorts).default(sorts[0]),
+    order: z.enum(["asc", "desc"]).default(order),
+    search: z.string().trim().max(64).optional(),
+  });
+
+const gethistorySchema = z
+  .object({
+    number: z.preprocess(toNumber, z.number().max(20)),
+    offset: z.preprocess(toNumber, z.number()),
+    start: z.preprocess(toDate, z.date().optional()),
+    end: z.preprocess(toDate, z.date().optional()),
+  })
+  .extend(listOrder(["date", "duration"] as const, "desc").shape);
 
 router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { number, offset, start, end } = validate(req.query, gethistorySchema);
+  const { number, offset, start, end, sort, order, search } = validate(
+    req.query,
+    gethistorySchema,
+  );
 
   const tracks = await getSongs(
     user._id.toString(),
     offset,
     number,
     start && end ? { start, end } : undefined,
+    { sort, order, search },
   );
   res.status(200).send(tracks);
 });
@@ -152,14 +170,24 @@ const topItems: [string, ItemType][] = [
 ];
 
 for (const [path, itemType] of topItems) {
+  // By rank by default, the best first.
+  const sorts = Object.keys(itemType.sorts) as [string, ...string[]];
+  const topSchema = intervalPerSchemaNbOffset.extend(
+    listOrder(sorts, "asc").shape,
+  );
+
   router.get(path, isLoggedOrGuest, async (req, res) => {
     const { user } = req as LoggedRequest;
-    const { start, end, nb, offset } = validate(
+    const { start, end, nb, offset, sort, order, search } = validate(
       req.query,
-      intervalPerSchemaNbOffset,
+      topSchema,
     );
 
-    const result = await getBest(itemType, user, start, end, nb, offset);
+    const result = await getBest(itemType, user, start, end, nb, offset, {
+      sort,
+      order,
+      search,
+    });
     res.status(200).send(result);
   });
 }

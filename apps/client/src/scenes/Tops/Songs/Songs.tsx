@@ -9,6 +9,9 @@ import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
+import { useListOrder } from "../../../services/hooks/useListOrder";
+import { topSongColumns } from "../../../services/listOrder";
+import ListSearch, { NoMatch } from "../../../components/ListSearch";
 import { useSelectTracks } from "../../../services/hooks/useSelectTrack";
 import {
   Selectable,
@@ -23,10 +26,12 @@ import { PlaylistContext } from "../../../services/redux/modules/playlist/types"
 
 export default function Songs() {
   const { interval } = useSelector(selectRawIntervalDetail);
+  const listOrder = useListOrder(topSongColumns);
 
-  const { items, hasMore, onNext } = useInfiniteScroll(
+  const { items, hasMore, onNext, listKey } = useInfiniteScroll(
     interval,
     api.getBestSongs,
+    listOrder.request,
   );
 
   const context: PlaylistContext = {
@@ -36,7 +41,7 @@ export default function Songs() {
   };
 
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
-    useSelectTracks({ tracks: items.map((item) => item.track) });
+    useSelectTracks({ tracks: items.map((item) => item.track), list: listKey });
 
   return (
     <>
@@ -48,7 +53,16 @@ export default function Songs() {
         <div className={s.content}>
           <TitleCard
             title="Top songs"
-            right={<AddToPlaylist context={context} />}>
+            right={
+              <div className={s.actions}>
+                <ListSearch
+                  search={listOrder.search}
+                  onSearch={listOrder.onSearch}
+                  label="Search the songs"
+                />
+                <AddToPlaylist context={context} />
+              </div>
+            }>
             <SelectableContextProvider
               selected={selectedTracks}
               setSelected={setSelectedTracks}>
@@ -58,13 +72,13 @@ export default function Songs() {
                 dataLength={items.length}
                 loader={<Loader />}>
                 <GridWrapper>
-                  <TrackHeader />
+                  <TrackHeader sorting={listOrder} onSort={listOrder.onSort} />
                   {items.map((item, index) => (
                     <Selectable key={item.track.id} index={index}>
                       <RightClickable index={index} onRightClick={setAnchor}>
                         <Track
                           playable
-                          rank={index + 1}
+                          rank={item.rank}
                           track={item.track}
                           album={item.album}
                           artists={[item.artist]}
@@ -77,6 +91,9 @@ export default function Songs() {
                     </Selectable>
                   ))}
                 </GridWrapper>
+                {!hasMore && items.length === 0 && listOrder.searched && (
+                  <NoMatch search={listOrder.searched} />
+                )}
               </InfiniteScroll>
             </SelectableContextProvider>
           </TitleCard>

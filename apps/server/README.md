@@ -349,6 +349,9 @@ Get user's listening history.
 - `offset`: number - Number of items to skip
 - `start`: date (optional) - Start date
 - `end`: date (optional) - End date
+- `sort`: string - Column to sort by, `date` or `duration` (the time listened) (default `date`)
+- `order`: string - Way to sort, `asc` or `desc` (default `desc`)
+- `search`: string (optional, 64 characters at most) - Keeps the listens of the songs whose title, credited artists or album hold it, whatever its case or accents
 
 **Response:**
 
@@ -490,11 +493,13 @@ Get top songs in a time period.
 - `end`: date - End date (defaults to current time)
 - `nb`: number - Number of items to return (1-30)
 - `offset`: number - Number of items to skip (default 0)
-- `sortKey`: string - Sort criteria (default "count")
+- `sort`: string - Column to sort by, `rank`, `name`, `album`, `duration` (of the song), `count` or `total` (the time listened) (default `rank`)
+- `order`: string - Way to sort, `asc` or `desc` (default `asc`)
+- `search`: string (optional, 64 characters at most) - Keeps the songs whose title, credited artists or album hold it, whatever its case or accents
 
 **Response:**
 
-- `200`: Array of top song objects
+- `200`: Array of top song objects, each with its `rank` among all of them, whatever the sort and the search
 
 #### `GET /spotify/top/artists`
 
@@ -506,11 +511,13 @@ Get top artists in a time period.
 - `end`: date - End date (defaults to current time)
 - `nb`: number - Number of items to return (1-30)
 - `offset`: number - Number of items to skip (default 0)
-- `sortKey`: string - Sort criteria (default "count")
+- `sort`: string - Column to sort by, `rank`, `name`, `genres` (the artists without one last), `count` or `total` (the time listened) (default `rank`)
+- `order`: string - Way to sort, `asc` or `desc` (default `asc`)
+- `search`: string (optional, 64 characters at most) - Keeps the artists whose name or genres hold it, whatever its case or accents
 
 **Response:**
 
-- `200`: Array of top artist objects
+- `200`: Array of top artist objects, each with its `rank` among all of them, whatever the sort and the search
 
 #### `GET /spotify/top/albums`
 
@@ -522,11 +529,13 @@ Get top albums in a time period.
 - `end`: date - End date (defaults to current time)
 - `nb`: number - Number of items to return (1-30)
 - `offset`: number - Number of items to skip (default 0)
-- `sortKey`: string - Sort criteria (default "count")
+- `sort`: string - Column to sort by, `rank`, `name`, `count` or `total` (the time listened) (default `rank`)
+- `order`: string - Way to sort, `asc` or `desc` (default `asc`)
+- `search`: string (optional, 64 characters at most) - Keeps the albums whose name or artists hold it, whatever its case or accents
 
 **Response:**
 
-- `200`: Array of top album objects
+- `200`: Array of top album objects, each with its `rank` among all of them, whatever the sort and the search
 
 #### `GET /spotify/top/hour-repartition/songs`
 

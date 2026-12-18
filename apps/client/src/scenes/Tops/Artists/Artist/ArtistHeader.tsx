@@ -1,32 +1,32 @@
-import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
+import { sortableBy } from "../../../../components/SortableColumn";
+import { Sorting, topArtistColumns } from "../../../../services/listOrder";
 import { useArtistGrid } from "./ArtistGrid";
 
-export default function ArtistHeader() {
+type Column = keyof typeof topArtistColumns;
+
+interface ArtistHeaderProps {
+  sorting: Sorting<Column>;
+  onSort: (column: Column) => void;
+}
+
+export default function ArtistHeader({ sorting, onSort }: ArtistHeaderProps) {
   const [isMobile, isTablet] = useMobile();
   const artistGrid = useArtistGrid();
 
+  const sortable = sortableBy(sorting, onSort);
+
   const columns = [
-    { ...artistGrid.rank, node: <div /> },
+    { ...artistGrid.rank, node: sortable("rank", "#") },
     { ...artistGrid.cover, node: <div /> },
-    { ...artistGrid.title, node: <Text size="normal">Artist name</Text> },
-    {
-      ...artistGrid.genres,
-      node: !isTablet && <Text size="normal">Genres</Text>,
-    },
+    { ...artistGrid.title, node: sortable("name", "Artist name") },
+    { ...artistGrid.genres, node: !isTablet && sortable("genres", "Genres") },
     {
       ...artistGrid.count,
-      node: (
-        <Text size="normal" className={isMobile ? "right" : undefined}>
-          Count
-        </Text>
-      ),
+      node: sortable("count", "Count", isMobile ? "right" : undefined),
     },
-    {
-      ...artistGrid.total,
-      node: !isMobile && <Text size="normal">Total</Text>,
-    },
+    { ...artistGrid.total, node: !isMobile && sortable("total", "Total") },
   ];
 
   return <GridRowWrapper header columns={columns} />;

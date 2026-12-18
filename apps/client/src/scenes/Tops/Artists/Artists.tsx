@@ -6,6 +6,9 @@ import Loader from "../../../components/Loader";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
 import { useInfiniteScroll } from "../../../services/hooks/scrolling";
+import { useListOrder } from "../../../services/hooks/useListOrder";
+import { topArtistColumns } from "../../../services/listOrder";
+import ListSearch, { NoMatch } from "../../../components/ListSearch";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import Artist from "./Artist";
 import ArtistHeader from "./Artist/ArtistHeader";
@@ -13,9 +16,11 @@ import s from "./index.module.css";
 
 export default function Artists() {
   const { interval } = useSelector(selectRawIntervalDetail);
+  const listOrder = useListOrder(topArtistColumns);
   const { items, hasMore, onNext } = useInfiniteScroll(
     interval,
     api.getBestArtists,
+    listOrder.request,
   );
 
   return (
@@ -25,18 +30,26 @@ export default function Artists() {
         subtitle="Here are the artists you listened to the most"
       />
       <div className={s.content}>
-        <TitleCard title="Top artists">
+        <TitleCard
+          title="Top artists"
+          right={
+            <ListSearch
+              search={listOrder.search}
+              onSearch={listOrder.onSearch}
+              label="Search the artists"
+            />
+          }>
           <InfiniteScroll
             next={onNext}
             hasMore={hasMore}
             dataLength={items.length}
             loader={<Loader />}>
             <GridWrapper>
-              <ArtistHeader />
-              {items.map((item, rank) => (
+              <ArtistHeader sorting={listOrder} onSort={listOrder.onSort} />
+              {items.map((item) => (
                 <Artist
                   key={item.artist.id}
-                  rank={rank + 1}
+                  rank={item.rank}
                   artist={item.artist}
                   count={item.count}
                   totalCount={item.total_count}
@@ -45,6 +58,9 @@ export default function Artists() {
                 />
               ))}
             </GridWrapper>
+            {!hasMore && items.length === 0 && listOrder.searched && (
+              <NoMatch search={listOrder.searched} />
+            )}
           </InfiniteScroll>
         </TitleCard>
       </div>
