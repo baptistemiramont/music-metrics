@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import { getGlobalPreferences, updateGlobalPreferences } from "../database";
+import { getSpotifyRequests } from "../database/queries/spotifyRequests";
 import { admin, logged, validate } from "../tools/middleware";
 
 export const router = Router();
@@ -21,4 +22,9 @@ router.post("/preferences", logged, admin, async (req, res) => {
 
   const newPrefs = await updateGlobalPreferences(modifications);
   res.status(200).send(newPrefs);
+});
+
+// The requests the instance sent Spotify and the limits they met
+router.get("/spotify-requests", logged, admin, async (_, res) => {
+  res.status(200).send(await getSpotifyRequests());
 });

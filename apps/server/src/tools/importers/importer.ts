@@ -16,6 +16,7 @@ import {
   setImporterStateStatus,
 } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
+import { requestSource } from "../apis/requestSource";
 import { MusicMetricsError } from "../errors/error";
 import { logger } from "../logger";
 import { Metrics } from "../metrics";
@@ -145,15 +146,17 @@ export async function runImporter<T extends ImporterStateType>(
 ) {
   let started = false;
   try {
-    await importHistory(
-      existingStateId,
-      name,
-      userId,
-      requiredInitData,
-      (success) => {
-        started = success;
-        initDone(success);
-      },
+    await requestSource.run("imports", () =>
+      importHistory(
+        existingStateId,
+        name,
+        userId,
+        requiredInitData,
+        (success) => {
+          started = success;
+          initDone(success);
+        },
+      ),
     );
   } finally {
     // Sent for a new import, its files are named by no state until it starts:

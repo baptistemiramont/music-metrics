@@ -8,6 +8,10 @@ import { InfosSchema } from "./schemas/info";
 import { MigrationSchema } from "./schemas/migration";
 import { PrivateDataSchema } from "./schemas/privateData";
 import { RecapSchema } from "./schemas/recap";
+import {
+  SpotifyLimitSchema,
+  SpotifyRequestMinuteSchema,
+} from "./schemas/spotifyRequests";
 import { TrackSchema } from "./schemas/track";
 import { UserSchema } from "./schemas/user";
 import {
@@ -33,3 +37,8 @@ export const VersionMergeJobModel = model(
   "VersionMergeJob",
   VersionMergeJobSchema,
 );
+export const SpotifyRequestMinuteModel = model(
+  "SpotifyRequestMinute",
+  SpotifyRequestMinuteSchema,
+);
+export const SpotifyLimitModel = model("SpotifyLimit", SpotifyLimitSchema);

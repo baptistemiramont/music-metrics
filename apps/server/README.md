@@ -1515,6 +1515,35 @@ Update global preferences (admin only).
 }
 ```
 
+#### `GET /global/spotify-requests`
+
+The requests the instance sent Spotify, by source, over the last hour, 24 hours and 7 days, and the limits they met over the 7 days, the latest first (admin only). A request counts each time it is sent, a request sent again after a rate limit included.
+
+**Response:**
+
+```json
+{
+  "sources": {
+    "listens" | "imports" | "isrc" | "tracklists" | "logins" | "other": { "hour": number, "day": number, "week": number }
+  },
+  "total": { "hour": number, "day": number, "week": number },
+  "limits": [
+    {
+      "kind": "rateLimited" | "quota",
+      "source": string,
+      "endpoint": "/albums/{id}/tracks",
+      "at": "2026-12-17T09:00:00.000Z",
+      "lastAt": "2026-12-17T09:04:00.000Z",
+      "count": number,
+      "retryAfterMs": number?,
+      "until": "2026-12-17T12:00:00.000Z"?
+    }
+  ]
+}
+```
+
+`listens` counts the recording of the listens and the artists it completes, `logins` the logins and the fresh tokens, `other` the playlists, the player and the pages. The rate limits of a source on an endpoint less than 5 minutes apart are one limit, which `count` counts.
+
 ## Account Settings
 
 #### `POST /settings`

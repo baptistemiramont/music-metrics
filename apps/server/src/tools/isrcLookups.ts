@@ -9,6 +9,7 @@ import {
   waitLookupsForQuota,
 } from "../database/queries/versionMerge";
 import { QuotaExceededError } from "./apis/queueHttpClient";
+import { requestSource } from "./apis/requestSource";
 import { SpotifyAPI } from "./apis/spotifyApi";
 import { isAnyImportRunning } from "./importers/importer";
 import { isrcOf } from "./isrc";
@@ -76,7 +77,10 @@ async function lookUpBatch() {
 // Runs for good, and only sends requests once an admin started the lookups.
 // What is left is read from the database, so a restart continues where the
 // last run stopped.
-export async function isrcLookupLoop() {
+export const isrcLookupLoop = () =>
+  requestSource.run("isrc", lookUpBatchesForever);
+
+async function lookUpBatchesForever() {
   await resetMergeAtStart().catch(logger.error);
   while (true) {
     let waitMs = IDLE_MS;

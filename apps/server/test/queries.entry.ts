@@ -71,6 +71,7 @@ export {
   getTrackRecentHistory,
 } from "../src/database/queries/track";
 export { getSongs } from "../src/database/queries/user";
+export { recordSpotifyRequest } from "../src/database/queries/spotifyRequests";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { up as forgetListensListedInAccounts } from "../src/migrations/1797614983893-forget_listens_listed_in_accounts";
 export { up as markListensOfBlacklistedArtists } from "../src/migrations/1797614983894-mark_listens_of_blacklisted_artists";

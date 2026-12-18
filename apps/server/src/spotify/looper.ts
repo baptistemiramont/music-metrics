@@ -6,6 +6,7 @@ import { NewListen } from "../database/queries/listens";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
 import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
+import { requestSource } from "../tools/apis/requestSource";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { logger } from "../tools/logger";
 import { retryPromise, wait } from "../tools/retry";
@@ -114,7 +115,7 @@ const completeIncompleteArtists = async () => {
 export const isDatabaseUnreachable = (error: unknown) =>
   error instanceof mongo.MongoServerSelectionError;
 
-export const dbLoop = async () => {
+const recordListens = async () => {
   while (true) {
     try {
       const nbUsers = await getUserCount();
@@ -152,3 +153,7 @@ export const dbLoop = async () => {
     await wait(LOOP_INTERVAL_MS);
   }
 };
+
+// Its requests count for the recording of the listens, the artists it
+// completes included
+export const dbLoop = () => requestSource.run("listens", recordListens);
