@@ -1,4 +1,5 @@
 import { api } from "../../../apis/api";
+import { LanguageSetting } from "../../../language";
 import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
@@ -153,3 +154,20 @@ export const changeStatUnit = myAsyncThunk<
     throw e;
   }
 });
+
+// The interface is shown again in the language saved
+export const changeLanguage = myAsyncThunk<void, LanguageSetting>(
+  "@settings/change-language",
+  async (language, tapi) => {
+    try {
+      await api.setSetting("language", language);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({ level: "error", message: texts().languageNotSaved }),
+      );
+      throw e;
+    }
+  },
+);

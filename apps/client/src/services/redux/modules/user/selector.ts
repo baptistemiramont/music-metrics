@@ -1,6 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { RootState } from "../..";
 import { getRawIntervalDetail, RawIntervalDetail } from "../../../intervals";
+import { browserLanguages, resolveLanguage } from "../../../language";
 import { fromReduxIntervalDetail } from "./utils";
 
 const selectUserState = (state: RootState) => state.user;
@@ -50,6 +51,18 @@ export const selectIsPublic = createSelector(selectPublicToken, (token) =>
 export const selectDarkMode = createSelector(
   selectUser,
   (user) => user?.settings.darkMode ?? "follow",
+);
+export const selectLanguageSetting = createSelector(
+  selectUser,
+  (user) => user?.settings.language ?? "follow",
+);
+// The language of the interface: a guest's, or a tab without an account,
+// follows the browser
+export const selectLanguage = createSelector(selectUser, (user) =>
+  resolveLanguage(
+    user && !user.isGuest ? user.settings.language : "follow",
+    browserLanguages(),
+  ),
 );
 export const selectTimezone = createSelector(
   selectUser,

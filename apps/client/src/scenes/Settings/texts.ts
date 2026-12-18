@@ -5,6 +5,11 @@ import { formatNumber, formatPercent, plural } from "../../services/numbers";
 import { ImporterStateType } from "../../services/redux/modules/import/types";
 
 const en = {
+  language: {
+    title: "Language",
+    line: "Language of the interface",
+    follow: "Same as the browser",
+  },
   settings: {
     loading: "Your settings are loading",
     subtitle:
@@ -234,6 +239,11 @@ const ofTheirSong = (versions: number) =>
   versions < 2 ? "de son titre" : "de leur titre";
 
 const fr: typeof en = {
+  language: {
+    title: "Langue",
+    line: "Langue de l'interface",
+    follow: "Comme le navigateur",
+  },
   settings: {
     loading: "Chargement de tes réglages",
     subtitle:

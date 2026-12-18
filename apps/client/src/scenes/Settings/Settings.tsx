@@ -19,6 +19,7 @@ import AccountInfos from "./AccountInfos";
 import AllowRegistration from "./AllowRegistration";
 import BlacklistArtist from "./BlacklistArtist";
 import DarkMode from "./DarkMode";
+import Language from "./Language";
 import DeleteUser from "./DeleteUser";
 import Importer from "./Importer";
 import s from "./index.module.css";
@@ -93,6 +94,7 @@ export default function Settings() {
                   <SpotifyAccountInfos spotifyAccount={sme} />
                 )}
                 <DarkMode />
+                {!isPublic && <Language />}
                 {!isPublic && <RelogToSpotify />}
                 {!isPublic && <Importer />}
                 {!isPublic && <PublicToken />}

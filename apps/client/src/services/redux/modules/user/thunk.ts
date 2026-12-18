@@ -1,5 +1,7 @@
 import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
+import { recognizedToken } from "../../../keptToken";
+import { applyLanguage } from "../../../language";
 import {
   answeredFromKept,
   isUnreachable,
@@ -8,19 +10,24 @@ import {
 import { myAsyncThunk } from "../../tools";
 import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
-import { selectIsPublic } from "./selector";
+import { selectIsPublic, selectPublicToken } from "./selector";
 import { DarkModeType, User } from "./types";
 
 export const checkLogged = myAsyncThunk<User | null, void>(
   "@user/checklogged",
-  async () => {
+  async (_, tapi) => {
     try {
       const { data } = await api.me();
       if (data.status) {
-        if (data.user.isGuest) {
+        // The server does not say whether the account is the one of the link
+        // the tab shows: the reducer decides it the same way, once answered
+        const sent = selectPublicToken(tapi.getState());
+        if (recognizedToken(sent, data.user) !== null) {
           DateFormatter.setCurrentUsedDateFormat("default");
+          applyLanguage("follow");
         } else {
           DateFormatter.setCurrentUsedDateFormat(data.user.settings.dateFormat);
+          applyLanguage(data.user.settings.language);
         }
         if (!answeredFromKept()) {
           await keepResponsesOf(data.user._id);

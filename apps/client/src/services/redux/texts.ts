@@ -3,6 +3,7 @@ import { translated } from "../language";
 // The messages the actions of the store show
 
 const en = {
+  languageNotSaved: "Could not save the language",
   user: {
     renamed: (name: string) => `Successfully renamed to ${name}`,
     notRenamed: (name: string) => `Could not rename to ${name}`,
@@ -58,6 +59,7 @@ const en = {
 };
 
 const fr: typeof en = {
+  languageNotSaved: "La langue n'a pas pu être enregistrée",
   user: {
     renamed: (name) => `Ton nom est désormais ${name}`,
     notRenamed: (name) => `Impossible de changer ton nom en ${name}`,
