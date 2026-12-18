@@ -18,9 +18,11 @@ describe(
   { skip: withoutDatabase },
   () => {
     const {
+      GlobalPreferencesModel,
       Types,
       UserModel,
       createPrivateData,
+      getBudgetUsage,
       getPrivateData,
       recordSpotifyRequest,
     } = queries ?? {};
@@ -158,6 +160,68 @@ describe(
       );
       assert.equal(body.limits[1].retryAfterMs, 3000);
       assert.equal(body.limits[2].until, lifted.toISOString());
+    });
+
+    it("show the budget of the last 24 hours, 4500 unless an admin sets another", async () => {
+      const admin = await account(true);
+
+      const { body } = await ask(admin, "/global/spotify-requests");
+
+      // The 3 requests of the counts, and the 5 limits of the last 24 hours
+      assert.deepEqual(body.budget, { budget: 4500, used: 8, freedAt: null });
+    });
+
+    it("take a budget of 500 requests at least, from an admin", async () => {
+      // As the migrations create them
+      await GlobalPreferencesModel.create({});
+      const admin = await account(true);
+      const listener = await account(false);
+
+      const refused = await ask(admin, "/global/preferences", {
+        requestBudget: 499,
+      });
+      const notAdmin = await ask(listener, "/global/preferences", {
+        requestBudget: 1000,
+      });
+      const taken = await ask(admin, "/global/preferences", {
+        requestBudget: 500,
+      });
+      const { body } = await ask(admin, "/global/spotify-requests");
+
+      assert.equal(refused.status, 400);
+      assert.equal(notAdmin.status, 403);
+      assert.equal(taken.status, 200);
+      assert.equal(body.budget.budget, 500);
+    });
+
+    it("say when the budget used up has room again, once requests leave the 24 hours", async () => {
+      const admin = await account(true);
+      const early = ago(23 * HOUR);
+      for (let i = 0; i < 500; i += 1) {
+        await sent("imports", early);
+      }
+
+      const { body } = await ask(admin, "/global/spotify-requests");
+
+      // 250 requests free again once those of 23 hours ago leave the window
+      const minuteOfEarly = Math.floor(early.getTime() / MINUTE) * MINUTE;
+      assert.equal(body.budget.used, 508);
+      assert.equal(
+        body.budget.freedAt,
+        new Date(minuteOfEarly + DAY + MINUTE).toISOString(),
+      );
+    });
+
+    it("count a request in the 24 hours until its minute is over 24 hours ago", async () => {
+      // 30 seconds into a minute 5 days ago, a time no other request of
+      // these tests is near
+      const at = Math.floor((now - 5 * DAY) / MINUTE) * MINUTE + 30 * 1000;
+      // 23 hours, 59 minutes and 50 seconds before
+      await sent("imports", new Date(at - DAY + 10 * 1000));
+
+      const { used } = await getBudgetUsage(new Date(at));
+
+      assert.equal(used, 1);
     });
   },
 );

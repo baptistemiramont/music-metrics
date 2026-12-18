@@ -8,7 +8,8 @@ import { MusicMetricsError } from "../errors/error";
 import { logger } from "../logger";
 import { chunk } from "../arrays";
 import { spotifyProvider } from "../oauth/Provider";
-import { HttpError, QuotaExceededError } from "./queueHttpClient";
+import { HeldBackError } from "./heldBack";
+import { HttpError } from "./queueHttpClient";
 
 export const SEVERAL_TRACKS_MAX = 50;
 const TRACKLIST_PAGE_MAX = 50;
@@ -57,8 +58,9 @@ interface SpotifyPlaylist {
 }
 
 export class SpotifyAPI {
-  // A paced client, an import's, waits its turn before each of its requests,
-  // as the quota is the application's and not the account's. Once its stop
+  // A paced client, an import's or the ISRC lookups', waits its turn in the
+  // request budget before each of its requests, as the quota is the
+  // application's and not the account's. Once its stop
   // signal aborts, a paused import's, it sends none and throws the reason.
   constructor(
     private readonly userId: string,
@@ -168,7 +170,7 @@ export class SpotifyAPI {
       const res = await client.get(`/tracks/${id}`);
       return res.data as SpotifyTrack;
     } catch (error) {
-      if (error instanceof QuotaExceededError) {
+      if (error instanceof HeldBackError) {
         throw error;
       }
       return undefined;
@@ -232,7 +234,7 @@ export class SpotifyAPI {
       const res = await client.get(`/albums/${id}`);
       return res.data as SpotifyAlbum;
     } catch (error) {
-      if (error instanceof QuotaExceededError) {
+      if (error instanceof HeldBackError) {
         throw error;
       }
       return undefined;
@@ -277,14 +279,14 @@ export class SpotifyAPI {
   }
 
   // An artist Spotify fails to give is taken for one it does not have, but
-  // for a spent quota or a stopped client.
+  // for a spent quota, a used-up request budget or a stopped client.
   async getArtist(id: string) {
     try {
       const client = await this.checkToken();
       const res = await client.get(`/artists/${id}`);
       return res.data as SpotifyArtist;
     } catch (error) {
-      if (error instanceof QuotaExceededError || this.stop?.aborted) {
+      if (error instanceof HeldBackError || this.stop?.aborted) {
         throw error;
       }
       return undefined;

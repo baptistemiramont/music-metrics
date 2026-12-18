@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 
+import { WaitReason } from "../../tools/apis/heldBack";
 import { LOCAL_ID } from "../../tools/localFiles";
 import { logger } from "../../tools/logger";
 import { approvedGroups, MergeGroup, planMerge } from "../../tools/mergePlan";
@@ -102,12 +103,13 @@ const updateVersionMergeJob = (update: object) =>
 export const stopLookups = (reason: VersionMergeStoppedReason) =>
   updateVersionMergeJob({ $set: { stoppedReason: reason } });
 
-// Kept in the job, so that a restart still waits for the quota
-export const waitLookupsForQuota = (until: Date) =>
-  updateVersionMergeJob({ $set: { quotaUntil: until } });
+// Kept in the job, so that a restart still waits for the quota, or for the
+// request budget
+export const waitLookups = (until: Date, reason: WaitReason) =>
+  updateVersionMergeJob({ $set: { quotaUntil: until, waitReason: reason } });
 
-export const endLookupsQuotaWait = () =>
-  updateVersionMergeJob({ $unset: { quotaUntil: 1 } });
+export const endLookupsWait = () =>
+  updateVersionMergeJob({ $unset: { quotaUntil: 1, waitReason: 1 } });
 
 // A merge cut short by a restart is not running anymore. Merging again plans
 // from the current data, so it finishes the merge.

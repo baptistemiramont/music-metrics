@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   setImporterStateCurrent,
   setImporterStateLookups,
-  setImporterStateQuotaWait,
+  setImporterStateWait,
 } from "../../database/queries/importer";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
@@ -13,13 +13,14 @@ import {
   getTracksAlbumsArtists,
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
+import { backgroundTurn } from "../apis/backgroundTurn";
+import { WaitReason } from "../apis/heldBack";
 import { SpotifyAPI } from "../apis/spotifyApi";
 import { logger } from "../logger";
 import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
-import { importPace } from "./pace";
 import { ImportPausedError } from "./pause";
-import { waitForQuota } from "./quota";
+import { waitWhileHeldBack } from "./quota";
 import {
   HistoryImporter,
   ImporterStateFromType,
@@ -36,7 +37,7 @@ export type ImportClient = Pick<
 // The listens of the files Spotify exports on request, the account data or
 // the extended streaming history: their tracks are asked to Spotify, and
 // their listens stored a batch at a time. Every request of an import waits
-// its turn at the pace of the imports.
+// its turn in the request budget, shared with the ISRC lookups.
 export abstract class SpotifyExportImporter<
   T extends ImporterStateType,
   Item,
@@ -73,7 +74,7 @@ export abstract class SpotifyExportImporter<
     this.userId = user._id.toString();
     this.spotifyApi =
       client ??
-      new SpotifyAPI(this.userId, importPace, this.pauseController.signal);
+      new SpotifyAPI(this.userId, backgroundTurn, this.pauseController.signal);
     this.fileSchema = fileSchema;
   }
 
@@ -83,9 +84,10 @@ export abstract class SpotifyExportImporter<
 
   // Cut short by a pause, and kept on its state for the account to see the
   // import is not stuck.
-  private quotaWaitOptions = {
+  private waitOptions = {
     signal: this.pauseController.signal,
-    onWaitChange: (until?: Date) => setImporterStateQuotaWait(this.id, until),
+    onWaitChange: (until?: Date, reason?: WaitReason) =>
+      setImporterStateWait(this.id, until, reason),
   };
 
   protected startLookups = (total: number) => {
@@ -107,7 +109,7 @@ export abstract class SpotifyExportImporter<
   // row, while a spent quota is waited for.
   protected askSpotify = <R>(request: (api: ImportClient) => Promise<R>) =>
     retryPromise(
-      () => waitForQuota(() => request(this.spotifyApi), this.quotaWaitOptions),
+      () => waitWhileHeldBack(() => request(this.spotifyApi), this.waitOptions),
       10,
       30,
       this.pauseController.signal,
@@ -117,7 +119,7 @@ export abstract class SpotifyExportImporter<
   // of its version, which a stored version gives as well. Gives the primary
   // version each one counts under, its ISRC included.
   protected storeTracks = (spotifyTracks: SpotifyTrack[]) =>
-    waitForQuota(async () => {
+    waitWhileHeldBack(async () => {
       const { tracks, albums, artists, primaryIdOf } =
         await getTracksAlbumsArtists(
           this.userId,
@@ -126,7 +128,7 @@ export abstract class SpotifyExportImporter<
         );
       await storeTrackAlbumArtist({ tracks, albums, artists });
       return primaryIdOf;
-    }, this.quotaWaitOptions);
+    }, this.waitOptions);
 
   // The import moves on once the batch is stored: stopped in between, it
   // stores the batch again, and its listens are then left out as duplicates.

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getGlobalPreferences, updateGlobalPreferences } from "../database";
 import { getSpotifyRequests } from "../database/queries/spotifyRequests";
+import { MIN_REQUEST_BUDGET } from "../tools/apis/budget";
 import { admin, logged, validate } from "../tools/middleware";
 
 export const router = Router();
@@ -15,6 +16,7 @@ router.get("/preferences", async (req, res) => {
 const updateGlobalPreferencesSchema = z.object({
   allowRegistrations: z.boolean().optional(),
   allowAffinity: z.boolean().optional(),
+  requestBudget: z.number().int().min(MIN_REQUEST_BUDGET).optional(),
 });
 
 router.post("/preferences", logged, admin, async (req, res) => {
@@ -24,7 +26,7 @@ router.post("/preferences", logged, admin, async (req, res) => {
   res.status(200).send(newPrefs);
 });
 
-// The requests the instance sent Spotify and the limits they met
+// The requests the instance sent Spotify, the limits they met and the budget
 router.get("/spotify-requests", logged, admin, async (_, res) => {
   res.status(200).send(await getSpotifyRequests());
 });

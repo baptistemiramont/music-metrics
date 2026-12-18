@@ -1,5 +1,7 @@
 import { Schema, Types } from "mongoose";
 
+import { WAIT_REASONS, WaitReason } from "../../tools/apis/heldBack";
+
 // What Spotify answered for a version stored without an ISRC, null when it
 // gave none. Kept apart from the tracks until the merge: their ISRC is unique,
 // and an ISRC on a track changes the song new listens count for.
@@ -33,6 +35,7 @@ export interface VersionMergeJob {
   // The lookups ask Spotify with this admin's account
   startedBy: Types.ObjectId;
   quotaUntil?: Date;
+  waitReason?: WaitReason;
   stoppedReason?: VersionMergeStoppedReason;
   merging: boolean;
   lastMerge?: VersionMergeResult;
@@ -42,6 +45,7 @@ export const VersionMergeJobSchema = new Schema<VersionMergeJob>({
   key: { type: String, default: "job", unique: true },
   startedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   quotaUntil: Date,
+  waitReason: { type: String, enum: WAIT_REASONS },
   stoppedReason: {
     type: String,
     enum: ["paused", "user-missing", "not-started"],

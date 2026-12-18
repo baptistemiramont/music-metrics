@@ -1,15 +1,25 @@
 import {
+  BACKGROUND_SOURCES,
+  BUDGET_RESUME_ROOM,
+  BudgetUsage,
+  DAY_MS,
+  DEFAULT_REQUEST_BUDGET,
+} from "../../tools/apis/budget";
+import {
   REQUEST_SOURCES,
   RequestSource,
   SentRequest,
 } from "../../tools/apis/requestSource";
 import { logger } from "../../tools/logger";
-import { SpotifyLimitModel, SpotifyRequestMinuteModel } from "../Models";
+import {
+  GlobalPreferencesModel,
+  SpotifyLimitModel,
+  SpotifyRequestMinuteModel,
+} from "../Models";
 import { SpotifyRequestMinute } from "../schemas/spotifyRequests";
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
 // Rate limits of a source on an endpoint this close to each other are one
 const LIMITS_APART_MS = 5 * MINUTE_MS;
@@ -75,6 +85,10 @@ export const recordSpotifyRequest = (request: SentRequest) => {
   return writes;
 };
 
+const getRequestBudget = async () =>
+  (await GlobalPreferencesModel.findOne())?.requestBudget ??
+  DEFAULT_REQUEST_BUDGET;
+
 const totalOf = (
   minute: SpotifyRequestMinute,
   sources: readonly RequestSource[] = REQUEST_SOURCES,
@@ -92,11 +106,48 @@ const minutesWithin = (now: Date, windowMs: number) =>
     minute: { $gt: new Date(now.getTime() - windowMs - MINUTE_MS), $lte: now },
   }).lean();
 
+function budgetUsageOf(
+  minutes: SpotifyRequestMinute[],
+  now: Date,
+  budget: number,
+): BudgetUsage {
+  // The oldest first
+  const lastDay = within(minutes, now, DAY_MS).sort(
+    (a, b) => a.minute.getTime() - b.minute.getTime(),
+  );
+  const used = lastDay.reduce((sum, minute) => sum + totalOf(minute), 0);
+  const background = lastDay.reduce(
+    (sum, minute) => sum + totalOf(minute, BACKGROUND_SOURCES),
+    0,
+  );
+  let freedAt: Date | null = null;
+  let left = used;
+  for (const minute of lastDay) {
+    if (left <= budget - BUDGET_RESUME_ROOM) {
+      break;
+    }
+    left -= totalOf(minute);
+    freedAt = new Date(minute.minute.getTime() + DAY_MS + MINUTE_MS);
+  }
+  return { budget, used, background, freedAt };
+}
+
+// How the requests of the last 24 hours stand against the budget, which the
+// imports and the ISRC lookups read before each of their requests
+export async function getBudgetUsage(now = new Date()) {
+  const [minutes, budget] = await Promise.all([
+    minutesWithin(now, DAY_MS),
+    getRequestBudget(),
+  ]);
+  return budgetUsageOf(minutes, now, budget);
+}
+
 // The requests sent Spotify over the last hour, 24 hours and 7 days, by
-// source, and the limits they met over the 7 days
+// source, the limits they met over the 7 days, and the budget
 export async function getSpotifyRequests(now = new Date()) {
-  const [minutes, limits] = await Promise.all([
+  const [minutes, budget, limits] = await Promise.all([
     minutesWithin(now, WEEK_MS),
+    getRequestBudget(),
     SpotifyLimitModel.find(
       { lastAt: { $gt: new Date(now.getTime() - WEEK_MS) } },
       { _id: 0, __v: 0 },
@@ -114,11 +165,13 @@ export async function getSpotifyRequests(now = new Date()) {
     day: countOver(DAY_MS, sources),
     week: countOver(WEEK_MS, sources),
   });
+  const { used, freedAt } = budgetUsageOf(minutes, now, budget);
   return {
     sources: Object.fromEntries(
       REQUEST_SOURCES.map((source) => [source, windows([source])]),
     ),
     total: windows(),
+    budget: { budget, used, freedAt },
     limits,
   };
 }

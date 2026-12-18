@@ -32,6 +32,7 @@ router.get("/merge", logged, admin, async (_req, res) => {
       lookups: {
         state: !job ? "not-started" : (job.stoppedReason ?? "running"),
         quotaUntil: job?.quotaUntil,
+        waitReason: job?.waitReason,
         ...progress,
       },
       merging: job?.merging ?? false,

@@ -7,6 +7,7 @@ import {
   ImportPeriod,
   PrivacyImporterState,
 } from "../../tools/importers/types";
+import { WaitReason } from "../../tools/apis/heldBack";
 import { ImporterStateModel } from "../Models";
 
 export const createImporterState = (
@@ -42,10 +43,16 @@ export const setImporterStatePeriod = (id: string, period: ImportPeriod) =>
 export const setImporterStateLookups = (id: string, lookups: ImportLookups) =>
   ImporterStateModel.findByIdAndUpdate(id, { lookups });
 
-export const setImporterStateQuotaWait = (id: string, until?: Date) =>
+export const setImporterStateWait = (
+  id: string,
+  until?: Date,
+  reason?: WaitReason,
+) =>
   ImporterStateModel.findByIdAndUpdate(
     id,
-    until ? { quotaWaitUntil: until } : { $unset: { quotaWaitUntil: 1 } },
+    until
+      ? { quotaWaitUntil: until, waitReason: reason }
+      : { $unset: { quotaWaitUntil: 1, waitReason: 1 } },
   );
 
 // A failed import keeps its listens and may be retried. Once cleaned, its files
@@ -82,5 +89,5 @@ export const getRunningImporterStates = () =>
 export const fixRunningImportsAtStart = () =>
   ImporterStateModel.updateMany(
     { status: "progress" },
-    { status: "failure", $unset: { quotaWaitUntil: 1 } },
+    { status: "failure", $unset: { quotaWaitUntil: 1, waitReason: 1 } },
   );

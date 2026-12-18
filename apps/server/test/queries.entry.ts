@@ -71,15 +71,23 @@ export {
   getTrackRecentHistory,
 } from "../src/database/queries/track";
 export { getSongs } from "../src/database/queries/user";
-export { recordSpotifyRequest } from "../src/database/queries/spotifyRequests";
+export {
+  getBudgetUsage,
+  recordSpotifyRequest,
+} from "../src/database/queries/spotifyRequests";
 export { up as removeLeftImportFiles } from "../src/migrations/1797543837263-remove_left_import_files";
 export { up as forgetListensListedInAccounts } from "../src/migrations/1797614983893-forget_listens_listed_in_accounts";
 export { up as markListensOfBlacklistedArtists } from "../src/migrations/1797614983894-mark_listens_of_blacklisted_artists";
-export { storeIterationOfLoop } from "../src/spotify/dbTools";
+export {
+  getTracksAlbumsArtists,
+  storeIterationOfLoop,
+} from "../src/spotify/dbTools";
 export { clearCache, setToCacheString } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export { PrivacyImporter } from "../src/tools/importers/privacy";
 export { SpotifyAPI } from "../src/tools/apis/spotifyApi";
+export { BudgetUsedUpError } from "../src/tools/apis/backgroundTurn";
+export { QuotaExceededError } from "../src/tools/apis/queueHttpClient";
 export {
   canUserImport,
   cleanupImport,

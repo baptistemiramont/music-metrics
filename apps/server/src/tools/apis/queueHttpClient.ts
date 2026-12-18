@@ -1,4 +1,5 @@
 import { logger } from "../logger";
+import { HeldBackError } from "./heldBack";
 import {
   RequestSource,
   SentOutcome,
@@ -55,16 +56,19 @@ export class HttpError extends Error {
   }
 }
 
-export class QuotaExceededError extends Error {
+export class QuotaExceededError extends HeldBackError {
   public readonly bucket: string;
-  public readonly retryAt: Date;
 
   constructor(bucket: string, retryAt: Date) {
     super(
       `Quota exceeded for /${bucket}, requests are paused until ${retryAt.toISOString()}`,
+      {
+        reason: "quota",
+        retryAt,
+        resumesWhen: `when the Spotify quota for /${bucket} resets`,
+      },
     );
     this.bucket = bucket;
-    this.retryAt = retryAt;
   }
 }
 
