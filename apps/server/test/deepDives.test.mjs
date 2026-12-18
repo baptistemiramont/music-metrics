@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { findDives, listeningOf } from "../src/tools/deepDives.ts";
+import { importBuilt } from "./server.mjs";
+
+const { findDives, listeningOf } = await importBuilt(
+  "./test/stretches.entry.ts",
+);
 
 // Days as offsets from Monday 1 January 2024
 const day = (offset) =>
