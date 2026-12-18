@@ -108,6 +108,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **Eras and deep dives**: an artist's page shows the months they led your listening, and the weeks you played them far more than usual.
 - **Genres from MusicBrainz**: Spotify gives no genres to apps in development mode, so the server asks [MusicBrainz](https://musicbrainz.org) for the ones its community votes for, in the background, one request a second. Found by the Spotify link of each artist, they take the place of the genres Spotify gave, which stay for the artists MusicBrainz has none for, and the recap ranks them by the main artist of each listen.
 - **Taste**: a page beside **All stats** ranks the genres of the period with their artists the most listened to, and counts the listens by the year their song first came out, its single even when it was played from a later compilation. The median of those years gives a musical age, the age of someone who was 17 then, followed over the period with the share of each decade.
+- **Imports without duplicates**: a play of an export already stored, recorded by the server or imported before, is left out, even when Spotify listed it up to 15 minutes after the play ended, as the fork measured on a year of listens. A song played on repeat keeps the plays the server missed.
 
 ### Proposed to Your Spotify
 
