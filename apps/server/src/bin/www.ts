@@ -1,7 +1,7 @@
 import http from "http";
 
 import { app } from "../app";
-import { checkBlacklistConsistency, connect } from "../database";
+import { connect } from "../database";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
 import {
@@ -54,7 +54,6 @@ export function startServer() {
       server.on("error", onError);
       server.on("listening", onListening);
       resumeImportsAtStart().catch(logger.error);
-      checkBlacklistConsistency().catch(logger.error);
       const domain = get("CLIENT_ENDPOINT");
       if (domain.toLowerCase().includes("spotify")) {
         logger.warn(

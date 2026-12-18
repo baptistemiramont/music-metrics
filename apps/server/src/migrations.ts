@@ -45,6 +45,7 @@ import { up as add_metadata_to_infos } from "./migrations/1708973485301-add_meta
 import { up as add_language_to_user } from "./migrations/1708973485302-add_language_to_user";
 import { up as remove_left_import_files } from "./migrations/1797543837263-remove_left_import_files";
 import { up as forget_listens_listed_in_accounts } from "./migrations/1797614983893-forget_listens_listed_in_accounts";
+import { up as mark_listens_of_blacklisted_artists } from "./migrations/1797614983894-mark_listens_of_blacklisted_artists";
 
 function noop() {}
 
@@ -86,6 +87,10 @@ export function runMigrations() {
         },
         "1797614983893-forget_listens_listed_in_accounts.js": {
           up: forget_listens_listed_in_accounts,
+          down: noop,
+        },
+        "1797614983894-mark_listens_of_blacklisted_artists.js": {
+          up: mark_listens_of_blacklisted_artists,
           down: noop,
         },
       },

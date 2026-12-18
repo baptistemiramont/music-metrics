@@ -110,6 +110,32 @@ export const restoreListens = (userId: string, listenIds?: string[]) =>
     markedWhere(removed.blacklistedBy, false),
   );
 
+// The listens of the versions the artist is the main artist of count nowhere
+// while the account blacklists them, but on the artist's own page.
+const markListensOfArtist = (
+  userId: string,
+  artistId: string,
+  blacklisted: boolean,
+) =>
+  updateListens(
+    { ...ofAccount(userId), primaryArtistId: artistId },
+    markedWhere("artist", blacklisted),
+  );
+
+export const blacklistArtist = async (userId: string, artistId: string) => {
+  await UserModel.findByIdAndUpdate(userId, {
+    $push: { "settings.blacklistedArtists": artistId },
+  });
+  await markListensOfArtist(userId, artistId, true);
+};
+
+export const unblacklistArtist = async (userId: string, artistId: string) => {
+  await UserModel.findByIdAndUpdate(userId, {
+    $pull: { "settings.blacklistedArtists": artistId },
+  });
+  await markListensOfArtist(userId, artistId, false);
+};
+
 // Writes these values on the listens of the account: they count or not as
 // their new main artist does. One the account removed stays removed.
 const rewriteListens = async (

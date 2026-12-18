@@ -405,16 +405,6 @@ export const setUserPublicToken = (userId: string, token: string | null) =>
 export const setUserBannedArtists = (userId: string, artistIds: string[]) =>
   UserModel.findByIdAndUpdate(userId, { bannedArtists: artistIds });
 
-export const blacklistArtist = (userId: string, artistId: string) =>
-  UserModel.findByIdAndUpdate(userId, {
-    $push: { "settings.blacklistedArtists": artistId },
-  });
-
-export const unblacklistArtist = (userId: string, artistId: string) =>
-  UserModel.findByIdAndUpdate(userId, {
-    $pull: { "settings.blacklistedArtists": artistId },
-  });
-
 export const deleteInfos = (infoIds: string[]) =>
   InfosModel.deleteMany({
     _id: { $in: infoIds.map((id) => new Types.ObjectId(id)) },
