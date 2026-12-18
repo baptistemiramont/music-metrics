@@ -49,6 +49,8 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
     createPrivateData,
     getPrivateData,
     GlobalPreferencesModel,
+    correctPlay,
+    setCreditsOfPlays,
   } = queries ?? {};
 
   // The ids the answers carry that differ from an account to another: the
@@ -327,6 +329,36 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
     await post(account, "/artist/unblacklist/rock-band");
 
     assert.deepEqual((await removedOf(account)).count, { count: 1 });
+  });
+
+  it("stay removed when the local file they are of is credited again", async () => {
+    const account = await newAccount(["rock-song"]);
+    const [removed] = account.listens["rock-song"];
+    await post(account, "/spotify/listens/remove", { ids: [removed] });
+    const credits = {
+      albumId: "rock-album",
+      primaryArtistId: "rock-band",
+      artistIds: ["rock-band"],
+    };
+    const reasons = async () =>
+      (await InfosModel.findById(removed)).blacklistedBy?.toSorted();
+
+    await setCreditsOfPlays(account.id, "rock-song", {
+      ...credits,
+      blacklistedBy: ["artist"],
+    });
+    assert.deepEqual(await reasons(), ["artist", "listen"]);
+
+    await setCreditsOfPlays(account.id, "rock-song", credits);
+    assert.deepEqual(await reasons(), ["listen"]);
+
+    await correctPlay(new Types.ObjectId(removed), {
+      ...credits,
+      id: "rock-song",
+      durationMs: 180_000,
+      played_at: at("21:00:00"),
+    });
+    assert.deepEqual(await reasons(), ["listen"]);
   });
 
   it("are refused to a public link", async () => {

@@ -31,6 +31,10 @@ export {
   createPrivateData,
   getPrivateData,
 } from "../src/database/queries/privateData";
+export {
+  correctPlay,
+  setCreditsOfPlays,
+} from "../src/database/queries/localFiles";
 export { generateRecap, getRecap } from "../src/database/queries/recap";
 export { findSearchHits } from "../src/database/queries/searchHits";
 export {
