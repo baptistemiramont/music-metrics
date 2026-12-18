@@ -37,15 +37,15 @@ The album of the version a listen was played from, which the listen keeps after 
 _Avoid_: played album, album context
 
 **Credited artist**:
-An artist that Spotify names on a song, in the order it names them.
+An artist that Spotify names on a **Version**, in the order it names them.
 _Avoid_: track artist
 
 **Main artist**:
-The first credited artist of a song.
+The first credited artist of a **Version**.
 _Avoid_: primary artist
 
 **Featured artist**:
-A credited artist of a song other than its main artist.
+A credited artist of a **Version** other than its main artist.
 _Avoid_: guest, feat
 
 **Genre**:
@@ -98,8 +98,8 @@ _Avoid_: share link, guest link, public token (the secret the link carries)
 - Two **Versions** with the same ISRC are the same **Song**
 - An **Imported listen** is the same play as a **Listen** of its **Song** stored before the import, a **Recorded listen** or one imported earlier, that follows it by less than 15 minutes or precedes it by less than a minute, and is not stored again
 - A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
-- A **Listen** counts for each **Credited artist** of its song, in every ranking and count of artists
-- A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere
+- A **Listen** counts for each **Credited artist** of the **Version** it was played from, in every ranking and count of artists, even once that version is merged
+- A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere, a **Recorded listen** and an **Imported listen** alike
 - A **Removed listen** counts nowhere, not even on the pages of its song, its album or its artist
 - A **Removed listen** is still the same play as an **Imported listen**, which is then not stored again
 - A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
