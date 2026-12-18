@@ -16,6 +16,7 @@ import {
 } from "../schemas/info";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
+import { albumPlayedFrom } from "./statsTools";
 
 export const getUserFromField = async <F extends keyof User>(
   field: F,
@@ -234,7 +235,7 @@ type HistoryOrder = ListOrder<"date" | "duration">;
 const latestFirst: HistoryOrder = { sort: "date", order: "desc" };
 
 // The stages that give a page of listens from the offset on, each with its
-// song, the album and the artists of the song.
+// song, the album it was played from and the artists of the song.
 const pageOfListens = (offset: number, number: number) => [
   {
     $lookup: {
@@ -247,15 +248,7 @@ const pageOfListens = (offset: number, number: number) => [
   { $unwind: "$track" },
   { $skip: offset },
   { $limit: number },
-  {
-    $lookup: {
-      from: "albums",
-      localField: "track.album",
-      foreignField: "id",
-      as: "track.full_album",
-    },
-  },
-  { $unwind: { path: "$track.full_album", preserveNullAndEmptyArrays: true } },
+  ...albumPlayedFrom("albumId", "track.album"),
   {
     $lookup: {
       from: "artists",
@@ -285,10 +278,15 @@ export const getSongs = async (
           ? { played_at: { $gt: inter.start, $lt: inter.end } }
           : undefined),
         blacklistedBy: { $exists: 0 },
-        // The album a listen is found by is the one its row names: the album
-        // of the primary version of its song.
+        // The album a listen is found by is the one its row shows: the album
+        // it was played from.
         ...(hits
-          ? { id: { $in: [...hits.songs, ...hits.songsOfAlbums] } }
+          ? {
+              $or: [
+                { id: { $in: hits.songs } },
+                { albumId: { $in: hits.albums } },
+              ],
+            }
           : undefined),
         // A listen is of the genres of the main artist of its song.
         ...(genreArtists

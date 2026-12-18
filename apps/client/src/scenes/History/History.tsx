@@ -151,7 +151,7 @@ export default function History() {
                           listenedAt={new Date(item.played_at)}
                           listenedFor={item.durationMs}
                           artists={item.track.full_artists}
-                          album={item.track.full_album}
+                          album={item.album}
                           track={item.track}
                           onRemove={
                             isGuest ? undefined : () => void remove([index])

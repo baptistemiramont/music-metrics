@@ -352,12 +352,12 @@ Get user's listening history.
 - `end`: date (optional) - End date
 - `sort`: string - Column to sort by, `date` or `duration` (the time listened) (default `date`)
 - `order`: string - Way to sort, `asc` or `desc` (default `desc`)
-- `search`: string (optional, 64 characters at most) - Keeps the listens of the songs whose title, credited artists or album hold it, whatever its case or accents
+- `search`: string (optional, 64 characters at most) - Keeps the listens whose song title or credited artists, or the album they were played from, hold it, whatever its case or accents
 - `genre`: string (optional, 128 characters at most) - Keeps the listens of the songs whose main artist has this genre
 
 **Response:**
 
-- `200`: Array of listening history items
+- `200`: Array of listening history items, each with the album it was played from under `album`, or the album of the primary version of its song when that one is gone
 
 #### `GET /spotify/listened_to`
 
@@ -1010,9 +1010,12 @@ Get track statistics. A merged version answers with its primary version, which h
   "bestPeriod": PeriodStats,
   "firstLast": FirstLastObject,
   "recentHistory": HistoryObject,
+  "listenedAlbums": [{ "count": number, "album": AlbumObject }],
   "total": TotalStats
 }
 ```
+
+`album` is the album of the primary version. `recentHistory` holds the 10 latest listens, each with the album it was played from under `album`, and `listenedAlbums` the albums the song was played from with its listens from each, the most listened first. An album gone from the database stands as the album of the primary version.
 
 #### `GET /track/:id/rank`
 

@@ -109,7 +109,7 @@ export default function RemovedListens() {
           <div key={listen._id} className={s.listen}>
             <IdealImage
               className={s.cover}
-              images={listen.track.full_album?.images ?? null}
+              images={listen.album?.images ?? null}
               size={48}
               width={48}
               height={48}

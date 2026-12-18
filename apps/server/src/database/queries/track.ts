@@ -8,10 +8,22 @@ import { InfosModel, TrackModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import {
+  albumPlayedFrom,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   identified,
 } from "./statsTools";
+
+// A song, by its primary version, and the album of that version.
+interface PrimaryVersion {
+  id: string;
+  album: string;
+}
+
+// The album of the primary version, set on each row for albumPlayedFrom.
+const withPrimaryVersionAlbum = ({ album }: PrimaryVersion) => ({
+  $set: { primaryVersionAlbum: { $literal: album } },
+});
 
 export const getTracks = (tracksId: string[]) =>
   TrackModel.find({ id: { $in: tracksId } });
@@ -75,11 +87,37 @@ export const bestPeriodOfTrack = async (user: User, trackId: string) => {
   return res;
 };
 
-export const getTrackRecentHistory = async (user: User, trackId: string) =>
-  InfosModel.find()
-    .where({ owner: user._id, id: trackId, ...notRemoved })
-    .limit(10)
-    .sort({ played_at: -1 });
+// The albums the listens of a song were played from, with its listens from
+// each, the most listened first.
+export const getListenedAlbumsOfTrack = (user: User, song: PrimaryVersion) =>
+  InfosModel.aggregate([
+    { $match: { owner: user._id, id: song.id, ...notRemoved } },
+    { $group: { _id: "$albumId", count: { $sum: 1 } } },
+    withPrimaryVersionAlbum(song),
+    ...albumPlayedFrom("_id", "primaryVersionAlbum"),
+    // A gone album and the album of the primary version are one
+    {
+      $group: {
+        _id: "$album.id",
+        album: { $first: "$album" },
+        count: { $sum: "$count" },
+      },
+    },
+    { $match: { _id: { $ne: null } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $project: { _id: 0, count: 1, album: 1 } },
+  ]);
+
+// The latest listens of a song, each with the album it was played from.
+export const getTrackRecentHistory = (user: User, song: PrimaryVersion) =>
+  InfosModel.aggregate([
+    { $match: { owner: user._id, id: song.id, ...notRemoved } },
+    { $sort: { played_at: -1 } },
+    { $limit: 10 },
+    withPrimaryVersionAlbum(song),
+    ...albumPlayedFrom("albumId", "primaryVersionAlbum"),
+    { $unset: "primaryVersionAlbum" },
+  ]);
 
 export const getTrackBySpotifyId = (id: string) => TrackModel.findOne({ id });
 

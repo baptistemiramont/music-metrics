@@ -8,7 +8,11 @@ export type TrackStatsResponse = {
   album: Album;
   bestPeriod: { _id: DateId; count: number; total: number }[];
   firstLast: { first: TrackInfo; last: TrackInfo };
-  recentHistory: TrackInfo[];
+  // The latest listens, each with the album it was played from
+  recentHistory: (TrackInfo & { album: Album })[];
+  // The albums the song was played from, with its listens from each, the most
+  // listened first
+  listenedAlbums: { count: number; album: Album }[];
   total: { count: number };
 };
 

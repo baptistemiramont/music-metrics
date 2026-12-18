@@ -9,6 +9,7 @@ import {
   getTrackFirstAndLastListened,
   bestPeriodOfTrack,
   getTrackRecentHistory,
+  getListenedAlbumsOfTrack,
   getRankOf,
   ItemType,
 } from "../database";
@@ -50,10 +51,18 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     getArtists([trackArtist]),
     getTrackFirstAndLastListened(user, track.id),
     bestPeriodOfTrack(user, track.id),
-    getTrackRecentHistory(user, track.id),
+    getTrackRecentHistory(user, track),
+    getListenedAlbumsOfTrack(user, track),
   ];
-  const [[album], count, [artist], firstLast, bestPeriod, recentHistory] =
-    await Promise.all(promises);
+  const [
+    [album],
+    count,
+    [artist],
+    firstLast,
+    bestPeriod,
+    recentHistory,
+    listenedAlbums,
+  ] = await Promise.all(promises);
   if (!count) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;
@@ -67,6 +76,7 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
       bestPeriod,
       firstLast,
       recentHistory,
+      listenedAlbums,
       total: { count },
     });
 });
