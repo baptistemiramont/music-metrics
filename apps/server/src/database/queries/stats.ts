@@ -23,6 +23,7 @@ import {
   rankedCreditedArtists,
   sortByTimeSplit,
   unrankedArtists,
+  yearOf,
 } from "./statsTools";
 
 // The order of the items of a top by a column: the stages that give each
@@ -395,23 +396,14 @@ export const albumDateRatio = async (
       },
     },
     { $unwind: "$album" },
-    // The albums of local files have no release date.
-    { $match: { "album.release_date": { $nin: [null, ""] } } },
+    // The albums of local files have no release date, and Spotify dates some
+    // 0000: their listens stay out of the average.
+    { $set: { releasedIn: yearOf("$album.release_date") } },
+    { $match: { releasedIn: { $ne: null } } },
     {
       $group: {
         _id: getGroupingByTimeSplit(timeSplit, "_id"),
-        totalYear: {
-          $sum: {
-            $multiply: [
-              "$plays",
-              {
-                $toInt: {
-                  $arrayElemAt: [{ $split: ["$album.release_date", "-"] }, 0],
-                },
-              },
-            ],
-          },
-        },
+        totalYear: { $sum: { $multiply: ["$plays", "$releasedIn"] } },
         count: { $sum: "$plays" },
       },
     },
