@@ -8,10 +8,17 @@ import {
   getFirstAndLastListenedAlbum,
 } from "../database/queries/album";
 import { NotFoundError } from "../tools/errors/error";
-import { isLoggedOrGuest, validate } from "../tools/middleware";
-import { LoggedRequest } from "../tools/types";
+import { isLoggedOrGuest, validate, withHttpClient } from "../tools/middleware";
+import { wait } from "../tools/retry";
+import { keepTracklist } from "../tools/tracklist";
+import { LoggedRequest, SpotifyRequest } from "../tools/types";
 
 export const router = Router();
+
+// How long the first view of an album waits for Spotify to list its
+// tracklist: past it, the view shows the songs played from the album, and the
+// next one the tracklist.
+const TRACKLIST_WAIT_MS = 3000;
 
 const getAlbumsSchema = z.object({ ids: z.string() });
 
@@ -26,13 +33,14 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
 
 const getAlbumStats = z.object({ id: z.string() });
 
-router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
-  const { user } = req as LoggedRequest;
+router.get("/:id/stats", isLoggedOrGuest, withHttpClient, async (req, res) => {
+  const { user, client } = req as LoggedRequest & SpotifyRequest;
   const { id } = validate(req.params, getAlbumStats);
   const [album] = await getAlbums([id]);
   if (!album) {
     throw new NotFoundError();
   }
+  await Promise.race([keepTracklist(client, id), wait(TRACKLIST_WAIT_MS)]);
   const promises = [
     getFirstAndLastListenedAlbum(user, id),
     getAlbumSongs(user, id),

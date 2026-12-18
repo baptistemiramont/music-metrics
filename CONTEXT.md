@@ -36,6 +36,10 @@ _Avoid_: deleted listen, hidden listen
 The album of the version a listen was played from, which the listen keeps after a merge.
 _Avoid_: played album, album context
 
+**Tracklist**:
+The **Versions** an album holds, as Spotify lists them.
+_Avoid_: album tracks
+
 **Credited artist**:
 An artist that Spotify names on a **Version**, in the order it names them.
 _Avoid_: track artist
@@ -95,6 +99,8 @@ _Avoid_: share link, guest link, public token (the secret the link carries)
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
 - A **Listen** counts for the **Song** of its **Primary version**, and for its **Listened album**
 - A **Listen** shows its **Listened album** in the history and on the page of its **Song**
+- A **Song** belongs to an album when one of its **Versions** is on the album's **Tracklist**
+- The songs of an album count all their **Listens**, wherever they were played from, while the album itself counts only the **Listens** whose **Listened album** it is
 - Two **Versions** with the same ISRC are the same **Song**
 - An **Imported listen** is the same play as a **Listen** of its **Song** stored before the import, a **Recorded listen** or one imported earlier, that follows it by less than 15 minutes or precedes it by less than a minute, and is not stored again
 - A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
@@ -122,7 +128,7 @@ _Avoid_: share link, guest link, public token (the secret the link carries)
 > **Dev:** "I played the single 40 times and the album track 10 times. What does the song page show?"
 > **Expert:** "One **Song** with 50 **Listens**, under its **Primary version**, the single, which has the most."
 > **Dev:** "And the album page?"
-> **Expert:** "Only the 10 **Listens** whose **Listened album** is that album."
+> **Expert:** "The album counts only the 10 **Listens** whose **Listened album** it is. Its list of songs shows the **Song** with its 50 **Listens**, 10 of them from this album."
 > **Dev:** "A duet of two singers is played once: how many listens does the top of artists add?"
 > **Expert:** "One for each singer, both are **Credited artists**. The sum of the listens of the artists can exceed the listens."
 

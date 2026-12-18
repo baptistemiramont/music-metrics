@@ -11,6 +11,7 @@ import { spotifyProvider } from "../oauth/Provider";
 import { HttpError, QuotaExceededError } from "./queueHttpClient";
 
 const SEVERAL_TRACKS_MAX = 50;
+const TRACKLIST_PAGE_MAX = 50;
 
 // What Spotify answers to an id or an endpoint it does not serve, unlike a
 // failure that asking again later can get through
@@ -225,6 +226,34 @@ export class SpotifyAPI {
       }
       return undefined;
     }
+  }
+
+  // The ids of the versions on the tracklist of an album, in its order, none
+  // for an album Spotify no longer serves. Any other failure is thrown, for the
+  // tracklist to be asked again later rather than kept short.
+  async getAlbumVersionIds(albumId: string) {
+    const ids: string[] = [];
+    let total = 0;
+    do {
+      const client = await this.checkToken();
+      const res = await client
+        .get(
+          `/albums/${albumId}/tracks?limit=${TRACKLIST_PAGE_MAX}&offset=${ids.length}`,
+        )
+        .catch((error: unknown) => {
+          if (error instanceof HttpError && error.status === 404) {
+            return { data: { items: [], total: 0 } };
+          }
+          throw error;
+        });
+      const page = res.data as { items: { id: string }[]; total: number };
+      if (page.items.length === 0) {
+        break;
+      }
+      ids.push(...page.items.map(({ id }) => id));
+      total = page.total;
+    } while (ids.length < total);
+    return ids;
   }
 
   async getAlbums(spotifyIds: string[]) {

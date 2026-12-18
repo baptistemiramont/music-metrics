@@ -12,7 +12,8 @@ import { get } from "./http";
 export type AlbumStatsResponse = {
   album: Album;
   artists: Artist[];
-  tracks: { track: Track; count: number }[];
+  // Each song counts all its listens, and those played from the album apart
+  tracks: { track: Track; count: number; fromAlbum: number }[];
   bestPeriod: { _id: DateId; count: number; total: number }[];
   firstLast: {
     first: TrackInfo & { track: TrackWithAlbum };
