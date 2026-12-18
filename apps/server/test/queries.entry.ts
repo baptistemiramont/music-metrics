@@ -33,6 +33,7 @@ export {
 export { generateRecap, getRecap } from "../src/database/queries/recap";
 export { findSearchHits } from "../src/database/queries/searchHits";
 export {
+  albumDateRatio,
   getBest,
   getMostListenedArtist,
   getMostListenedSongs,
