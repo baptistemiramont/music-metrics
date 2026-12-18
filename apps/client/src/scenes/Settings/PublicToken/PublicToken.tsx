@@ -47,8 +47,7 @@ export default function PublicToken() {
         The generated url will allow anyone with it to view your stats
         indefinitely. The user won&apos;t be able to execute any action that
         modifies your account. Regenerating it will cause the older link to be
-        deprecated instantly. You can also share the page you&apos;re currently
-        viewing using the <code>Share this page</code> button on the side.
+        deprecated instantly.
       </Text>
       <SettingLine
         left="Your public token"

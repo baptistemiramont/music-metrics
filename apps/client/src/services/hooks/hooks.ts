@@ -2,11 +2,7 @@ import { useMediaQuery } from "@mui/material";
 import { TouchEvent, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { detailIntervalToQuery } from "../intervals";
-import {
-  selectIntervalDetail,
-  selectUser,
-} from "../redux/modules/user/selector";
+import { selectUser } from "../redux/modules/user/selector";
 import { UnboxPromise } from "../types";
 import { useNavigate } from "./useNavigate";
 
@@ -94,27 +90,6 @@ export function useLoadByIds<T extends { id: string }>(
   }, [fetchByIds, items, ids, loaded]);
 
   return { items, loaded };
-}
-
-export function useShareLink() {
-  const user = useSelector(selectUser);
-  const interval = useSelector(selectIntervalDetail);
-
-  if (!user) {
-    return undefined;
-  }
-  const search = new URLSearchParams(window.location.search);
-  Object.entries(detailIntervalToQuery(interval, "g")).forEach(
-    ([key, value]) => {
-      search.set(key, value);
-    },
-  );
-  if (user.publicToken) {
-    search.set("token", user.publicToken);
-  }
-  return `${window.location.origin}${
-    window.location.pathname
-  }?${search.toString()}`;
 }
 
 export function useNavigateAndSearch() {

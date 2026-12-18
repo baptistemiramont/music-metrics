@@ -2,10 +2,7 @@ import { useContext } from "react";
 import clsx from "clsx";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { useShareLink } from "../../../services/hooks/hooks";
-import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { selectUser } from "../../../services/redux/modules/user/selector";
-import { useAppDispatch } from "../../../services/redux/tools";
 import { LayoutContext } from "../LayoutContext";
 import SiderSearch from "../../SiderSearch";
 import { Album, Artist, Track } from "../../../services/types";
@@ -22,7 +19,6 @@ interface SiderProps {
 }
 
 export default function Sider({ className, inSheet }: SiderProps) {
-  const dispatch = useAppDispatch();
   const layoutContext = useContext(LayoutContext);
   const user = useSelector(selectUser);
   const navigate = useNavigate();
@@ -42,27 +38,6 @@ export default function Sider({ className, inSheet }: SiderProps) {
     navigate(`/album/${album.id}`);
     layoutContext.closeDrawer();
   }
-
-  function copyCurrentPage() {
-    if (!user?.publicToken) {
-      dispatch(
-        alertMessage({
-          level: "error",
-          message:
-            "No public token generated, go to the settings page to generate one",
-        }),
-      );
-      return;
-    }
-    dispatch(
-      alertMessage({
-        level: "info",
-        message: "Copied current page to clipboard with public token",
-      }),
-    );
-  }
-
-  const toCopy = useShareLink();
 
   // The sheet opens from the tab bar, which already holds some pages
   const links = useLinks().map((category) =>
@@ -99,8 +74,6 @@ export default function Sider({ className, inSheet }: SiderProps) {
             key={category.label}
             user={user}
             pathname={location.pathname}
-            onCopy={copyCurrentPage}
-            toCopy={toCopy ?? ""}
             category={category}
           />
         ))}

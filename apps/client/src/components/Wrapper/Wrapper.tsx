@@ -16,6 +16,8 @@ import { checkLogged } from "../../services/redux/modules/user/thunk";
 import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
 
+// The prefix of the period in the links shared from a page before the share
+// button left the sider: those links still open on their period.
 const GLOBAL_PREFIX = "g";
 
 export default function Wrapper() {

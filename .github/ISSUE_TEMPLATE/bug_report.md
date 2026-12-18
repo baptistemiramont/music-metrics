@@ -23,6 +23,6 @@ Please paste the compose file you're using to host Music Metrics and the logs of
 
 If applicable, add screenshots to help explain your problem.
 
-**Shared link**
+**Public link**
 
-If you don't mind, you can add a Shared link to this issue by clicking **Share this page** on your Music Metrics application so that I can identify the issue quicker.
+If you don't mind, you can add the public link of your Music Metrics to this issue, made in **Settings** under **Public token**, so that I can identify the issue quicker.

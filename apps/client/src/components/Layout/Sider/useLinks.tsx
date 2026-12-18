@@ -16,8 +16,6 @@ import {
   Settings,
   SettingsOutlined,
   ExitToApp,
-  Share,
-  ShareOutlined,
   Speed,
   SpeedOutlined,
 } from "@mui/icons-material";
@@ -94,12 +92,6 @@ export function useLinks() {
     {
       label: "Settings",
       items: [
-        {
-          label: "Share this page",
-          link: "/share",
-          icon: <ShareOutlined />,
-          iconOn: <Share />,
-        },
         {
           label: "Settings",
           link: "/settings/account",
