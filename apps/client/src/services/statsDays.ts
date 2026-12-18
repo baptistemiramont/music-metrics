@@ -23,6 +23,15 @@ const dayDate = (day: string) => new Date(`${day}T00:00Z`);
 export const formatDate = (day: string) =>
   formatted(dayDate(day), { day: "numeric", month: "long", year: "numeric" });
 
+// "YYYY-MM-DD" as "Sunday 1 March 2026"
+export const formatLongDate = (day: string) =>
+  formatted(dayDate(day), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
 // "YYYY-MM-DD" as "1 March"
 export const formatDay = (day: string) =>
   formatted(dayDate(day), { day: "numeric", month: "long" });

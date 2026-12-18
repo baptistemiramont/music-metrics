@@ -28,6 +28,8 @@ import {
   SpeedOutlined,
   Interests,
   InterestsOutlined,
+  Today,
+  TodayOutlined,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
@@ -90,6 +92,12 @@ export function useLinks() {
           link: "/journey",
           icon: <RouteOutlined />,
           iconOn: <Route />,
+        },
+        {
+          label: pages.onThisDay,
+          link: "/on-this-day",
+          icon: <TodayOutlined />,
+          iconOn: <Today />,
         },
         {
           label: pages.taste,
