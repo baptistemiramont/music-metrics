@@ -12,7 +12,7 @@ The whole history since the creation of the Spotify account, which Spotify takes
 2. In the **Settings** page of the app, choose the **Extended streaming history** method.
 3. Give it the files starting with `Streaming_History_Audio_`, then start the import.
 
-Imported after the account data, it leaves out the period the account data covers: their search may have found another release of a track than the one the extended history names, and the same listen would then count twice. The local files are the exception, as their plays are matched to the ones already stored. The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again.
+Imported after the account data, it leaves out the period the account data covers: their search may have found another release of a track than the one the extended history names, and the same listen would then count twice. The local files are the exception, as their plays are matched to the ones already stored. The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again, and the others are asked 50 at a time.
 
 ### Local files
 
@@ -43,11 +43,15 @@ The artists you told Spotify not to play are listed in `YourLibrary.json`, and n
 - **The last `YourLibrary.json` imported is the one that counts**: an artist you no longer block on Spotify loses the tag at the next import of this file. An import without it leaves the tags as they were.
 - **The blacklist of the app is another thing**: it hides an artist from the statistics, which the tag never does.
 
+## How long an import takes
+
+The imports running together send Spotify about one request every 25 seconds, some 3500 a day, so that the listens of the day keep coming in under the quota Spotify gives personal applications. The extended streaming history asks for its versions 50 at a time, the account data searches each of its versions, and both ask for the artists they do not know one by one: years of extended history take a day or more, the year of the account data takes days. Imported listens show up as the import goes.
+
 ## When an import stops
 
 - **The Spotify quota is exceeded**: the import pauses until it resets, then resumes by itself. The logs of the server say until when.
 - **The server restarts**: the import resumes where it stopped, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`compose.yaml`](../compose.yaml) does, to keep them when the container is recreated. Those that no import needs any more are removed when the server starts.
 - **The import does not start**: its files cannot be read, for instance. They are removed from the server at once: upload them again to retry.
-- **A request keeps failing**: with the account data, the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there. With the extended streaming history, a track that Spotify does not return is skipped.
+- **A request keeps failing**: the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there. With the extended streaming history, a version that Spotify does not have is skipped.
 
 Imports keep the tracks they looked up in memory, to request each of them only once. `MAX_IMPORT_CACHE_SIZE` limits how many.

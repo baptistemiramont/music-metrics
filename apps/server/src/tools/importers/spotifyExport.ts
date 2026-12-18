@@ -13,6 +13,7 @@ import { SpotifyAPI } from "../apis/spotifyApi";
 import { logger } from "../logger";
 import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
+import { importPace } from "./pace";
 import { waitForQuota } from "./quota";
 import {
   HistoryImporter,
@@ -20,9 +21,16 @@ import {
   ImporterStateType,
 } from "./types";
 
+// What an import asks Spotify for
+export type ImportClient = Pick<
+  SpotifyAPI,
+  "getSeveralTracks" | "search" | "getArtist"
+>;
+
 // The listens of the files Spotify exports on request, the account data or
 // the extended streaming history: their tracks are asked to Spotify, and
-// their listens stored a batch at a time.
+// their listens stored a batch at a time. Every request of an import waits
+// its turn at the pace of the imports.
 export abstract class SpotifyExportImporter<
   T extends ImporterStateType,
   Item,
@@ -41,14 +49,18 @@ export abstract class SpotifyExportImporter<
   // Kept from one batch to the next, lost when the import resumes.
   private memory = newImportMemory();
 
-  private spotifyApi: SpotifyAPI;
+  private spotifyApi: ImportClient;
 
   private fileSchema: z.ZodType<Item[]>;
 
-  constructor(user: User, fileSchema: z.ZodType<Item[]>) {
+  constructor(
+    user: User,
+    fileSchema: z.ZodType<Item[]>,
+    client?: ImportClient,
+  ) {
     this.user = user;
     this.userId = user._id.toString();
-    this.spotifyApi = new SpotifyAPI(this.userId);
+    this.spotifyApi = client ?? new SpotifyAPI(this.userId, importPace);
     this.fileSchema = fileSchema;
   }
 
@@ -59,7 +71,7 @@ export abstract class SpotifyExportImporter<
 
   // A request that keeps failing fails the import after 10 attempts in a
   // row, while a spent quota is waited for.
-  protected askSpotify = <R>(request: (api: SpotifyAPI) => Promise<R>) =>
+  protected askSpotify = <R>(request: (api: ImportClient) => Promise<R>) =>
     retryPromise(() => waitForQuota(() => request(this.spotifyApi)), 10, 30);
 
   // As soon as Spotify returns them: a listen then needs no more than the ids
@@ -68,7 +80,11 @@ export abstract class SpotifyExportImporter<
   protected storeTracks = (spotifyTracks: SpotifyTrack[]) =>
     waitForQuota(async () => {
       const { tracks, albums, artists, primaryIdOf } =
-        await getTracksAlbumsArtists(this.userId, spotifyTracks);
+        await getTracksAlbumsArtists(
+          this.userId,
+          spotifyTracks,
+          this.spotifyApi,
+        );
       await storeTrackAlbumArtist({ tracks, albums, artists });
       return primaryIdOf;
     });

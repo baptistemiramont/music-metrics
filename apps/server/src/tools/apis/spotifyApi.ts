@@ -10,7 +10,7 @@ import { chunk } from "../arrays";
 import { spotifyProvider } from "../oauth/Provider";
 import { HttpError, QuotaExceededError } from "./queueHttpClient";
 
-const SEVERAL_TRACKS_MAX = 50;
+export const SEVERAL_TRACKS_MAX = 50;
 const TRACKLIST_PAGE_MAX = 50;
 
 // What Spotify answers to an id or an endpoint it does not serve, unlike a
@@ -57,9 +57,16 @@ interface SpotifyPlaylist {
 }
 
 export class SpotifyAPI {
-  constructor(private readonly userId: string) {}
+  // A paced client, an import's, waits its turn before each of its requests,
+  // as the quota is the application's and not the account's.
+  constructor(
+    private readonly userId: string,
+    private readonly pace?: () => Promise<void>,
+  ) {}
 
+  // Before each request: its turn for a paced client, then a fresh token.
   private async checkToken() {
+    await this.pace?.();
     const user = await getUserFromField(
       "_id",
       new Types.ObjectId(this.userId),

@@ -81,6 +81,9 @@ const toIncompleteArtist = (artist: SpotifyArtist): Artist => ({
   incomplete: true,
 });
 
+// Whoever asks Spotify for the artists, the polling or an import.
+type ArtistsClient = Pick<SpotifyAPI, "getArtist">;
+
 // Artist images and genres take one request per artist. Past the Spotify
 // quota, artists are stored with what their tracks tell about them, and
 // completeArtists fills them in later: nothing waits for the quota to reset.
@@ -88,8 +91,8 @@ const getArtistsOrIncomplete = async (
   userId: string,
   ids: string[],
   spotifyTracks: SpotifyTrack[],
+  client: ArtistsClient,
 ) => {
-  const client = new SpotifyAPI(userId);
   const artists: Artist[] = [];
   const incompleteArtists: Artist[] = [];
   let quotaExceeded = false;
@@ -227,9 +230,11 @@ const storeIsrcsOfStoredVersions = async (
 // album: asking Spotify for them again would only spend quota. A version of a
 // song already stored counts under the primary version of that song, and is
 // stored as one of its versions.
+// The artists are asked with the client given, an import's for its own.
 export const getTracksAlbumsArtists = async (
   userId: string,
   spotifyTracks: SpotifyTrack[],
+  client: ArtistsClient = new SpotifyAPI(userId),
 ) => {
   const played = spotifyTracks.map((track) => ({
     id: track.id,
@@ -290,7 +295,12 @@ export const getTracksAlbumsArtists = async (
   const albums = toAlbums(userId, missingAlbums);
   const artists =
     missingArtistIds.length > 0
-      ? await getArtistsOrIncomplete(userId, missingArtistIds, missingTracks)
+      ? await getArtistsOrIncomplete(
+          userId,
+          missingArtistIds,
+          missingTracks,
+          client,
+        )
       : [];
 
   return { tracks, albums, artists, primaryIdOf };

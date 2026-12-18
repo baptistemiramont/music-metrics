@@ -6,6 +6,7 @@ import { getTracks as getStoredTracks } from "../../database";
 import { getAccountDataPeriods } from "../../database/queries/importer";
 import { Track } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
+import { SEVERAL_TRACKS_MAX } from "../apis/spotifyApi";
 import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
 import { logger } from "../logger";
 import { Unpack } from "../types";
@@ -14,7 +15,7 @@ import { getFromCacheString, setToCacheString } from "./cache";
 import { fromSpotify, Listen, ListenedVersion } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { isWithinPeriods } from "./period";
-import { SpotifyExportImporter } from "./spotifyExport";
+import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
 
 const fullPrivacyFileSchema = z.array(
   z.object({
@@ -50,8 +51,8 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
   "full-privacy",
   FullPrivacyItem
 > {
-  constructor(user: User) {
-    super(user, fullPrivacyFileSchema);
+  constructor(user: User, client?: ImportClient) {
+    super(user, fullPrivacyFileSchema, client);
   }
 
   static idFromSpotifyURI = (uri: string) => uri.split(":")[2];
@@ -60,7 +61,7 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
     if (spotifyIds.length === 0) {
       return [];
     }
-    return this.askSpotify((api) => api.getTracks(spotifyIds));
+    return this.askSpotify((api) => api.getSeveralTracks(spotifyIds));
   };
 
   protected initWithFiles = async (filePaths: string[]) => {
@@ -81,7 +82,8 @@ export class FullPrivacyImporter extends SpotifyExportImporter<
     force = false,
   ) => {
     const ids = Object.keys(idsToSearch);
-    if (ids.length < 45 && !force) {
+    // Waits for enough versions to fill a request to Spotify.
+    if (ids.length < SEVERAL_TRACKS_MAX && !force) {
       return idsToSearch;
     }
     // Stored by an earlier import or by the polling, a track costs no request.
