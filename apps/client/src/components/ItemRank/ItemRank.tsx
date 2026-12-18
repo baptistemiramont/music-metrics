@@ -37,8 +37,8 @@ export default function ItemRank<T extends { id: string }>({
 
   return (
     <div className={s.ranks}>
-      {rank.results.map((result, k, a) => {
-        const place = getRankPlace(rank, k, a.length);
+      {rank.results.map((result, k) => {
+        const place = getRankPlace(rank, k);
         return (
           <div
             key={result.id}
@@ -48,7 +48,7 @@ export default function ItemRank<T extends { id: string }>({
               place.after && s.after,
               place.actual && s.actual,
             )}>
-            #{place.position} {renderItem(items[result.id])}
+            #{place.rank} {renderItem(items[result.id])}
           </div>
         );
       })}

@@ -767,7 +767,7 @@ Get artist's ranking among all artists.
 
 **Response:**
 
-- Artist ranking information
+- `200`: `{ "index": number, "windowStart": number, "results": { "id": string, "count": number }[] }`, the rank of the artist among the artists the account listened to, counted from 0, and at most 3 of them from the index `windowStart`, the artist among them. The first comes with the 2 below it, the last with the 2 above it
 
 ## Album
 
@@ -808,7 +808,7 @@ Get album's ranking among all albums.
 
 **Response:**
 
-- Album ranking information
+- `200`: `{ "index": number, "windowStart": number, "results": { "id": string, "count": number }[] }`, the rank of the album among the albums the account listened to, counted from 0, and at most 3 of them from the index `windowStart`, the album among them. The first comes with the 2 below it, the last with the 2 above it
 
 ## Track
 
@@ -852,7 +852,7 @@ Get track's ranking among all tracks. A merged version answers with the rank of 
 
 **Response:**
 
-- Track ranking information
+- `200`: `{ "index": number, "windowStart": number, "results": { "id": string, "count": number }[] }`, the rank of the song among the songs the account listened to, counted from 0, and at most 3 of them from the index `windowStart`, the song among them. The first comes with the 2 below it, the last with the 2 above it
 
 ## Import
 

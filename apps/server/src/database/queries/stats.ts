@@ -809,6 +809,9 @@ export const getLongestListeningSession = async (
   return longestSessions;
 };
 
+// The items sent around a ranked one, itself among them.
+const RANK_WINDOW = 3;
+
 export const getRankOf = async (
   itemType: ItemType,
   user: User,
@@ -822,22 +825,30 @@ export const getRankOf = async (
     { $sort: { count: -1, _id: 1 } },
     { $group: { _id: 1, array: { $push: { id: "$_id", count: "$count" } } } },
     { $project: { index: { $indexOfArray: ["$array.id", itemId] }, array: 1 } },
+    // The items around the ranked one, within the ranking: the first comes
+    // with the 2 below it, the last with the 2 above it. windowStart is the
+    // index of the first of them.
+    {
+      $addFields: {
+        windowStart: {
+          $max: [
+            {
+              $min: [
+                { $subtract: ["$index", 1] },
+                { $subtract: [{ $size: "$array" }, RANK_WINDOW] },
+              ],
+            },
+            0,
+          ],
+        },
+      },
+    },
     {
       $project: {
+        _id: 0,
         index: 1,
-        isMax: {
-          $cond: { if: { $eq: ["$index", 0] }, then: true, else: false },
-        },
-        isMin: {
-          $cond: {
-            if: { $eq: ["$index", { $subtract: [{ $size: "$array" }, 1] }] },
-            then: true,
-            else: false,
-          },
-        },
-        results: {
-          $slice: ["$array", { $max: [{ $subtract: ["$index", 1] }, 0] }, 3],
-        },
+        windowStart: 1,
+        results: { $slice: ["$array", "$windowStart", RANK_WINDOW] },
       },
     },
   ]);

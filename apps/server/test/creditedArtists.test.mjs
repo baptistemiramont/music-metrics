@@ -136,6 +136,7 @@ describe("a listen", { skip: withoutDatabase }, () => {
     assert.deepEqual(
       rank.results.map(({ id, count }) => [id, count]),
       [
+        ["singer", 2],
         ["another-singer", 1],
         ["rapper", 1],
       ],
