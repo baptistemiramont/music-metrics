@@ -136,7 +136,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
               {stats.recentHistory.map((info) => (
                 <ImageTwoLines
                   className={s.recentitem}
-                  key={info.id}
+                  key={info._id}
                   image={<IdealImage images={stats.album.images} size={48} />}
                   first={stats.track.name}
                   second={DateFormatter.toMinuteHourDayMonthYear(
