@@ -94,6 +94,10 @@ _Avoid_: wrapped, year in review
 A link that shows the statistics of an account to anyone who opens it, without logging in.
 _Avoid_: share link, guest link, public token (the secret the link carries)
 
+**Paused import**:
+An import its account stopped, which keeps its place in the files and resumes from it.
+_Avoid_: cancelled import, stopped import
+
 ## Relationships
 
 - A **Song** has one or more **Versions**, exactly one of them its **Primary version**
@@ -122,6 +126,7 @@ _Avoid_: share link, guest link, public token (the secret the link carries)
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again
 - A tab opened from a **Public link** keeps showing its account until the tab is closed, its visitor logs out, or the account replaces or removes the link
+- A **Paused import** stays paused until its account resumes it or cleans it up, even across a restart of the server, which resumes the imports it interrupted
 
 ## Example dialogue
 
