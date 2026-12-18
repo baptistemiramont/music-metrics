@@ -1,5 +1,4 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
-import * as http from "../../../apis/http";
 import { defaultIntervalDetail } from "../../../intervals";
 import {
   changeUsername,
@@ -38,12 +37,10 @@ export default createReducer(initialState, (builder) => {
   builder.addCase(logout, (state) => {
     state.user = null;
     state.publicToken = null;
-    http.setPublicToken(null);
   });
 
   builder.addCase(setPublicToken, (state, { payload }) => {
     state.publicToken = payload;
-    http.setPublicToken(payload);
   });
 
   builder.addCase(checkLogged.fulfilled, (state, { payload }) => {
