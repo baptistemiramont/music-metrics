@@ -63,8 +63,8 @@ describe("the tops shared by accounts", { skip: withoutDatabase }, () => {
   });
 
   // An account that played each of these as many times as it says, one a
-  // day from the first of June. Its id, as the routes give it.
-  async function accountListening(plays, blacklistedArtists = []) {
+  // day from the first of June of the year. Its id, as the routes give it.
+  async function accountListening(plays, blacklistedArtists = [], year = 2026) {
     const account = await UserModel.create({
       username: "listener",
       spotifyId: new Types.ObjectId().toString(),
@@ -81,7 +81,7 @@ describe("the tops shared by accounts", { skip: withoutDatabase }, () => {
         primaryArtistId: artistIds[0],
         artistIds,
         durationMs: 180_000,
-        played_at: new Date(Date.UTC(2026, 5, 1 + day, 12)),
+        played_at: new Date(Date.UTC(year, 5, 1 + day, 12)),
       })),
     );
     return account._id.toString();
@@ -256,6 +256,85 @@ describe("the tops shared by accounts", { skip: withoutDatabase }, () => {
       top.map(({ artist }) => artist.name),
       ["singer", "rapper", "another-singer"],
     );
+  });
+
+  it("gives no share of the songs to an account that listened to nothing in the period", async () => {
+    const me = await accountListening({ solo: 3, duet: 1 });
+    const silent = await accountListening({ solo: 2, encore: 1 }, [], 2025);
+
+    const average = await getCollaborativeBestSongs(
+      [me, silent],
+      start,
+      end,
+      CollaborativeMode.AVERAGE,
+      50,
+    );
+    const minima = await getCollaborativeBestSongs(
+      [me, silent],
+      start,
+      end,
+      CollaborativeMode.MINIMA,
+      50,
+    );
+
+    assert.deepEqual(rankingOf(average, [me, silent], "average_percents"), [
+      ["solo", 3, 0, 0.375],
+      ["duet", 1, 0, 0.125],
+    ]);
+    assert.deepEqual(rankingOf(minima, [me, silent], "minima"), [
+      ["duet", 1, 0, 0],
+      ["solo", 3, 0, 0],
+    ]);
+  });
+
+  it("gives no share of the albums and the artists to an account that listened to nothing in the period", async () => {
+    const me = await accountListening({ solo: 3, duet: 1 });
+    const silent = await accountListening({ solo: 2, encore: 1 }, [], 2025);
+
+    const rankings = {};
+    for (const [name, top] of [
+      ["albums", getCollaborativeBestAlbums],
+      ["artists", getCollaborativeBestArtists],
+    ]) {
+      for (const [mode, share] of [
+        [CollaborativeMode.AVERAGE, "average_percents"],
+        [CollaborativeMode.MINIMA, "minima"],
+      ]) {
+        const ranked = await top([me, silent], start, end, mode);
+        rankings[`${name} ${mode}`] = rankingOf(ranked, [me, silent], share);
+      }
+    }
+
+    assert.deepEqual(rankings, {
+      "albums average": [["first-album", 4, 0, 0.5]],
+      "albums minima": [["first-album", 4, 0, 0]],
+      "artists average": [
+        ["singer", 4, 0, 0.5],
+        ["rapper", 1, 0, 0.125],
+      ],
+      "artists minima": [
+        ["rapper", 1, 0, 0],
+        ["singer", 4, 0, 0],
+      ],
+    });
+  });
+
+  it("gives no share to an account that no longer exists", async () => {
+    const me = await accountListening({ solo: 3, duet: 1 });
+    const gone = new Types.ObjectId().toString();
+
+    const top = await getCollaborativeBestSongs(
+      [me, gone],
+      start,
+      end,
+      CollaborativeMode.AVERAGE,
+      50,
+    );
+
+    assert.deepEqual(rankingOf(top, [me, gone], "average_percents"), [
+      ["solo", 3, 0, 0.375],
+      ["duet", 1, 0, 0.125],
+    ]);
   });
 
   it("leaves the unidentified local files out of the artists, but not out of the shares", async () => {
