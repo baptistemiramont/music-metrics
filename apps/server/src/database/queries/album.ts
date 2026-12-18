@@ -1,7 +1,10 @@
+import { primaryIdOf } from "../../tools/versions";
 import { AlbumModel, InfosModel } from "../Models";
+import { TracklistVersion } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
 import { identified } from "./statsTools";
+import { getStoredVersions } from "./track";
 
 export const getAlbums = (albumsId: string[]) =>
   AlbumModel.find({ id: { $in: albumsId } });
@@ -51,11 +54,48 @@ export const getFirstAndLastListenedAlbum = async (
   return res[0];
 };
 
+// Whether Spotify listed the tracklist of an album
+export const hasTracklist = async (albumId: string) =>
+  (await AlbumModel.exists({ id: albumId, tracklist: { $exists: true } })) !==
+  null;
+
+export const storeTracklist = (
+  albumId: string,
+  tracklist: TracklistVersion[],
+) => AlbumModel.updateOne({ id: albumId }, { $set: { tracklist } });
+
+// The primary versions of the songs of an album: those of the versions on its
+// tracklist, by the version when it is stored, else by its ISRC, and those
+// played from the album, all of them while Spotify has not listed its
+// tracklist. Listens point to the primary version of their song.
+const getSongIdsOfAlbum = async (user: User, albumId: string) => {
+  const [album] = await AlbumModel.find({ id: albumId }, { tracklist: 1 });
+  const tracklist = album?.tracklist ?? [];
+  const [stored, played] = await Promise.all([
+    getStoredVersions(
+      tracklist.map(({ id }) => id),
+      tracklist.flatMap(({ isrc }) => (isrc ? [isrc] : [])),
+    ),
+    InfosModel.distinct("id", { owner: user._id, albumId, ...notRemoved }),
+  ]);
+  const storedById = new Map(stored.map((version) => [version.id, version]));
+  const listed = stored.map((version) => primaryIdOf(version, storedById));
+  return [...new Set([...listed, ...played])];
+};
+
+// Each song of an album counts all its listens, wherever they were played
+// from, and those played from the album apart.
 export const getAlbumSongs = async (user: User, albumId: string) => {
+  const songs = await getSongIdsOfAlbum(user, albumId);
   const res = await InfosModel.aggregate([
-    { $match: { owner: user._id, albumId: albumId, ...notRemoved } },
-    ...getAlbumInfos(albumId),
-    { $group: { _id: "$id", count: { $sum: 1 } } },
+    { $match: { owner: user._id, id: { $in: songs }, ...notRemoved } },
+    {
+      $group: {
+        _id: "$id",
+        count: { $sum: 1 },
+        fromAlbum: { $sum: { $cond: [{ $eq: ["$albumId", albumId] }, 1, 0] } },
+      },
+    },
     { $sort: { count: -1 } },
     {
       $lookup: {
