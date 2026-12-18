@@ -15,6 +15,7 @@ import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import { useSelectTracks } from "../../../services/hooks/useSelectTrack";
 import {
   Selectable,
+  SELECTION_HELP,
   SelectableContextProvider,
 } from "../../../components/Selectable/Selectable.context";
 import { RightClickable } from "../../../components/RightClickable/RightClickable";
@@ -53,6 +54,7 @@ export default function Songs() {
         <div className={s.content}>
           <TitleCard
             title="Top songs"
+            info={SELECTION_HELP}
             right={
               <ListFilters
                 listOrder={listOrder}

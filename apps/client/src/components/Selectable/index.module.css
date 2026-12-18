@@ -3,10 +3,8 @@
   border-radius: var(--radius);
 }
 
+/* Its row, hovered, keeps the colour of the selection */
 .selected {
+  --hover: var(--selected);
   background-color: var(--selected);
-}
-
-.root:hover:not(.selected) {
-  background-color: var(--hover);
 }

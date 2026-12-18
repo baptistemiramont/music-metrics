@@ -8,5 +8,11 @@ const UNIDENTIFIED_LOCAL_ID = `${LOCAL_ID_PREFIX}unidentified`;
 
 export const hasPage = ({ id }: { id: string }) => id !== UNIDENTIFIED_LOCAL_ID;
 
+// The page of a song, an album or an artist, when it has one.
+export const pageOf = (
+  kind: "song" | "album" | "artist",
+  item: { id: string },
+) => (hasPage(item) ? `/${kind}/${item.id}` : undefined);
+
 export const isLocal = ({ id }: { id: string }) =>
   id.startsWith(LOCAL_ID_PREFIX);

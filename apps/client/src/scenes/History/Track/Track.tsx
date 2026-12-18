@@ -14,6 +14,7 @@ import InlineAlbum from "../../../components/InlineAlbum";
 import { DateFormatter } from "../../../services/date";
 import { trackGrid } from "./TrackGrid";
 import s from "./index.module.css";
+import { pageOf } from "../../../services/localFiles";
 
 interface TrackProps {
   listenedAt?: Date;
@@ -94,7 +95,11 @@ export default function Track({
 
   return (
     <LongClickableTrack track={track}>
-      <GridRowWrapper className="play-button-holder" columns={columns} />
+      <GridRowWrapper
+        className="play-button-holder"
+        columns={columns}
+        to={pageOf("song", track)}
+      />
     </LongClickableTrack>
   );
 }

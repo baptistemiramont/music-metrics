@@ -15,6 +15,7 @@ import InlineAlbum from "../../../../components/InlineAlbum";
 import LongClickableTrack from "../../../../components/LongClickableTrack";
 import s from "./index.module.css";
 import { useTrackGrid } from "./TrackGrid";
+import { pageOf } from "../../../../services/localFiles";
 
 interface TrackProps {
   track: TrackType;
@@ -126,7 +127,11 @@ export default function Track(props: TrackProps) {
 
   return (
     <LongClickableTrack track={track}>
-      <GridRowWrapper columns={columns} className="play-button-holder" />
+      <GridRowWrapper
+        columns={columns}
+        className="play-button-holder"
+        to={pageOf("song", track)}
+      />
     </LongClickableTrack>
   );
 }

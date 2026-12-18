@@ -17,6 +17,7 @@ import ListFilters, { NoMatch } from "../../components/ListFilters";
 import CheckboxWithText from "../../components/CheckboxWithText";
 import {
   Selectable,
+  SELECTION_HELP,
   SelectableContextProvider,
 } from "../../components/Selectable/Selectable.context";
 import { RightClickable } from "../../components/RightClickable/RightClickable";
@@ -50,7 +51,7 @@ export default function History() {
         <div className={s.content}>
           <TitleCard
             title="Your history"
-            info="You can select tracks by clicking them, ctrl-clicking them to add to the selection. You can also use shift-click to expand your selection"
+            info={SELECTION_HELP}
             right={
               <ListFilters
                 listOrder={listOrder}
