@@ -675,6 +675,115 @@ The listens of each step of the period, counted for the release year of their so
 
 With `timeSplit=all`, a single step whose `_id` is `null`.
 
+### Habits
+
+The days are those of the time zone of the statistics. A removed listen, or one whose main artist is blacklisted, counts in none of them.
+
+#### `GET /spotify/habits/days`
+
+The listens of each day of the period with a listen, and what they tell: its busiest day by listens or by time as the account measures them, its longest streak of days with a listen and the current streak.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "timezone": "Europe/Paris",
+  "today": "2026-03-31",
+  "from": "2026-03-01",
+  "to": "2026-03-31",
+  "days": [{ "day": "2026-03-05", "listens": 12, "durationMs": 2160000 }],
+  "busiestDay": { "day": "2026-03-05", "listens": 12, "durationMs": 2160000 },
+  "longestStreak": { "days": 4, "start": "2026-03-02", "end": "2026-03-05" },
+  "currentStreak": 9,
+  "periodDays": 31
+}
+```
+
+`timezone` is the time zone of the statistics, `today` the day of now in it. The days of the period run from `from`, the first listen of the account or the start of the period, to `to`, today or the last day of the period, both included, and `periodDays` counts them. `longestStreak` counts only the days of the period, `currentStreak` the days in a row up to today, or up to yesterday while today has no listen, whatever the period.
+
+#### `GET /spotify/habits/parts_of_day`
+
+The morning, the afternoon, the evening and the night, each with all its listens and its 5 songs and 5 artists the most listened to, ranked as the tops rank them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+[
+  {
+    "part": "morning",
+    "from": 5,
+    "to": 11,
+    "listens": 210,
+    "durationMs": 37800000,
+    "songs": [
+      {
+        "id": "spotify-track-id",
+        "listens": 14,
+        "durationMs": 2520000,
+        "track": { "id": "spotify-track-id", "name": "Song" },
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    ],
+    "artists": [
+      {
+        "id": "spotify-artist-id",
+        "listens": 30,
+        "durationMs": 5400000,
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    ]
+  }
+]
+```
+
+The 4 parts always come, in this order. `from` and `to` are hours, the night runs from 22 to 5.
+
+#### `GET /spotify/habits/hooks`
+
+The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "hooks": 7,
+  "comebacks": 2,
+  "clickedLate": 1,
+  "averageWeeks": 5.4,
+  "yearLater": { "kept": 2, "counted": 3 },
+  "songs": [
+    {
+      "id": "spotify-track-id",
+      "kind": "first",
+      "start": "2026-03-02",
+      "weeks": 6,
+      "plays": 31,
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook.
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`

@@ -30,6 +30,11 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import {
+  getHooksOfPeriod,
+  getListeningDays,
+  getPartsOfDay,
+} from "../database/queries/habits";
+import {
   generateRecap,
   getRecap,
   openRecapYearsOf,
@@ -386,6 +391,33 @@ router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
 });
 
 statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
+
+// The listens of each day of the period, its busiest day and its streaks.
+router.get("/habits/days", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getListeningDays(user, start, end, new Date());
+  res.status(200).send(result);
+});
+
+// The songs and the artists of each part of the day the most listened to.
+router.get("/habits/parts_of_day", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getPartsOfDay(user, start, end);
+  res.status(200).send(result);
+});
+
+// The songs that hooked or came back in the period, the strongest first.
+router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getHooksOfPeriod(user, start, end, new Date());
+  res.status(200).send(result);
+});
 
 const recapYear = z.preprocess(toNumber, z.number().int());
 
