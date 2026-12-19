@@ -18,6 +18,11 @@ export function toDate(str: unknown) {
   return str ? new Date(str as string) : undefined;
 }
 
+// The items of a list shown first, all of them without a limit
+export const listLimit = {
+  limit: z.preprocess(toNumber, z.number().int().min(1).optional()),
+};
+
 // A page of the listens of an artist, an album or a song: 20 at most, sorted
 // by their date or the time they lasted, of one month only when one is asked,
 // "YYYY-MM".

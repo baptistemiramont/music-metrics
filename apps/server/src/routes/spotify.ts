@@ -73,7 +73,7 @@ import {
 } from "../tools/middleware";
 import { uniq } from "../tools/arrays";
 import { SpotifyRequest, LoggedRequest, Timesplit } from "../tools/types";
-import { toDate, toNumber } from "../tools/zod";
+import { listLimit, toDate, toNumber } from "../tools/zod";
 
 export const router = Router();
 
@@ -434,11 +434,6 @@ router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
   const result = await getHooksOfPeriod(user, start, end, new Date());
   res.status(200).send(result);
 });
-
-// The items of a list shown first, all of them without a limit
-const listLimit = {
-  limit: z.preprocess(toNumber, z.number().int().min(1).optional()),
-};
 
 // A list over a period, all its items counted, its limit first or all of
 // them without a limit.
