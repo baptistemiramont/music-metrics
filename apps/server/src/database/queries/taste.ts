@@ -96,6 +96,8 @@ interface Counts {
 export interface Genres {
   listened: Counts;
   known: Counts;
+  // How many genres the period has, all of them listed or not
+  count: number;
   genres: (Counts & {
     genre: string;
     rank: number;
@@ -119,8 +121,8 @@ const summed = [
 
 // The best genres of the period, each listen counted for the genres of its
 // main artist, ranked as the tops rank, with their artists the most listened
-// to, all of them without a number. Beside them, the listens of the period,
-// and the ones whose main artist has a genre.
+// to, all of them without a number, and how many there are. Beside them, the
+// listens of the period, and the ones whose main artist has a genre.
 export async function getGenres(
   user: User,
   start: Date,
@@ -131,6 +133,7 @@ export async function getGenres(
   const [result] = await InfosModel.aggregate<{
     listened: Counts[];
     known: Counts[];
+    counted: { count: number }[];
     genres: Genres["genres"];
   }>([
     ...listensPerMainArtist(user, start, end),
@@ -140,6 +143,11 @@ export async function getGenres(
         known: [
           { $match: { "artist.genres.0": { $exists: true } } },
           ...summed,
+        ],
+        counted: [
+          { $unwind: "$artist.genres" },
+          { $group: { _id: "$artist.genres" } },
+          { $count: "count" },
         ],
         genres: [
           { $unwind: "$artist.genres" },
@@ -178,6 +186,7 @@ export async function getGenres(
   return {
     listened: result?.listened[0] ?? nothing,
     known: result?.known[0] ?? nothing,
+    count: result?.counted[0]?.count ?? 0,
     genres: result?.genres ?? [],
   } satisfies Genres;
 }

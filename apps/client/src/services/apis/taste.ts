@@ -28,16 +28,17 @@ export interface Genre extends Counts {
 }
 
 // The best genres of the period, beside all its listens and the ones whose
-// main artist has a genre.
+// main artist has a genre, and how many genres it has.
 export interface Genres {
   listened: Counts;
   known: Counts;
+  count: number;
   genres: Genre[];
 }
 
 export const tasteApi = {
-  getGenres: (start: Date, end: Date, nb: number) =>
-    get<Genres>("/spotify/taste/genres", { start, end, nb }),
+  getGenres: (start: Date, end: Date, limit?: number) =>
+    get<Genres>("/spotify/taste/genres", { start, end, limit }),
   getReleaseYearsPer: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<ReleaseYears[]>("/spotify/taste/release_years_per", {
       start,

@@ -404,23 +404,21 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-// The genres of the period, the best first.
+// A list over a period, all its items counted, its limit first or all of
+// them without a limit.
+const countedList = interval.extend(listLimit);
+
+// The genres of the period, the best first, the limit first or all of them,
+// and how many there are.
 router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { start, end, nb } = validate(
-    req.query,
-    interval.extend({ nb: intervalPerSchemaNbOffset.shape.nb }),
-  );
+  const { start, end, limit } = validate(req.query, countedList);
 
-  const result = await getGenres(user, start, end, nb);
+  const result = await getGenres(user, start, end, limit);
   res.status(200).send(result);
 });
 
 statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
-
-// A list over a period, all its items counted, its limit first or all of
-// them without a limit.
-const countedList = interval.extend(listLimit);
 
 // The listens of each day of the period, its busiest day and its streaks.
 router.get("/habits/days", isLoggedOrGuest, async (req, res) => {

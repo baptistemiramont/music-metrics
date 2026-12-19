@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import jwt from "jsonwebtoken";
+
 import { importQueries, withoutDatabase } from "./database.mjs";
+import { serve } from "./server.mjs";
 
 const queries = await importQueries();
+const { url } = queries ? await serve(queries.app) : {};
 
 // The albums, each released on its date: a single of 1975 and the best of
 // that put it back out in 2010, and an album without a known date.
@@ -204,6 +208,18 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
       );
     });
 
+    it("are counted, the limit first", async () => {
+      const account = await accountListening(twoMonths);
+
+      const result = await getGenres(account, start, end, 2);
+
+      assert.equal(result.count, 3);
+      assert.deepEqual(
+        result.genres.map(({ genre }) => genre),
+        ["rock", "pop"],
+      );
+    });
+
     it("are all given without a number of them, for the menu that narrows a list", async () => {
       const account = await accountListening(twoMonths);
 
@@ -252,6 +268,39 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
       assert.deepEqual(
         ranked[0].artists.map(({ artist }) => artist.id),
         ["seventies-band", "nineties-band", "garage-band"],
+      );
+    });
+  });
+
+  describe("its routes", () => {
+    const { UserModel, createPrivateData, getPrivateData } = queries ?? {};
+
+    before(() => createPrivateData());
+
+    it("answer the genres counted, the limit first", async () => {
+      const { jwtPrivateKey } = await getPrivateData();
+      const user = await UserModel.create({
+        username: "tasteful",
+        spotifyId: new Types.ObjectId().toString(),
+        settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      });
+      const { _id } = await accountListening(twoMonths);
+      await InfosModel.updateMany({ owner: _id }, { owner: user._id });
+      const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
+      const period = `start=${start.toISOString()}&end=${end.toISOString()}`;
+      const answer = (path) =>
+        fetch(`${url}/spotify/taste/${path}`, {
+          headers: { cookie: `token=${token}` },
+          signal: AbortSignal.timeout(3000),
+        });
+
+      const genresAnswer = await answer(`genres?${period}&limit=1`);
+
+      assert.equal(genresAnswer.status, 200);
+      const genresOf = await genresAnswer.json();
+      assert.deepEqual(
+        [genresOf.count, genresOf.genres.map(({ genre }) => genre)],
+        [3, ["rock"]],
       );
     });
   });

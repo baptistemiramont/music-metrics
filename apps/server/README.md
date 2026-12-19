@@ -612,13 +612,13 @@ Get longest listening sessions.
 
 #### `GET /spotify/taste/genres`
 
-The best genres of the period, each listen counted for the genres of its main artist, ranked by listens or by time as the account measures them, with the 3 artists of each genre the most listened to.
+The best genres of the period, each listen counted for the genres of its main artist, ranked by listens or by time as the account measures them, with the 3 artists of each genre the most listened to, the limit first or all of them.
 
 **Query Parameters:**
 
 - `start`: date - Start date
 - `end`: date - End date (defaults to current time)
-- `nb`: number - Number of genres (1-30)
+- `limit`: number - Genres listed (optional, all by default)
 
 **Response:**
 
@@ -626,6 +626,7 @@ The best genres of the period, each listen counted for the genres of its main ar
 {
   "listened": { "count": 2183, "duration_ms": 412345678 },
   "known": { "count": 1904, "duration_ms": 360123456 },
+  "count": 42,
   "genres": [
     {
       "genre": "dream pop",
@@ -648,7 +649,7 @@ The best genres of the period, each listen counted for the genres of its main ar
 }
 ```
 
-`listened` counts all the listens of the period, `known` the ones whose main artist has a genre.
+`listened` counts all the listens of the period, `known` the ones whose main artist has a genre. `count` counts all the genres of the period.
 
 #### `GET /spotify/taste/release_years_per`
 
