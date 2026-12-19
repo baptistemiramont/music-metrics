@@ -7,6 +7,7 @@ import {
   hooksCountedIn,
 } from "../../tools/hooks";
 import { findDives, listeningOf, MIN_DIVE_PLAYS } from "../../tools/deepDives";
+import { PARTS_OF_DAY, PartOfDay } from "../../tools/partsOfDay";
 import {
   CountedStretch,
   countedIn,
@@ -93,17 +94,6 @@ export const getListeningDays = async (
     periodDays: Math.max(0, dayNumber(to) - dayNumber(from) + 1),
   };
 };
-
-// The parts of the day, from and to an hour of the time zone of the
-// statistics, the night across midnight
-export const PARTS_OF_DAY = [
-  { part: "morning", from: 5, to: 11 },
-  { part: "afternoon", from: 11, to: 17 },
-  { part: "evening", from: 17, to: 22 },
-  { part: "night", from: 22, to: 5 },
-] as const;
-
-type PartOfDay = (typeof PARTS_OF_DAY)[number]["part"];
 
 // The items each part of the day shows
 const SHOWN_PER_PART = 5;
