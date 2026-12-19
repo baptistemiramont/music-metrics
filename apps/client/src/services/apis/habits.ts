@@ -1,4 +1,5 @@
 import { Album, Artist, DateId, Timesplit, Track } from "../types";
+import type { CountedList } from "./discoveries";
 import { get } from "./http";
 import { Listened } from "./recap";
 
@@ -38,15 +39,21 @@ export interface ShownSong {
   artist: Artist;
 }
 
+export type PartSong = Counted & ShownSong;
+export type PartArtist = Counted & { artist: Artist };
+
 // A part of the day, from and to an hour, its listens and its songs and its
-// artists the most listened to.
+// artists the most listened to, the first of them.
 export interface PartOfDayListening extends Listened {
   part: PartOfDay;
   from: number;
   to: number;
-  songs: (Counted & ShownSong)[];
-  artists: (Counted & { artist: Artist })[];
+  songs: CountedList<PartSong>;
+  artists: CountedList<PartArtist>;
 }
+
+// What the list of a part of the day holds
+export type PartList = "songs" | "artists";
 
 // An hour of a weekday, from 1 on Monday to 7 on Sunday, and its listening
 export interface WeekHour extends Listened {
@@ -132,8 +139,8 @@ export interface HooksOfPeriod {
   yearLater: { kept: number; counted: number };
   // Each month of the period up to today, or each year past 24 months
   perStep: HookStep[];
-  // The songs of the strongest, each once
-  songs: HookedSong[];
+  // The songs of the strongest, each once, and how many songs hooked
+  songs: CountedList<HookedSong>;
 }
 
 export const habitsApi = {
@@ -143,6 +150,17 @@ export const habitsApi = {
     get<TypicalWeek>("/spotify/habits/week", { start, end }),
   getPartsOfDay: (start: Date, end: Date) =>
     get<PartOfDayListening[]>("/spotify/habits/parts_of_day", { start, end }),
+  getPartOfDay: (
+    start: Date,
+    end: Date,
+    part: PartOfDay,
+    type: PartList,
+    limit?: number,
+  ) =>
+    get<CountedList<PartSong | PartArtist>>(
+      `/spotify/habits/parts_of_day/${part}/${type}`,
+      { start, end, limit },
+    ),
   getVariety: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<VarietyStep[]>("/spotify/habits/variety", { start, end, timeSplit }),
   getHooksOfPeriod: (start: Date, end: Date) =>

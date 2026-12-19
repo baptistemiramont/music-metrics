@@ -112,7 +112,7 @@ export const getListeningDays = async (
   };
 };
 
-// The items each part of the day shows
+// The items each part of the day shows first
 const SHOWN_PER_PART = 5;
 
 // The part of the day of a listen, in an aggregation
@@ -139,11 +139,54 @@ interface Counted extends Listened {
   id: string;
 }
 
-// The items of each part of the day, ranked as the tops rank them, the
-// SHOWN_PER_PART first
+// The items of a part of the day, all of them counted
+interface PartList {
+  count: number;
+  items: Counted[];
+}
+
+const NO_LIST: PartList = { count: 0, items: [] };
+
+// Lists as the lists show them, each item with its details from shownOf, an
+// item without any left out
+const shownLists = async <D, T>(
+  lists: PartList[],
+  shownOf: (ids: string[]) => Promise<Map<string, D>>,
+  withDetails: (item: Counted, details: D) => T,
+) => {
+  const shown = await shownOf(
+    lists.flatMap(({ items }) => items.map(({ id }) => id)),
+  );
+  return lists.map(({ count, items }) => ({
+    count,
+    items: items.flatMap((item) => {
+      const details = shown.get(item.id);
+      return details ? [withDetails(item, details)] : [];
+    }),
+  }));
+};
+
+// What a part of the day lists, as its route names it: how the tops rank it
+// and how the lists show it
+export const PART_LISTS = {
+  songs: {
+    itemType: ItemType.track,
+    shown: (lists: PartList[]) =>
+      shownLists(lists, songsShown, (item, song) => ({ ...item, ...song })),
+  },
+  artists: {
+    itemType: ItemType.artist,
+    shown: (lists: PartList[]) =>
+      shownLists(lists, artistsShown, (item, artist) => ({ ...item, artist })),
+  },
+};
+
+// The items of each part of the day, ranked as the tops rank them, the limit
+// first or all of them, and how many there are
 const bestPerPart = (
   itemType: ItemType,
   user: User,
+  limit?: number,
 ): PipelineStage.FacetPipelineStage[] => [
   ...(itemType.rows as PipelineStage.FacetPipelineStage[]),
   { $match: { [itemType.field.slice(1)]: { $nin: itemType.unranked(user) } } },
@@ -159,6 +202,7 @@ const bestPerPart = (
   {
     $group: {
       _id: "$_id.part",
+      count: { $sum: 1 },
       items: {
         $push: {
           id: "$_id.id",
@@ -168,18 +212,21 @@ const bestPerPart = (
       },
     },
   },
-  { $project: { items: { $slice: ["$items", SHOWN_PER_PART] } } },
+  ...(limit === undefined
+    ? []
+    : [{ $set: { items: { $slice: ["$items", limit] } } }]),
 ];
 
 type PerPart<T> = { _id: PartOfDay } & T;
 
 // The songs and the artists of each part of the day the most listened to in
-// the period, and all the listens of each part
+// the period, SHOWN_PER_PART of each and how many there are, and all the
+// listens of each part
 export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
   const [result] = await InfosModel.aggregate<{
     totals: PerPart<Listened>[];
-    songs: PerPart<{ items: Counted[] }>[];
-    artists: PerPart<{ items: Counted[] }>[];
+    songs: PerPart<PartList>[];
+    artists: PerPart<PartList>[];
   }>([
     ...basicMatch(user._id, start, end),
     { $set: { part: partOfListen(statsTimezone(user)) } },
@@ -194,21 +241,23 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
             },
           },
         ],
-        songs: bestPerPart(ItemType.track, user),
-        artists: bestPerPart(ItemType.artist, user),
+        songs: bestPerPart(PART_LISTS.songs.itemType, user, SHOWN_PER_PART),
+        artists: bestPerPart(PART_LISTS.artists.itemType, user, SHOWN_PER_PART),
       },
     },
   ]);
   const inPart = <T>(rows: PerPart<T>[] | undefined, part: PartOfDay) =>
     rows?.find(({ _id }) => _id === part);
-  const songIds = result?.songs.flatMap(({ items }) => items) ?? [];
-  const artistIds = result?.artists.flatMap(({ items }) => items) ?? [];
   const [songs, artists] = await Promise.all([
-    songsShown(songIds.map(({ id }) => id)),
-    artistsShown(artistIds.map(({ id }) => id)),
+    PART_LISTS.songs.shown(
+      PARTS_OF_DAY.map(({ part }) => inPart(result?.songs, part) ?? NO_LIST),
+    ),
+    PART_LISTS.artists.shown(
+      PARTS_OF_DAY.map(({ part }) => inPart(result?.artists, part) ?? NO_LIST),
+    ),
   ]);
 
-  return PARTS_OF_DAY.map(({ part, from, to }) => {
+  return PARTS_OF_DAY.map(({ part, from, to }, i) => {
     const total = inPart(result?.totals, part);
     return {
       part,
@@ -216,16 +265,34 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
       to,
       listens: total?.listens ?? 0,
       durationMs: total?.durationMs ?? 0,
-      songs: (inPart(result?.songs, part)?.items ?? []).flatMap((item) => {
-        const shown = songs.get(item.id);
-        return shown ? [{ ...item, ...shown }] : [];
-      }),
-      artists: (inPart(result?.artists, part)?.items ?? []).flatMap((item) => {
-        const artist = artists.get(item.id);
-        return artist ? [{ ...item, artist }] : [];
-      }),
+      songs: songs[i]!,
+      artists: artists[i]!,
     };
   });
+};
+
+// The songs or the artists of a part of the day of the period, ranked as the
+// tops rank them, the limit first or all of them, and how many there are
+export const getPartOfDay = async (
+  user: User,
+  start: Date,
+  end: Date,
+  part: PartOfDay,
+  listed: keyof typeof PART_LISTS,
+  limit?: number,
+) => {
+  const [list = NO_LIST] = await InfosModel.aggregate<PartList>([
+    ...basicMatch(user._id, start, end),
+    { $set: { part: partOfListen(statsTimezone(user)) } },
+    { $match: { part } },
+    ...(bestPerPart(
+      PART_LISTS[listed].itemType,
+      user,
+      limit,
+    ) as PipelineStage[]),
+  ]);
+  const [shown] = await PART_LISTS[listed].shown([list]);
+  return shown!;
 };
 
 // The hour of the week of a listen in an aggregation, its weekday from 1 on
@@ -533,7 +600,7 @@ export const getHooksOfPeriod = async (
       counted: yearOver.length,
     },
     perStep: hooksPerStep(hooks, from, to),
-    songs: (await hookedSongsOf(hooks, HOOKED_SHOWN)).items,
+    songs: await hookedSongsOf(hooks, HOOKED_SHOWN),
   };
 };
 

@@ -1,11 +1,14 @@
 import { Skeleton } from "@mui/material";
+import { useSelector } from "react-redux";
 import StackedBar from "../../components/charts/StackedBar";
 import InlineArtist from "../../components/InlineArtist";
+import { ShowAll, useUnfolding } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import Tooltip from "../../components/Tooltip";
 import SeriesValue from "../../components/Tooltip/SeriesValue";
 import WeeksCurve from "../../components/WeeksCurve";
+import { api } from "../../services/apis/api";
 import {
   HookedSong,
   HooksOfPeriod,
@@ -13,6 +16,7 @@ import {
 } from "../../services/apis/habits";
 import { getColor } from "../../services/colors";
 import { formatNumber } from "../../services/numbers";
+import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
 import Row, { itemOf } from "../Recap/Row";
 import { formatDate, formatMonthInSentence } from "../../services/statsDays";
@@ -123,9 +127,16 @@ interface HooksProps {
 
 // The songs that hooked the account in the period, or came back: how many
 // hooks, how they came, how long they lasted, how many in each month or year,
-// and the songs of the strongest
+// and the songs of the strongest, all of them on demand
 export default function Hooks({ period }: HooksProps) {
   const t = texts().hooks;
+  const { interval } = useSelector(selectRawIntervalDetail);
+  const songs = useUnfolding(
+    period?.songs ?? null,
+    api.getHookedSongs,
+    interval.start,
+    interval.end,
+  );
   const firsts = period ? period.hooks - period.comebacks : 0;
   const numbers: HookNumber[] = period
     ? [
@@ -189,11 +200,14 @@ export default function Hooks({ period }: HooksProps) {
             ))}
           </dl>
           {period.perStep.length > 1 && <HooksPerStep steps={period.perStep} />}
-          <ol className={s.list}>
-            {period.songs.map((hook, i) => (
-              <HookRow key={hook.id} hook={hook} place={i + 1} />
-            ))}
-          </ol>
+          <div>
+            <ol className={s.list}>
+              {(songs.list?.items ?? []).map((hook, i) => (
+                <HookRow key={hook.id} hook={hook} place={i + 1} />
+              ))}
+            </ol>
+            <ShowAll state={songs} />
+          </div>
         </div>
       )}
     </TitleCard>

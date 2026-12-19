@@ -44,6 +44,7 @@ export {
   getHookedSongs,
   getHooksOfPeriod,
   getListeningDays,
+  getPartOfDay,
   getPartsOfDay,
   getTypicalWeek,
   getVariety,
