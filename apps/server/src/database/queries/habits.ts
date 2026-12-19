@@ -45,6 +45,25 @@ interface Day extends Listened {
   day: string;
 }
 
+// The days of the period in the time zone of the statistics, "YYYY-MM-DD"
+// both included: from the first listen of the account, or its start, to
+// today, or its last day
+const daysOfPeriod = (user: User, start: Date, end: Date, now: Date) => {
+  const timezone = statsTimezone(user);
+  const today = dayIn(timezone, now);
+  const from = dayIn(
+    timezone,
+    new Date(Math.max(start.getTime(), user.firstListenedAt?.getTime() ?? 0)),
+  );
+  const lastOfPeriod = lastDayIn(timezone, end);
+  return {
+    timezone,
+    today,
+    from,
+    to: lastOfPeriod < today ? lastOfPeriod : today,
+  };
+};
+
 // The listens of each day of the period, in the time zone of the statistics,
 // and what they tell: the busiest day, the longest streak in the period and
 // the current streak over the whole history. The days of the period run from
@@ -56,7 +75,7 @@ export const getListeningDays = async (
   end: Date,
   now: Date,
 ) => {
-  const timezone = statsTimezone(user);
+  const { timezone, today, from, to } = daysOfPeriod(user, start, end, now);
   const [days, listenedDays] = await Promise.all([
     InfosModel.aggregate<Day>([
       ...basicMatch(user._id, start, end),
@@ -77,13 +96,6 @@ export const getListeningDays = async (
     ]),
   ]);
 
-  const today = dayIn(timezone, now);
-  const from = dayIn(
-    timezone,
-    new Date(Math.max(start.getTime(), user.firstListenedAt?.getTime() ?? 0)),
-  );
-  const lastOfPeriod = lastDayIn(timezone, end);
-  const to = lastOfPeriod < today ? lastOfPeriod : today;
   return {
     timezone,
     today,
@@ -461,8 +473,41 @@ async function hookedSongsOf(hooks: HookOfPeriod[], limit?: number) {
   };
 }
 
+// The hooks per step go by month, by year past STEP_MONTHS months
+const STEP_MONTHS = 24;
+
+// The month of a "YYYY-MM-DD" day, counted from the year 0
+const monthOf = (day: string) =>
+  12 * Number(day.slice(0, 4)) + Number(day.slice(5, 7)) - 1;
+
+// The hooks of each month from a day to another, "YYYY-MM", or of each year,
+// "YYYY", past STEP_MONTHS months: the first ones, those of them that clicked
+// late, and the comebacks
+const hooksPerStep = (hooks: HookOfPeriod[], from: string, to: string) => {
+  const first = monthOf(from);
+  const months = Math.max(0, monthOf(to) - first + 1);
+  const steps = new Set(
+    Array.from({ length: months }, (_, i) => {
+      const year = String(Math.floor((first + i) / 12));
+      const month = String(((first + i) % 12) + 1).padStart(2, "0");
+      return months > STEP_MONTHS ? year : `${year}-${month}`;
+    }),
+  );
+  return [...steps].map((step) => {
+    const inStep = hooks.filter(({ start }) => start.startsWith(step));
+    const firsts = inStep.filter(({ kind }) => kind === "first");
+    return {
+      step,
+      firsts: firsts.length,
+      clickedLate: firsts.filter(({ clickedLate }) => clickedLate).length,
+      comebacks: inStep.length - firsts.length,
+    };
+  });
+};
+
 // The hooks of the period: how many, how they came, how long they lasted,
-// and the songs of the strongest.
+// how many in each of its steps up to today, and the songs of the
+// strongest.
 export const getHooksOfPeriod = async (
   user: User,
   start: Date,
@@ -470,6 +515,7 @@ export const getHooksOfPeriod = async (
   now: Date,
 ) => {
   const hooks = await hooksOfPeriod(user, start, end, now);
+  const { from, to } = daysOfPeriod(user, start, end, now);
   const firsts = hooks.filter((hook) => hook.kind === "first");
   // Those whose year after is over
   const yearOver = firsts.filter((hook) => hook.yearLater !== null);
@@ -486,6 +532,7 @@ export const getHooksOfPeriod = async (
       kept: yearOver.filter((hook) => hook.yearLater).length,
       counted: yearOver.length,
     },
+    perStep: hooksPerStep(hooks, from, to),
     songs: (await hookedSongsOf(hooks, HOOKED_SHOWN)).items,
   };
 };

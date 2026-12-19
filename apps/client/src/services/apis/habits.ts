@@ -111,6 +111,15 @@ export interface HookedSong extends ShownSong {
   curve: number[];
 }
 
+// The hooks of a month, "YYYY-MM", or of a year, "YYYY": the first ones, those
+// of them that clicked late, and the comebacks
+export interface HookStep {
+  step: string;
+  firsts: number;
+  clickedLate: number;
+  comebacks: number;
+}
+
 // The hooks that start in the period, the comebacks included
 export interface HooksOfPeriod {
   hooks: number;
@@ -121,6 +130,8 @@ export interface HooksOfPeriod {
   // The first hooks whose song was played again a year after, among those
   // whose year after is over
   yearLater: { kept: number; counted: number };
+  // Each month of the period up to today, or each year past 24 months
+  perStep: HookStep[];
   // The songs of the strongest, each once
   songs: HookedSong[];
 }

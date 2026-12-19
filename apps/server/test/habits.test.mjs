@@ -336,7 +336,8 @@ const hookFrom = (song, monday) =>
 
 describe("the hooks of a period", { skip: withoutDatabase }, () => {
   const { getHooksOfPeriod } = queries ?? {};
-  const march = [parisDay("2026-03-01"), parisDay("2026-04-01")];
+  // Paris is 2 hours ahead of UTC from the end of March
+  const march = [parisDay("2026-03-01"), new Date("2026-04-01T00:00:00+02:00")];
   let account;
 
   it("count the songs that hooked or came back in the period they start in", async () => {
@@ -360,6 +361,9 @@ describe("the hooks of a period", { skip: withoutDatabase }, () => {
 
     assert.equal(hooks.hooks, 2);
     assert.equal(hooks.comebacks, 1);
+    assert.deepEqual(hooks.perStep, [
+      { step: "2026-03", firsts: 1, clickedLate: 1, comebacks: 1 },
+    ]);
     assert.deepEqual(
       hooks.songs.map(({ id, kind, start, weeks, plays, track }) => ({
         id,
@@ -424,5 +428,52 @@ describe("the hooks of a period", { skip: withoutDatabase }, () => {
       hooks.songs.map(({ id, kind, plays }) => ({ id, kind, plays })),
       [{ id: "twice", kind: "comeback", plays: 13 }],
     );
+  });
+
+  it("count them per month of the period, from the first listen of the account up to today", async () => {
+    await catalog("monthly");
+    const monthly = await accountListening([
+      ...hookFrom("monthly", "2026-01-05"),
+      // Back 14 weeks after
+      ...hookFrom("monthly", "2026-05-04"),
+    ]);
+    const hooks = await getHooksOfPeriod(
+      monthly,
+      parisDay("2025-07-01"),
+      parisDay("2026-12-01"),
+      new Date("2026-06-10T12:00:00Z"),
+    );
+
+    const none = { firsts: 0, clickedLate: 0, comebacks: 0 };
+    assert.deepEqual(hooks.perStep, [
+      { step: "2026-01", firsts: 1, clickedLate: 0, comebacks: 0 },
+      { step: "2026-02", ...none },
+      { step: "2026-03", ...none },
+      { step: "2026-04", ...none },
+      { step: "2026-05", firsts: 0, clickedLate: 0, comebacks: 1 },
+      { step: "2026-06", ...none },
+    ]);
+  });
+
+  it("count them per year past 24 months", async () => {
+    await catalog("yearly");
+    const yearly = await accountListening(hookFrom("yearly", "2026-01-05"));
+    const perStep = async (now) =>
+      (
+        await getHooksOfPeriod(
+          yearly,
+          parisDay("2020-01-01"),
+          parisDay("2030-01-01"),
+          new Date(now),
+        )
+      ).perStep.map(({ step }) => step);
+
+    // From January 2026 to December 2027, 24 months
+    assert.equal((await perStep("2027-12-10T12:00:00Z")).length, 24);
+    assert.deepEqual(await perStep("2028-01-10T12:00:00Z"), [
+      "2026",
+      "2027",
+      "2028",
+    ]);
   });
 });

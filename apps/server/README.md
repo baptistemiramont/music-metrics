@@ -824,6 +824,9 @@ The songs that hooked the account in the period, or came back: a hook is a stret
   "clickedLate": 1,
   "averageWeeks": 5.4,
   "yearLater": { "kept": 2, "counted": 3 },
+  "perStep": [
+    { "step": "2026-03", "firsts": 4, "clickedLate": 1, "comebacks": 2 }
+  ],
   "songs": [
     {
       "id": "spotify-track-id",
@@ -840,7 +843,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
 }
 ```
 
-`clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook.
+`clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `perStep` counts the hooks of each month of the period, `"YYYY-MM"`, or of each year, `"YYYY"`, when the period runs over more than 24 months: the first hooks, those of them that clicked late, and the comebacks. Its steps run from the first listen of the account, or the start of the period, to today, or its last day. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook.
 
 ### Discoveries
 

@@ -217,6 +217,20 @@ button.cell:focus-visible {
   height: 340px;
 }
 
+/* The hooks of each month or year, over the songs */
+.stepsTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.steps {
+  height: 200px;
+}
+
 @media (max-width: 600px) {
   .week > .cell {
     aspect-ratio: 2 / 3;

@@ -132,6 +132,11 @@ const en = {
     tooEarly: "Too early",
     yearLater: "Played again a year after",
     noYearLater: "No year after is over yet",
+    perMonth: "Per month",
+    perYear: "Per year",
+    // The first hooks that did not click late
+    firstsNotLate: "New",
+    comebacks: "Came back",
   },
 };
 
@@ -229,6 +234,10 @@ const fr: typeof en = {
     tooEarly: "Trop tôt",
     yearLater: "Réécoutés un an après",
     noYearLater: "Pas encore un an de recul",
+    perMonth: "Par mois",
+    perYear: "Par année",
+    firstsNotLate: "Nouvelles",
+    comebacks: "Revenues",
   },
 };
 
