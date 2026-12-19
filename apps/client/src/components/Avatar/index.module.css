@@ -1,0 +1,11 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-title);
+  font-weight: 600;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-radius: 50%;
+}
