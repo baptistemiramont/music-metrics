@@ -11,9 +11,14 @@ export interface ButtonsHeaderItem {
 
 interface ButtonsHeaderProps {
   items: ButtonsHeaderItem[];
+  /** What the address of a tab ends with, from its "?" */
+  query?: string;
 }
 
-export default function ButtonsHeader({ items }: ButtonsHeaderProps) {
+export default function ButtonsHeader({
+  items,
+  query = "",
+}: ButtonsHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,7 +37,7 @@ export default function ButtonsHeader({ items }: ButtonsHeaderProps) {
     if (!url) {
       return;
     }
-    navigate(url.url);
+    navigate(`${url.url}${query}`);
   };
 
   return (

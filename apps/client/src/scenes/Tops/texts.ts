@@ -1,6 +1,8 @@
 import { translated } from "../../services/language";
 
 const en = {
+  // The tabs from a top to another
+  tabs: { songs: "Songs", artists: "Artists", albums: "Albums" },
   songs: {
     subtitle: "Here are the songs you listened to the most",
     search: "Search the songs",
@@ -30,6 +32,7 @@ const en = {
 };
 
 const fr: typeof en = {
+  tabs: { songs: "Titres", artists: "Artistes", albums: "Albums" },
   songs: {
     subtitle: "Voici les titres que tu as le plus écoutés",
     search: "Rechercher un titre",

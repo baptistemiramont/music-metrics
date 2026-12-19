@@ -20,6 +20,7 @@ import {
 } from "../../../components/Selectable/Selectable.context";
 import { RightClickable } from "../../../components/RightClickable/RightClickable";
 import { TrackSelectionPopup } from "../../../components/TrackSelectionPopup/TrackSelectionPopup";
+import TopTabs from "../TopTabs";
 import Track from "./Track";
 import TrackHeader from "./Track/TrackHeader";
 import { sharedTexts } from "../../../services/sharedTexts";
@@ -53,6 +54,7 @@ export default function Songs() {
     <>
       <div>
         <Header title={pages.topSongs} subtitle={t.subtitle} />
+        <TopTabs genre={listOrder.genre} />
         <div className={s.content}>
           <TitleCard
             title={pages.topSongs}

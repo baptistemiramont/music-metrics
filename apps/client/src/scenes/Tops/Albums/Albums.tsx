@@ -12,6 +12,7 @@ import { topAlbumColumns } from "../../../services/listOrder";
 import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import AlbumHeader from "./Album/AlbumHeader";
 import Album from "./Album";
+import TopTabs from "../TopTabs";
 import { sharedTexts } from "../../../services/sharedTexts";
 import { texts } from "../texts";
 import s from "./index.module.css";
@@ -30,6 +31,7 @@ export default function Albums() {
   return (
     <div>
       <Header title={pages.topAlbums} subtitle={t.subtitle} />
+      <TopTabs genre={listOrder.genre} />
       <div className={s.content}>
         <TitleCard
           title={pages.topAlbums}

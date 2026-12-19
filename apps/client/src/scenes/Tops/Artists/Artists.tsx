@@ -10,6 +10,7 @@ import { useListOrder } from "../../../services/hooks/useListOrder";
 import { topArtistColumns } from "../../../services/listOrder";
 import ListFilters, { NoMatch } from "../../../components/ListFilters";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
+import TopTabs from "../TopTabs";
 import Artist from "./Artist";
 import ArtistHeader from "./Artist/ArtistHeader";
 import { sharedTexts } from "../../../services/sharedTexts";
@@ -30,6 +31,7 @@ export default function Artists() {
   return (
     <div>
       <Header title={pages.topArtists} subtitle={t.subtitle} />
+      <TopTabs genre={listOrder.genre} />
       <div className={s.content}>
         <TitleCard
           title={pages.topArtists}
