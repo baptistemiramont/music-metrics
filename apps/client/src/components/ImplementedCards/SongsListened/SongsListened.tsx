@@ -1,29 +1,15 @@
-import { useSelector } from "react-redux";
 import { api } from "../../../services/apis/api";
-import { useAPI } from "../../../services/hooks/hooks";
-import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
-import { getLastPeriod } from "../../../services/stats";
-import { Timesplit } from "../../../services/types";
 import KeyNumber from "../KeyNumber";
 import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
+import { useComparedTotal } from "../useComparedTotal";
 
 interface SongsListenedProps extends ImplementedCardProps {}
 
 export default function SongsListened({ className }: SongsListenedProps) {
-  const { interval, unit } = useSelector(selectRawIntervalDetail);
-  const result = useAPI(
+  const { value, previous } = useComparedTotal(
     api.songsPer,
-    interval.start,
-    interval.end,
-    Timesplit.all,
-  );
-  const lastPeriod = getLastPeriod(interval.start, interval.end);
-  const resultOld = useAPI(
-    api.songsPer,
-    lastPeriod.start,
-    lastPeriod.end,
-    Timesplit.all,
+    ({ count }) => count,
   );
   const t = texts().songsListened;
 
@@ -32,9 +18,8 @@ export default function SongsListened({ className }: SongsListenedProps) {
       vivid
       title={t.title}
       className={className}
-      value={result && (result[0]?.count ?? 0)}
-      previous={{ value: resultOld && (resultOld[0]?.count ?? 0), unit }}
-      legend={t.different(result?.[0]?.differents ?? 0)}
+      value={value}
+      previous={previous}
     />
   );
 }

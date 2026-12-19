@@ -114,6 +114,10 @@ _Avoid_: heatmap, average week
 The **Typical week** of the whole history up to now, the period included, that the **Typical week** of a period is compared with.
 _Avoid_: normal week, habit
 
+**Previous period**:
+The stretch of time the totals of a period are compared with: for today, this week, this month or this year, the same stretch of the day, week, month or year before, up to the same date and hour; for any other period, the same length just before it.
+_Avoid_: last period
+
 **Variety**:
 The number of different songs and artists of each step of a period, from an hour to a year, against its **Listens**.
 _Avoid_: diversity, eclecticism
@@ -237,6 +241,7 @@ _Avoid_: quota (Spotify's), daily limit
 - An hour of a **Typical week** differs from the **Usual week** only when its gap is more than chance would make, counted in **Listens**
 - The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
 - The longest **Streak** of a period counts only the days in the period
+- A total of a period is compared with its **Previous period** only when the **Previous period** has a **Listen**
 - A **Listen** falls in exactly one **Recap year**
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
 - A **Recap** counts the **Listens** known when it was generated, until it is generated again

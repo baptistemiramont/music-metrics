@@ -1,8 +1,13 @@
 import { RankedBy, Recap } from "../../services/apis/recap";
 import { translated } from "../../services/language";
-import { formatNumber, formatPercent, plural } from "../../services/numbers";
+import {
+  formatNumber,
+  formatPercent,
+  getPercentMore,
+  plural,
+} from "../../services/numbers";
 import { sharedTexts } from "../../services/sharedTexts";
-import { getPercentMore, msToMinutes } from "../../services/stats";
+import { msToMinutes } from "../../services/stats";
 import { compact, getImage } from "../../services/tools";
 import { RecapImageData } from "./recapImage";
 import { formatDay } from "../../services/statsDays";

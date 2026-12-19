@@ -1,5 +1,17 @@
 import { translated } from "../../services/language";
-import { formatNumber, formatPercent, plural } from "../../services/numbers";
+import { formatPercent } from "../../services/numbers";
+
+// What a total is compared with, by the unit of its period: its Previous
+// period, or the Recap year before
+const ENGLISH_BEFORE: Record<string, string> = {
+  day: "this time yesterday",
+  week: "this time last week",
+  month: "this time last month",
+  year: "this time last year",
+  recap: "last recap",
+};
+const englishBefore = (unit: string) =>
+  ENGLISH_BEFORE[unit] ?? "the previous period";
 
 const en = {
   artistsListened: {
@@ -25,29 +37,28 @@ const en = {
     minutes: "Minutes listened",
     shortMinutes: "Minutes",
   },
-  // unit: the period compared to, as the interval names it ("day", "week",
+  differentSongs: { title: "Different songs" },
+  // unit: the period compared, as the interval names it ("day", "week",
   // "month", "year", "period"), or "recap"
   keyNumber: {
-    same: (unit: string) => `Same as last ${unit}`,
-    aboutSame: (unit: string) => `About the same as last ${unit}`,
+    same: (unit: string) => `Same as ${englishBefore(unit)}`,
+    aboutSame: (unit: string) => `About the same as ${englishBefore(unit)}`,
     more: (percent: number, unit: string) =>
-      `${formatPercent(percent)} more than last ${unit}`,
+      `${formatPercent(percent)} more than ${englishBefore(unit)}`,
     less: (percent: number, unit: string) =>
-      `${formatPercent(percent)} less than last ${unit}`,
+      `${formatPercent(percent)} less than ${englishBefore(unit)}`,
   },
-  songsListened: {
-    title: "Songs listened",
-    different: (count: number) => `${formatNumber(count)} different`,
-  },
+  songsListened: { title: "Songs listened" },
   timeListened: { title: "Time listened", minutes: "minutes" },
 };
 
-// The period before, after "que", by its unit
+// What a total is compared with, after "que", by the unit of its period: its
+// Previous period, or the Recap year before
 const FRENCH_BEFORE: Record<string, string> = {
-  day: "qu'hier",
-  week: "que la semaine dernière",
-  month: "que le mois dernier",
-  year: "que l'an dernier",
+  day: "qu'hier à la même heure",
+  week: "qu'au même moment la semaine dernière",
+  month: "qu'à la même date le mois dernier",
+  year: "qu'à la même date l'an dernier",
   recap: "que le bilan précédent",
 };
 const frenchThan = (unit: string) =>
@@ -76,6 +87,7 @@ const fr: typeof en = {
     minutes: "Minutes d'écoute",
     shortMinutes: "Minutes",
   },
+  differentSongs: { title: "Titres différents" },
   keyNumber: {
     same: (unit) => `Autant ${frenchThan(unit)}`,
     aboutSame: (unit) => `À peu près autant ${frenchThan(unit)}`,
@@ -84,10 +96,7 @@ const fr: typeof en = {
     less: (percent, unit) =>
       `${formatPercent(percent)} de moins ${frenchThan(unit)}`,
   },
-  songsListened: {
-    title: "Titres écoutés",
-    different: (count) => plural(count, "différent"),
-  },
+  songsListened: { title: "Titres écoutés" },
   timeListened: { title: "Temps d'écoute", minutes: "minutes" },
 };
 

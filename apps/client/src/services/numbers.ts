@@ -39,6 +39,22 @@ export const plural = (count: number, one: string, other = `${one}s`) =>
 export const formatPercent = (value: number) =>
   `${formatNumber(value)}${currentLanguage() === "fr" ? "\u202f" : ""}%`;
 
+// How much more there is now than before, in whole percents, the fraction
+// dropped: -100 when nothing is left, 100 when there was nothing before
+export const getPercentMore = (old: number, now: number) => {
+  if (old === now) return 0;
+  if (old === 0) {
+    return 100;
+  }
+  if (now === 0) {
+    return -100;
+  }
+  if (now > old) {
+    return Math.floor((now / old - 1) * 100);
+  }
+  return Math.floor((1 - now / old) * 100) * -1;
+};
+
 // For the axes of the charts: 6000 is written 6k
 export const formatCompactNumber = (value: number) =>
   formatsOf(currentLocale()).compact.format(value).replace("K", "k");

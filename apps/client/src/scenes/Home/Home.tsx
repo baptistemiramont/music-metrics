@@ -4,6 +4,7 @@ import Header from "../../components/Header";
 import ArtistsListened from "../../components/ImplementedCards/ArtistsListened";
 import BestArtist from "../../components/ImplementedCards/BestArtist";
 import BestSong from "../../components/ImplementedCards/BestSong";
+import DifferentSongs from "../../components/ImplementedCards/DifferentSongs";
 import SongsListened from "../../components/ImplementedCards/SongsListened";
 import TimeListened from "../../components/ImplementedCards/TimeListened";
 import ListeningRepartition from "../../components/ImplementedCharts/ListeningRepartition";
@@ -30,14 +31,17 @@ export default function Home() {
       />
       <div className={s.content}>
         <Grid container spacing={2} sx={{ alignItems: "stretch" }}>
-          <Grid size={{ xs: 12, md: 12, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 3 }}>
             <SongsListened />
           </Grid>
-          <Grid size={{ xs: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 3 }}>
             <TimeListened />
           </Grid>
-          <Grid size={{ xs: 6, lg: 4 }}>
+          <Grid size={{ xs: 6, lg: 3 }}>
             <ArtistsListened />
+          </Grid>
+          <Grid size={{ xs: 6, lg: 3 }}>
+            <DifferentSongs />
           </Grid>
         </Grid>
         <Grid
