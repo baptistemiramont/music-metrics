@@ -38,6 +38,8 @@ interface ListensProps {
   onSort: (column: Column) => void;
   // Shown when the list has no listen
   empty: ReactNode;
+  // Once listens of the list were removed, or put back
+  onChange?: () => void;
 }
 
 // Listens a page at a time, sorted by their date or the time they lasted, that
@@ -47,6 +49,7 @@ export default function Listens({
   sorting,
   onSort,
   empty,
+  onChange,
 }: ListensProps) {
   const { anchor, selectedTracks, setAnchor, setSelectedTracks, uniqSongIds } =
     useSelectTracks({ tracks: items, list: listKey });
@@ -73,6 +76,7 @@ export default function Listens({
     setSelectedTracks([]);
     setRemoved({ list: listKey, places: sorted, listens });
     setUndoOpen(true);
+    onChange?.();
   };
 
   const undo = async () => {
@@ -95,6 +99,7 @@ export default function Listens({
       return restored;
     });
     setSelectedTracks([]);
+    onChange?.();
   };
 
   return (

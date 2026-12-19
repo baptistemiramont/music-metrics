@@ -16,6 +16,7 @@ import OnThisDay from "./scenes/OnThisDay";
 import Habits from "./scenes/Habits";
 import ArtistStats from "./scenes/ArtistStats";
 import History from "./scenes/History";
+import ItemHistory from "./scenes/History/ItemHistory";
 import Home from "./scenes/Home";
 import Logout from "./scenes/Logout";
 import Recap from "./scenes/Recap";
@@ -235,6 +236,14 @@ function App() {
                     }
                   />
                   <Route
+                    path="/artist/:id/history"
+                    element={
+                      <PrivateRoute>
+                        <ItemHistory item="artist" />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
                     path="/album/:id"
                     element={
                       <PrivateRoute>
@@ -243,10 +252,26 @@ function App() {
                     }
                   />
                   <Route
+                    path="/album/:id/history"
+                    element={
+                      <PrivateRoute>
+                        <ItemHistory item="album" />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
                     path="/song/:id"
                     element={
                       <PrivateRoute>
                         <TrackStats />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
+                    path="/song/:id/history"
+                    element={
+                      <PrivateRoute>
+                        <ItemHistory item="song" />
                       </PrivateRoute>
                     }
                   />
