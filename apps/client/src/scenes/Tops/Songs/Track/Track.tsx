@@ -1,11 +1,9 @@
 import { Fragment } from "react";
 import clsx from "clsx";
-import { formatNumber } from "../../../../services/numbers";
 import { msToDuration } from "../../../../services/stats";
 import { Artist, Album, Track as TrackType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import InlineTrack from "../../../../components/InlineTrack";
-import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
 import PlayButton from "../../../../components/PlayButton";
 import TrackOptions from "../../../../components/TrackOptions";
@@ -16,16 +14,17 @@ import LongClickableTrack from "../../../../components/LongClickableTrack";
 import s from "./index.module.css";
 import { useTrackGrid } from "./TrackGrid";
 import { pageOf } from "../../../../services/localFiles";
+import type { TopItemMeasures } from "../../../../services/topBar";
+import { useMeasureCells } from "../../measures";
 
 interface TrackProps {
   track: TrackType;
   artists: Artist[];
   album?: Album;
   playable?: boolean;
-  count: number;
-  totalCount: number;
-  duration: number;
-  totalDuration: number;
+  /** Its listens and its time, against those of the period and of the
+   * number one */
+  measures: TopItemMeasures;
   rank: number;
 }
 
@@ -33,17 +32,8 @@ export default function Track(props: TrackProps) {
   const [isMobile, isTablet] = useMobile();
   const trackGrid = useTrackGrid();
 
-  const {
-    track,
-    album,
-    artists,
-    playable,
-    duration,
-    totalDuration,
-    count,
-    totalCount,
-    rank,
-  } = props;
+  const { track, album, artists, playable, measures, rank } = props;
+  const cells = useMeasureCells(measures);
 
   const columns = [
     {
@@ -104,24 +94,8 @@ export default function Track(props: TrackProps) {
         </Text>
       ),
     },
-    {
-      ...trackGrid.count,
-      node: (
-        <ValueWithShare
-          value={formatNumber(count)}
-          share={count / totalCount}
-        />
-      ),
-    },
-    {
-      ...trackGrid.total,
-      node: !isMobile && (
-        <ValueWithShare
-          value={msToDuration(duration)}
-          share={duration / totalDuration}
-        />
-      ),
-    },
+    { ...trackGrid.count, node: cells.count },
+    { ...trackGrid.total, node: cells.total },
     { ...trackGrid.options, node: !isMobile && <TrackOptions track={track} /> },
   ];
 

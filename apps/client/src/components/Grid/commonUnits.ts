@@ -6,5 +6,11 @@ export const commonUnits = {
   date: "200px",
   mainTitle: "3fr",
   secondaryTitle: "2fr",
-  percentage: (isMobile: boolean) => (isMobile ? "60px" : "140px"),
+  // A value with its share, room made beside it for a bar
+  percentage: (isMobile: boolean, barred: boolean) => {
+    if (isMobile) {
+      return "60px";
+    }
+    return barred ? "210px" : "140px";
+  },
 } as const;

@@ -1,3 +1,4 @@
+import type { TopItemMeasures } from "../topBar";
 import {
   Album,
   Artist,
@@ -76,16 +77,12 @@ export const statsApi = {
     order?: Partial<ListOrder>,
   ) =>
     get<
-      {
+      ({
         rank: number;
-        count: number;
-        duration_ms: number;
-        total_count: number;
-        total_duration_ms: number;
         album: Album;
         artist: Artist;
         track: Track;
-      }[]
+      } & TopItemMeasures)[]
     >("/spotify/top/songs", { start, end, nb, offset, ...order }),
   getBestArtists: (
     start: Date,
@@ -95,15 +92,7 @@ export const statsApi = {
     order?: Partial<ListOrder>,
   ) =>
     get<
-      {
-        rank: number;
-        count: number;
-        duration_ms: number;
-        total_count: number;
-        total_duration_ms: number;
-        artist: Artist;
-        differents: number;
-      }[]
+      ({ rank: number; artist: Artist; differents: number } & TopItemMeasures)[]
     >("/spotify/top/artists", { start, end, nb, offset, ...order }),
   getBestAlbums: (
     start: Date,
@@ -112,17 +101,10 @@ export const statsApi = {
     offset: number,
     order?: Partial<ListOrder>,
   ) =>
-    get<
-      {
-        rank: number;
-        count: number;
-        duration_ms: number;
-        total_count: number;
-        total_duration_ms: number;
-        artist: Artist;
-        album: Album;
-      }[]
-    >("/spotify/top/albums", { start, end, nb, offset, ...order }),
+    get<({ rank: number; artist: Artist; album: Album } & TopItemMeasures)[]>(
+      "/spotify/top/albums",
+      { start, end, nb, offset, ...order },
+    ),
   // The genres the lists of the period are narrowed to, the best first.
   getTopGenres: (start: Date, end: Date) =>
     get<string[]>("/spotify/top/genres", { start, end }),

@@ -220,6 +220,7 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
 - An item keeps its **Rank** in a top sorted by another column or narrowed by a search or a **Genre**
+- The bar of an item in a top compares it with the number one of the top, the item ranked first, by the listens or the listening time its **Rank** counts, whatever the top is sorted by or narrowed to
 - A list narrowed to a **Genre** keeps the songs and listens whose **Main artist** has it, the albums whose artist has it, and the artists that have it
 - An **Era** belongs to exactly one artist or one **Genre**, which can have several
 - An **Era** of a **Genre** counts each **Listen** for the **Genre** most voted for its **Main artist** only, never for the others

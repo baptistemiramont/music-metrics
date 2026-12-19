@@ -1,40 +1,29 @@
 import { Fragment } from "react";
 import s from "./index.module.css";
-import { formatNumber } from "../../../../services/numbers";
-import { msToDuration } from "../../../../services/stats";
 import { Artist, Album as AlbumType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
-import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
-import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
 import IdealImage from "../../../../components/IdealImage";
 import { useAlbumGrid } from "./AlbumGrid";
 import InlineAlbum from "../../../../components/InlineAlbum";
 import { pageOf } from "../../../../services/localFiles";
+import type { TopItemMeasures } from "../../../../services/topBar";
+import { useMeasureCells } from "../../measures";
 import { texts } from "../../texts";
 
 interface AlbumProps {
   artists: Artist[];
   album: AlbumType;
-  count: number;
-  totalCount: number;
-  duration: number;
-  totalDuration: number;
+  /** Its listens and its time, against those of the period and of the
+   * number one */
+  measures: TopItemMeasures;
   rank: number;
 }
 
-export default function Album({
-  album,
-  artists,
-  duration,
-  totalDuration,
-  count,
-  totalCount,
-  rank,
-}: AlbumProps) {
-  const [isMobile] = useMobile();
+export default function Album({ album, artists, measures, rank }: AlbumProps) {
   const albumGrid = useAlbumGrid();
+  const cells = useMeasureCells(measures);
   const t = texts().albums;
 
   const columns: ColumnDescription[] = [
@@ -77,24 +66,8 @@ export default function Album({
         </div>
       ),
     },
-    {
-      ...albumGrid.count,
-      node: (
-        <ValueWithShare
-          value={formatNumber(count)}
-          share={count / totalCount}
-        />
-      ),
-    },
-    {
-      ...albumGrid.total,
-      node: !isMobile && (
-        <ValueWithShare
-          value={msToDuration(duration)}
-          share={duration / totalDuration}
-        />
-      ),
-    },
+    { ...albumGrid.count, node: cells.count },
+    { ...albumGrid.total, node: cells.total },
   ];
 
   return <GridRowWrapper columns={columns} to={pageOf("album", album)} />;

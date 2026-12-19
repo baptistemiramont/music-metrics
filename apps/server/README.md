@@ -503,7 +503,7 @@ Get top songs in a time period.
 
 **Response:**
 
-- `200`: Array of top song objects, each with its `rank` among all of them, whatever the sort, the search and the genre
+- `200`: Array of top song objects, each with its `rank` among all of them, whatever the sort, the search and the genre, and with `first_count` and `first_duration_ms`, the listens and the time of the song ranked first
 
 #### `GET /spotify/top/artists`
 
@@ -522,7 +522,7 @@ Get top artists in a time period.
 
 **Response:**
 
-- `200`: Array of top artist objects, each with its `rank` among all of them, whatever the sort, the search and the genre
+- `200`: Array of top artist objects, each with its `rank` among all of them, whatever the sort, the search and the genre, and with `first_count` and `first_duration_ms`, the listens and the time of the artist ranked first
 
 #### `GET /spotify/top/albums`
 
@@ -541,7 +541,7 @@ Get top albums in a time period.
 
 **Response:**
 
-- `200`: Array of top album objects, each with its `rank` among all of them, whatever the sort, the search and the genre
+- `200`: Array of top album objects, each with its `rank` among all of them, whatever the sort, the search and the genre, and with `first_count` and `first_duration_ms`, the listens and the time of the album ranked first
 
 #### `GET /spotify/top/genres`
 
