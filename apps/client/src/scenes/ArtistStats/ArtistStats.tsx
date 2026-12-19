@@ -1,6 +1,7 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
+import HistoryLink from "../../components/HistoryLink";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -59,11 +60,14 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           />
         }
         right={
-          <ArtistContextMenu
-            artistId={stats.artist.id}
-            artistName={stats.artist.name}
-            blacklisted={blacklisted}
-          />
+          <div className={s.actions}>
+            <HistoryLink item="artist" id={stats.artist.id} />
+            <ArtistContextMenu
+              artistId={stats.artist.id}
+              artistName={stats.artist.name}
+              blacklisted={blacklisted}
+            />
+          </div>
         }
         title={
           <>

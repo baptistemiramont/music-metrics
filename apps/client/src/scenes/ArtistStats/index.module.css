@@ -9,6 +9,13 @@
   padding: var(--page-padding);
 }
 
+/* The link to the listens and the menu, at the right of the header */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .header {
   display: flex;
   align-items: center;

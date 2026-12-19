@@ -1,5 +1,6 @@
 import { CircularProgress, Grid } from "@mui/material";
 import Header from "../../components/Header";
+import HistoryLink from "../../components/HistoryLink";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -58,6 +59,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             {stats.track.is_local && <LocalTag />}
           </>
         }
+        right={<HistoryLink item="song" id={trackId} />}
         subtitle={<InlineArtist artist={stats.artist} size="normal" />}
         hideInterval
       />

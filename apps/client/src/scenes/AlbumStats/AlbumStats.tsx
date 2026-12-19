@@ -1,6 +1,7 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { TimelapseOutlined } from "@mui/icons-material";
 import Header from "../../components/Header";
+import HistoryLink from "../../components/HistoryLink";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import { AlbumStatsResponse } from "../../services/apis/albums";
@@ -50,6 +51,7 @@ export default function AlbumStats({ albumId, stats }: AlbumStatsProps) {
             alt={shared.album}
           />
         }
+        right={<HistoryLink item="album" id={albumId} />}
         title={stats.album.name}
         subtitle={stats.artists.map((artist, k) => (
           <>
