@@ -85,13 +85,18 @@ export interface Recap {
   // the time, as the recap ranks
   goldenHour: ({ hour: number; share: number } & Listened) | null;
   discoveries: { songs: RecapDiscovery[]; artists: RecapDiscovery[] };
-  // Missing from a recap generated before it was, until it is generated
-  // again
+  // The lists below are missing from a recap generated before they were,
+  // until it is generated again
   leftTops?: {
     songs: RecapLeftItem[];
     artists: RecapLeftItem[];
     albums: RecapLeftItem[];
   };
+  // The songs hooked, the artists dove into and the releases of the recap
+  // year, as the discoveries list them
+  hooks?: object[];
+  deepDives?: object[];
+  releases?: object[];
 }
 
 // A recap as it was generated: it counts the listens known then, until it is

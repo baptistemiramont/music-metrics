@@ -33,6 +33,15 @@ const genres = {
   ...Object.fromEntries(numbers.map((n) => [`artist-${n}`, [`genre-${n}`]])),
 };
 
+// The release date of each album, none known for the others: the hit album
+// out on the first day of the recap 2026, the anthem album the day before.
+const releaseDates = {
+  "hit-album": "2025-12-01",
+  "anthem-album": "2025-11-30",
+  "fling-album": "2026-05",
+  "banned-album": "2026-02-01",
+};
+
 // The recap 2026 is open from 1 December 2026, midnight in Paris.
 const afterRecap2026 = new Date("2026-12-18T12:00:00Z");
 
@@ -60,6 +69,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
         name: id,
         artists: [artist],
         images: [],
+        ...(releaseDates[id] && { release_date: releaseDates[id] }),
       })),
     );
     await TrackModel.insertMany(
@@ -320,6 +330,67 @@ describe("a recap", { skip: withoutDatabase }, () => {
     );
   });
 
+  // A hook of the song, and a deep dive into its artist: 4 listens a week for
+  // the 3 weeks from a Monday, in the afternoon in Paris
+  const hookFrom = (song, monday) =>
+    [0, 7, 14].flatMap((days) =>
+      [0, 5, 10, 15].map((minutes) => [
+        song,
+        afterNoon(monday, days * 24 * 60 + minutes),
+      ]),
+    );
+
+  it("keeps all the songs hooked and the artists dove into from its first day to its last", async () => {
+    const { hooks, deepDives } = await recapOf([
+      // A deep dive needs half a year of listening before it
+      ["anthem", "2025-03-01T12:00:00Z"],
+      // The Monday before 1 December 2025, in the recap 2025
+      ...hookFrom("song-01", "2025-11-24"),
+      ...numbers
+        .slice(1, 6)
+        .flatMap((n) => hookFrom(`song-${n}`, "2025-12-01")),
+      // 30 November 2026, the last day of the recap 2026
+      ...hookFrom("song-07", "2026-11-30"),
+      // 7 December 2026, in the recap 2027: 6 listens a week up to now
+      ...[0, 7].flatMap((days) =>
+        [0, 5, 10, 15, 20, 25].map((minutes) => [
+          "song-08",
+          afterNoon("2026-12-07", days * 24 * 60 + minutes),
+        ]),
+      ),
+    ]);
+
+    const starts = [
+      ...numbers.slice(1, 6).map((n) => [n, "2025-12-01"]),
+      ["07", "2026-11-30"],
+    ];
+    assert.deepEqual(
+      hooks.map(({ id, start }) => [id, start]),
+      starts.map(([n, start]) => [`song-${n}`, start]),
+    );
+    assert.deepEqual(
+      deepDives.map(({ id, start }) => [id, start]),
+      starts.map(([n, start]) => [`artist-${n}`, start]),
+    );
+    assert.equal(hooks[0].track.name, "song-02");
+    assert.equal(deepDives[0].artist.name, "artist-02");
+  });
+
+  it("keeps the releases out in its recap year and listened to in it", async () => {
+    const { releases } = await recapOf(twoYears);
+
+    // Not the anthem album, out the day before, nor the album of the banned
+    // artist, whose listens are left out
+    assert.deepEqual(
+      releases.map(({ id, released, listens }) => [id, released, listens]),
+      [
+        ["hit-album", "2025-12-01", 6],
+        ["fling-album", "2026-05", 2],
+      ],
+    );
+    assert.equal(releases[0].album.name, "hit-album");
+  });
+
   it("spreads its time over its months, from December to November in the time zone of the statistics", async () => {
     const { months } = await recapOf(twoYears);
 
@@ -366,7 +437,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
 
   it("counts a listen played on the stroke of midnight, 1 December, in the recap year that starts then", async () => {
     // Midnight in Paris, 1 December 2025
-    const { totals, previous, discoveries } = await recapOf([
+    const { totals, previous, discoveries, releases } = await recapOf([
       ["hit", "2025-11-30T23:00:00.000Z"],
       ["hit", "2026-01-05T12:00:00Z"],
     ]);
@@ -376,6 +447,10 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.deepEqual(
       discoveries.songs.map(({ id, listens }) => [id, listens]),
       [["hit", 2]],
+    );
+    assert.deepEqual(
+      releases.map(({ id, listens }) => [id, listens]),
+      [["hit-album", 2]],
     );
   });
 

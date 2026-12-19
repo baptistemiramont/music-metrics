@@ -19,7 +19,9 @@ import {
 } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { longestStreakOf, statsTimezone } from "./days";
+import { getReleases } from "./discoveries";
 import { listensPerMainArtist } from "./genres";
+import { getDeepDives, getHookedSongs } from "./habits";
 import { measured, most, rankedByOf } from "./ranking";
 import { getBest, ItemType } from "./stats";
 import {
@@ -458,7 +460,11 @@ async function discoveriesOf(
   return { count: result?.count[0]?.count ?? 0, kept: result?.kept ?? [] };
 }
 
-async function computeRecap(user: User, year: number): Promise<Recap> {
+async function computeRecap(
+  user: User,
+  year: number,
+  now: Date,
+): Promise<Recap> {
   const timezone = statsTimezone(user);
   const bounds = recapBounds(year, timezone);
   const period = countedPeriod(bounds);
@@ -474,6 +480,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     songDiscoveries,
     artistDiscoveries,
     genres,
+    hooks,
+    deepDives,
+    releases,
   ] = await Promise.all([
     totalsOf(user, period),
     totalsOf(user, previousPeriod),
@@ -484,6 +493,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     discoveriesOf(discoveryKinds.songs, user, period),
     discoveriesOf(discoveryKinds.artists, user, period),
     topGenresOf(user, period, previousPeriod),
+    getHookedSongs(user, period.start, period.end, now),
+    getDeepDives(user, period.start, period.end, now),
+    getReleases(user, period.start, period.end),
   ]);
   return {
     ...bounds,
@@ -511,6 +523,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       artists: artistDiscoveries.kept,
     },
     leftTops: { songs: songs.left, artists: artists.left, albums: albums.left },
+    hooks: hooks.items,
+    deepDives: deepDives.items,
+    releases: releases.items,
   };
 }
 
@@ -523,7 +538,7 @@ const shownRecap = ({ year, generatedAt, recap }: StoredRecap) => ({
 // Counts the recap again, in place of the one stored.
 export async function generateRecap(user: User, year: number, now: Date) {
   assertOpen(user, year, now);
-  const recap = await computeRecap(user, year);
+  const recap = await computeRecap(user, year, now);
   const stored = await RecapModel.findOneAndUpdate(
     { owner: user._id, year },
     { generatedAt: new Date(), recap },

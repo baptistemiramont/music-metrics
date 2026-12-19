@@ -22,6 +22,7 @@ import { User } from "../schemas/user";
 import {
   currentStreakOf,
   dayIn,
+  firstDayIn,
   dayOfListen,
   lastDayIn,
   longestStreakOf,
@@ -513,7 +514,7 @@ export async function hooksOfPeriod(
   });
 
   const today = dayIn(timezone, now);
-  const from = dayIn(timezone, start);
+  const from = firstDayIn(timezone, start);
   const to = lastDayIn(timezone, end);
   return songs
     .flatMap(({ _id, days }) => {
@@ -662,7 +663,7 @@ export const getDeepDives = async (
 
   const today = dayIn(timezone, now);
   const listening = listeningOf(toDays(allDays), today);
-  const from = dayIn(timezone, start);
+  const from = firstDayIn(timezone, start);
   const to = lastDayIn(timezone, end);
   const dives = artists.flatMap(({ _id, days }): DiveOfPeriod[] => {
     const artist = findDives(days, listening, today, WEEK_STARTS_ON);

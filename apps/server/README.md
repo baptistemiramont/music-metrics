@@ -1537,7 +1537,10 @@ A recap, as it was generated.
       "share": 0.086
     },
     "discoveries": { "songs": [], "artists": [] },
-    "leftTops": { "songs": [], "artists": [], "albums": [] }
+    "leftTops": { "songs": [], "artists": [], "albums": [] },
+    "hooks": [],
+    "deepDives": [],
+    "releases": []
   }
 }
 ```
@@ -1554,7 +1557,8 @@ A recap, as it was generated.
 - `goldenHour`: the hour listened the most, with its `share` of the listens or of the time, as `rankedBy` says
 - `discoveries`: the songs and artists first heard in the recap year and still played 30 days after their first listen, the most listened first, each with `firstListenedOn`, the day of its first listen
 - `leftTops`: the songs, artists and albums of the top 10 of the recap year before that are not in `tops`, each with its `previousRank` and its `rank` in the recap year, `null` when it was not listened to
-- `leftTops` is missing from a recap generated before it was, until it is generated again
+- `hooks`, `deepDives`, `releases`: all the items of the recap year, as `/spotify/discoveries/hooked`, `/spotify/discoveries/dives` and `/spotify/discoveries/releases` list them, the hooks and the deep dives that start in it, found over all the listens known when the recap was generated, those after it too
+- `leftTops`, `hooks`, `deepDives` and `releases` are missing from a recap generated before they were, until it is generated again
 - `{ "years": [], "underWay": 2027, "recap": null }` when no recap is open yet, `underWay` being the recap year under way, whose recap opens at its end
 - `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
 

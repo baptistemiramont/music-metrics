@@ -6,7 +6,7 @@ import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
-import { dayIn, lastDayIn, statsTimezone } from "./days";
+import { dayIn, firstDayIn, lastDayIn, statsTimezone } from "./days";
 import { rankedAsTops } from "./ranking";
 import {
   firstListenOf,
@@ -555,7 +555,7 @@ export const getReleases = async (
     return { count: 0, items: [] };
   }
   const historyStart = dayIn(timezone, firstListen);
-  const from = dayIn(timezone, start);
+  const from = firstDayIn(timezone, start);
   const to = lastDayIn(timezone, end);
   const releaseDates = new Map(
     (

@@ -61,6 +61,13 @@ const en = {
     leftRank: (previousRank: number, rank: number | null) =>
       `#${previousRank} → ${rank === null ? "not played" : `#${rank}`}`,
   },
+  hooks: { empty: "No song hooked you in this recap year" },
+  dives: { empty: "You did not dive into an artist in this recap year" },
+  releases: {
+    title: "Out this recap year",
+    info: "Albums and singles that came out in this recap year and that you listened to in it, compilations left out",
+    empty: "No release of this recap year heard",
+  },
   genres: {
     title: "Top genres",
     info: (percent: number) =>
@@ -139,6 +146,15 @@ const fr: typeof en = {
       `${plural(count, "sorti", "sortis")} du top depuis le bilan précédent`,
     leftRank: (previousRank, rank) =>
       `${frenchPlace(previousRank)} → ${rank === null ? "pas écouté" : frenchPlace(rank)}`,
+  },
+  hooks: { empty: "Aucun titre ne t'a accroché pendant cette année du bilan" },
+  dives: {
+    empty: "Tu n'as plongé dans aucun artiste pendant cette année du bilan",
+  },
+  releases: {
+    title: "Sorties de l'année du bilan",
+    info: "Les albums et les singles sortis pendant cette année du bilan et que tu y as écoutés, compilations exclues",
+    empty: "Aucune sortie de cette année du bilan écoutée",
   },
   genres: {
     title: "Top genres",
