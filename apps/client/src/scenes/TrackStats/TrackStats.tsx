@@ -3,6 +3,7 @@ import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
+import { useAPI } from "../../services/hooks/hooks";
 import { TrackStatsResponse } from "../../services/apis/tracks";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
@@ -16,6 +17,8 @@ import FirstAndLast from "./FirstAndLast";
 import InlineTrack from "../../components/InlineTrack";
 import ItemRank from "../../components/ItemRank";
 import { sharedTexts } from "../../services/sharedTexts";
+import OverTime from "../ArtistStats/OverTime";
+import { songStory } from "../ArtistStats/OverTime/story";
 import { texts } from "./texts";
 import s from "./index.module.css";
 
@@ -25,9 +28,14 @@ interface TrackStatsProps {
 }
 
 export default function TrackStats({ trackId, stats }: TrackStatsProps) {
+  const result = useAPI(api.getTrackTimeline, trackId);
+
   if (!stats) {
     return <CircularProgress />;
   }
+
+  const neverListened = result !== null && "code" in result;
+  const timeline = result && !("code" in result) ? result : null;
 
   const [bestPeriod, secondBestPeriod] = stats.bestPeriod;
   const t = texts().trackStats;
@@ -65,6 +73,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             }
           />
         </div>
+        {!neverListened && <OverTime timeline={timeline} storyOf={songStory} />}
         <Grid
           container
           spacing={2}

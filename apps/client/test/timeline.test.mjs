@@ -5,6 +5,7 @@ import {
   monthRows,
   shares,
   startsEra,
+  stretchMonths,
   weekRows,
 } from "../src/services/timeline.ts";
 
@@ -117,5 +118,30 @@ describe("the weeks of an artist or a song", () => {
         [3, 0, undefined],
       ],
     );
+  });
+});
+
+describe("the months of a hook", () => {
+  it("run from its first listen to the end of its last week", () => {
+    // Tuesday 27 January 2026, in the week of Sunday 25 January: its 2 weeks
+    // end on Saturday 7 February
+    const hook = { start: "2026-01-27", weeks: 2 };
+    assert.deepEqual(stretchMonths(hook, "2026-12-19"), {
+      from: "2026-01",
+      to: "2026-02",
+    });
+    assert.deepEqual(stretchMonths({ ...hook, weeks: 1 }, "2026-12-19"), {
+      from: "2026-01",
+      to: "2026-01",
+    });
+  });
+
+  it("stop at this month while the hook goes on", () => {
+    // Its week ends on Saturday 2 January 2027
+    const hook = { start: "2026-12-29", weeks: 1 };
+    assert.deepEqual(stretchMonths(hook, "2026-12-30"), {
+      from: "2026-12",
+      to: "2026-12",
+    });
   });
 });

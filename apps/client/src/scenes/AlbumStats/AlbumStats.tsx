@@ -2,10 +2,13 @@ import { CircularProgress, Grid } from "@mui/material";
 import { TimelapseOutlined } from "@mui/icons-material";
 import Header from "../../components/Header";
 import { api } from "../../services/apis/api";
+import { useAPI } from "../../services/hooks/hooks";
 import { AlbumStatsResponse } from "../../services/apis/albums";
 import InlineArtist from "../../components/InlineArtist";
 import IdealImage from "../../components/IdealImage";
 import FirstAndLast from "../ArtistStats/FirstAndLast";
+import OverTime from "../ArtistStats/OverTime";
+import { albumStory } from "../ArtistStats/OverTime/story";
 import InlineTrack from "../../components/InlineTrack";
 import TitleCard from "../../components/TitleCard";
 import Text from "../../components/Text";
@@ -19,13 +22,19 @@ import { sharedTexts } from "../../services/sharedTexts";
 import { texts } from "./texts";
 
 interface AlbumStatsProps {
+  albumId: string;
   stats: AlbumStatsResponse;
 }
 
-export default function AlbumStats({ stats }: AlbumStatsProps) {
+export default function AlbumStats({ albumId, stats }: AlbumStatsProps) {
+  const result = useAPI(api.getAlbumTimeline, albumId);
+
   if (!stats) {
     return <CircularProgress />;
   }
+
+  const neverListened = result !== null && "code" in result;
+  const timeline = result && !("code" in result) ? result : null;
 
   const t = texts().albumStats;
   const shared = sharedTexts();
@@ -62,6 +71,9 @@ export default function AlbumStats({ stats }: AlbumStatsProps) {
             )}
           />
         </div>
+        {!neverListened && (
+          <OverTime timeline={timeline} storyOf={albumStory} />
+        )}
         <Grid
           container
           sx={{ justifyContent: "flex-start", alignItems: "flex-start" }}

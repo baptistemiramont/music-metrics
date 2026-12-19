@@ -4,6 +4,7 @@ import {
   Era,
   Stretch,
 } from "../../../services/apis/artists";
+import { Hook } from "../../../services/apis/tracks";
 import { DateFormatter } from "../../../services/date";
 import { translated } from "../../../services/language";
 import { formatNumber, formatPercent, plural } from "../../../services/numbers";
@@ -31,6 +32,16 @@ const en = {
     `played a lot again ${count === 1 ? "once more" : `${formatNumber(count)} more times`}`,
   eraStart: (artistName: string) => `the start of your ${artistName} era`,
   noDive: "No deep dive yet",
+  hookNames: {
+    first: "Hooked",
+    comeback: "Came back",
+    again: "Played a lot again",
+  } satisfies Record<Hook["kind"], string>,
+  firstHook: (month: string, weeks: number, ongoing: boolean) =>
+    `Hooked in ${month} for ${plural(weeks, "week")}${ongoing ? " so far" : ""}`,
+  cameBack: (count: number) =>
+    `came back ${count === 1 ? "once" : `${formatNumber(count)} times`}`,
+  noHook: "No hook yet",
   overTime: {
     title: "Over time",
     tabs: {
@@ -43,17 +54,18 @@ const en = {
   months: {
     value: (value: number, measure: Measure) =>
       `${formatNumber(value)} ${measure === "number" ? "plays" : "min"}`,
-    // band: the era the month is in, if any
+    // band: the era or the hook the month is in, if any
     detail: (share: number, band?: string) =>
       `${formatPercent(share)} of all your listening${band ? `, ${band}` : ""}`,
     inEra: "your era",
+    inHook: "hooked",
   },
   weeks: {
     label: (day: string) => `Week of ${day}`,
     value: (plays: number) => `${formatNumber(plays)} plays`,
   },
   shares: {
-    items: { artist: "This artist" },
+    items: { artist: "This artist", song: "This song", album: "This album" },
     all: "All your listening",
     detail: (usual: string) => `against ${usual} of all your listening`,
   },
@@ -79,6 +91,18 @@ const fr: typeof en = {
     `beaucoup réécouté ${count === 1 ? "une fois de plus" : `${formatNumber(count)} fois de plus`}`,
   eraStart: (artistName) => `le début de ton époque ${artistName}`,
   noDive: "Pas encore de plongée",
+  hookNames: {
+    first: "Accroché",
+    comeback: "Revenu",
+    again: "Beaucoup réécouté",
+  },
+  firstHook: (month, weeks, ongoing) =>
+    ongoing
+      ? `Accroché en ${month}, ${plural(weeks, "semaine")} pour l'instant`
+      : `Accroché en ${month} pendant ${plural(weeks, "semaine")}`,
+  cameBack: (count) =>
+    `revenu ${count === 1 ? "une fois" : `${formatNumber(count)} fois`}`,
+  noHook: "Pas encore d'accroche",
   overTime: {
     title: "Au fil du temps",
     tabs: {
@@ -96,13 +120,14 @@ const fr: typeof en = {
     detail: (share, band) =>
       `${formatPercent(share)} de toute ton écoute${band ? `, ${band}` : ""}`,
     inEra: "ton époque",
+    inHook: "accroché",
   },
   weeks: {
     label: (day) => `Semaine du ${day}`,
     value: (plays) => plural(plays, "écoute"),
   },
   shares: {
-    items: { artist: "Cet artiste" },
+    items: { artist: "Cet artiste", song: "Ce titre", album: "Cet album" },
     all: "Toute ton écoute",
     detail: (usual) => `contre ${usual} de toute ton écoute`,
   },
@@ -170,4 +195,11 @@ export const divesText = (weeks: ArtistWeeks, note?: string) => {
     { first: t.firstDive, comebacks: t.divesAgain },
     note,
   );
+};
+
+// "Hooked in Mar 2022 for 6 weeks, came back once, played a lot again 2 more
+// times", null without a hook
+export const hooksText = (hooks: Hook[]) => {
+  const t = texts();
+  return stretchesText(hooks, { first: t.firstHook, comebacks: t.cameBack });
 };

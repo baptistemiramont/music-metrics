@@ -9,7 +9,7 @@ export default function AlbumStatsWrapper() {
       getStats={api.getAlbumStats}
       size="big"
       neverListenedMessage={texts().wrapper.neverListened}>
-      {(stats) => <AlbumStats stats={stats} />}
+      {(stats, id) => <AlbumStats albumId={id} stats={stats} />}
     </StatsWrapper>
   );
 }
