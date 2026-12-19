@@ -56,12 +56,16 @@ _Avoid_: guest, feat
 A kind of music an artist is known for, as the MusicBrainz community votes it, or as Spotify gives it when MusicBrainz has none.
 _Avoid_: tag, style
 
+**Release**:
+An album or a single, on the release date Spotify gives it, compilations and those of Various Artists left out.
+_Avoid_: new music, drop
+
 **Release year**:
-The year a **Song** first came out, the earliest release among its **Versions**.
+The year a **Song** first came out, the earliest among the albums of its **Versions**, compilations included.
 _Avoid_: release date (an album's, with its month and day), album year
 
 **Release delay**:
-The days from the release date of an album or a single to its first **Listen** as **Listened album**.
+The days from a **Release** to its first **Listen** as **Listened album**.
 _Avoid_: time to listen, reaction time
 
 **Musical age**:
@@ -101,6 +105,10 @@ _Avoid_: time of day (an hour), moment
 **Discovery**:
 A song or an artist the account heard for the first time, in the period of its first **Listen**.
 _Avoid_: new release (a song just out), find
+
+**Late discovery**:
+A **Discovery** of a song whose **Release year** is 5 years or more before the year of its first **Listen**.
+_Avoid_: old song, throwback
 
 **Return**:
 An artist played again after 182 days or more without a **Listen**, having had 10 **Listens** at least before.
@@ -184,8 +192,8 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Recap** shows the **Discoveries** of its **Recap year** still played 30 days after their first **Listen**
 - A **Return** counts in the period its first **Listen** falls in, and an artist can have several
 - A **Forgotten favorite** artist played again after 6 months or more is a **Return**
-- Only an album or a single released on a known day, on the day of the first **Listen** of the account or later, has a **Release delay**, a compilation or a release of Various Artists never
-- An artist is heard fast by the median **Release delay** of the albums and singles that name them first, 3 at least
+- Only a **Release** dated to the day, on the day of the first **Listen** of the account or later, has a **Release delay**
+- An artist is heard fast by the median **Release delay** of the **Releases** that name them first, 3 at least
 - The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
 - The longest **Streak** of a period counts only the days in the period
 - A **Listen** falls in exactly one **Recap year**
