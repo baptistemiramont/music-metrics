@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   activeTab,
   arrivalDirection,
+  arrivesAtTop,
   neighbourTab,
 } from "../src/services/tabs.ts";
 
@@ -137,5 +138,19 @@ describe("the side a page arrives from, on mobile", () => {
       ),
       0,
     );
+  });
+});
+
+describe("the scroll of a page as it arrives", () => {
+  it("starts at the top of a page opened from another", () => {
+    assert.equal(arrivesAtTop("/", "/profile", false), true);
+  });
+
+  it("is the one the browser gives back to a page gone back or forward to", () => {
+    assert.equal(arrivesAtTop("/profile", "/", true), false);
+  });
+
+  it("stays where it is for the same page, with a trailing slash", () => {
+    assert.equal(arrivesAtTop("/top/songs", "/top/songs/", false), false);
   });
 });
