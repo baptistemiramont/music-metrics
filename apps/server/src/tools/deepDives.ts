@@ -9,14 +9,12 @@ import {
   findStretches,
   PlaysOnDay,
   Stretch,
+  Weeks,
   weekStartOf,
 } from "./stretches";
 
-export interface ArtistWeeks {
-  // First day of the week of the first play
-  firstWeek: string;
-  // Plays per week from firstWeek to the week of today
-  weeks: number[];
+// The weeks of an artist with their deep dives, for their chart
+export interface ArtistWeeks extends Weeks {
   // In time order
   dives: Stretch[];
 }

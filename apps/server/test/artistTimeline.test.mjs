@@ -57,7 +57,7 @@ describe("the timeline of an artist", { skip: withoutDatabase }, () => {
       ["featuring", "2026-07-01"],
     ]);
 
-    const { months } = await getArtistTimeline(account, "rapper");
+    const { months } = await getArtistTimeline(account, "rapper", new Date());
 
     assert.deepEqual(months, [
       { _id: { year: 2026, month: 6 }, plays: 2, durationMs: 360_000 },
@@ -74,7 +74,7 @@ describe("the timeline of an artist", { skip: withoutDatabase }, () => {
       ["solo", "2026-07-01"],
     ]);
 
-    const { overall } = await getArtistTimeline(account, "rapper");
+    const { overall } = await getArtistTimeline(account, "rapper", new Date());
 
     assert.deepEqual(overall.months, [
       { _id: { year: 2026, month: 6 }, plays: 3, durationMs: 540_000 },
@@ -89,7 +89,7 @@ describe("the timeline of an artist", { skip: withoutDatabase }, () => {
       ),
     );
 
-    const { eras } = await getArtistTimeline(account, "rapper");
+    const { eras } = await getArtistTimeline(account, "rapper", new Date());
 
     assert.deepEqual(eras, [
       { from: "2026-04", to: "2026-06", plays: 90, total: 90 },
@@ -106,8 +106,8 @@ describe("the timeline of an artist", { skip: withoutDatabase }, () => {
       ["rapper"],
     );
 
-    const rapper = await getArtistTimeline(account, "rapper");
-    const singer = await getArtistTimeline(account, "singer");
+    const rapper = await getArtistTimeline(account, "rapper", new Date());
+    const singer = await getArtistTimeline(account, "singer", new Date());
 
     assert.deepEqual(rapper.eras, []);
     assert.deepEqual(singer.eras, [
@@ -118,6 +118,6 @@ describe("the timeline of an artist", { skip: withoutDatabase }, () => {
   it("is null for an artist never listened to", async () => {
     const account = await accountListening([["solo", "2026-06-01"]]);
 
-    assert.equal(await getArtistTimeline(account, "rapper"), null);
+    assert.equal(await getArtistTimeline(account, "rapper", new Date()), null);
   });
 });

@@ -80,7 +80,7 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { id } = validate(req.params, getArtistStats);
 
-  const timeline = await getArtistTimeline(user, id);
+  const timeline = await getArtistTimeline(user, id, new Date());
   if (!timeline) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;

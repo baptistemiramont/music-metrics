@@ -1,17 +1,16 @@
 import { findDives, listeningOf } from "../../tools/deepDives";
-import { PlaysOnDay } from "../../tools/stretches";
 import { ArtistModel, InfosModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
-import { dayIn, dayOfListen, statsTimezone, WEEK_STARTS_ON } from "./days";
+import { statsTimezone, WEEK_STARTS_ON } from "./days";
 import {
   ArtistMonth,
   artistErasOf,
   artistMonthsOf,
-  monthOfListen,
   notBlacklisted,
 } from "./eras";
 import { identified } from "./statsTools";
+import { Plays, playsPerDay, timelineOf, toDays } from "./timeline";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -139,136 +138,44 @@ export const getMostListenedAlbumOfArtist = async (
   return res;
 };
 
-type Counted<Id> = { _id: Id; plays: number; durationMs: number }[];
-
-type TimelineFacets = {
-  months: Counted<{ year: number; month: number }>;
-  weekdays: Counted<number>;
-  hours: Counted<number>;
-};
-
-// Plays and time per month, ISO weekday (1 is Monday) and hour, in the stats
-// timezone. Embedded _id documents sort field by field, so months sort by
-// year first.
-const timelineFacets = (timezone: string) => {
-  const count = (key: object) => [
-    {
-      $group: {
-        _id: key,
-        plays: { $sum: 1 },
-        durationMs: { $sum: "$durationMs" },
-      },
-    },
-    { $sort: { _id: 1 as const } },
-  ];
-  return {
-    months: count({
-      year: { $year: { date: "$played_at", timezone } },
-      month: { $month: { date: "$played_at", timezone } },
-    }),
-    weekdays: count({ $isoDayOfWeek: { date: "$played_at", timezone } }),
-    hours: count({ $hour: { date: "$played_at", timezone } }),
-  };
-};
-
 // The eras of the artist, among those of all the artists
 const erasOfArtist = (user: User, artistId: string, months: ArtistMonth[]) =>
   artistErasOf(user, months)
     .filter((era) => era.key === artistId)
     .map(({ from, to, plays, total }) => ({ from, to, plays, total }));
 
-type Plays<Id> = { _id: Id; plays: number }[];
-
-const monthKey = ({ year, month }: { year: number; month: number }) =>
-  `${year}-${String(month).padStart(2, "0")}`;
-
-// More than a month, to read whole months around two listens
-const MONTH_MARGIN_MS = 32 * 86_400_000;
-
 // How the artist was listened to over its whole history, like the rest of
-// its page: its listens with blacklisted ones, and those of all the user in
-// the same whole months, so a share never exceeds 100% and the first and last
-// months are not set against a part of a month. Then its eras, counted for
-// each credited artist, and its weeks with their deep dives, against all the
-// listening without the blacklisted listens.
-export const getArtistTimeline = async (user: User, artistId: string) => {
+// its page: its listens with blacklisted ones, set against all the listening
+// of the same whole months. Then its eras, counted for each credited artist,
+// and its weeks with their deep dives, against all the listening without the
+// blacklisted listens.
+export const getArtistTimeline = async (
+  user: User,
+  artistId: string,
+  now: Date,
+) => {
   const timezone = statsTimezone(user);
-  const perDay = { $group: { _id: dayOfListen(timezone), plays: { $sum: 1 } } };
   // All the listening in plain aggregations: the single result of a $facet
   // is capped at 16 MB, which years of artists per month can outgrow
-  const [[item], allMonths, allDays] = await Promise.all([
-    InfosModel.aggregate<
-      TimelineFacets & {
-        range: { first: Date; last: Date }[];
-        days: Plays<string>;
-      }
-    >([
-      listensOf(user, artistId),
-      {
-        $facet: {
-          ...timelineFacets(timezone),
-          range: [
-            {
-              $group: {
-                _id: null,
-                first: { $min: "$played_at" },
-                last: { $max: "$played_at" },
-              },
-            },
-          ],
-          days: [perDay, { $sort: { _id: 1 } }],
-        },
-      },
-    ]),
+  const [timeline, allMonths, allDays] = await Promise.all([
+    timelineOf(user, listensOf(user, artistId), now),
     artistMonthsOf(user, timezone),
-    InfosModel.aggregate<Plays<string>[number]>([notBlacklisted(user), perDay]),
+    InfosModel.aggregate<Plays<string>[number]>([
+      notBlacklisted(user),
+      playsPerDay(timezone),
+    ]),
   ]);
-  const range = item?.range[0];
-  const firstMonth = item?.months[0];
-  const lastMonth = item?.months.at(-1);
-  if (!item || !range || !firstMonth || !lastMonth) {
+  if (!timeline) {
     return null;
   }
-  const month = monthOfListen(timezone);
-  const [overall] = await InfosModel.aggregate<TimelineFacets>([
-    {
-      $match: {
-        owner: user._id,
-        ...notRemoved,
-        played_at: {
-          $gte: new Date(range.first.getTime() - MONTH_MARGIN_MS),
-          $lte: new Date(range.last.getTime() + MONTH_MARGIN_MS),
-        },
-      },
-    },
-    {
-      $match: {
-        $expr: {
-          $and: [
-            { $gte: [month, monthKey(firstMonth._id)] },
-            { $lte: [month, monthKey(lastMonth._id)] },
-          ],
-        },
-      },
-    },
-    { $facet: timelineFacets(timezone) },
-  ]);
-
-  const today = dayIn(timezone, new Date());
-  const toDays = (rows: Plays<string>): PlaysOnDay[] =>
-    rows.map((row) => ({ day: row._id, plays: row.plays }));
-  const { months, weekdays, hours } = item;
+  const { days, ...counts } = timeline;
   return {
-    months,
-    weekdays,
-    hours,
-    overall: overall!,
-    today,
+    ...counts,
     eras: erasOfArtist(user, artistId, allMonths),
     weeks: findDives(
-      toDays(item.days),
-      listeningOf(toDays(allDays), today),
-      today,
+      days,
+      listeningOf(toDays(allDays), counts.today),
+      counts.today,
       WEEK_STARTS_ON,
     ),
   };

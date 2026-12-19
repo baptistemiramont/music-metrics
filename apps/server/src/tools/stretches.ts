@@ -64,6 +64,50 @@ export const weekStartOf = (n: number, weekStartsOn: number) =>
 export const around = (weeks: number[], i: number) =>
   (weeks[i - 1] ?? 0) + weeks[i]! + (weeks[i + 1] ?? 0);
 
+// The plays of an item per week, from the week of its first play to the week
+// of today. days: its plays per day, sorted by day, one at least. today: the
+// last day of the data, whose week counts with the plays it has.
+// weekStartsOn: the first day of the week (0 is Sunday).
+const playsPerWeek = (
+  days: PlaysOnDay[],
+  today: string,
+  weekStartsOn: number,
+) => {
+  const numbers = days.map((d) => dayNumber(d.day));
+  const first = weekStartOf(numbers[0]!, weekStartsOn);
+  const weekOf = (n: number) => Math.floor((n - first) / 7);
+  const weeks: number[] = Array.from(
+    { length: Math.max(weekOf(dayNumber(today)), weekOf(numbers.at(-1)!)) + 1 },
+    () => 0,
+  );
+  days.forEach((d, i) => {
+    weeks[weekOf(numbers[i]!)]! += d.plays;
+  });
+  return { numbers, first, weekOf, weeks };
+};
+
+// The weeks of an item, for a chart
+export interface Weeks {
+  // First day of the week of the first play
+  firstWeek: string;
+  // Plays per week from firstWeek to the week of today
+  weeks: number[];
+}
+
+// The weeks of an item from its plays per day, sorted by day, null without
+// any. today and weekStartsOn: as findStretches reads them.
+export const weeksOf = (
+  days: PlaysOnDay[],
+  today: string,
+  weekStartsOn: number,
+): Weeks | null => {
+  if (days.length === 0) {
+    return null;
+  }
+  const { first, weeks } = playsPerWeek(days, today, weekStartsOn);
+  return { firstWeek: dayOfNumber(first), weeks };
+};
+
 // days: the item's plays per day, sorted by day. today: the last day of the
 // data, whose week counts with the plays it has. weekStartsOn: the first day
 // of the week (0 is Sunday).
@@ -76,16 +120,11 @@ export const findStretches = (
   if (days.length === 0) {
     return null;
   }
-  const numbers = days.map((d) => dayNumber(d.day));
-  const first = weekStartOf(numbers[0]!, weekStartsOn);
-  const weekOf = (n: number) => Math.floor((n - first) / 7);
-  const weeks: number[] = Array.from(
-    { length: Math.max(weekOf(dayNumber(today)), weekOf(numbers.at(-1)!)) + 1 },
-    () => 0,
+  const { numbers, first, weekOf, weeks } = playsPerWeek(
+    days,
+    today,
+    weekStartsOn,
   );
-  days.forEach((d, i) => {
-    weeks[weekOf(numbers[i]!)]! += d.plays;
-  });
   const busyAt = rules.busy(weeks, weekOf);
   const busy = weeks.map((_, i) => busyAt(i));
 
