@@ -1,0 +1,81 @@
+.content {
+  padding: var(--page-padding);
+}
+
+.years {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Its cover, when and what, and the listening it got */
+.year {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas: "cover names counts";
+  align-items: center;
+  column-gap: 16px;
+  padding: 8px;
+}
+
+.cover {
+  grid-area: cover;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: var(--radius-cover);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.names {
+  grid-area: names;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* A link inside the sentence, which wraps as its text */
+.date {
+  vertical-align: baseline !important;
+  text-align: inherit !important;
+  font: inherit !important;
+}
+
+.counts {
+  grid-area: counts;
+  text-align: right;
+}
+
+/* On a phone, the counts go under the names, which keeps the width */
+@media screen and (max-width: 600px) {
+  .year {
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas:
+      "cover names"
+      "cover counts";
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+
+  .cover {
+    width: 48px;
+    height: 48px;
+  }
+
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    text-align: left;
+  }
+}

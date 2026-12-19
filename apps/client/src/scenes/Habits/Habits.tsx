@@ -4,46 +4,18 @@ import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
-import { useNavigate } from "../../services/hooks/useNavigate";
-import { setDataInterval } from "../../services/redux/modules/user/reducer";
-import { instantsOfDay } from "../../services/calendar";
+import { useOpenDay } from "../../services/hooks/useOpenDay";
 import {
   selectRawIntervalDetail,
   selectStatMeasurement,
 } from "../../services/redux/modules/user/selector";
-import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
-import { useAppDispatch } from "../../services/redux/tools";
 import { sharedTexts } from "../../services/sharedTexts";
-import { Timesplit } from "../../services/types";
 import DayNumbers from "./DayNumbers";
 import Hooks from "./Hooks";
 import ListeningCalendar from "./ListeningCalendar";
 import PartsOfDay from "./PartsOfDay";
 import { texts } from "./texts";
 import s from "./index.module.css";
-
-// The tops of the app over a day, "YYYY-MM-DD" of the time zone of the
-// statistics
-function useOpenDay() {
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  return (timezone: string, day: string) => {
-    dispatch(
-      setDataInterval(
-        intervalDetailToRedux({
-          type: "custom",
-          name: "custom",
-          // To its last instant, for the period to read as the day alone
-          interval: {
-            ...instantsOfDay(timezone, day),
-            timesplit: Timesplit.hour,
-          },
-        }),
-      ),
-    );
-    navigate("/top/songs");
-  };
-}
 
 // When the account listens, day after day: its days, its calendar, its parts
 // of the day and the songs that hooked it over the period
