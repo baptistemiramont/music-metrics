@@ -62,6 +62,10 @@
   min-height: 0;
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .scroll {
   height: 100%;
 }

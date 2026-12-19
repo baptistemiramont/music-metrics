@@ -1333,6 +1333,26 @@ How the artist was listened to over its whole history, in the stats timezone.
 - `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the deep dives, when the artist took a far bigger share of the listening than usual
 - `{ "code": "NEVER_LISTENED" }` when the artist was never listened to
 
+#### `GET /artist/:id/listens`
+
+The listens of the artist, a page at a time: every one it is credited on, main or featured, blacklisted ones included, like the rest of its page.
+
+**Parameters:**
+
+- `id`: Artist ID
+
+**Query Parameters:**
+
+- `number`: number - Maximum number of listens to return (1 to 20)
+- `offset`: number - Number of listens to skip
+- `sort`: string - Column to sort by, `date` or `duration` (the time listened) (default `date`)
+- `order`: string - Way to sort, `asc` or `desc` (default `desc`)
+- `month`: string (optional) - Keeps the listens of this month, `YYYY-MM`, in the stats timezone like the months of `GET /artist/:id/timeline`
+
+**Response:**
+
+- `200`: Array of listens, like `GET /spotify/gethistory`
+
 #### `GET /artist/search/:query`
 
 Search for artists by name.
@@ -1436,6 +1456,20 @@ How the album was listened to over its whole history, in the stats timezone, lik
 - `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday
 - `{ "code": "NEVER_LISTENED" }` when the album was never listened to
 
+#### `GET /album/:id/listens`
+
+The listens played from the album, a page at a time, like `GET /artist/:id/listens`.
+
+**Parameters:**
+
+- `id`: Album ID
+
+**Query Parameters:** like `GET /artist/:id/listens`
+
+**Response:**
+
+- `200`: Array of listens, like `GET /spotify/gethistory`
+
 ## Track
 
 #### `GET /track/:ids`
@@ -1522,6 +1556,20 @@ How the song was listened to over its whole history, in the stats timezone, like
 - `overall`: the same for all the listening between the first and last listen of the song
 - `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the hooks, when the account played the song about twice a week or more, found as `GET /spotify/habits/hooks` finds them but with the blacklisted listens
 - `{ "code": "NEVER_LISTENED" }` when the song was never listened to
+
+#### `GET /track/:id/listens`
+
+The listens of the song, whatever album they were played from, a page at a time, like `GET /artist/:id/listens`. A merged version answers with its primary version, which holds the listens of the song.
+
+**Parameters:**
+
+- `id`: Track ID
+
+**Query Parameters:** like `GET /artist/:id/listens`
+
+**Response:**
+
+- `200`: Array of listens, like `GET /spotify/gethistory`
 
 ## Import
 

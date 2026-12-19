@@ -12,6 +12,18 @@ const en = {
     removed: (count: number) => `${plural(count, "listen")} removed from stats`,
     undo: "Undo",
   },
+  itemHistory: {
+    subtitles: {
+      artist:
+        "Every listen of this artist, featured or not, the latest first by default",
+      album: "Every listen played from this album, the latest first by default",
+      song: "Every listen of this song, whatever album it was played from, the latest first by default",
+    },
+    all: "All listens",
+    ofMonth: (month: string) => `Listens in ${month}`,
+    none: "No listen yet",
+    noneInMonth: "No listen this month",
+  },
   columns: {
     title: "Title",
     albumName: "Album name",
@@ -32,6 +44,19 @@ const fr: typeof en = {
     removed: (count: number) =>
       `${plural(count, "écoute retirée", "écoutes retirées")} des stats`,
     undo: "Annuler",
+  },
+  itemHistory: {
+    subtitles: {
+      artist:
+        "Toutes les écoutes de cet artiste, en tant qu'artiste invité ou non, les plus récentes d'abord par défaut",
+      album:
+        "Toutes les écoutes jouées depuis cet album, les plus récentes d'abord par défaut",
+      song: "Toutes les écoutes de ce titre, quel que soit l'album d'où il a été joué, les plus récentes d'abord par défaut",
+    },
+    all: "Toutes les écoutes",
+    ofMonth: (month) => `Écoutes en ${month}`,
+    none: "Aucune écoute pour l'instant",
+    noneInMonth: "Aucune écoute ce mois-là",
   },
   columns: {
     title: "Titre",

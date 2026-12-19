@@ -11,6 +11,7 @@ import {
   getTrackRecentHistory,
   getListenedAlbumsOfTrack,
   getRankOf,
+  getSongListens,
   getSongTimeline,
   ItemType,
 } from "../database";
@@ -18,6 +19,7 @@ import { getAlbums } from "../database/queries/album";
 import { NotFoundError } from "../tools/errors/error";
 import { isLoggedOrGuest, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
+import { itemListensSchema } from "../tools/zod";
 
 export const router = Router();
 
@@ -104,4 +106,13 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
     return;
   }
   res.status(200).send(timeline);
+});
+
+router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const id = await resolvePrimaryId(validate(req.params, getTrackStats).id);
+  const page = validate(req.query, itemListensSchema);
+
+  const listens = await getSongListens(user, id, page);
+  res.status(200).send(listens);
 });

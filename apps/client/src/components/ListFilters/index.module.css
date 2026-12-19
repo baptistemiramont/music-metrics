@@ -39,7 +39,8 @@
   cursor: text;
 }
 
-.genre {
+.genre,
+.month {
   width: 180px;
   padding-right: 4px;
 }
@@ -53,10 +54,16 @@
   }
 
   .search,
-  .genre {
+  .genre,
+  .month {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
+  }
+
+  /* Alone beside the title of its card, it takes its own line */
+  .month {
+    flex-basis: 100%;
   }
 }
 

@@ -1,5 +1,7 @@
 import { CircularProgress, Grid } from "@mui/material";
 import Header from "../../components/Header";
+import HistoryLink from "../../components/HistoryLink";
+import { historyPath } from "../../services/itemHistory";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -58,6 +60,7 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             {stats.track.is_local && <LocalTag />}
           </>
         }
+        right={<HistoryLink item="song" id={trackId} />}
         subtitle={<InlineArtist artist={stats.artist} size="normal" />}
         hideInterval
       />
@@ -73,7 +76,13 @@ export default function TrackStats({ trackId, stats }: TrackStatsProps) {
             }
           />
         </div>
-        {!neverListened && <OverTime timeline={timeline} storyOf={songStory} />}
+        {!neverListened && (
+          <OverTime
+            timeline={timeline}
+            storyOf={songStory}
+            historyOf={(month) => historyPath("song", trackId, month)}
+          />
+        )}
         <Grid
           container
           spacing={2}

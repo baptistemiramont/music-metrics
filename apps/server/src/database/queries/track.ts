@@ -16,6 +16,7 @@ import {
   identified,
 } from "./statsTools";
 import { timelineOf } from "./timeline";
+import { getItemListens, ItemListensPage } from "./user";
 
 // A song, by its primary version, and the album of that version.
 interface PrimaryVersion {
@@ -174,6 +175,19 @@ export const getPrimaryIds = async (ids: string[]) => {
   );
 };
 
+// The listens of a song on its page: all of them but the removed ones,
+// whatever album they were played from.
+const listensOf = (user: User, songId: string) => ({
+  $match: { owner: user._id, id: songId, ...notRemoved },
+});
+
+// A page of the listens of a song, as its page counts them
+export const getSongListens = (
+  user: User,
+  songId: string,
+  page: ItemListensPage,
+) => getItemListens(user, listensOf(user, songId), page);
+
 // How a song was listened to over its whole history, like the rest of its
 // page: all its listens but the removed ones, whatever album they were played
 // from, and its weeks with its hooks.
@@ -182,11 +196,7 @@ export const getSongTimeline = async (
   songId: string,
   now: Date,
 ) => {
-  const timeline = await timelineOf(
-    user,
-    { $match: { owner: user._id, id: songId, ...notRemoved } },
-    now,
-  );
+  const timeline = await timelineOf(user, listensOf(user, songId), now);
   if (!timeline) {
     return null;
   }

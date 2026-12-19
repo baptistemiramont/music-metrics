@@ -1,6 +1,14 @@
 import { Track, TrackInfo, TrackInfoWithFullArtistAlbum } from "../types";
-import { ListOrder } from "../listOrder";
+import { HistoryItem } from "../itemHistory";
+import { ListOrder, Sorting } from "../listOrder";
 import { get, post } from "./http";
+
+// The path of an item on the server, where a song is a track
+const serverPath: Record<HistoryItem, string> = {
+  artist: "artist",
+  album: "album",
+  song: "track",
+};
 
 export const historyApi = {
   getTracks: (
@@ -15,6 +23,20 @@ export const historyApi = {
       offset,
       start,
       end,
+      ...order,
+    }),
+  // The listens of an artist, an album or a song as its page counts them, of
+  // one month "YYYY-MM" when one is given
+  getItemListens: (
+    item: HistoryItem,
+    id: string,
+    number: number,
+    offset: number,
+    order: Sorting & { month?: string },
+  ) =>
+    get<TrackInfoWithFullArtistAlbum[]>(`/${serverPath[item]}/${id}/listens`, {
+      number,
+      offset,
       ...order,
     }),
   getLongestSessions: (start: Date, end: Date) =>

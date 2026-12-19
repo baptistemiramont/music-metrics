@@ -37,7 +37,8 @@ export const monthNumber = (month: string) => {
 };
 const monthOfNumber = (n: number) =>
   `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
-const keyOf = ({ year, month }: { year: number; month: number }) =>
+// The month of a count of the timeline, "YYYY-MM"
+export const monthKey = ({ year, month }: { year: number; month: number }) =>
   `${year}-${String(month).padStart(2, "0")}`;
 
 // The months from the first one of the item to the month of today, each with
@@ -53,11 +54,11 @@ export function monthRows(
   if (!first) {
     return [];
   }
-  const item = new Map(timeline.months.map((row) => [keyOf(row._id), row]));
+  const item = new Map(timeline.months.map((row) => [monthKey(row._id), row]));
   const overall = new Map(
-    timeline.overall.months.map((row) => [keyOf(row._id), row]),
+    timeline.overall.months.map((row) => [monthKey(row._id), row]),
   );
-  const from = monthNumber(keyOf(first._id));
+  const from = monthNumber(monthKey(first._id));
   const to = monthNumber(timeline.today);
   return Array.from({ length: Math.max(0, to - from) + 1 }, (_, x) => {
     const month = monthOfNumber(from + x);

@@ -22,12 +22,15 @@ interface OverTimeProps<T extends Timeline> {
   timeline: T | null;
   // What the chart tells of the item beside its listens, read once loaded
   storyOf: (timeline: T) => Story;
+  // The address of the listens of the item in a month, "YYYY-MM"
+  historyOf: (month: string) => string;
 }
 
 // How an artist, a song or an album was listened to over its whole history
 export default function OverTime<T extends Timeline>({
   timeline,
   storyOf,
+  historyOf,
 }: OverTimeProps<T>) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("months");
   const measure = useSelector(selectStatMeasurement);
@@ -64,6 +67,7 @@ export default function OverTime<T extends Timeline>({
           timeline={timeline}
           story={story.months}
           measure={measure}
+          historyOf={historyOf}
         />
       )}
       {tab === "weeks" && timeline.weeks && (

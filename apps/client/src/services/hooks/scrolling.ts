@@ -1,8 +1,17 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Interval } from "../intervals";
+import { Timesplit } from "../types";
 
 // The items a page of an infinite list asks the server for.
 export const DEFAULT_ITEMS_TO_LOAD = 20;
+
+// The period of a list that follows none: an interval that never changes, so
+// that the list loads once.
+export const ALL_TIME: Interval = {
+  timesplit: Timesplit.all,
+  start: new Date(0),
+  end: new Date(0),
+};
 
 // The pages of a list received so far, with the list they are for.
 interface Pages<T> {
@@ -108,3 +117,6 @@ export function useInfiniteScroll<T, O = undefined>(
 
   return { items, hasMore, onNext: () => load(), listKey, updateItems };
 }
+
+// A list the server sends a page at a time
+export type InfiniteList<T> = ReturnType<typeof useInfiniteScroll<T>>;

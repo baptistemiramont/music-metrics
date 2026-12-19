@@ -37,6 +37,11 @@ export const DateFormatter = {
     d.setHours(hour);
     return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit" }).format(d);
   },
+  toMonthString(date: Date) {
+    return new Intl.DateTimeFormat(dateLocale(), { month: "long" }).format(
+      date,
+    );
+  },
   toMonthStringYear(date: Date) {
     return new Intl.DateTimeFormat(dateLocale(), {
       month: "long",
