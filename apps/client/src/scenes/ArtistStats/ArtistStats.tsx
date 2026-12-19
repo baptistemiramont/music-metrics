@@ -112,7 +112,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
         }
         subtitle={[stats.artist.genres.join(", "), eras]
           .filter(Boolean)
-          .join(" · ")}
+          .join(" | ")}
         hideInterval
       />
       <div className={s.content}>

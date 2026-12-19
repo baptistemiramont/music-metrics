@@ -73,7 +73,7 @@ export default function Profile() {
             timeListened(time[0]?.count ?? 0),
             count.songs(songs[0]?.differents ?? 0),
             count.artists(artists[0]?.differents ?? 0),
-          ].join(" · ")
+          ].join(" | ")
         : t.empty
       : null;
   const years = releaseYears && (releaseYears[0]?.years ?? []);
