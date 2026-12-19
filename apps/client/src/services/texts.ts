@@ -20,6 +20,9 @@ const en = {
   // Put in place of the dash of a short range whose dates are written in the
   // language, whatever the language of the interface
   rangeSeparator: " to ",
+  // A period that runs to today, from the month it starts, when its dates
+  // are written in the language, whatever the language of the interface
+  since: (month: string) => `since ${month}`,
   hoursAndMinutes: (hours: number, minutes: number) =>
     hours === 0
       ? `${minutes} minutes`
@@ -73,6 +76,7 @@ const fr: typeof en = {
   monthRange: (start, end) =>
     `${/^[aeiou]/i.test(start) ? "d'" : "de "}${start} à ${end}`,
   rangeSeparator: " au ",
+  since: (month) => `depuis ${month}`,
   hoursAndMinutes: (hours, minutes) =>
     hours === 0
       ? plural(minutes, "minute")

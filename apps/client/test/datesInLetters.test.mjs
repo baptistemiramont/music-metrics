@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   formatInLetters,
   formatRangeInLetters,
+  formatSinceInLetters,
 } from "../src/services/datesInLetters.ts";
 import { setLanguage } from "../src/services/language.ts";
 
@@ -100,6 +101,40 @@ describe("a range of days", () => {
     ]) {
       assert.doesNotMatch(range, / (au|to) /);
     }
+  });
+});
+
+describe("a period from its first month to today", () => {
+  const month = (locale) =>
+    new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" });
+  const firstListen = new Date(2025, 0, 1);
+  const today = new Date(2026, 11, 19);
+
+  it("is since its first month with French dates, in an English interface", () => {
+    setLanguage("en", "en-US");
+    assert.equal(
+      formatSinceInLetters(month("fr-FR"), firstListen, today),
+      "depuis janv. 2025",
+    );
+  });
+
+  it("is since its first month with English dates, in a French interface", () => {
+    setLanguage("fr", "fr-FR");
+    assert.equal(
+      formatSinceInLetters(month("en-GB"), firstListen, today),
+      "since Jan 2025",
+    );
+  });
+
+  it("is the months it covers in a language the app has no word for", () => {
+    setLanguage("fr", "fr-FR");
+    assert.match(
+      formatSinceInLetters(month("de-DE"), firstListen, today),
+      /^Jan\. 2025\s*–\s*Dez\. 2026$/,
+    );
+    const japanese = formatSinceInLetters(month("ja"), firstListen, today);
+    assert.match(japanese, /2025.*2026/);
+    assert.doesNotMatch(japanese, /depuis|since/);
   });
 });
 
