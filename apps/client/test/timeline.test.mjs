@@ -5,6 +5,7 @@ import {
   monthRows,
   shares,
   startsEra,
+  stretchMonths,
   weekRows,
 } from "../src/services/timeline.ts";
 
@@ -94,8 +95,8 @@ describe("an era", () => {
   });
 });
 
-describe("the weeks of an artist", () => {
-  it("mark the weeks of each deep dive", () => {
+describe("the weeks of an artist or a song", () => {
+  it("mark the weeks of each deep dive or hook", () => {
     const dive = {
       kind: "first",
       start: "2026-01-13",
@@ -103,14 +104,13 @@ describe("the weeks of an artist", () => {
       plays: 40,
       ongoing: false,
     };
-    const rows = weekRows({
+    const rows = weekRows(
       // Sunday 4 January 2026
-      firstWeek: "2026-01-04",
-      weeks: [1, 20, 20, 0],
-      dives: [dive],
-    });
+      { firstWeek: "2026-01-04", weeks: [1, 20, 20, 0] },
+      [dive],
+    );
     assert.deepEqual(
-      rows.map((row) => [row.x, row.y, row.dive?.plays]),
+      rows.map((row) => [row.x, row.y, row.stretch?.plays]),
       [
         [0, 1, undefined],
         [1, 20, 40],
@@ -118,5 +118,30 @@ describe("the weeks of an artist", () => {
         [3, 0, undefined],
       ],
     );
+  });
+});
+
+describe("the months of a hook", () => {
+  it("run from its first listen to the end of its last week", () => {
+    // Tuesday 27 January 2026, in the week of Sunday 25 January: its 2 weeks
+    // end on Saturday 7 February
+    const hook = { start: "2026-01-27", weeks: 2 };
+    assert.deepEqual(stretchMonths(hook, "2026-12-19"), {
+      from: "2026-01",
+      to: "2026-02",
+    });
+    assert.deepEqual(stretchMonths({ ...hook, weeks: 1 }, "2026-12-19"), {
+      from: "2026-01",
+      to: "2026-01",
+    });
+  });
+
+  it("stop at this month while the hook goes on", () => {
+    // Its week ends on Saturday 2 January 2027
+    const hook = { start: "2026-12-29", weeks: 1 };
+    assert.deepEqual(stretchMonths(hook, "2026-12-30"), {
+      from: "2026-12",
+      to: "2026-12",
+    });
   });
 });

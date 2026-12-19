@@ -1,5 +1,6 @@
 import { RankResponse } from "../rank";
 import { Album, Artist, DateId, Track, TrackInfo } from "../types";
+import { Stretch, Timeline, Weeks } from "./artists";
 import { get } from "./http";
 
 export type TrackStatsResponse = {
@@ -16,9 +17,18 @@ export type TrackStatsResponse = {
   total: { count: number };
 };
 
+export type Hook = Stretch;
+export type SongTimelineResponse = Timeline & {
+  weeks: (Weeks & { hooks: Hook[] }) | null;
+};
+
 export const tracksApi = {
   getTrackDetails: (ids: string[]) => get<Track[]>(`/track/${ids.join(",")}`),
   getTrackStats: (id: string) =>
     get<TrackStatsResponse | { code: "NEVER_LISTENED" }>(`/track/${id}/stats`),
   getTrackRank: (id: string) => get<RankResponse>(`/track/${id}/rank`),
+  getTrackTimeline: (id: string) =>
+    get<SongTimelineResponse | { code: "NEVER_LISTENED" }>(
+      `/track/${id}/timeline`,
+    ),
 };

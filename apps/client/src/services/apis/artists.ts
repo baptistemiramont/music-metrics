@@ -25,26 +25,29 @@ export type TimelineCounts = {
 // From and to: "YYYY-MM", both included. plays: the artist's during the era,
 // total: all plays.
 export type Era = { from: string; to: string; plays: number; total: number };
-// start: "YYYY-MM-DD", its first day with plays
-export type DeepDive = {
+// The deep dive of an artist or the hook of a song. start: "YYYY-MM-DD", its
+// first day with plays.
+export type Stretch = {
   kind: "first" | "comeback" | "again";
   start: string;
   weeks: number;
   plays: number;
   ongoing: boolean;
 };
+export type DeepDive = Stretch;
 // Weeks start on Sunday. firstWeek: "YYYY-MM-DD", the first day of the week
 // of the first play. weeks: the plays of each week from it to this one.
-export type ArtistWeeks = {
-  firstWeek: string;
-  weeks: number[];
-  dives: DeepDive[];
-};
-export type ArtistTimelineResponse = TimelineCounts & {
-  // All the listening between the first and the last listen of the artist
+export type Weeks = { firstWeek: string; weeks: number[] };
+export type ArtistWeeks = Weeks & { dives: DeepDive[] };
+// How an artist, a song or an album was listened to over its whole history
+export type Timeline = TimelineCounts & {
+  // All the listening between the first and the last listen of the item
   overall: TimelineCounts;
   // "YYYY-MM-DD" in the stats timezone, the day the months and weeks run to
   today: string;
+  weeks: Weeks | null;
+};
+export type ArtistTimelineResponse = Timeline & {
   eras: Era[];
   weeks: ArtistWeeks | null;
 };

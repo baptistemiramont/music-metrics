@@ -26,6 +26,8 @@ import s from "./index.module.css";
 const USUAL_FILL = "color-mix(in srgb, var(--text-grey) 45%, transparent)";
 
 interface SharesChartProps {
+  // What the item is called beside all the listening: "This artist"
+  itemName: string;
   keys: number[];
   item: TimelineCount<number>[];
   overall: TimelineCount<number>[];
@@ -33,9 +35,11 @@ interface SharesChartProps {
   format: (key: number) => string;
 }
 
-// The share of each weekday or hour in the artist's listening, beside the
-// share in all the listening of the same months: what sets the artist apart
+// The share of each weekday or hour in the listening of an artist, a song or
+// an album, beside the share in all the listening of the same months: what
+// sets it apart
 export default function SharesChart({
+  itemName,
   keys,
   item,
   overall,
@@ -53,7 +57,7 @@ export default function SharesChart({
           <span
             className={s.note}
             style={{ "--dot": "var(--chart-soft)" } as CSSProperties}>
-            {t.artist}
+            {itemName}
           </span>
           <span
             className={s.note}

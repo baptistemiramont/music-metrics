@@ -1,3 +1,10 @@
+/* The grid under it on a page has no top margin: the chart keeps its own
+   space under it, equal to the spacing of the grid. */
+.card {
+  height: 420px;
+  margin-bottom: 16px;
+}
+
 .tabs {
   min-height: 0 !important;
 }

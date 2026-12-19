@@ -1,9 +1,12 @@
+import { weeksOf } from "../../tools/stretches";
 import { primaryIdOf } from "../../tools/versions";
 import { AlbumModel, InfosModel } from "../Models";
 import { TracklistVersion } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
+import { WEEK_STARTS_ON } from "./days";
 import { identified } from "./statsTools";
+import { timelineOf } from "./timeline";
 import { getStoredVersions } from "./track";
 
 export const getAlbums = (albumsId: string[]) =>
@@ -108,4 +111,23 @@ export const getAlbumSongs = async (user: User, albumId: string) => {
     { $unwind: "$track" },
   ]);
   return res;
+};
+
+// How an album was listened to over its whole history, like the rest of its
+// page: the listens played from it but the removed ones, and its weeks.
+export const getAlbumTimeline = async (
+  user: User,
+  albumId: string,
+  now: Date,
+) => {
+  const timeline = await timelineOf(
+    user,
+    { $match: { owner: user._id, albumId, ...notRemoved } },
+    now,
+  );
+  if (!timeline) {
+    return null;
+  }
+  const { days, ...counts } = timeline;
+  return { ...counts, weeks: weeksOf(days, counts.today, WEEK_STARTS_ON) };
 };

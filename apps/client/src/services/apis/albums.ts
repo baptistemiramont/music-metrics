@@ -7,6 +7,7 @@ import {
   TrackInfo,
   TrackWithAlbum,
 } from "../types";
+import { Timeline } from "./artists";
 import { get } from "./http";
 
 export type AlbumStatsResponse = {
@@ -28,4 +29,6 @@ export const albumsApi = {
   getAlbumStats: (id: string) =>
     get<AlbumStatsResponse | { code: "NEVER_LISTENED" }>(`/album/${id}/stats`),
   getAlbumRank: (id: string) => get<RankResponse>(`/album/${id}/rank`),
+  getAlbumTimeline: (id: string) =>
+    get<Timeline | { code: "NEVER_LISTENED" }>(`/album/${id}/timeline`),
 };

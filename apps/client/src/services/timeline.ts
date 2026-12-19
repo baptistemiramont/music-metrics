@@ -1,9 +1,10 @@
 import type {
-  ArtistWeeks,
   DeepDive,
   Era,
+  Stretch,
   TimelineCount,
   TimelineCounts,
+  Weeks,
 } from "./apis/artists";
 import type { User } from "./redux/modules/user/types";
 
@@ -114,17 +115,38 @@ export const startsEra = (
 };
 
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+const dayOfNumber = (n: number) => new Date(n * DAY_MS).toISOString();
 
-// The weeks from the first one, each with the deep dive it is part of
-export function weekRows(weeks: ArtistWeeks) {
+// The weeks from the first one, each with the stretch it is part of, a deep
+// dive of an artist or a hook of a song
+export function weekRows<Of extends Pick<Stretch, "start" | "weeks">>(
+  weeks: Weeks,
+  stretches: Of[],
+) {
   const first = dayNumber(weeks.firstWeek);
-  const spans = weeks.dives.map((dive) => {
-    const from = Math.floor((dayNumber(dive.start) - first) / 7);
-    return { ...dive, from, to: from + dive.weeks - 1 };
+  const spans = stretches.map((stretch) => {
+    const from = Math.floor((dayNumber(stretch.start) - first) / 7);
+    return { stretch, from, to: from + stretch.weeks - 1 };
   });
   return weeks.weeks.map((y, x) => ({
     x,
     y,
-    dive: spans.find((span) => x >= span.from && x <= span.to),
+    stretch: spans.find((span) => x >= span.from && x <= span.to)?.stretch,
   }));
 }
+
+// The months of a deep dive or a hook, "YYYY-MM": from its first listen to
+// the end of its last week, weeks starting on Sunday, this month at most
+export const stretchMonths = (
+  stretch: Pick<Stretch, "start" | "weeks">,
+  today: string,
+) => {
+  const start = dayNumber(stretch.start);
+  const weekStart = start - new Date(start * DAY_MS).getUTCDay();
+  const end = dayOfNumber(weekStart + 7 * stretch.weeks - 1).slice(0, 7);
+  const thisMonth = today.slice(0, 7);
+  return {
+    from: stretch.start.slice(0, 7),
+    to: end < thisMonth ? end : thisMonth,
+  };
+};

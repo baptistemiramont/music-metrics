@@ -29,13 +29,6 @@
   }
 }
 
-/* The grid under it has no top margin: the chart keeps its own space under
-   it, equal to the spacing of the grid. */
-.overtime {
-  height: 420px;
-  margin-bottom: 16px;
-}
-
 .cardimg {
   height: 48px;
   width: 48px;

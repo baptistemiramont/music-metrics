@@ -11,6 +11,7 @@ import {
   getTrackRecentHistory,
   getListenedAlbumsOfTrack,
   getRankOf,
+  getSongTimeline,
   ItemType,
 } from "../database";
 import { getAlbums } from "../database/queries/album";
@@ -91,4 +92,16 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   }
   const rank = await getRankOf(ItemType.track, user, id);
   res.status(200).send(rank);
+});
+
+router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const id = await resolvePrimaryId(validate(req.params, getTrackStats).id);
+
+  const timeline = await getSongTimeline(user, id, new Date());
+  if (!timeline) {
+    res.status(200).send({ code: "NEVER_LISTENED" });
+    return;
+  }
+  res.status(200).send(timeline);
 });

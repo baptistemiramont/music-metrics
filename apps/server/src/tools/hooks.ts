@@ -4,9 +4,12 @@
 import {
   around,
   dayNumber,
+  dayOfNumber,
   findStretches,
   PlaysOnDay,
+  Rules,
   Stretch,
+  Weeks,
 } from "./stretches";
 
 export interface SongHooks {
@@ -43,6 +46,19 @@ const LATE_DAYS = 60;
 // after its first hook
 const YEAR_LATER_DAYS = 90;
 
+const HOOK_RULES: Rules = {
+  busy: (weeks) => (i) => weeks[i]! > 0 && around(weeks, i) >= HOT_PLAYS,
+  bridgeWeeks: BRIDGE_WEEKS,
+  minPlays: HOOK_PLAYS,
+  comebackWeeks: COMEBACK_WEEKS,
+};
+
+// The weeks of a song with its hooks, for its chart
+export interface SongWeeks extends Weeks {
+  // In time order
+  hooks: Stretch[];
+}
+
 // days: the song's listens per day, sorted by day. today: the last day of the
 // data, whose week counts with the listens it has. weekStartsOn: the first day
 // of the week (0 is Sunday).
@@ -51,12 +67,7 @@ export const findHooks = (
   today: string,
   weekStartsOn: number,
 ): SongHooks | null => {
-  const found = findStretches(days, today, weekStartsOn, {
-    busy: (weeks) => (i) => weeks[i]! > 0 && around(weeks, i) >= HOT_PLAYS,
-    bridgeWeeks: BRIDGE_WEEKS,
-    minPlays: HOOK_PLAYS,
-    comebackWeeks: COMEBACK_WEEKS,
-  });
+  const found = findStretches(days, today, weekStartsOn, HOOK_RULES);
   if (!found) {
     return null;
   }
@@ -75,6 +86,23 @@ export const findHooks = (
         ? null
         : played.some((n) => n >= yearOn && n < yearOn + YEAR_LATER_DAYS),
   };
+};
+
+// The weeks of a song and its hooks, from its listens per day as findHooks
+// reads them
+export const songWeeksOf = (
+  days: PlaysOnDay[],
+  today: string,
+  weekStartsOn: number,
+): SongWeeks | null => {
+  const found = findStretches(days, today, weekStartsOn, HOOK_RULES);
+  return (
+    found && {
+      firstWeek: dayOfNumber(found.first),
+      weeks: found.weeks,
+      hooks: found.stretches,
+    }
+  );
 };
 
 // The hooks of a song a period counts, from and to "YYYY-MM-DD" both in it:

@@ -1,32 +1,25 @@
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
-import { ArtistWeeks, Era } from "../../../services/apis/artists";
+import { Weeks } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { formatCompactNumber } from "../../../services/numbers";
-import { startsEra, weekRows } from "../../../services/timeline";
+import { weekRows } from "../../../services/timeline";
 import Scroll from "./Scroll";
-import { divesText, texts } from "./texts";
+import { Story } from "./story";
+import { texts } from "./texts";
 import s from "./index.module.css";
 
 interface WeeksChartProps {
-  weeks: ArtistWeeks;
-  eras: Era[];
-  artistName: string;
+  weeks: Weeks;
+  story: Story["weeks"];
 }
 
-// The artist's plays of each week, its deep dives brighter. Always plays, as
-// the deep dives are made of plays.
-export default function WeeksChart({
-  weeks,
-  eras,
-  artistName,
-}: WeeksChartProps) {
+// The plays of each week, the deep dives of an artist or the hooks of a song
+// brighter. Always plays, as both are made of plays.
+export default function WeeksChart({ weeks, story }: WeeksChartProps) {
   const t = texts();
-  const rows = weekRows(weeks);
-  const note = startsEra(weeks.dives[0], eras)
-    ? t.eraStart(artistName)
-    : undefined;
+  const rows = weekRows(weeks, story.stretches);
   const { highlighted, onHover } = useHighlight(rows);
   const [year, month, day] = weeks.firstWeek.split("-").map(Number);
   const weekStart = (x: number) => new Date(year!, month! - 1, day! + 7 * x);
@@ -34,14 +27,14 @@ export default function WeeksChart({
   return (
     <div className={s.body}>
       <div className={s.head}>
-        <p className={s.note}>{divesText(weeks, note) ?? t.noDive}</p>
+        <p className={s.note}>{story.note}</p>
         {highlighted && (
           <ChartValue
             label={t.weeks.label(
               DateFormatter.toDayMonthYear(weekStart(highlighted.x)),
             )}
             value={t.weeks.value(highlighted.y)}
-            detail={highlighted.dive && t.diveNames[highlighted.dive.kind]}
+            detail={highlighted.stretch?.name}
           />
         )}
       </div>
@@ -56,7 +49,7 @@ export default function WeeksChart({
             highlighted={highlighted}
             onHover={onHover}
             fillOf={(row) =>
-              row.dive
+              row.stretch
                 ? "var(--chart-soft)"
                 : "color-mix(in srgb, var(--chart-soft) 35%, transparent)"
             }
