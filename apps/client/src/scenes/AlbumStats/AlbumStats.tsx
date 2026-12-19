@@ -2,6 +2,7 @@ import { CircularProgress, Grid } from "@mui/material";
 import { TimelapseOutlined } from "@mui/icons-material";
 import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
+import { historyPath } from "../../services/itemHistory";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import { AlbumStatsResponse } from "../../services/apis/albums";
@@ -74,7 +75,11 @@ export default function AlbumStats({ albumId, stats }: AlbumStatsProps) {
           />
         </div>
         {!neverListened && (
-          <OverTime timeline={timeline} storyOf={albumStory} />
+          <OverTime
+            timeline={timeline}
+            storyOf={albumStory}
+            historyOf={(month) => historyPath("album", albumId, month)}
+          />
         )}
         <Grid
           container

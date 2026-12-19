@@ -2,6 +2,7 @@ import { CircularProgress, Grid } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
+import { historyPath } from "../../services/itemHistory";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -96,6 +97,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           <OverTime
             timeline={timeline}
             storyOf={(loaded) => artistStory(loaded, stats.artist.name)}
+            historyOf={(month) => historyPath("artist", stats.artist.id, month)}
           />
         )}
         <Grid
