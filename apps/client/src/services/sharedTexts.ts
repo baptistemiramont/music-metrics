@@ -24,6 +24,8 @@ const en = {
     affinity: "Affinity",
     settings: "Settings",
     logout: "Logout",
+    account: "Account",
+    profile: "Profile",
   },
   count: {
     listens: (n: number) => plural(n, "listen"),
@@ -73,6 +75,8 @@ const fr: typeof en = {
     affinity: "Affinités",
     settings: "Réglages",
     logout: "Déconnexion",
+    account: "Compte",
+    profile: "Profil",
   },
   count: {
     listens: (n: number) => plural(n, "écoute"),

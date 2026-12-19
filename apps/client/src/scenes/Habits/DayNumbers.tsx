@@ -80,15 +80,7 @@ export default function DayNumbers({
         />
       </Grid>
       <Grid size={size}>
-        <Moment
-          title={t.longestStreak}
-          value={count.days(longestStreak?.days ?? 0)}
-          legend={
-            longestStreak
-              ? formatDays(longestStreak.start, longestStreak.end)
-              : t.inARow
-          }
-        />
+        <LongestStreak streak={longestStreak} />
       </Grid>
       {reachesToday && (
         <Grid size={size}>
@@ -107,5 +99,23 @@ export default function DayNumbers({
         />
       </Grid>
     </>
+  );
+}
+
+interface LongestStreakProps {
+  streak: ListeningDays["longestStreak"];
+}
+
+// The most days in a row with a listen, from the first to the last
+export function LongestStreak({ streak }: LongestStreakProps) {
+  const t = texts().dayNumbers;
+  const { count } = sharedTexts();
+
+  return (
+    <Moment
+      title={t.longestStreak}
+      value={count.days(streak?.days ?? 0)}
+      legend={streak ? formatDays(streak.start, streak.end) : t.inARow}
+    />
   );
 }

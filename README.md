@@ -43,6 +43,7 @@
 - **All stats**: the best artists, how listening spreads over the day and between artists, the best of each hour, the age of the albums.
 - **Longest sessions**: the five longest stretches of music without a break, song by song.
 - **Affinity**: what several accounts of the same instance listen to in common.
+- **Profile**: the whole history since the first listen, its totals, its longest streak, its musical age, its main genres and its number ones of all time. The name at the foot of the menu opens it.
 - **History import**: the last year or the whole history since the creation of the account, from the files Spotify provides ([Importing past history](documents/importing.md)).
 - **Share your stats** with a public link made in the settings, without giving an account.
 - **Light, dark or system theme**.

@@ -1,0 +1,27 @@
+.content {
+  padding: var(--page-padding);
+}
+
+/* Beside the name, at the head of the page */
+.avatar {
+  margin-right: 16px;
+}
+
+/* Under the header, the day of the first listen and the totals of the
+   history */
+.totals {
+  margin: 0 0 16px;
+}
+
+.card {
+  height: 100%;
+}
+
+.bests {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

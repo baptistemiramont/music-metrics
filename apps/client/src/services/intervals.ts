@@ -88,21 +88,21 @@ export const presetIntervals = [
 // The period the app opens on, when its link names none: this week
 export const defaultIntervalDetail = presetIntervals[1];
 
+// The whole listening history of the account, as the period All and the
+// profile cover it
+export function wholeHistory(user: { firstListenedAt: string } | null) {
+  const start = getFirstListenedAt(
+    user ? new Date(user.firstListenedAt) : new Date(2010),
+  );
+  return {
+    timesplit: getAppropriateTimesplitFromRange(start, now),
+    start,
+    end: now,
+  };
+}
+
 export const userBasedIntervals: UserBasedIntervalDetails[] = [
-  {
-    type: "userbased",
-    name: "All",
-    interval: (user) => {
-      const start = getFirstListenedAt(
-        user ? new Date(user.firstListenedAt) : new Date(2010),
-      );
-      return {
-        timesplit: getAppropriateTimesplitFromRange(start, now),
-        start,
-        end: now,
-      };
-    },
-  },
+  { type: "userbased", name: "All", interval: wholeHistory },
 ];
 
 export const allIntervals = [...presetIntervals, ...userBasedIntervals];
