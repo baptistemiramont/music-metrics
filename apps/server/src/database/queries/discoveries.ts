@@ -183,6 +183,37 @@ export const getLateDiscoveries = async (
   };
 };
 
+interface ArtistDiscovery extends Listened {
+  _id: string;
+  first: Date;
+}
+
+// The artist discoveries, ranked as the tops rank them, the limit first or
+// all of them, with the day of their first listen
+const listedDiscoveries = async (
+  user: User,
+  artists: ArtistDiscovery[],
+  limit?: number,
+) => {
+  const listed = rankedAsTops(user, artists).slice(0, limit ?? artists.length);
+  const details = await artistsShown(listed.map(({ _id }) => _id));
+  const timezone = statsTimezone(user);
+  return listed.flatMap(({ _id, first, listens, durationMs }) => {
+    const artist = details.get(_id);
+    return artist
+      ? [
+          {
+            id: _id,
+            listens,
+            durationMs,
+            firstListenedOn: dayIn(timezone, first),
+            artist,
+          },
+        ]
+      : [];
+  });
+};
+
 // The artists first credited on a listen in the period, as main or featured
 // artists, ranked as the tops rank them, the limit first or all of them.
 export const getNewArtists = async (
@@ -191,9 +222,7 @@ export const getNewArtists = async (
   end: Date,
   limit?: number,
 ) => {
-  const artists = await InfosModel.aggregate<
-    Listened & { _id: string; first: Date }
-  >([
+  const artists = await InfosModel.aggregate<ArtistDiscovery>([
     ...basicMatch(user._id, new Date(0), end),
     ...rankedCreditedArtists(user),
     {
@@ -205,26 +234,9 @@ export const getNewArtists = async (
     },
     { $match: { first: { $gt: start } } },
   ]);
-  const listed = rankedAsTops(user, artists).slice(0, limit ?? artists.length);
-  const details = await artistsShown(listed.map(({ _id }) => _id));
-  const timezone = statsTimezone(user);
-
   return {
     count: artists.length,
-    items: listed.flatMap(({ _id, first, listens, durationMs }) => {
-      const artist = details.get(_id);
-      return artist
-        ? [
-            {
-              id: _id,
-              listens,
-              durationMs,
-              firstListenedOn: dayIn(timezone, first),
-              artist,
-            },
-          ]
-        : [];
-    }),
+    items: await listedDiscoveries(user, artists, limit),
   };
 };
 
