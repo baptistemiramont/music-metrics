@@ -136,23 +136,30 @@ export function useLinks() {
           ],
         }
       : undefined,
-    {
-      label: pages.settings,
-      items: [
-        {
-          label: pages.settings,
-          link: "/settings/account",
-          icon: <SettingsOutlined />,
-          iconOn: <Settings />,
-        },
-        {
-          label: pages.logout,
-          link: "/logout",
-          icon: <ExitToApp />,
-          iconOn: <ExitToApp />,
-        },
-      ],
-    },
   ]);
   return result;
+}
+
+// The settings and the logout, under the pages in the sheet, at the foot of
+// the sider on desktop
+export function accountCategory(): SiderCategory {
+  const pages = sharedTexts().pages;
+
+  return {
+    label: pages.settings,
+    items: [
+      {
+        label: pages.settings,
+        link: "/settings/account",
+        icon: <SettingsOutlined />,
+        iconOn: <Settings />,
+      },
+      {
+        label: pages.logout,
+        link: "/logout",
+        icon: <ExitToApp />,
+        iconOn: <ExitToApp />,
+      },
+    ],
+  };
 }

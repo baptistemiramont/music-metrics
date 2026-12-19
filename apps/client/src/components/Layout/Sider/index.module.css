@@ -1,6 +1,9 @@
+/* On desktop, the brand and the foot stay in place while the pages scroll,
+   in a window lower than the sider */
 .root {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  overflow-y: scroll;
   background-color: var(--sider-background);
   color: var(--text-on-dark);
   /* Under the notch and above the home indicator of a phone, the page
@@ -9,16 +12,27 @@
     calc(14px + env(safe-area-inset-left));
 }
 
-.root::-webkit-scrollbar {
+.nav {
+  flex-grow: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
   display: none;
 }
 
 /* In the sheet, as high as its content, which the sheet scrolls */
 .sheet {
+  display: block;
   height: auto;
-  overflow-y: visible;
   padding-top: 0;
   padding-right: calc(14px + env(safe-area-inset-right));
+}
+
+.sheet .nav {
+  overflow-y: visible;
 }
 
 .title {

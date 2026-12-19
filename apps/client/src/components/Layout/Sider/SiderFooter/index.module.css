@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+/* A long name is cut, its title giving it whole */
+.name {
+  flex-grow: 1;
+  min-width: 0;
+  margin-left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The logout, last, stands apart from the settings, against a click meant
+   for them */
+.root > :last-child {
+  margin-left: 8px;
+}
+
+.root .active,
+.root .active:hover {
+  color: var(--accent);
+  background-color: var(--hover);
+}

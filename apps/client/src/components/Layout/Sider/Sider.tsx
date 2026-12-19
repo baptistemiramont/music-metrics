@@ -9,9 +9,10 @@ import { Album, Artist, Track } from "../../../services/types";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 import { isInTabBar } from "../../../services/tabs";
 import SiderCategory from "./SiderCategory/SiderCategory";
+import SiderFooter from "./SiderFooter";
 import SiderTitle from "./SiderTitle";
 import s from "./index.module.css";
-import { useLinks } from "./useLinks";
+import { accountCategory, useLinks } from "./useLinks";
 
 interface SiderProps {
   className?: string;
@@ -39,15 +40,19 @@ export default function Sider({ className, inSheet }: SiderProps) {
     layoutContext.closeDrawer();
   }
 
-  // The sheet opens from the tab bar, which already holds some pages
-  const links = useLinks().map((category) =>
-    inSheet
-      ? {
+  // The sheet opens from the tab bar, which already holds some pages, and
+  // ends with the account, which the sider on desktop keeps at its foot
+  const categories = useLinks();
+  const account = accountCategory();
+  const links = inSheet
+    ? [
+        ...categories.map((category) => ({
           ...category,
           items: category.items.filter((item) => !isInTabBar(item.link)),
-        }
-      : category,
-  );
+        })),
+        account,
+      ]
+    : categories;
 
   if (!user) {
     return null;
@@ -76,7 +81,7 @@ export default function Sider({ className, inSheet }: SiderProps) {
           {search}
         </div>
       )}
-      <nav>
+      <nav className={s.nav}>
         {links.map((category) => (
           <SiderCategory
             key={category.label}
@@ -87,6 +92,13 @@ export default function Sider({ className, inSheet }: SiderProps) {
           />
         ))}
       </nav>
+      {!inSheet && (
+        <SiderFooter
+          username={user.username}
+          pathname={location.pathname}
+          links={account.items}
+        />
+      )}
     </div>
   );
 }
