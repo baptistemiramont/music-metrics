@@ -191,6 +191,25 @@ describe("the releases of a period", { skip: withoutDatabase }, () => {
     });
   });
 
+  it("count a release dated to the month only in a period that holds all of the month", async () => {
+    const artists = await catalog([
+      { id: "early-march", released: "2026-03-05" },
+      { id: "some-day-of-march", released: "2026-03" },
+    ]);
+    const account = await accountListening(artists, [
+      ...atNoon("early-march", "2026-03-10"),
+      ...atNoon("some-day-of-march", "2026-03-10"),
+    ]);
+    const firstHalfOfMarch = [parisDay("2026-03-01"), parisDay("2026-03-16")];
+
+    const releases = await getReleases(account, ...firstHalfOfMarch);
+
+    assert.deepEqual(
+      releases.items.map(({ id }) => id),
+      ["early-march"],
+    );
+  });
+
   it("leave the delay unknown for a release out before the first listen of the account", async () => {
     const artists = await catalog([
       { id: "heard-early", released: "2026-02-20" },
