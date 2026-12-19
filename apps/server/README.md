@@ -612,13 +612,13 @@ Get longest listening sessions.
 
 #### `GET /spotify/taste/genres`
 
-The best genres of the period, each listen counted for the genres of its main artist, ranked by listens or by time as the account measures them, with the 3 artists of each genre the most listened to.
+The best genres of the period, each listen counted for the genres of its main artist, ranked by listens or by time as the account measures them, with the 3 artists of each genre the most listened to, the limit first or all of them.
 
 **Query Parameters:**
 
 - `start`: date - Start date
 - `end`: date - End date (defaults to current time)
-- `nb`: number - Number of genres (1-30)
+- `limit`: number - Genres listed (optional, all by default)
 
 **Response:**
 
@@ -626,6 +626,7 @@ The best genres of the period, each listen counted for the genres of its main ar
 {
   "listened": { "count": 2183, "duration_ms": 412345678 },
   "known": { "count": 1904, "duration_ms": 360123456 },
+  "count": 42,
   "genres": [
     {
       "genre": "dream pop",
@@ -648,7 +649,7 @@ The best genres of the period, each listen counted for the genres of its main ar
 }
 ```
 
-`listened` counts all the listens of the period, `known` the ones whose main artist has a genre.
+`listened` counts all the listens of the period, `known` the ones whose main artist has a genre. `count` counts all the genres of the period.
 
 #### `GET /spotify/taste/release_years_per`
 
@@ -675,6 +676,79 @@ The listens of each step of the period, counted for the release year of their so
 ```
 
 With `timeSplit=all`, a single step whose `_id` is `null`.
+
+#### `GET /spotify/taste/release_years/:year/:type`
+
+The songs that first came out in a year, whatever version was played, or the albums released in it by their own release date, the most listened to in the period, ranked by listens or by time as the account measures them, the limit first or all of them.
+
+**URL Parameters:**
+
+- `year`: number - The release year
+- `type`: `songs` or `albums`
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 12,
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "listens": 4,
+      "durationMs": 720000,
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+An album holds `album` and `artist`, its main one. `count` counts all the songs or albums of the year listened to in the period.
+
+#### `GET /spotify/taste/artist_shares`
+
+The listens of each step of the period with a listen, and its 5 main artists the most listened to, ranked by listens or by time as the account measures them. Each listen counts for its main artist only, so the shares of a step add up to its listens. An unidentified local file counts in its step but in no top, the listens of a blacklisted artist in no step.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "step": "month",
+  "steps": [
+    {
+      "start": "2026-01-01",
+      "listens": 21,
+      "durationMs": 3780000,
+      "artists": [
+        {
+          "id": "spotify-artist-id",
+          "listens": 6,
+          "durationMs": 1080000,
+          "artist": {
+            "id": "spotify-artist-id",
+            "name": "Artist",
+            "images": []
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+The step goes by the length of the period: `day` up to 14 days, `week` up to 92 days, `month` up to 800 days, `year` past that. Up to 2 days it is `null`, without any step. `start` is the first day of the step in the time zone of the statistics, a week starting on Sunday.
 
 ### Habits
 

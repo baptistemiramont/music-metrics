@@ -1,10 +1,14 @@
 import { Skeleton } from "@mui/material";
 import { Fragment } from "react";
+import { useSelector } from "react-redux";
 import InlineArtist from "../../components/InlineArtist";
+import { ShowAll, useUnfolding } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
+import { api } from "../../services/apis/api";
 import { Genres } from "../../services/apis/taste";
 import { formatPercent } from "../../services/numbers";
+import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import { shareOf } from "../../services/taste";
 import { Measure } from "../../services/timeline";
 import Row from "../Recap/Row";
@@ -20,9 +24,22 @@ interface TopGenresProps {
 }
 
 // The best genres of the period, from the main artist of each listen, each
-// with its share of the listens and its artists the most listened to
-export default function TopGenres({ genres, measure, shown }: TopGenresProps) {
+// with its share of the listens and its artists the most listened to, all of
+// them on demand
+export default function TopGenres({
+  genres: first,
+  measure,
+  shown,
+}: TopGenresProps) {
   const t = texts().topGenres;
+  const { interval } = useSelector(selectRawIntervalDetail);
+  const state = useUnfolding(
+    first,
+    api.getGenres,
+    interval.start,
+    interval.end,
+  );
+  const genres = state.list;
 
   return (
     <TitleCard
@@ -66,6 +83,12 @@ export default function TopGenres({ genres, measure, shown }: TopGenresProps) {
           ))}
         </ol>
       )}
+      <ShowAll
+        state={{
+          ...state,
+          list: genres && { count: genres.count, items: genres.genres },
+        }}
+      />
     </TitleCard>
   );
 }

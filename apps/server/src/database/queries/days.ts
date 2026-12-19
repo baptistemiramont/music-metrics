@@ -6,6 +6,16 @@ import { User } from "../schemas/user";
 
 // Weeks start on Sunday, like the "this week" period of the client
 export const WEEK_STARTS_ON = 0;
+// The same day, as MongoDB names it
+export const FIRST_WEEKDAY = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+][WEEK_STARTS_ON]!;
 
 export const statsTimezone = (user: User) =>
   user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");

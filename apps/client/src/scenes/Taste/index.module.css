@@ -77,3 +77,98 @@
   flex-shrink: 0;
   border-radius: 3px;
 }
+
+/* The artist shares: a column of names per step, under the graph of their
+   shares, scrolled across when the columns do not fit */
+.sharesScroll {
+  overflow-x: auto;
+}
+
+.sharesTrack {
+  min-width: calc(var(--columns) * 124px);
+}
+
+.sharesGraph {
+  height: 140px;
+}
+
+.sharesColumns {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+.sharesColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 6px 4px;
+  border-left: 1px solid var(--divider);
+}
+
+.sharesColumn:first-child {
+  border-left: none;
+}
+
+.sharesLabel {
+  margin: 8px 0 2px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-grey);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: inherit;
+  text-decoration: none;
+  background-color: var(--background);
+  border: var(--content-border);
+  border-radius: 6px;
+  transition: opacity 0.15s;
+}
+
+.chipName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.chipText {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipValue {
+  font-size: 11px;
+  color: var(--text-grey);
+}
+
+.chipBar {
+  height: 3px;
+  border-radius: 2px;
+}
+
+.dimmed {
+  opacity: 0.25;
+}
+
+/* A release year opened, its songs and its albums side by side when they
+   fit */
+.yearLists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.yearListTitle {
+  margin-bottom: 12px;
+}

@@ -80,7 +80,12 @@ export {
   getForgottenFavorites,
   getHooksPerYear,
 } from "../src/database/queries/journey";
-export { getGenres, getReleaseYearsPer } from "../src/database/queries/taste";
+export {
+  getArtistShares,
+  getGenres,
+  getReleaseYearList,
+  getReleaseYearsPer,
+} from "../src/database/queries/taste";
 export { getOnThisDay } from "../src/database/queries/onThisDay";
 export {
   getListenedAlbumsOfTrack,

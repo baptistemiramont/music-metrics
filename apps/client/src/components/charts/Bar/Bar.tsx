@@ -24,6 +24,8 @@ interface BarProps<D extends { x: number; y: number }> {
   onHover: (x: number | undefined) => void;
   // The colour of a bar that is not highlighted
   fillOf?: (item: D) => string;
+  // A click on the bar of this point, each bar clickable when given
+  onSelect?: (item: D) => void;
   // Drawn behind the bars, such as the areas of a ReferenceArea
   children?: React.ReactNode;
 }
@@ -37,6 +39,7 @@ export default function Bar<D extends { x: number; y: number }>({
   highlighted,
   onHover,
   fillOf,
+  onSelect,
   children,
 }: BarProps<D>) {
   const renderBar = (props: BarShapeProps) => (
@@ -53,7 +56,27 @@ export default function Bar<D extends { x: number; y: number }>({
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={chartMargin} barCategoryGap="13%">
+      <BarChart
+        data={data}
+        margin={chartMargin}
+        barCategoryGap="13%"
+        style={onSelect && { cursor: "pointer" }}
+        // A tap moves the mouse right before it clicks: the move is taken in
+        // at once, not at the next frame, for the click to know its bar
+        throttledEvents={
+          onSelect ? ["touchmove", "pointermove", "scroll", "wheel"] : undefined
+        }
+        onClick={
+          onSelect &&
+          (({ activeLabel }) => {
+            const item = data.find(
+              ({ x }) => String(x) === String(activeLabel),
+            );
+            if (item) {
+              onSelect(item);
+            }
+          })
+        }>
         <CartesianGrid {...gridProps} />
         <XAxis
           {...axisProps}

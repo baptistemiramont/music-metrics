@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import jwt from "jsonwebtoken";
+
 import { importQueries, withoutDatabase } from "./database.mjs";
+import { serve } from "./server.mjs";
 
 const queries = await importQueries();
+const { url } = queries ? await serve(queries.app) : {};
 
-// The albums, each released on its date: a single of 1975 and the best of
-// that put it back out in 2010, and an album without a known date.
+// The albums, each released on its date by its artist: a single of 1975 and
+// the best of that put it back out in 2010, and an album without a known date.
 const albums = {
-  "single-1975": "1975-06-01",
-  "best-of-2010": "2010",
-  "album-1994": "1994-03",
-  "album-2021": "2021-05-07",
-  "undated-album": "0000",
-  "local-album": "",
+  "single-1975": ["1975-06-01", "seventies-band"],
+  "best-of-2010": ["2010", "seventies-band"],
+  "album-1994": ["1994-03", "nineties-band"],
+  "album-2021": ["2021-05-07", "new-singer"],
+  "undated-album": ["0000", "unknown-artist"],
+  "local-album": ["", "unknown-artist"],
 };
 
 // The versions, each on its album and credited to its artists in the order
@@ -48,7 +52,7 @@ const end = new Date("2026-03-01T00:00:00Z");
 describe("the taste of a period", { skip: withoutDatabase }, () => {
   const { AlbumModel, ArtistModel, InfosModel, TrackModel, Types } =
     queries ?? {};
-  const { getGenres, getReleaseYearsPer } = queries ?? {};
+  const { getGenres, getReleaseYearList, getReleaseYearsPer } = queries ?? {};
 
   before(async () => {
     const credited = Object.values(versions).flatMap(
@@ -63,10 +67,10 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
       })),
     );
     await AlbumModel.insertMany(
-      Object.entries(albums).map(([id, release_date]) => ({
+      Object.entries(albums).map(([id, [release_date, artist]]) => ({
         id,
         name: id,
-        artists: [],
+        artists: [artist],
         images: [],
         release_date,
       })),
@@ -181,6 +185,101 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
     });
   });
 
+  describe("a release year opened", () => {
+    it("lists the songs that first came out that year, whatever version was played, ranked as the tops rank them, the limit first, and counts them", async () => {
+      const account = await accountListening(twoMonths);
+
+      const songs = await getReleaseYearList(
+        account,
+        start,
+        end,
+        1994,
+        "songs",
+        2,
+      );
+      const classics = await getReleaseYearList(
+        account,
+        start,
+        end,
+        1975,
+        "songs",
+      );
+      const reissued = await getReleaseYearList(
+        account,
+        start,
+        end,
+        2010,
+        "songs",
+      );
+
+      assert.equal(songs.count, 3);
+      assert.deepEqual(
+        songs.items.map(({ id, listens, durationMs, track }) => [
+          id,
+          listens,
+          durationMs,
+          track.name,
+        ]),
+        [
+          ["grunge", 4, 720_000, "grunge"],
+          ["garage", 2, 360_000, "garage"],
+        ],
+      );
+      assert.deepEqual(
+        classics.items.map(({ id, listens }) => [id, listens]),
+        [["classic", 3]],
+      );
+      assert.deepEqual(reissued, { count: 0, items: [] });
+    });
+
+    it("lists the albums released that year by their own release date, with their main artist", async () => {
+      const account = await accountListening(twoMonths);
+      const albumsOf = async (year) =>
+        (
+          await getReleaseYearList(account, start, end, year, "albums")
+        ).items.map(({ id, listens, album, artist }) => [
+          id,
+          listens,
+          album.name,
+          artist.id,
+        ]);
+
+      assert.deepEqual(await albumsOf(1975), [
+        ["single-1975", 1, "single-1975", "seventies-band"],
+      ]);
+      assert.deepEqual(await albumsOf(2010), [
+        ["best-of-2010", 2, "best-of-2010", "seventies-band"],
+      ]);
+      assert.deepEqual(await albumsOf(1994), [
+        ["album-1994", 7, "album-1994", "nineties-band"],
+      ]);
+    });
+
+    it("ranks them by their listening time when the account measures it", async () => {
+      const account = await accountListening(
+        [
+          ["grunge", "2026-01-08T12:00:00Z"],
+          ["grunge", "2026-01-09T12:00:00Z"],
+          ["garage", "2026-01-10T12:00:00Z", 1_200_000],
+        ],
+        { metricUsed: "duration" },
+      );
+
+      const songs = await getReleaseYearList(
+        account,
+        start,
+        end,
+        1994,
+        "songs",
+      );
+
+      assert.deepEqual(
+        songs.items.map(({ id }) => id),
+        ["garage", "grunge"],
+      );
+    });
+  });
+
   describe("its genres", () => {
     it("count each listen for the genres of its main artist, beside the listens of the period", async () => {
       const account = await accountListening(twoMonths);
@@ -201,6 +300,18 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
           ["pop", 2, 4, 480_000],
           ["soul", 3, 3, 1_800_000],
         ],
+      );
+    });
+
+    it("are counted, the limit first", async () => {
+      const account = await accountListening(twoMonths);
+
+      const result = await getGenres(account, start, end, 2);
+
+      assert.equal(result.count, 3);
+      assert.deepEqual(
+        result.genres.map(({ genre }) => genre),
+        ["rock", "pop"],
       );
     });
 
@@ -252,6 +363,45 @@ describe("the taste of a period", { skip: withoutDatabase }, () => {
       assert.deepEqual(
         ranked[0].artists.map(({ artist }) => artist.id),
         ["seventies-band", "nineties-band", "garage-band"],
+      );
+    });
+  });
+
+  describe("its routes", () => {
+    const { UserModel, createPrivateData, getPrivateData } = queries ?? {};
+
+    before(() => createPrivateData());
+
+    it("answer a release year opened, no list that is none, and the genres counted", async () => {
+      const { jwtPrivateKey } = await getPrivateData();
+      const user = await UserModel.create({
+        username: "tasteful",
+        spotifyId: new Types.ObjectId().toString(),
+        settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      });
+      const { _id } = await accountListening(twoMonths);
+      await InfosModel.updateMany({ owner: _id }, { owner: user._id });
+      const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
+      const period = `start=${start.toISOString()}&end=${end.toISOString()}`;
+      const answer = (path) =>
+        fetch(`${url}/spotify/taste/${path}`, {
+          headers: { cookie: `token=${token}` },
+          signal: AbortSignal.timeout(3000),
+        });
+
+      const songs = await answer(`release_years/1994/songs?${period}&limit=1`);
+      const none = await answer(`release_years/1994/genres?${period}`);
+      const genresAnswer = await answer(`genres?${period}&limit=1`);
+
+      assert.equal(songs.status, 200);
+      const { count, items } = await songs.json();
+      assert.deepEqual([count, items.map(({ id }) => id)], [3, ["grunge"]]);
+      assert.equal(none.status, 400);
+      assert.equal(genresAnswer.status, 200);
+      const genresOf = await genresAnswer.json();
+      assert.deepEqual(
+        [genresOf.count, genresOf.genres.map(({ genre }) => genre)],
+        [3, ["rock"]],
       );
     });
   });

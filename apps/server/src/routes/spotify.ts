@@ -65,7 +65,13 @@ import {
   openRecapYearsOf,
   recapYearUnderWay,
 } from "../database/queries/recap";
-import { getGenres, getReleaseYearsPer } from "../database/queries/taste";
+import {
+  getArtistShares,
+  getGenres,
+  getReleaseYearList,
+  getReleaseYearsPer,
+  RELEASE_YEAR_LISTS,
+} from "../database/queries/taste";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import {
   MalformedError,
@@ -404,23 +410,60 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-// The genres of the period, the best first.
+// A list over a period, all its items counted, its limit first or all of
+// them without a limit.
+const countedList = interval.extend(listLimit);
+
+// The genres of the period, the best first, the limit first or all of them,
+// and how many there are.
 router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
-  const { start, end, nb } = validate(
-    req.query,
-    interval.extend({ nb: intervalPerSchemaNbOffset.shape.nb }),
-  );
+  const { start, end, limit } = validate(req.query, countedList);
 
-  const result = await getGenres(user, start, end, nb);
+  const result = await getGenres(user, start, end, limit);
   res.status(200).send(result);
 });
 
 statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
 
-// A list over a period, all its items counted, its limit first or all of
-// them without a limit.
-const countedList = interval.extend(listLimit);
+// The listens of each step of the period and its main artists the most
+// listened to, the step chosen by the length of the period.
+router.get("/taste/artist_shares", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getArtistShares(user, start, end);
+  res.status(200).send(result);
+});
+
+// A release year, and what its list holds
+const releaseYearList = z.object({
+  year: z.preprocess(toNumber, z.number().int()),
+  type: z.enum(RELEASE_YEAR_LISTS),
+});
+
+// The songs that first came out in a year, or the albums released in it, the
+// most listened to in the period, the limit first or all of them, and how
+// many there are.
+router.get(
+  "/taste/release_years/:year/:type",
+  isLoggedOrGuest,
+  async (req, res) => {
+    const { user } = req as LoggedRequest;
+    const { year, type } = validate(req.params, releaseYearList);
+    const { start, end, limit } = validate(req.query, countedList);
+
+    const result = await getReleaseYearList(
+      user,
+      start,
+      end,
+      year,
+      type,
+      limit,
+    );
+    res.status(200).send(result);
+  },
+);
 
 // The listens of each day of the period, its busiest day and its streaks.
 router.get("/habits/days", isLoggedOrGuest, async (req, res) => {

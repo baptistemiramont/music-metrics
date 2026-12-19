@@ -2,7 +2,8 @@ import { translated } from "./language.ts";
 import { formatNumber, formatPercent, plural } from "./numbers.ts";
 
 // The texts of the services: the names of the periods, the ranges and the
-// durations, the decades of the releases, the progress of the imports. The
+// durations, the decades of the releases, the weeks of the artist shares, the
+// progress of the imports. The
 // modules the tests load import it with its extension, and so it imports.
 
 const en = {
@@ -37,6 +38,8 @@ const en = {
   // The decades of the releases, "1990s", the older ones "Before 1970"
   decade: (decade: number) => `${decade}s`,
   beforeDecade: (decade: number) => `Before ${decade}`,
+  // A week of the artist shares, from its first day, "Week of 1 Mar"
+  weekOf: (day: string) => `Week of ${day}`,
   imports: {
     statuses: {
       progress: "In progress",
@@ -89,6 +92,7 @@ const fr: typeof en = {
   },
   decade: (decade) => `Années ${decade}`,
   beforeDecade: (decade) => `Avant ${decade}`,
+  weekOf: (day) => `Semaine du ${day}`,
   imports: {
     statuses: {
       progress: "En cours",
