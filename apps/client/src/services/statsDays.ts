@@ -47,6 +47,10 @@ export const formatLongDate = (day: string) =>
 export const formatDay = (day: string) =>
   formatted(dayDate(day), { day: "numeric", month: "long" });
 
+// "YYYY-MM-DD" as "1 Mar"
+export const formatShortDay = (day: string) =>
+  formatted(dayDate(day), { day: "numeric", month: "short" });
+
 // "Mar", or "March 2026" when long
 export const formatMonth = (
   { year, month }: { year: number; month: number },

@@ -3,10 +3,11 @@ import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
+import { FIRST_WEEKDAY, statsTimezone } from "./days";
 import { listensPerMainArtist } from "./genres";
 import { measuredField, rankedByOf } from "./ranking";
 import { withReleaseYear } from "./releases";
-import { albumsShown, songsShown } from "./shown";
+import { albumsShown, artistsShown, songsShown } from "./shown";
 import {
   basicMatch,
   getGroupByDateProjection,
@@ -14,6 +15,7 @@ import {
   getTrackSortType,
   ranked,
   sortByTimeSplit,
+  unrankedArtists,
   yearOf,
 } from "./statsTools";
 
@@ -195,6 +197,132 @@ export async function getGenres(
     genres: result?.genres ?? [],
   } satisfies Genres;
 }
+
+// The steps of the artist shares: few enough columns to read, with enough
+// listens in each
+export type SharesStep = "day" | "week" | "month" | "year";
+
+const DAY_MS = 86_400_000;
+// The days a period runs at most for each step, years past the last
+const SHARES_STEPS: [SharesStep, number][] = [
+  ["day", 14],
+  ["week", 92],
+  ["month", 800],
+];
+// Up to this many days, a period has no artist shares
+const NO_SHARES_DAYS = 2;
+// The artists of each step whose share is told
+const TOP_ARTISTS = 5;
+
+// The step of the artist shares of a period, null when it is too short
+const sharesStepOf = (start: Date, end: Date): SharesStep | null => {
+  const days = (end.getTime() - start.getTime()) / DAY_MS;
+  if (days <= NO_SHARES_DAYS) {
+    return null;
+  }
+  return SHARES_STEPS.find(([, most]) => days <= most)?.[0] ?? "year";
+};
+
+interface SharesOfStep extends Listened {
+  // The first day of the step, "YYYY-MM-DD" in the time zone of the
+  // statistics
+  start: string;
+  artists: (Listened & { id: string })[];
+}
+
+// The listens of each step of the period with a listen and its main artists
+// the most listened to, as the account measures them: each listen counts for
+// its main artist only, so the shares of a step add up to its listens. An
+// unidentified local file counts in its step but in no top, the listens of a
+// blacklisted artist in no step.
+export const getArtistShares = async (user: User, start: Date, end: Date) => {
+  const step = sharesStepOf(start, end);
+  if (step === null) {
+    return { step, steps: [] };
+  }
+  const timezone = statsTimezone(user);
+  const field = measuredField(rankedByOf(user));
+  const steps = await InfosModel.aggregate<SharesOfStep>([
+    ...basicMatch(user._id, start, end),
+    {
+      $group: {
+        _id: {
+          start: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              timezone,
+              date: {
+                $dateTrunc: {
+                  date: "$played_at",
+                  unit: step,
+                  timezone,
+                  startOfWeek: FIRST_WEEKDAY,
+                },
+              },
+            },
+          },
+          artist: "$primaryArtistId",
+        },
+        listens: { $sum: 1 },
+        durationMs: { $sum: "$durationMs" },
+      },
+    },
+    // By id when they tie, or their order would change from a call to another
+    { $sort: { [field]: -1, "_id.artist": 1 } },
+    {
+      $group: {
+        _id: "$_id.start",
+        listens: { $sum: "$listens" },
+        durationMs: { $sum: "$durationMs" },
+        artists: {
+          $push: {
+            id: "$_id.artist",
+            listens: "$listens",
+            durationMs: "$durationMs",
+          },
+        },
+      },
+    },
+    {
+      $set: {
+        artists: {
+          $slice: [
+            {
+              $filter: {
+                input: "$artists",
+                cond: { $not: { $in: ["$$this.id", unrankedArtists(user)] } },
+              },
+            },
+            TOP_ARTISTS,
+          ],
+        },
+      },
+    },
+    { $sort: { _id: 1 } },
+    {
+      $project: {
+        _id: 0,
+        start: "$_id",
+        listens: 1,
+        durationMs: 1,
+        artists: 1,
+      },
+    },
+  ]);
+  const shown = await artistsShown(
+    steps.flatMap(({ artists }) => artists.map(({ id }) => id)),
+  );
+  return {
+    step,
+    steps: steps.map(({ artists, ...rest }) => ({
+      ...rest,
+      artists: artists.flatMap((item) => {
+        const artist = shown.get(item.id);
+        return artist ? [{ ...item, artist }] : [];
+      }),
+    })),
+  };
+};
 
 interface ListedOfYear extends Listened {
   _id: string;

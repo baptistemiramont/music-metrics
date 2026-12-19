@@ -66,6 +66,7 @@ import {
   recapYearUnderWay,
 } from "../database/queries/recap";
 import {
+  getArtistShares,
   getGenres,
   getReleaseYearList,
   getReleaseYearsPer,
@@ -424,6 +425,16 @@ router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
 });
 
 statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
+
+// The listens of each step of the period and its main artists the most
+// listened to, the step chosen by the length of the period.
+router.get("/taste/artist_shares", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getArtistShares(user, start, end);
+  res.status(200).send(result);
+});
 
 // A release year, and what its list holds
 const releaseYearList = z.object({

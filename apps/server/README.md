@@ -712,6 +712,44 @@ The songs that first came out in a year, whatever version was played, or the alb
 
 An album holds `album` and `artist`, its main one. `count` counts all the songs or albums of the year listened to in the period.
 
+#### `GET /spotify/taste/artist_shares`
+
+The listens of each step of the period with a listen, and its 5 main artists the most listened to, ranked by listens or by time as the account measures them. Each listen counts for its main artist only, so the shares of a step add up to its listens. An unidentified local file counts in its step but in no top, the listens of a blacklisted artist in no step.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "step": "month",
+  "steps": [
+    {
+      "start": "2026-01-01",
+      "listens": 21,
+      "durationMs": 3780000,
+      "artists": [
+        {
+          "id": "spotify-artist-id",
+          "listens": 6,
+          "durationMs": 1080000,
+          "artist": {
+            "id": "spotify-artist-id",
+            "name": "Artist",
+            "images": []
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+The step goes by the length of the period: `day` up to 14 days, `week` up to 92 days, `month` up to 800 days, `year` past that. Up to 2 days it is `null`, without any step. `start` is the first day of the step in the time zone of the statistics, a week starting on Sunday.
+
 ### Habits
 
 The days are those of the time zone of the statistics. A removed listen, or one whose main artist is blacklisted, counts in none of them.

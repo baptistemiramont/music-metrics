@@ -10,6 +10,7 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
 import { Timesplit } from "../../services/types";
+import ArtistShares from "./ArtistShares";
 import DecadesOverTime from "./DecadesOverTime";
 import MusicalAge from "./MusicalAge";
 import MusicalAgeOverTime from "./MusicalAgeOverTime";
@@ -22,7 +23,8 @@ import s from "./index.module.css";
 // The genres shown, the best first
 const GENRES_SHOWN = 10;
 
-// The genres and the release years of the listens of the period
+// The genres, the release years and the main artists over time of the listens
+// of the period
 export default function Taste() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const measure = useSelector(selectStatMeasurement);
@@ -45,6 +47,7 @@ export default function Taste() {
     interval.end,
     interval.timesplit,
   );
+  const shares = useAPI(api.getArtistShares, interval.start, interval.end);
   const years = period && (period[0]?.years ?? []);
   const [opened, setOpened] = useState<number>();
   // A year opened stays open while the period still has listens of it
@@ -79,6 +82,9 @@ export default function Taste() {
               />
             </Grid>
           )}
+          <Grid size={12}>
+            <ArtistShares shares={shares} measure={measure} />
+          </Grid>
           <Grid size={{ xs: 12, lg: 6 }}>
             <TopGenres genres={genres} measure={measure} shown={GENRES_SHOWN} />
           </Grid>

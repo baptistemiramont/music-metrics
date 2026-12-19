@@ -6,6 +6,7 @@ import {
   formatDay,
   formatLongDate,
   formatMonth,
+  formatShortDay,
   formatRelease,
   formatMonthInSentence,
 } from "../src/services/statsDays.ts";
@@ -17,6 +18,12 @@ describe("a day of the statistics", () => {
     assert.equal(formatDate("2026-03-01"), "1 March 2026");
     setLanguage("fr", "fr-FR");
     assert.equal(formatDate("2026-03-01"), "1er mars 2026");
+  });
+
+  it("is written short over a column", () => {
+    assert.equal(formatShortDay("2025-12-24"), "24 Dec");
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatShortDay("2025-12-24"), "24 déc.");
   });
 
   it("is written without its year in a recap", () => {

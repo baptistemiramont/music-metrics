@@ -9,6 +9,10 @@ const MINUTE_MS = 60_000;
 const countOrMinutes = ({ listens, durationMs }: Listened, measure: Measure) =>
   measure === "number" ? listens : Math.floor(durationMs / MINUTE_MS);
 
+// What a chip of the artist shares shows, the listens or the minutes, short
+const chipValue = (item: Listened, measure: Measure) =>
+  `${formatNumber(countOrMinutes(item, measure))}${measure === "number" ? "" : " min"}`;
+
 const en = {
   subtitle:
     "The genres and the release years of what you listened to over the time span on the right",
@@ -53,6 +57,18 @@ const en = {
     info: (known: number, measure: Measure) =>
       `The genres of the main artist of each listen, known for ${formatPercent(known)} of the ${measure === "number" ? "listens" : "time listened"}`,
     empty: "No genre known for this period",
+  },
+  artistShares: {
+    title: "Top artists over time",
+    info: (measure: Measure) =>
+      `The 5 main artists the most listened to of each day, week, month or year of the period, and their share of all its ${measure === "number" ? "listens" : "time listened"}. Hover an artist to follow them, on a phone tap them once to follow them and again to open their page`,
+    tooShort:
+      "Pick a period longer than 2 days to follow your artists over time",
+    empty: "No listen on this period",
+    others: "Others",
+    ranked: (rank: number, share: string) => `#${rank}, ${share}`,
+    outOfTop: (top: number) => `not in the top ${top}`,
+    value: chipValue,
   },
 };
 
@@ -103,6 +119,18 @@ const fr: typeof en = {
     info: (known, measure) =>
       `Les genres de l'artiste principal de chaque écoute, connus pour ${formatPercent(known)} ${measure === "number" ? "des écoutes" : "du temps d'écoute"}`,
     empty: "Aucun genre connu sur cette période",
+  },
+  artistShares: {
+    title: "Top artistes au fil du temps",
+    info: (measure) =>
+      `Les 5 artistes principaux les plus écoutés de chaque jour, semaine, mois ou année de la période, et leur part de ${measure === "number" ? "toutes ses écoutes" : "tout son temps d'écoute"}. Survole un artiste pour le suivre, sur un téléphone touche-le une fois pour le suivre et une seconde fois pour ouvrir sa page`,
+    tooShort:
+      "Choisis une période de plus de 2 jours pour suivre tes artistes au fil du temps",
+    empty: "Aucune écoute sur cette période",
+    others: "Autres",
+    ranked: (rank, share) => `n° ${rank}, ${share}`,
+    outOfTop: (top) => `hors du top ${top}`,
+    value: chipValue,
   },
 };
 

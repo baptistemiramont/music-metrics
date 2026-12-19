@@ -81,6 +81,7 @@ export {
   getHooksPerYear,
 } from "../src/database/queries/journey";
 export {
+  getArtistShares,
   getGenres,
   getReleaseYearList,
   getReleaseYearsPer,
