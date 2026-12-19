@@ -18,7 +18,8 @@ export interface Calendar {
 }
 
 const DAY_MS = 86_400_000;
-const LEVELS = 4;
+// The shades of a day with listening, from the least to the most
+export const LEVELS = 4;
 
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
 const dayOfNumber = (n: number) =>
@@ -35,6 +36,20 @@ export const calendarYears = (first: string, last: string) => {
   ).reverse();
 };
 
+// The level of a value among values, as the calendar shades a day: 0
+// without listening, then 1 to 4 by the share of the values with listening at
+// or under it
+export const levelsAmong = (values: number[]) => {
+  const listened = values.filter((value) => value > 0).sort((a, b) => a - b);
+  return (value: number) => {
+    if (value <= 0) {
+      return 0;
+    }
+    const atOrUnder = listened.filter((other) => other <= value).length;
+    return Math.ceil((LEVELS * atOrUnder) / listened.length);
+  };
+};
+
 // The days of the period in the year, each with its value in values, which
 // holds the days with listening.
 export function calendarOf(
@@ -47,21 +62,11 @@ export function calendarOf(
   const to = Math.min(dayNumber(last), dayNumber(`${year}-12-31`));
   const start = from - weekday(from);
 
-  const listened = Object.entries(values)
-    .filter(
-      ([day, value]) =>
-        value > 0 && dayNumber(day) >= from && dayNumber(day) <= to,
-    )
-    .map(([, value]) => value)
-    .sort((a, b) => a - b);
-  // The share of the days with listening at or under the value
-  const levelOf = (value: number) => {
-    if (value <= 0) {
-      return 0;
-    }
-    const atOrUnder = listened.filter((other) => other <= value).length;
-    return Math.ceil((LEVELS * atOrUnder) / listened.length);
-  };
+  const levelOf = levelsAmong(
+    Object.entries(values)
+      .filter(([day]) => dayNumber(day) >= from && dayNumber(day) <= to)
+      .map(([, value]) => value),
+  );
 
   const weeks: (CalendarCell | null)[][] = [];
   const months: Calendar["months"] = [];
