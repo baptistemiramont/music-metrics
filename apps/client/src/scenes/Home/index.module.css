@@ -13,8 +13,9 @@
 }
 
 /* From 1200px wide, the charts beside the best artist and song, the home fills
-   the window: their 2 rows share what the key numbers leave, down to 220px
-   each, the page scrolling again below */
+   the window: their 2 rows share what the key numbers leave, down to 190px
+   each, the page scrolling again below 785px high when the comparisons of
+   the key numbers take 3 lines */
 @media screen and (min-width: 1200px) {
   .root,
   .content {
@@ -28,6 +29,6 @@
   }
 
   .timelisten {
-    min-height: 220px;
+    min-height: 190px;
   }
 }

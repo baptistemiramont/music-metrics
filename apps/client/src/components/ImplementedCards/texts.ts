@@ -1,5 +1,5 @@
 import { translated } from "../../services/language";
-import { formatNumber, formatPercent, plural } from "../../services/numbers";
+import { formatPercent } from "../../services/numbers";
 
 const en = {
   artistsListened: {
@@ -25,6 +25,7 @@ const en = {
     minutes: "Minutes listened",
     shortMinutes: "Minutes",
   },
+  differentSongs: { title: "Different songs" },
   // unit: the period compared to, as the interval names it ("day", "week",
   // "month", "year", "period"), or "recap"
   keyNumber: {
@@ -35,10 +36,7 @@ const en = {
     less: (percent: number, unit: string) =>
       `${formatPercent(percent)} less than last ${unit}`,
   },
-  songsListened: {
-    title: "Songs listened",
-    different: (count: number) => `${formatNumber(count)} different`,
-  },
+  songsListened: { title: "Songs listened" },
   timeListened: { title: "Time listened", minutes: "minutes" },
 };
 
@@ -76,6 +74,7 @@ const fr: typeof en = {
     minutes: "Minutes d'écoute",
     shortMinutes: "Minutes",
   },
+  differentSongs: { title: "Titres différents" },
   keyNumber: {
     same: (unit) => `Autant ${frenchThan(unit)}`,
     aboutSame: (unit) => `À peu près autant ${frenchThan(unit)}`,
@@ -84,10 +83,7 @@ const fr: typeof en = {
     less: (percent, unit) =>
       `${formatPercent(percent)} de moins ${frenchThan(unit)}`,
   },
-  songsListened: {
-    title: "Titres écoutés",
-    different: (count) => plural(count, "différent"),
-  },
+  songsListened: { title: "Titres écoutés" },
   timeListened: { title: "Temps d'écoute", minutes: "minutes" },
 };
 

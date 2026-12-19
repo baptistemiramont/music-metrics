@@ -34,7 +34,6 @@ export default function SongsListened({ className }: SongsListenedProps) {
       className={className}
       value={result && (result[0]?.count ?? 0)}
       previous={{ value: resultOld && (resultOld[0]?.count ?? 0), unit }}
-      legend={t.different(result?.[0]?.differents ?? 0)}
     />
   );
 }
