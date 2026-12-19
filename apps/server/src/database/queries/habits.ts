@@ -15,6 +15,7 @@ import {
   PlaysOnDay,
 } from "../../tools/stretches";
 import { comparedWeek, WeekHour } from "../../tools/usualWeek";
+import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -32,8 +33,11 @@ import { artistsShown, songsShown } from "./shown";
 import { ItemType } from "./stats";
 import {
   basicMatch,
+  getGroupByDateProjection,
+  getGroupingByTimeSplit,
   identifiedMatch,
   rankedCreditedArtists,
+  sortByTimeSplit,
 } from "./statsTools";
 import { Plays, playsPerDay, toDays } from "./timeline";
 
@@ -292,6 +296,63 @@ export const getTypicalWeek = async (
         ? comparedWeek(hours, usual, clump.squares / clump.listens)
         : null,
   };
+};
+
+// The listens of each step of the period, from an hour to a year, and the
+// different songs and artists they went to: no unidentified local file among
+// them, and the artists as the tops count them.
+export const getVariety = async (
+  user: User,
+  start: Date,
+  end: Date,
+  timeSplit: Timesplit,
+) => {
+  const step = getGroupingByTimeSplit(timeSplit);
+  const [result] = await InfosModel.aggregate<{
+    listens: { _id: unknown; listens: number }[];
+    songs: { _id: unknown; songs: number }[];
+    artists: { _id: unknown; artists: number }[];
+  }>([
+    ...basicMatch(user._id, start, end),
+    { $set: getGroupByDateProjection(statsTimezone(user)) },
+    {
+      $facet: {
+        listens: [
+          { $group: { _id: step, listens: { $sum: 1 } } },
+          ...(sortByTimeSplit(
+            timeSplit,
+            "_id",
+          ) as PipelineStage.FacetPipelineStage[]),
+        ],
+        songs: [
+          identifiedMatch("id"),
+          { $group: { _id: { step, song: "$id" } } },
+          { $group: { _id: "$_id.step", songs: { $sum: 1 } } },
+        ],
+        artists: [
+          ...(rankedCreditedArtists(
+            user,
+          ) as PipelineStage.FacetPipelineStage[]),
+          { $group: { _id: { step, artist: "$artistIds" } } },
+          { $group: { _id: "$_id.step", artists: { $sum: 1 } } },
+        ],
+      },
+    },
+  ]);
+
+  // The steps come in the same order of fields from each facet
+  const songsOf = new Map(
+    result?.songs.map(({ _id, songs }) => [JSON.stringify(_id), songs]),
+  );
+  const artistsOf = new Map(
+    result?.artists.map(({ _id, artists }) => [JSON.stringify(_id), artists]),
+  );
+  return (result?.listens ?? []).map(({ _id, listens }) => ({
+    _id,
+    listens,
+    songs: songsOf.get(JSON.stringify(_id)) ?? 0,
+    artists: artistsOf.get(JSON.stringify(_id)) ?? 0,
+  }));
 };
 
 // The songs a period shows

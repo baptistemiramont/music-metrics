@@ -107,6 +107,13 @@ const en = {
     hours: (from: string, to: string) => `${from} to ${to}`,
     nothingPlayed: "Nothing played",
   },
+  variety: {
+    title: "Variety",
+    info: "Your listens in each step of the period, and how many different songs and artists they went to. An artist counts as in your tops",
+    listens: "Listens",
+    songs: "Different songs",
+    artists: "Different artists",
+  },
   hooks: {
     title: "Hooked songs",
     info: "A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without. The bars show your listens of each week, from 4 weeks before",
@@ -196,6 +203,13 @@ const fr: typeof en = {
     },
     hours: (from, to) => `De ${from} à ${to}`,
     nothingPlayed: "Rien écouté",
+  },
+  variety: {
+    title: "Variété",
+    info: "Tes écoutes à chaque pas de la période, et combien de titres et d'artistes différents elles ont touchés. Un artiste compte comme dans tes tops",
+    listens: "Écoutes",
+    songs: "Titres différents",
+    artists: "Artistes différents",
   },
   hooks: {
     title: "Titres qui t'ont accroché",

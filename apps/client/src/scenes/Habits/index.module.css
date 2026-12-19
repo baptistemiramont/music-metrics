@@ -213,6 +213,10 @@ button.cell:focus-visible {
   border-radius: 3px;
 }
 
+.chart {
+  height: 340px;
+}
+
 @media (max-width: 600px) {
   .week > .cell {
     aspect-ratio: 2 / 3;

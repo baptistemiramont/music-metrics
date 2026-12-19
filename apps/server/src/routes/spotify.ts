@@ -45,6 +45,7 @@ import {
   getListeningDays,
   getPartsOfDay,
   getTypicalWeek,
+  getVariety,
 } from "../database/queries/habits";
 import {
   getAlwaysThere,
@@ -441,6 +442,10 @@ router.get("/habits/parts_of_day", isLoggedOrGuest, async (req, res) => {
   const result = await getPartsOfDay(user, start, end);
   res.status(200).send(result);
 });
+
+// The listens of each step of the period, and the different songs and artists
+// they went to.
+statsPerTimesplitRoute("/habits/variety", getVariety);
 
 // The songs that hooked or came back in the period, the strongest first.
 router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {

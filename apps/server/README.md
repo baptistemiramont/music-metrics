@@ -783,6 +783,29 @@ The morning, the afternoon, the evening and the night, each with all its listens
 
 The 4 parts always come, in this order. `from` and `to` are hours, the night runs from 22 to 5.
 
+#### `GET /spotify/habits/variety`
+
+The listens of each step of the period and the different songs and artists they went to. An unidentified local file is no song and no artist, and the artists count as the tops count them, featured or not as the account ranks them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `timeSplit`: string - `hour`, `day`, `week`, `month`, `year` or `all` (defaults to `day`)
+
+**Response:**
+
+```json
+[
+  {
+    "_id": { "year": 2026, "month": 3, "day": 2 },
+    "listens": 48,
+    "songs": 35,
+    "artists": 17
+  }
+]
+```
+
 #### `GET /spotify/habits/hooks`
 
 The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history. `curve` holds the listens of each week from 4 weeks before the hook to its last week.

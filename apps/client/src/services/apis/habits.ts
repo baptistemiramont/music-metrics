@@ -1,4 +1,4 @@
-import { Album, Artist, Track } from "../types";
+import { Album, Artist, DateId, Timesplit, Track } from "../types";
 import { get } from "./http";
 import { Listened } from "./recap";
 
@@ -90,6 +90,15 @@ export interface TypicalWeek {
   } | null;
 }
 
+// The listens of a step of the period and the different songs and artists
+// they went to
+export interface VarietyStep {
+  _id: DateId | null;
+  listens: number;
+  songs: number;
+  artists: number;
+}
+
 // A song that hooked the account, or came back, in the period, by its
 // strongest hook there.
 export interface HookedSong extends ShownSong {
@@ -123,6 +132,8 @@ export const habitsApi = {
     get<TypicalWeek>("/spotify/habits/week", { start, end }),
   getPartsOfDay: (start: Date, end: Date) =>
     get<PartOfDayListening[]>("/spotify/habits/parts_of_day", { start, end }),
+  getVariety: (start: Date, end: Date, timeSplit: Timesplit) =>
+    get<VarietyStep[]>("/spotify/habits/variety", { start, end, timeSplit }),
   getHooksOfPeriod: (start: Date, end: Date) =>
     get<HooksOfPeriod>("/spotify/habits/hooks", { start, end }),
 };

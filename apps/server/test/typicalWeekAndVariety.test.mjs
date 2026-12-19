@@ -14,6 +14,7 @@ const parisDay = (day) => new Date(`${day}T00:00:00+01:00`);
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const NOW = new Date("2026-04-15T12:00:00Z");
+const LOCAL = "local-unidentified";
 
 // The listens of an owner: the song, the instant, the time played, 3 minutes
 // unless told otherwise, and its credited artists, the main one first. A
@@ -183,39 +184,111 @@ describe("the typical week of a period", { skip: withoutDatabase }, () => {
   });
 });
 
-describe("the route of the typical week", { skip: withoutDatabase }, () => {
-  const { Types, UserModel, createPrivateData, getPrivateData } = queries ?? {};
+describe("the variety of a period", { skip: withoutDatabase }, () => {
+  const { getVariety } = queries ?? {};
   const march = [parisDay("2026-03-01"), parisDay("2026-03-15")];
 
-  before(() => createPrivateData());
-
-  it("answers the typical week of the period", async () => {
-    const { jwtPrivateKey } = await getPrivateData();
-    const user = await UserModel.create({
-      username: "weekly",
-      spotifyId: new Types.ObjectId().toString(),
-      settings: { dateFormat: "default", timezone: "Europe/Paris" },
-    });
-    await listened(user._id, [
-      { at: "2026-02-02T19:30:00Z" },
-      { at: "2026-03-02T19:30:00Z" },
-      { song: "other", at: "2026-03-02T19:45:00Z" },
+  it("counts in each step its listens and the different songs and artists they went to, in the time zone of the statistics", async () => {
+    const account = await accountListening([
+      {
+        song: "duet",
+        at: "2026-03-02T11:00:00Z",
+        artists: ["singer", "guest"],
+      },
+      {
+        song: "duet",
+        at: "2026-03-02T12:00:00Z",
+        artists: ["singer", "guest"],
+      },
+      { song: "solo", at: "2026-03-02T13:00:00Z", artists: ["singer"] },
+      // 00:30 on 3 March in Paris
+      { song: "solo", at: "2026-03-02T23:30:00Z", artists: ["singer"] },
     ]);
-    const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
-    const [from, to] = march.map((date) => date.toISOString());
-    const answer = async (path) => {
-      const response = await fetch(`${url}/spotify/habits/${path}`, {
-        headers: { cookie: `token=${token}` },
-        signal: AbortSignal.timeout(3000),
-      });
-      assert.equal(response.status, 200);
-      return response.json();
-    };
 
-    const week = await answer(`week?start=${from}&end=${to}`);
-    assert.deepEqual(week.hours, [
-      { weekday: 1, hour: 20, listens: 2, durationMs: 6 * MINUTE },
+    assert.deepEqual(await getVariety(account, ...march, "day"), [
+      {
+        _id: { year: 2026, month: 3, day: 2 },
+        listens: 3,
+        songs: 2,
+        artists: 2,
+      },
+      {
+        _id: { year: 2026, month: 3, day: 3 },
+        listens: 1,
+        songs: 1,
+        artists: 1,
+      },
     ]);
-    assert.equal(week.usual.hours.length, 7 * 24);
+  });
+
+  it("leaves out the removed listens and those of a blacklisted artist, and counts no unidentified local file as a song or an artist", async () => {
+    const account = await accountListening(
+      [
+        {
+          song: "kept",
+          at: "2026-03-02T11:00:00Z",
+          artists: ["singer", "shunned"],
+        },
+        { song: "removed", at: "2026-03-02T12:00:00Z", left: "listen" },
+        {
+          song: "shunned-song",
+          at: "2026-03-02T13:00:00Z",
+          artists: ["shunned"],
+          left: "artist",
+        },
+        { song: LOCAL, at: "2026-03-02T14:00:00Z", artists: [LOCAL] },
+      ],
+      { blacklistedArtists: ["shunned"] },
+    );
+
+    assert.deepEqual(await getVariety(account, ...march, "month"), [
+      { _id: { year: 2026, month: 3 }, listens: 2, songs: 1, artists: 1 },
+    ]);
   });
 });
+
+describe(
+  "the routes of the typical week and the variety",
+  { skip: withoutDatabase },
+  () => {
+    const { Types, UserModel, createPrivateData, getPrivateData } =
+      queries ?? {};
+    const march = [parisDay("2026-03-01"), parisDay("2026-03-15")];
+
+    before(() => createPrivateData());
+
+    it("answer the typical week and the variety of the period", async () => {
+      const { jwtPrivateKey } = await getPrivateData();
+      const user = await UserModel.create({
+        username: "weekly",
+        spotifyId: new Types.ObjectId().toString(),
+        settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      });
+      await listened(user._id, [
+        { at: "2026-02-02T19:30:00Z" },
+        { at: "2026-03-02T19:30:00Z" },
+        { song: "other", at: "2026-03-02T19:45:00Z" },
+      ]);
+      const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
+      const [from, to] = march.map((date) => date.toISOString());
+      const answer = async (path) => {
+        const response = await fetch(`${url}/spotify/habits/${path}`, {
+          headers: { cookie: `token=${token}` },
+          signal: AbortSignal.timeout(3000),
+        });
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+
+      const week = await answer(`week?start=${from}&end=${to}`);
+      assert.deepEqual(week.hours, [
+        { weekday: 1, hour: 20, listens: 2, durationMs: 6 * MINUTE },
+      ]);
+      assert.equal(week.usual.hours.length, 7 * 24);
+      assert.deepEqual(
+        await answer(`variety?start=${from}&end=${to}&timeSplit=month`),
+        [{ _id: { year: 2026, month: 3 }, listens: 2, songs: 2, artists: 2 }],
+      );
+    });
+  },
+);
