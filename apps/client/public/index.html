@@ -54,6 +54,84 @@
       unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
     }
   </style>
+  <!-- The intro of the launch on a phone, started by intro.js: the logo of the
+       sider drawn on the dark ground in both themes, as its white points
+       need. Its colors are checked by test/theme.test.mjs -->
+  <style>
+    #intro {
+      display: none;
+    }
+    .intro-plays #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background-color: #1a1a1a;
+      /* The logo held once drawn, or as long when it shows whole */
+      animation: intro-hold 700ms;
+    }
+    /* The curve drawn from its start, the points showing as it reaches them,
+       then the name */
+    #intro polyline {
+      stroke-dasharray: 1;
+      animation: intro-draw 450ms linear backwards;
+    }
+    #intro circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: intro-point 200ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+    }
+    #intro circle:nth-of-type(1) {
+      animation-delay: 130ms;
+    }
+    #intro circle:nth-of-type(2) {
+      animation-delay: 220ms;
+    }
+    #intro circle:nth-of-type(3) {
+      animation-delay: 320ms;
+    }
+    #intro span {
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      color: #f4f4f3;
+      animation: intro-name 250ms 450ms ease-out backwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #intro * {
+        animation: none !important;
+      }
+    }
+    @keyframes intro-hold {
+      to {
+        opacity: 1;
+      }
+    }
+    @keyframes intro-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes intro-point {
+      from {
+        transform: scale(0);
+      }
+    }
+    @keyframes intro-name {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+  </style>
 
   <title>Music Metrics</title>
   <!-- Covers the whole screen, under the home indicator of an iPhone too: the
@@ -64,6 +142,10 @@
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
   <!-- No white flash before the app sets its colors, in dark mode -->
   <meta name="color-scheme" content="light dark" />
+  <!-- Whether the intro plays, before the first paint. After the viewport,
+       which gives the phone its width, and the theme colors, which it sets
+       to its dark -->
+  <script src="<%= assetPrefix %>/intro.js"></script>
 
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -87,6 +169,15 @@
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
+  <div id="intro" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="112" height="112">
+      <polyline points="16,74 32,28 50,56 68,26 84,72" pathLength="1" fill="none" stroke="#c6f432" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="32" cy="28" r="5.5" fill="#ffffff"/>
+      <circle cx="50" cy="56" r="5.5" fill="#ffffff"/>
+      <circle cx="68" cy="26" r="5.5" fill="#ffffff"/>
+    </svg>
+    <span>Music Metrics</span>
+  </div>
   <div id="root"></div>
 </body>
 

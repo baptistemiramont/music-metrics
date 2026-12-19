@@ -124,3 +124,14 @@ export const useTheme = () => {
   });
   return theme;
 };
+
+// The bars of the phone and of the browser on the ground of the page, the
+// setting followed rather than the system.
+export function paintThemeColor() {
+  const ground = getComputedStyle(document.body)
+    .getPropertyValue("--content-background")
+    .trim();
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", ground));
+}

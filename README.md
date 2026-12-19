@@ -92,6 +92,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 ### An app on the phone
 
 - **Installable**, with its own name, icon and colours.
+- **Opens on its logo**: on a phone, where the sider and its logo give way to the tab bar, the logo draws itself as the app loads, once a session.
 - **Works offline**: it opens with the statistics last seen online, and says when they date from.
 - **Tells of a new version**: left open, as an installed app often is for days, it offers to reload once a new version is out.
 - **Stays logged in** when the browser restarts, for as long as `COOKIE_VALIDITY_MS` says.
