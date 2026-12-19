@@ -16,7 +16,7 @@ import {
   getBest,
   ItemType,
   getBestOfHour,
-  getMostListenedSongOfArtist,
+  getArtistSongs,
   getArtists,
   getRemovedListens,
   countRemovedListens,
@@ -73,7 +73,7 @@ import {
 } from "../tools/middleware";
 import { uniq } from "../tools/arrays";
 import { SpotifyRequest, LoggedRequest, Timesplit } from "../tools/types";
-import { toDate, toNumber } from "../tools/zod";
+import { listLimit, toDate, toNumber } from "../tools/zod";
 
 export const router = Router();
 
@@ -435,11 +435,6 @@ router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
   res.status(200).send(result);
 });
 
-// The items of a list shown first, all of them without a limit
-const listLimit = {
-  limit: z.preprocess(toNumber, z.number().int().min(1).optional()),
-};
-
 // A list over a period, all its items counted, its limit first or all of
 // them without a limit.
 const countedList = interval.extend(listLimit);
@@ -682,12 +677,8 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
     if (!artist) {
       throw new NotFoundError();
     }
-    const mostListened = await getMostListenedSongOfArtist(
-      user,
-      artist.id,
-      body.nb,
-    );
-    spotifyIds = mostListened.map((item) => item.track.id);
+    const mostListened = await getArtistSongs(user, artist.id, body.nb);
+    spotifyIds = mostListened.items.map((item) => item.track.id);
     if (!playlistName) {
       playlistName = `My top of ${artist.name}`;
     }

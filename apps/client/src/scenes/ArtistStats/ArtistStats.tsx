@@ -4,11 +4,12 @@ import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
 import { historyPath } from "../../services/itemHistory";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
-import TitleCard from "../../components/TitleCard";
+import ListCard, { useList } from "../../components/ListCard";
 import { api } from "../../services/apis/api";
 import { ArtistStatsResponse } from "../../services/apis/artists";
 import { useAPI } from "../../services/hooks/hooks";
 import { sharedTexts } from "../../services/sharedTexts";
+import { SpotifyImage } from "../../services/types";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
 import {
@@ -30,6 +31,37 @@ import { texts } from "./texts";
 import s from "./index.module.css";
 import { MostListenedTracksContextMenuButton } from "./mostListenedTracksContextMenuButton/mostListenedTracksContextMenuButton";
 
+interface ItemRowProps {
+  place: number;
+  images: SpotifyImage[];
+  name: React.ReactNode;
+  listens: number;
+}
+
+// A song or an album of the artist, at its place, and its listens
+function ItemRow({ place, images, name, listens }: ItemRowProps) {
+  const t = texts().stats;
+  return (
+    <li className={s.ml}>
+      <Text element="strong" className={s.mlrank} size="big">
+        #{place}
+      </Text>
+      <ImageTwoLines
+        image={
+          <IdealImage
+            className={s.cardimg}
+            images={images}
+            size={48}
+            alt={t.albumCover}
+          />
+        }
+        first={name}
+        second={t.times(listens)}
+      />
+    </li>
+  );
+}
+
 interface ArtistStatsProps {
   artistId: string;
   stats: ArtistStatsResponse;
@@ -39,6 +71,8 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
   const blacklisted = useSelector(selectBlacklistedArtist(artistId));
   const banned = useSelector(selectBannedArtist(artistId));
   const result = useAPI(api.getArtistTimeline, artistId);
+  const songs = useList(api.getArtistSongs, artistId);
+  const albums = useList(api.getArtistAlbums, artistId);
   const t = texts().stats;
 
   if (!stats) {
@@ -144,54 +178,39 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
           </Grid>
           <Grid container size={{ xs: 12, lg: 6 }} spacing={2}>
             <Grid size={{ xs: 12 }}>
-              <TitleCard
+              <ListCard
                 title={t.mostListenedTracks}
+                empty={t.noSongs}
+                state={songs}
                 right={
                   <MostListenedTracksContextMenuButton artistId={artistId} />
-                }>
-                {stats.mostListened.map((ml, k) => (
-                  <div key={ml.track.id} className={s.ml}>
-                    <Text element="strong" className={s.mlrank} size="big">
-                      #{k + 1}
-                    </Text>
-                    <ImageTwoLines
-                      image={
-                        <IdealImage
-                          className={s.cardimg}
-                          images={ml.track.album.images}
-                          size={48}
-                          alt={t.albumCover}
-                        />
-                      }
-                      first={<InlineTrack track={ml.track} size="normal" />}
-                      second={t.times(ml.count)}
-                    />
-                  </div>
-                ))}
-              </TitleCard>
+                }
+                row={({ track, listens }, place) => (
+                  <ItemRow
+                    key={track.id}
+                    place={place}
+                    images={track.album.images}
+                    name={<InlineTrack track={track} size="normal" />}
+                    listens={listens}
+                  />
+                )}
+              />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <TitleCard title={t.mostListenedAlbums}>
-                {stats.albumMostListened.map((ml, k) => (
-                  <div key={ml.album.id} className={s.ml}>
-                    <Text element="strong" className={s.mlrank} size="big">
-                      #{k + 1}
-                    </Text>
-                    <ImageTwoLines
-                      image={
-                        <IdealImage
-                          className={s.cardimg}
-                          images={ml.album.images}
-                          size={48}
-                          alt={t.albumCover}
-                        />
-                      }
-                      first={<InlineAlbum album={ml.album} size="normal" />}
-                      second={t.times(ml.count)}
-                    />
-                  </div>
-                ))}
-              </TitleCard>
+              <ListCard
+                title={t.mostListenedAlbums}
+                empty={t.noAlbums}
+                state={albums}
+                row={({ album, listens }, place) => (
+                  <ItemRow
+                    key={album.id}
+                    place={place}
+                    images={album.images}
+                    name={<InlineAlbum album={album} size="normal" />}
+                    listens={listens}
+                  />
+                )}
+              />
             </Grid>
           </Grid>
         </Grid>

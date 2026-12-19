@@ -1279,11 +1279,11 @@ Get artist statistics.
 {
   "artist": ArtistObject,
   "firstLast": FirstLastObject,
-  "mostListened": TrackObject,
-  "albumMostListened": AlbumObject,
   "total": TotalStats
 }
 ```
+
+Its songs and its albums are listed by `GET /artist/:id/songs` and `GET /artist/:id/albums`.
 
 #### `GET /artist/:id/timeline`
 
@@ -1352,6 +1352,70 @@ The listens of the artist, a page at a time: every one it is credited on, main o
 **Response:**
 
 - `200`: Array of listens, like `GET /spotify/gethistory`
+
+#### `GET /artist/:id/songs`
+
+The songs of the artist, as main or featured artist, the most listened first, blacklisted listens included like the rest of its page and removed listens left out. Songs with as many listens are ranked by their id, so the first ones listed are the first ones of all.
+
+**Parameters:**
+
+- `id`: Artist ID
+
+**Query Parameters:**
+
+- `limit`: number - Songs listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 42,
+  "items": [
+    {
+      "_id": "spotify-track-id",
+      "listens": 120,
+      "track": {
+        "id": "spotify-track-id",
+        "name": "Song",
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] }
+      }
+    }
+  ]
+}
+```
+
+- `count`: all the songs, listed or not
+- `listens`: the listens of the song
+
+#### `GET /artist/:id/albums`
+
+The albums the songs of the artist were played from, the album each listen kept after a merge, counted and ranked like `GET /artist/:id/songs`.
+
+**Parameters:**
+
+- `id`: Artist ID
+
+**Query Parameters:**
+
+- `limit`: number - Albums listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 12,
+  "items": [
+    {
+      "_id": "spotify-album-id",
+      "count": 340,
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] }
+    }
+  ]
+}
+```
+
+- `count`: all the albums, listed or not
+- `listens`: the listens played from the album
 
 #### `GET /artist/search/:query`
 

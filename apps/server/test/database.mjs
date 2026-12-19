@@ -11,7 +11,9 @@ export const withoutDatabase =
 
 // Builds the queries and connects them to an empty database, dropped once the
 // tests of the file are done. The files of tests run one at a time, or one
-// would drop the database under the tests of another.
+// would drop the database under the tests of another. Their data is stored by
+// the hooks of their suites: a hook at the root of a file may run before the
+// database is emptied, which then drops what it stored.
 export async function importQueries() {
   if (!endpoint) {
     return undefined;

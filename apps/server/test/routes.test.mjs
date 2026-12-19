@@ -89,6 +89,8 @@ describe("the routes of the server", () => {
       "GET /artist/:id/rank",
       "GET /artist/:id/timeline",
       "GET /artist/:id/listens",
+      "GET /artist/:id/songs",
+      "GET /artist/:id/albums",
       "GET /artist/search/:query",
       "POST /artist/blacklist/:id",
       "POST /artist/unblacklist/:id",

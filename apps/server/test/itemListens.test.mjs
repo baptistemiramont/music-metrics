@@ -33,27 +33,37 @@ const listensOf = (rows, blacklistedBy) =>
     };
   });
 
-before(async () => {
-  if (!queries) return;
-  await queries.TrackModel.insertMany([
-    ...SONGS.map(([id, album, artists]) => ({ id, name: id, album, artists })),
-    // The single, merged into the album version, which holds its listens
-    {
-      id: "hit-single",
-      name: "hit",
-      album: "single",
-      artists: ["band"],
-      mergedInto: "hit",
-    },
-  ]);
-  await queries.AlbumModel.insertMany(
-    ["album", "single", "other-album"].map((id) => ({
-      id,
-      name: id,
-      images: [],
-    })),
-  );
-});
+// The songs and their albums, stored once by the first suite that needs them:
+// a hook at the root of the file may run before the database is emptied.
+let catalog;
+const storeCatalog = () => {
+  catalog ??= (async () => {
+    await queries.TrackModel.insertMany([
+      ...SONGS.map(([id, album, artists]) => ({
+        id,
+        name: id,
+        album,
+        artists,
+      })),
+      // The single, merged into the album version, which holds its listens
+      {
+        id: "hit-single",
+        name: "hit",
+        album: "single",
+        artists: ["band"],
+        mergedInto: "hit",
+      },
+    ]);
+    await queries.AlbumModel.insertMany(
+      ["album", "single", "other-album"].map((id) => ({
+        id,
+        name: id,
+        images: [],
+      })),
+    );
+  })();
+  return catalog;
+};
 
 // The first page, the latest first
 const LATEST = { offset: 0, number: 20, sort: "date", order: "desc" };
@@ -73,6 +83,8 @@ describe(
       getArtistListens,
       getSongListens,
     } = queries ?? {};
+
+    before(() => storeCatalog());
 
     // An account that listened to these listens, in Paris
     async function accountListening(listens) {
@@ -194,6 +206,7 @@ describe(
     const { InfosModel, Types, UserModel, createPrivateData, getPrivateData } =
       queries ?? {};
 
+    before(() => storeCatalog());
     before(() => createPrivateData());
 
     // The answer of a route to an account that played the song from the album

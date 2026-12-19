@@ -48,10 +48,6 @@
   align-items: center;
 }
 
-.ml:not(:last-child) {
-  margin-bottom: 8px;
-}
-
 .mlrank {
   width: 48px;
   flex-shrink: 0;

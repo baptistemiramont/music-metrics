@@ -20,6 +20,8 @@ export {
   getArtistListens,
   getArtistTimeline,
   getFirstAndLastListened,
+  getArtistAlbums,
+  getArtistSongs,
   getTotalListeningOfArtist,
 } from "../src/database/queries/artist";
 export {

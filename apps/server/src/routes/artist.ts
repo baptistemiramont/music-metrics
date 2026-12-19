@@ -4,12 +4,12 @@ import { z } from "zod";
 import {
   getArtists,
   getFirstAndLastListened,
-  getMostListenedSongOfArtist,
+  getArtistSongs,
   getTotalListeningOfArtist,
   searchArtist,
   blacklistArtist,
   unblacklistArtist,
-  getMostListenedAlbumOfArtist,
+  getArtistAlbums,
   getRankOf,
   ItemType,
   getArtistListens,
@@ -24,7 +24,7 @@ import {
 import { isLocalId, UNIDENTIFIED_LOCAL_ID } from "../tools/localFiles";
 import { isLoggedOrGuest, logged, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
-import { itemListensSchema } from "../tools/zod";
+import { itemListensSchema, listLimit } from "../tools/zod";
 
 export const router = Router();
 
@@ -51,19 +51,14 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   }
   const promises = [
     getFirstAndLastListened(user, id),
-    getMostListenedSongOfArtist(user, id, 10),
-    getMostListenedAlbumOfArtist(user, id),
     getTotalListeningOfArtist(user, id),
   ];
-  const [firstLast, mostListened, albumMostListened, total] =
-    await Promise.all(promises);
+  const [firstLast, total] = await Promise.all(promises);
   if (!total) {
     res.status(200).send({ code: "NEVER_LISTENED" });
     return;
   }
-  res
-    .status(200)
-    .send({ artist, firstLast, mostListened, albumMostListened, total });
+  res.status(200).send({ artist, firstLast, total });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
@@ -97,6 +92,29 @@ router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
 
   const listens = await getArtistListens(user, id, page);
   res.status(200).send(listens);
+});
+
+const listOfArtist = z.object(listLimit);
+
+// The songs of the artist, as main or featured artist, the most listened
+// first, the limit first or all of them, and how many there are
+router.get("/:id/songs", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+  const { limit } = validate(req.query, listOfArtist);
+
+  const songs = await getArtistSongs(user, id, limit);
+  res.status(200).send(songs);
+});
+
+// The albums the songs of the artist were played from, the same way
+router.get("/:id/albums", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+  const { limit } = validate(req.query, listOfArtist);
+
+  const albums = await getArtistAlbums(user, id, limit);
+  res.status(200).send(albums);
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });
