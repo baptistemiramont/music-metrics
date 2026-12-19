@@ -89,7 +89,6 @@ export const DateFormatter = {
       }),
       start,
       end,
-      texts().rangeSeparator,
     );
   },
   toDayMonth(date: Date) {
