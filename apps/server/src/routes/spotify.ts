@@ -30,6 +30,8 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import {
+  getExploration,
+  getLastingDiscoveries,
   getLateDiscoveries,
   getNewArtists,
   getNewSongs,
@@ -492,6 +494,25 @@ router.get("/discoveries/late", isLoggedOrGuest, async (req, res) => {
   const { start, end, limit } = validate(req.query, countedList);
 
   const result = await getLateDiscoveries(user, start, end, limit);
+  res.status(200).send(result);
+});
+
+// The listening of each step of the period, and that of the songs first heard
+// in it.
+statsPerTimesplitRoute("/discoveries/exploration", getExploration);
+
+// The artists first credited in the period that lasted or faded.
+router.get("/discoveries/lasting", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getLastingDiscoveries(
+    user,
+    start,
+    end,
+    new Date(),
+    limit,
+  );
   res.status(200).send(result);
 });
 

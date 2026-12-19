@@ -5,3 +5,61 @@
 .card {
   height: 100%;
 }
+
+.chart {
+  height: 340px;
+}
+
+.lastingShare {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* The parts of the bar keep their proportions, a sliver still showing */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar > div {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.lasted {
+  background-color: var(--primary);
+}
+
+.faded {
+  background-color: color-mix(in oklab, var(--primary) 35%, var(--hover));
+}
+
+.tooSoon {
+  background-color: var(--selected);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}

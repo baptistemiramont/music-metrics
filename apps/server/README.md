@@ -787,7 +787,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
 
 ### Discoveries
 
-The songs and the artists first heard in the period, the artists back after a long break, the songs hooked in it, the releases out in it and the songs first heard in it that came out years before. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
+The songs and the artists first heard in the period, the artists back after a long break, the songs hooked in it, the releases out in it, the songs first heard in it that came out years before, the exploration of each of its steps and the artists first heard in it that lasted. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
 
 #### `GET /spotify/discoveries/songs`
 
@@ -976,6 +976,61 @@ The songs first heard in the period that came out 5 years or more before the yea
 ```
 
 `yearsLater` counts the years from the release year of the song to the year of its first listen, in the time zone of the statistics.
+
+#### `GET /spotify/discoveries/exploration`
+
+The exploration of each step of the period, in the time zone of the statistics: all the listening of the step and that of the songs first heard in that same step. A song first heard in an earlier step is not new again. The steps without a listen are left out. The unidentified local files count in the listening, never as new.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `timeSplit`: string - Time unit for grouping (hour, day, week, month, year, all)
+
+**Response:**
+
+```json
+[
+  {
+    "_id": { "year": 2026, "month": 3, "day": 2 },
+    "listened": { "listens": 42, "durationMs": 7560000 },
+    "newListened": { "listens": 9, "durationMs": 1620000 }
+  }
+]
+```
+
+`_id` is `null` when the period is not split.
+
+#### `GET /spotify/discoveries/lasting`
+
+The artists first credited in the period and played 3 times or more up to now. Those played 3 times or more from 3 months (91 days) after their first listen lasted, the others faded from 4 months (121 days) after it, and it is too soon to tell before. Days are days of the time zone of the statistics. The lasting ones are listed, ranked as the tops rank them by their listening from 3 months after their first listen.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 6,
+  "faded": 11,
+  "tooSoon": 2,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "listens": 37,
+      "durationMs": 6660000,
+      "firstListenedOn": "2026-03-02",
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`count` counts the lasting artists, `listens` and `durationMs` their listening from 3 months after their first listen.
 
 ### Music journey
 

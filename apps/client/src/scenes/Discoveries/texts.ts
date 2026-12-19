@@ -56,6 +56,26 @@ const en = {
     detail: (releaseYear: number, years: number) =>
       `, out in ${releaseYear}, discovered ${plural(years, "year")} later`,
   },
+  exploration: {
+    title: "Exploration over time",
+    info: "The share of your listening at each point of the chart, from an hour to a year depending on the period, that went to songs you heard for the first time then",
+    // "12 listens of new songs", or a time
+    detail: (newListened: string) => `${newListened} of new songs`,
+  },
+  lasting: {
+    title: "What became of your discoveries",
+    info: "Artists you heard for the first time in this period and played 3 times or more, your discoveries. A discovery lasted when you played it 3 times or more from 3 months after your first listen, and faded otherwise. It is too soon to tell until 4 months after it. The lasting ones are ranked by your listening from 3 months after",
+    empty:
+      "No artist heard for the first time in this period was played 3 times or more",
+    noneLasted: (tooSoon: boolean): string =>
+      tooSoon ? "None lasted yet" : "None of them lasted",
+    lasted: (artists: number) => `${formatNumber(artists)} lasted`,
+    faded: (artists: number) => `${formatNumber(artists)} faded`,
+    tooSoon: (artists: number) => `${formatNumber(artists)} too soon to tell`,
+    firstHeard: (date: string) => `First heard on ${date}`,
+    // "12 listens after 3 months", or a time
+    afterThreeMonths: (listened: string) => `${listened} after 3 months`,
+  },
 };
 
 const fr: typeof en = {
@@ -108,6 +128,24 @@ const fr: typeof en = {
     empty: "Aucun vieux titre découvert sur cette période",
     detail: (releaseYear, years) =>
       `, sorti en ${releaseYear}, découvert ${plural(years, "an")} après`,
+  },
+  exploration: {
+    title: "Exploration au fil du temps",
+    info: "La part de ton écoute à chaque point de la courbe, d'une heure à une année selon la période, qui est allée à des titres que tu entendais alors pour la première fois",
+    detail: (newListened) => `${newListened} de titres neufs`,
+  },
+  lasting: {
+    title: "Ce que deviennent tes découvertes",
+    info: "Les artistes que tu as entendus pour la première fois sur la période et écoutés au moins 3 fois, tes découvertes. Une découverte est restée quand tu l'as écoutée au moins 3 fois à partir de 3 mois après ta première écoute, elle s'est estompée sinon. C'est trop tôt pour le dire jusqu'à 4 mois après. Celles restées sont classées selon ton écoute à partir de 3 mois après",
+    empty:
+      "Aucun artiste entendu pour la première fois sur cette période n'a été écouté 3 fois ou plus",
+    noneLasted: (tooSoon) =>
+      tooSoon ? "Aucune n'est restée pour l'instant" : "Aucune n'est restée",
+    lasted: (artists) => plural(artists, "restée"),
+    faded: (artists) => plural(artists, "estompée"),
+    tooSoon: (artists) => `${formatNumber(artists)} trop tôt pour le dire`,
+    firstHeard: (date) => `Première écoute le ${date}`,
+    afterThreeMonths: (listened) => `${listened} après 3 mois`,
   },
 };
 

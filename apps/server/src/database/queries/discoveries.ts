@@ -1,5 +1,8 @@
 import { PipelineStage } from "mongoose";
 
+import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
+import { dayNumber } from "../../tools/stretches";
+import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -15,9 +18,12 @@ import {
 import { albumsShown, artistsShown, songsShown } from "./shown";
 import {
   basicMatch,
+  getGroupByDateProjection,
+  getGroupingByTimeSplit,
   identifiedMatch,
   perCreditedArtist,
   rankedCreditedArtists,
+  sortByTimeSplit,
 } from "./statsTools";
 
 // What a period brought: its discoveries, the songs and the artists first
@@ -183,6 +189,80 @@ export const getLateDiscoveries = async (
   };
 };
 
+// A step of a period, from an hour to a year, or the whole period, with
+// all its listening and that of the songs first heard in it.
+export interface ExplorationStep {
+  _id: Record<string, number> | null;
+  listened: Listened;
+  newListened: Listened;
+}
+
+// The exploration of each step of the period, in the time zone of the
+// statistics, the steps without a listen left out. The unidentified local
+// files count in the listening of a step, never as new.
+export const getExploration = (
+  user: User,
+  start: Date,
+  end: Date,
+  timeSplit: Timesplit,
+) =>
+  InfosModel.aggregate<ExplorationStep>([
+    ...basicMatch(user._id, new Date(0), end),
+    {
+      $setWindowFields: {
+        partitionBy: "$id",
+        output: { first: { $min: "$played_at" } },
+      },
+    },
+    { $match: { played_at: { $gt: start } } },
+    {
+      $project: {
+        ...getGroupByDateProjection(user.settings.timezone),
+        id: 1,
+        durationMs: 1,
+        played_at: 1,
+        first: 1,
+      },
+    },
+    // Each song of each step, first heard in it when its first listen is its
+    // earliest one in the step
+    {
+      $group: {
+        _id: { step: getGroupingByTimeSplit(timeSplit), song: "$id" },
+        listens: { $sum: 1 },
+        durationMs: { $sum: "$durationMs" },
+        earliest: { $min: "$played_at" },
+        first: { $first: "$first" },
+      },
+    },
+    {
+      $set: {
+        isNew: {
+          $and: [
+            { $eq: ["$earliest", "$first"] },
+            { $ne: ["$_id.song", UNIDENTIFIED_LOCAL_ID] },
+          ],
+        },
+      },
+    },
+    {
+      $group: {
+        _id: "$_id.step",
+        listens: { $sum: "$listens" },
+        durationMs: { $sum: "$durationMs" },
+        newListens: { $sum: { $cond: ["$isNew", "$listens", 0] } },
+        newDurationMs: { $sum: { $cond: ["$isNew", "$durationMs", 0] } },
+      },
+    },
+    {
+      $project: {
+        listened: { listens: "$listens", durationMs: "$durationMs" },
+        newListened: { listens: "$newListens", durationMs: "$newDurationMs" },
+      },
+    },
+    ...sortByTimeSplit(timeSplit, "_id"),
+  ]);
+
 interface ArtistDiscovery extends Listened {
   _id: string;
   first: Date;
@@ -237,6 +317,88 @@ export const getNewArtists = async (
   return {
     count: artists.length,
     items: await listedDiscoveries(user, artists, limit),
+  };
+};
+
+// A lasting discovery was played LASTING_LISTENS times from
+// LASTING_AFTER_DAYS days after its first listen, days of the time zone of the
+// statistics, among the artist discoveries played LASTING_LISTENS times at
+// least. The others are faded from TOO_SOON_DAYS days after it, too soon to
+// tell before.
+const LASTING_LISTENS = 3;
+const LASTING_AFTER_DAYS = 91;
+const TOO_SOON_DAYS = 121;
+
+interface JudgedDiscovery extends ArtistDiscovery {
+  // All its listens up to now, those of its listening from LASTING_AFTER_DAYS
+  // days after its first listen in listens
+  total: number;
+}
+
+// The artists first credited in the period and played LASTING_LISTENS times
+// at least up to now: how many faded and how many it is too soon to tell,
+// and the lasting ones, ranked as the tops rank them by their listening from
+// LASTING_AFTER_DAYS days after their first listen, the limit first or all of
+// them.
+export const getLastingDiscoveries = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+  limit?: number,
+) => {
+  const timezone = statsTimezone(user);
+  const artists = await InfosModel.aggregate<JudgedDiscovery>([
+    ...basicMatch(user._id, new Date(0), now),
+    ...rankedCreditedArtists(user),
+    {
+      $setWindowFields: {
+        partitionBy: "$artistIds",
+        output: { first: { $min: "$played_at" } },
+      },
+    },
+    { $match: { first: { $gt: start, $lt: end } } },
+    {
+      $set: {
+        lastingListen: {
+          $gte: [
+            {
+              $dateDiff: {
+                startDate: "$first",
+                endDate: "$played_at",
+                unit: "day",
+                timezone,
+              },
+            },
+            LASTING_AFTER_DAYS,
+          ],
+        },
+      },
+    },
+    {
+      $group: {
+        _id: "$artistIds",
+        first: { $first: "$first" },
+        total: { $sum: 1 },
+        listens: { $sum: { $cond: ["$lastingListen", 1, 0] } },
+        durationMs: { $sum: { $cond: ["$lastingListen", "$durationMs", 0] } },
+      },
+    },
+    { $match: { total: { $gte: LASTING_LISTENS } } },
+  ]);
+  const today = dayNumber(dayIn(timezone, now));
+  const lasting = artists.filter(({ listens }) => listens >= LASTING_LISTENS);
+  const tooSoon = artists.filter(
+    ({ listens, first }) =>
+      listens < LASTING_LISTENS &&
+      today - dayNumber(dayIn(timezone, first)) < TOO_SOON_DAYS,
+  ).length;
+
+  return {
+    count: lasting.length,
+    faded: artists.length - lasting.length - tooSoon,
+    tooSoon,
+    items: await listedDiscoveries(user, lasting, limit),
   };
 };
 
