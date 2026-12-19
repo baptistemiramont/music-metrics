@@ -11,10 +11,9 @@ import { Eras, QuietFor } from "../../services/apis/journey";
 import { useAPI } from "../../services/hooks/hooks";
 import { selectStatMeasurement } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
-import { shortMonth } from "../ArtistStats/OverTime/texts";
 import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
-import { formatDate } from "../../services/statsDays";
+import { formatDate, formatMonthInSentence } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import CurrentEra from "./CurrentEra";
@@ -125,7 +124,7 @@ export default function Journey() {
                         />
                         {t.forgottenSongs.detail(
                           formatDate(song.lastHeardOn),
-                          shortMonth(song.mostIn),
+                          formatMonthInSentence(song.mostIn),
                         )}
                       </Text>
                     }
@@ -155,7 +154,7 @@ export default function Journey() {
                       <Text size="small" greyed element="div">
                         {t.forgottenArtists.detail(
                           formatDate(artist.lastHeardOn),
-                          shortMonth(artist.mostIn),
+                          formatMonthInSentence(artist.mostIn),
                         )}
                       </Text>
                     }
@@ -190,7 +189,9 @@ export default function Journey() {
                           size="small"
                           greyed
                         />
-                        {t.songsAlwaysThere.detail(shortMonth(song.since))}
+                        {t.songsAlwaysThere.detail(
+                          formatMonthInSentence(song.since),
+                        )}
                       </Text>
                     }
                     value={count.months(song.months)}
@@ -217,7 +218,7 @@ export default function Journey() {
                     detail={
                       <Text size="small" greyed element="div">
                         {t.artistsAlwaysThere.detail(
-                          shortMonth(artist.since),
+                          formatMonthInSentence(artist.since),
                           artist.listens,
                         )}
                       </Text>

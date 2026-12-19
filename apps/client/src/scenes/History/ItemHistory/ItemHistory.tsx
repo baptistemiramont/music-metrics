@@ -7,18 +7,17 @@ import { SELECTION_HELP } from "../../../components/Selectable/Selectable.contex
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
-import { DateFormatter } from "../../../services/date";
 import { useAPI, useConditionalAPI } from "../../../services/hooks/hooks";
 import { ALL_TIME, useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { useListOrder } from "../../../services/hooks/useListOrder";
 import {
-  dateOfMonth,
   HistoryItem,
   listenedYears,
   monthOfAddress,
 } from "../../../services/itemHistory";
 import { changeAddress, historyColumns } from "../../../services/listOrder";
 import { sharedTexts } from "../../../services/sharedTexts";
+import { formatMonthInSentence } from "../../../services/statsDays";
 import { SpotifyImage } from "../../../services/types";
 import Listens from "../Listens";
 import { texts } from "../texts";
@@ -119,9 +118,7 @@ function ItemListens({ item, id }: { item: HistoryItem; id: string }) {
       <div className={s.content}>
         <TitleCard
           title={
-            month
-              ? t.ofMonth(DateFormatter.toMonthStringYear(dateOfMonth(month)))
-              : t.all
+            month ? t.ofMonth(formatMonthInSentence(month, "long")) : t.all
           }
           info={SELECTION_HELP}
           wrapRight

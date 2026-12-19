@@ -4,13 +4,21 @@ import { ReferenceArea } from "recharts";
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
+import { DateFormatter } from "../../../services/date";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 import { Timeline } from "../../../services/apis/artists";
 import { formatCompactNumber } from "../../../services/numbers";
 import { Measure, monthRows } from "../../../services/timeline";
 import { Story } from "./story";
-import { shortMonth, texts } from "./texts";
+import { texts } from "./texts";
 import s from "./index.module.css";
+
+// "YYYY-MM" as "Dec 2025", a month alone on the chart, in the format of the
+// dates
+const shortMonth = (month: string) => {
+  const [year, number] = month.split("-").map(Number);
+  return DateFormatter.toShortMonthStringYear(new Date(year!, number! - 1, 1));
+};
 
 interface MonthsChartProps {
   timeline: Timeline;
