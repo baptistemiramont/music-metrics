@@ -7,12 +7,15 @@ import {
   hooksCountedIn,
 } from "../../tools/hooks";
 import { findDives, listeningOf, MIN_DIVE_PLAYS } from "../../tools/deepDives";
+import { PARTS_OF_DAY, PartOfDay } from "../../tools/partsOfDay";
 import {
   CountedStretch,
   countedIn,
   dayNumber,
   PlaysOnDay,
 } from "../../tools/stretches";
+import { comparedWeek, WeekHour } from "../../tools/usualWeek";
+import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -30,14 +33,36 @@ import { artistsShown, songsShown } from "./shown";
 import { ItemType } from "./stats";
 import {
   basicMatch,
+  getGroupByDateProjection,
+  getGroupingByTimeSplit,
   identifiedMatch,
   rankedCreditedArtists,
+  sortByTimeSplit,
 } from "./statsTools";
 import { Plays, playsPerDay, toDays } from "./timeline";
 
 interface Day extends Listened {
   day: string;
 }
+
+// The days of the period in the time zone of the statistics, "YYYY-MM-DD"
+// both included: from the first listen of the account, or its start, to
+// today, or its last day
+const daysOfPeriod = (user: User, start: Date, end: Date, now: Date) => {
+  const timezone = statsTimezone(user);
+  const today = dayIn(timezone, now);
+  const from = dayIn(
+    timezone,
+    new Date(Math.max(start.getTime(), user.firstListenedAt?.getTime() ?? 0)),
+  );
+  const lastOfPeriod = lastDayIn(timezone, end);
+  return {
+    timezone,
+    today,
+    from,
+    to: lastOfPeriod < today ? lastOfPeriod : today,
+  };
+};
 
 // The listens of each day of the period, in the time zone of the statistics,
 // and what they tell: the busiest day, the longest streak in the period and
@@ -50,7 +75,7 @@ export const getListeningDays = async (
   end: Date,
   now: Date,
 ) => {
-  const timezone = statsTimezone(user);
+  const { timezone, today, from, to } = daysOfPeriod(user, start, end, now);
   const [days, listenedDays] = await Promise.all([
     InfosModel.aggregate<Day>([
       ...basicMatch(user._id, start, end),
@@ -71,13 +96,6 @@ export const getListeningDays = async (
     ]),
   ]);
 
-  const today = dayIn(timezone, now);
-  const from = dayIn(
-    timezone,
-    new Date(Math.max(start.getTime(), user.firstListenedAt?.getTime() ?? 0)),
-  );
-  const lastOfPeriod = lastDayIn(timezone, end);
-  const to = lastOfPeriod < today ? lastOfPeriod : today;
   return {
     timezone,
     today,
@@ -94,18 +112,7 @@ export const getListeningDays = async (
   };
 };
 
-// The parts of the day, from and to an hour of the time zone of the
-// statistics, the night across midnight
-export const PARTS_OF_DAY = [
-  { part: "morning", from: 5, to: 11 },
-  { part: "afternoon", from: 11, to: 17 },
-  { part: "evening", from: 17, to: 22 },
-  { part: "night", from: 22, to: 5 },
-] as const;
-
-type PartOfDay = (typeof PARTS_OF_DAY)[number]["part"];
-
-// The items each part of the day shows
+// The items each part of the day shows first
 const SHOWN_PER_PART = 5;
 
 // The part of the day of a listen, in an aggregation
@@ -132,11 +139,54 @@ interface Counted extends Listened {
   id: string;
 }
 
-// The items of each part of the day, ranked as the tops rank them, the
-// SHOWN_PER_PART first
+// The items of a part of the day, all of them counted
+interface PartList {
+  count: number;
+  items: Counted[];
+}
+
+const NO_LIST: PartList = { count: 0, items: [] };
+
+// Lists as the lists show them, each item with its details from shownOf, an
+// item without any left out
+const shownLists = async <D, T>(
+  lists: PartList[],
+  shownOf: (ids: string[]) => Promise<Map<string, D>>,
+  withDetails: (item: Counted, details: D) => T,
+) => {
+  const shown = await shownOf(
+    lists.flatMap(({ items }) => items.map(({ id }) => id)),
+  );
+  return lists.map(({ count, items }) => ({
+    count,
+    items: items.flatMap((item) => {
+      const details = shown.get(item.id);
+      return details ? [withDetails(item, details)] : [];
+    }),
+  }));
+};
+
+// What a part of the day lists, as its route names it: how the tops rank it
+// and how the lists show it
+export const PART_LISTS = {
+  songs: {
+    itemType: ItemType.track,
+    shown: (lists: PartList[]) =>
+      shownLists(lists, songsShown, (item, song) => ({ ...item, ...song })),
+  },
+  artists: {
+    itemType: ItemType.artist,
+    shown: (lists: PartList[]) =>
+      shownLists(lists, artistsShown, (item, artist) => ({ ...item, artist })),
+  },
+};
+
+// The items of each part of the day, ranked as the tops rank them, the limit
+// first or all of them, and how many there are
 const bestPerPart = (
   itemType: ItemType,
   user: User,
+  limit?: number,
 ): PipelineStage.FacetPipelineStage[] => [
   ...(itemType.rows as PipelineStage.FacetPipelineStage[]),
   { $match: { [itemType.field.slice(1)]: { $nin: itemType.unranked(user) } } },
@@ -152,6 +202,7 @@ const bestPerPart = (
   {
     $group: {
       _id: "$_id.part",
+      count: { $sum: 1 },
       items: {
         $push: {
           id: "$_id.id",
@@ -161,18 +212,21 @@ const bestPerPart = (
       },
     },
   },
-  { $project: { items: { $slice: ["$items", SHOWN_PER_PART] } } },
+  ...(limit === undefined
+    ? []
+    : [{ $set: { items: { $slice: ["$items", limit] } } }]),
 ];
 
 type PerPart<T> = { _id: PartOfDay } & T;
 
 // The songs and the artists of each part of the day the most listened to in
-// the period, and all the listens of each part
+// the period, SHOWN_PER_PART of each and how many there are, and all the
+// listens of each part
 export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
   const [result] = await InfosModel.aggregate<{
     totals: PerPart<Listened>[];
-    songs: PerPart<{ items: Counted[] }>[];
-    artists: PerPart<{ items: Counted[] }>[];
+    songs: PerPart<PartList>[];
+    artists: PerPart<PartList>[];
   }>([
     ...basicMatch(user._id, start, end),
     { $set: { part: partOfListen(statsTimezone(user)) } },
@@ -187,21 +241,23 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
             },
           },
         ],
-        songs: bestPerPart(ItemType.track, user),
-        artists: bestPerPart(ItemType.artist, user),
+        songs: bestPerPart(PART_LISTS.songs.itemType, user, SHOWN_PER_PART),
+        artists: bestPerPart(PART_LISTS.artists.itemType, user, SHOWN_PER_PART),
       },
     },
   ]);
   const inPart = <T>(rows: PerPart<T>[] | undefined, part: PartOfDay) =>
     rows?.find(({ _id }) => _id === part);
-  const songIds = result?.songs.flatMap(({ items }) => items) ?? [];
-  const artistIds = result?.artists.flatMap(({ items }) => items) ?? [];
   const [songs, artists] = await Promise.all([
-    songsShown(songIds.map(({ id }) => id)),
-    artistsShown(artistIds.map(({ id }) => id)),
+    PART_LISTS.songs.shown(
+      PARTS_OF_DAY.map(({ part }) => inPart(result?.songs, part) ?? NO_LIST),
+    ),
+    PART_LISTS.artists.shown(
+      PARTS_OF_DAY.map(({ part }) => inPart(result?.artists, part) ?? NO_LIST),
+    ),
   ]);
 
-  return PARTS_OF_DAY.map(({ part, from, to }) => {
+  return PARTS_OF_DAY.map(({ part, from, to }, i) => {
     const total = inPart(result?.totals, part);
     return {
       part,
@@ -209,16 +265,173 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
       to,
       listens: total?.listens ?? 0,
       durationMs: total?.durationMs ?? 0,
-      songs: (inPart(result?.songs, part)?.items ?? []).flatMap((item) => {
-        const shown = songs.get(item.id);
-        return shown ? [{ ...item, ...shown }] : [];
-      }),
-      artists: (inPart(result?.artists, part)?.items ?? []).flatMap((item) => {
-        const artist = artists.get(item.id);
-        return artist ? [{ ...item, artist }] : [];
-      }),
+      songs: songs[i]!,
+      artists: artists[i]!,
     };
   });
+};
+
+// The songs or the artists of a part of the day of the period, ranked as the
+// tops rank them, the limit first or all of them, and how many there are
+export const getPartOfDay = async (
+  user: User,
+  start: Date,
+  end: Date,
+  part: PartOfDay,
+  listed: keyof typeof PART_LISTS,
+  limit?: number,
+) => {
+  const [list = NO_LIST] = await InfosModel.aggregate<PartList>([
+    ...basicMatch(user._id, start, end),
+    { $set: { part: partOfListen(statsTimezone(user)) } },
+    { $match: { part } },
+    ...(bestPerPart(
+      PART_LISTS[listed].itemType,
+      user,
+      limit,
+    ) as PipelineStage[]),
+  ]);
+  const [shown] = await PART_LISTS[listed].shown([list]);
+  return shown!;
+};
+
+// The hour of the week of a listen in an aggregation, its weekday from 1 on
+// Monday to 7 on Sunday
+const hourOfWeek = (timezone: string) => ({
+  weekday: { $isoDayOfWeek: { date: "$played_at", timezone } },
+  hour: { $hour: { date: "$played_at", timezone } },
+});
+
+interface ListenedHour extends Listened {
+  _id: { weekday: number; hour: number };
+}
+
+const weekHoursOf = (rows: ListenedHour[]) =>
+  rows.map(({ _id, listens, durationMs }) => ({ ..._id, listens, durationMs }));
+
+// The typical week of the period: the listens of each hour of each weekday in
+// the time zone of the statistics, but the hours without any. Compared with
+// the usual week, the whole history up to now, unless the period has none of
+// its listens or all of them.
+export const getTypicalWeek = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+) => {
+  const timezone = statsTimezone(user);
+  const perHour = {
+    $group: {
+      _id: hourOfWeek(timezone),
+      listens: { $sum: 1 },
+      durationMs: { $sum: "$durationMs" },
+    },
+  };
+  const [result] = await InfosModel.aggregate<{
+    period: ListenedHour[];
+    usual: ListenedHour[];
+    clump: { listens: number; squares: number }[];
+  }>([
+    ...basicMatch(user._id, new Date(0), now),
+    {
+      $facet: {
+        period: [
+          { $match: { played_at: { $gt: start, $lt: end } } },
+          perHour,
+          { $sort: { "_id.weekday": 1, "_id.hour": 1 } },
+        ],
+        usual: [perHour],
+        // The clump of comparedWeek, from the listens of each listened hour
+        clump: [
+          {
+            $group: {
+              _id: {
+                day: dayOfListen(timezone),
+                hour: { $hour: { date: "$played_at", timezone } },
+              },
+              listens: { $sum: 1 },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              listens: { $sum: "$listens" },
+              squares: { $sum: { $multiply: ["$listens", "$listens"] } },
+            },
+          },
+        ],
+      },
+    },
+  ]);
+
+  const hours = weekHoursOf(result?.period ?? []);
+  const usual: WeekHour[] = weekHoursOf(result?.usual ?? []);
+  const listens = hours.reduce((sum, hour) => sum + hour.listens, 0);
+  const clump = result?.clump[0];
+  return {
+    hours,
+    usual:
+      clump && listens > 0 && listens < clump.listens
+        ? comparedWeek(hours, usual, clump.squares / clump.listens)
+        : null,
+  };
+};
+
+// The listens of each step of the period, from an hour to a year, and the
+// different songs and artists they went to: no unidentified local file among
+// them, and the artists as the tops count them.
+export const getVariety = async (
+  user: User,
+  start: Date,
+  end: Date,
+  timeSplit: Timesplit,
+) => {
+  const step = getGroupingByTimeSplit(timeSplit);
+  const [result] = await InfosModel.aggregate<{
+    listens: { _id: unknown; listens: number }[];
+    songs: { _id: unknown; songs: number }[];
+    artists: { _id: unknown; artists: number }[];
+  }>([
+    ...basicMatch(user._id, start, end),
+    { $set: getGroupByDateProjection(statsTimezone(user)) },
+    {
+      $facet: {
+        listens: [
+          { $group: { _id: step, listens: { $sum: 1 } } },
+          ...(sortByTimeSplit(
+            timeSplit,
+            "_id",
+          ) as PipelineStage.FacetPipelineStage[]),
+        ],
+        songs: [
+          identifiedMatch("id"),
+          { $group: { _id: { step, song: "$id" } } },
+          { $group: { _id: "$_id.step", songs: { $sum: 1 } } },
+        ],
+        artists: [
+          ...(rankedCreditedArtists(
+            user,
+          ) as PipelineStage.FacetPipelineStage[]),
+          { $group: { _id: { step, artist: "$artistIds" } } },
+          { $group: { _id: "$_id.step", artists: { $sum: 1 } } },
+        ],
+      },
+    },
+  ]);
+
+  // The steps come in the same order of fields from each facet
+  const songsOf = new Map(
+    result?.songs.map(({ _id, songs }) => [JSON.stringify(_id), songs]),
+  );
+  const artistsOf = new Map(
+    result?.artists.map(({ _id, artists }) => [JSON.stringify(_id), artists]),
+  );
+  return (result?.listens ?? []).map(({ _id, listens }) => ({
+    _id,
+    listens,
+    songs: songsOf.get(JSON.stringify(_id)) ?? 0,
+    artists: artistsOf.get(JSON.stringify(_id)) ?? 0,
+  }));
 };
 
 // The songs a period shows
@@ -327,8 +540,41 @@ async function hookedSongsOf(hooks: HookOfPeriod[], limit?: number) {
   };
 }
 
+// The hooks per step go by month, by year past STEP_MONTHS months
+const STEP_MONTHS = 24;
+
+// The month of a "YYYY-MM-DD" day, counted from the year 0
+const monthOf = (day: string) =>
+  12 * Number(day.slice(0, 4)) + Number(day.slice(5, 7)) - 1;
+
+// The hooks of each month from a day to another, "YYYY-MM", or of each year,
+// "YYYY", past STEP_MONTHS months: the first ones, those of them that clicked
+// late, and the comebacks
+const hooksPerStep = (hooks: HookOfPeriod[], from: string, to: string) => {
+  const first = monthOf(from);
+  const months = Math.max(0, monthOf(to) - first + 1);
+  const steps = new Set(
+    Array.from({ length: months }, (_, i) => {
+      const year = String(Math.floor((first + i) / 12));
+      const month = String(((first + i) % 12) + 1).padStart(2, "0");
+      return months > STEP_MONTHS ? year : `${year}-${month}`;
+    }),
+  );
+  return [...steps].map((step) => {
+    const inStep = hooks.filter(({ start }) => start.startsWith(step));
+    const firsts = inStep.filter(({ kind }) => kind === "first");
+    return {
+      step,
+      firsts: firsts.length,
+      clickedLate: firsts.filter(({ clickedLate }) => clickedLate).length,
+      comebacks: inStep.length - firsts.length,
+    };
+  });
+};
+
 // The hooks of the period: how many, how they came, how long they lasted,
-// and the songs of the strongest.
+// how many in each of its steps up to today, and the songs of the
+// strongest.
 export const getHooksOfPeriod = async (
   user: User,
   start: Date,
@@ -336,6 +582,7 @@ export const getHooksOfPeriod = async (
   now: Date,
 ) => {
   const hooks = await hooksOfPeriod(user, start, end, now);
+  const { from, to } = daysOfPeriod(user, start, end, now);
   const firsts = hooks.filter((hook) => hook.kind === "first");
   // Those whose year after is over
   const yearOver = firsts.filter((hook) => hook.yearLater !== null);
@@ -352,7 +599,8 @@ export const getHooksOfPeriod = async (
       kept: yearOver.filter((hook) => hook.yearLater).length,
       counted: yearOver.length,
     },
-    songs: (await hookedSongsOf(hooks, HOOKED_SHOWN)).items,
+    perStep: hooksPerStep(hooks, from, to),
+    songs: await hookedSongsOf(hooks, HOOKED_SHOWN),
   };
 };
 

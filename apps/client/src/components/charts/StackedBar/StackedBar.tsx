@@ -24,6 +24,8 @@ export interface StackedBarProps {
   // The top of the axis, such as 100 for shares that add up to it, whatever
   // their rounding
   yMax?: number;
+  // For a count, whose axis has no fraction
+  integers?: boolean;
 }
 
 export default function Bar({
@@ -34,6 +36,7 @@ export default function Bar({
   customTooltip,
   keys,
   yMax,
+  integers,
 }: StackedBarProps) {
   const allKeys = data.reduce<Set<string>>((acc, curr) => {
     Object.keys(curr)
@@ -58,6 +61,7 @@ export default function Bar({
           width="auto"
           domain={yMax === undefined ? undefined : [0, yMax]}
           allowDataOverflow={yMax !== undefined}
+          allowDecimals={!integers}
         />
         {(keys ?? sortSeriesByWeight(Array.from(allKeys), data)).map(
           (k, index) => (

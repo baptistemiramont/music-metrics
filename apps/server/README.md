@@ -707,9 +707,42 @@ The listens of each day of the period with a listen, and what they tell: its bus
 
 `timezone` is the time zone of the statistics, `today` the day of now in it. The days of the period run from `from`, the first listen of the account or the start of the period, to `to`, today or the last day of the period, both included, and `periodDays` counts them. `longestStreak` counts only the days of the period, `currentStreak` the days in a row up to today, or up to yesterday while today has no listen, whatever the period.
 
+#### `GET /spotify/habits/week`
+
+The typical week of the period: the listens of each hour of each weekday with a listen, the weekday from 1 on Monday to 7 on Sunday. Compared with the usual week, the typical week of the whole history up to now, unless the period has none of its listens or all of them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "hours": [{ "weekday": 1, "hour": 20, "listens": 28, "durationMs": 5040000 }],
+  "usual": {
+    "hours": [
+      {
+        "weekday": 1,
+        "hour": 20,
+        "listens": 28,
+        "expected": 12.4,
+        "ratio": 2.26,
+        "tooFew": false
+      }
+    ],
+    "more": { "weekend": false, "part": "evening", "points": 12 },
+    "fewer": { "weekend": true, "part": "morning", "points": -7 }
+  }
+}
+```
+
+The comparison counts listens only. `usual.hours` holds the 168 hours of the week, from Monday at 0. `expected` is the share of the hour in the usual week, in listens of the period. `ratio` divides the listens by it, null when chance could make the gap: it must reach twice the square root of the expected listens times the listens of a listened hour of the history, weighted by its listens, as listens come in sessions. `tooFew` tells fewer than 10 listens expected. `more` and `fewer` are the weekdays or the weekend at a part of the day that gained and lost the most points of the listening, among those whose gap is 3 points or more and more than chance, null without one.
+
 #### `GET /spotify/habits/parts_of_day`
 
-The morning, the afternoon, the evening and the night, each with all its listens and its 5 songs and 5 artists the most listened to, ranked as the tops rank them.
+The morning, the afternoon, the evening and the night, each with all its listens and its 5 songs and 5 artists the most listened to, ranked as the tops rank them, with how many songs and artists it has.
 
 **Query Parameters:**
 
@@ -726,29 +759,97 @@ The morning, the afternoon, the evening and the night, each with all its listens
     "to": 11,
     "listens": 210,
     "durationMs": 37800000,
-    "songs": [
-      {
-        "id": "spotify-track-id",
-        "listens": 14,
-        "durationMs": 2520000,
-        "track": { "id": "spotify-track-id", "name": "Song" },
-        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
-        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
-      }
-    ],
-    "artists": [
-      {
-        "id": "spotify-artist-id",
-        "listens": 30,
-        "durationMs": 5400000,
-        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
-      }
-    ]
+    "songs": {
+      "count": 64,
+      "items": [
+        {
+          "id": "spotify-track-id",
+          "listens": 14,
+          "durationMs": 2520000,
+          "track": { "id": "spotify-track-id", "name": "Song" },
+          "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+          "artist": {
+            "id": "spotify-artist-id",
+            "name": "Artist",
+            "images": []
+          }
+        }
+      ]
+    },
+    "artists": {
+      "count": 31,
+      "items": [
+        {
+          "id": "spotify-artist-id",
+          "listens": 30,
+          "durationMs": 5400000,
+          "artist": {
+            "id": "spotify-artist-id",
+            "name": "Artist",
+            "images": []
+          }
+        }
+      ]
+    }
   }
 ]
 ```
 
 The 4 parts always come, in this order. `from` and `to` are hours, the night runs from 22 to 5.
+
+#### `GET /spotify/habits/parts_of_day/:part/:type`
+
+The songs or the artists of a part of the day, as `GET /spotify/habits/parts_of_day` lists them, the limit first or all of them.
+
+**URL Parameters:**
+
+- `part`: `morning`, `afternoon`, `evening` or `night`
+- `type`: `songs` or `artists`
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 31,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "listens": 30,
+      "durationMs": 5400000,
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+#### `GET /spotify/habits/variety`
+
+The listens of each step of the period and the different songs and artists they went to. An unidentified local file is no song and no artist, and the artists count as the tops count them, featured or not as the account ranks them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `timeSplit`: string - `hour`, `day`, `week`, `month`, `year` or `all` (defaults to `day`)
+
+**Response:**
+
+```json
+[
+  {
+    "_id": { "year": 2026, "month": 3, "day": 2 },
+    "listens": 48,
+    "songs": 35,
+    "artists": 17
+  }
+]
+```
 
 #### `GET /spotify/habits/hooks`
 
@@ -768,23 +869,29 @@ The songs that hooked the account in the period, or came back: a hook is a stret
   "clickedLate": 1,
   "averageWeeks": 5.4,
   "yearLater": { "kept": 2, "counted": 3 },
-  "songs": [
-    {
-      "id": "spotify-track-id",
-      "kind": "first",
-      "start": "2026-03-02",
-      "weeks": 6,
-      "plays": 31,
-      "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
-      "track": { "id": "spotify-track-id", "name": "Song" },
-      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
-      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
-    }
-  ]
+  "perStep": [
+    { "step": "2026-03", "firsts": 4, "clickedLate": 1, "comebacks": 2 }
+  ],
+  "songs": {
+    "count": 6,
+    "items": [
+      {
+        "id": "spotify-track-id",
+        "kind": "first",
+        "start": "2026-03-02",
+        "weeks": 6,
+        "plays": 31,
+        "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
+        "track": { "id": "spotify-track-id", "name": "Song" },
+        "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+        "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+      }
+    ]
+  }
 }
 ```
 
-`clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook.
+`clickedLate` counts the first hooks that started 60 days or more after the first listen of their song. `yearLater` counts, among the first hooks whose year after is over, those whose song was played in the 90 days from a year after. `perStep` counts the hooks of each month of the period, `"YYYY-MM"`, or of each year, `"YYYY"`, when the period runs over more than 24 months: the first hooks, those of them that clicked late, and the comebacks. Its steps run from the first listen of the account, or the start of the period, to today, or its last day. `songs` holds the 5 songs of the hooks with the most listens, each once, by its strongest hook, and counts the songs of all of them, as `GET /spotify/discoveries/hooked` lists them.
 
 ### Discoveries
 

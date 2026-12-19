@@ -5,6 +5,7 @@ import {
   calendarOf,
   calendarYears,
   instantsOfDay,
+  levelsAmong,
 } from "../src/services/calendar.ts";
 
 const days = (calendar) =>
@@ -102,6 +103,17 @@ describe("the calendar of a period", () => {
     assert.deepEqual(
       calendar.weeks[0].map((cell) => cell.level),
       [0, 4, 0, 4, 0, 0, 0],
+    );
+  });
+});
+
+describe("the level of a value among others", () => {
+  it("shades it as the calendar shades a day, whatever their order", () => {
+    const levelOf = levelsAmong([8, 0, 1, 30, 2, 0, 5, 3]);
+
+    assert.deepEqual(
+      [0, 1, 2, 3, 5, 8, 30].map(levelOf),
+      [0, 1, 2, 2, 3, 4, 4],
     );
   });
 });

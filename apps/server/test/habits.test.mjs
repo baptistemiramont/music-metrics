@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
+
+import jwt from "jsonwebtoken";
 
 import { importQueries, withoutDatabase } from "./database.mjs";
+import { serve } from "./server.mjs";
 
 const queries = await importQueries();
+const { url } = queries ? await serve(queries.app) : {};
 
 // Paris is an hour ahead of UTC in winter
 const parisDay = (day) => new Date(`${day}T00:00:00+01:00`);
@@ -218,7 +222,7 @@ async function catalog(...songs) {
 }
 
 describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
-  const { getPartsOfDay } = queries ?? {};
+  const { getPartOfDay, getPartsOfDay } = queries ?? {};
   const march = [parisDay("2026-03-01"), parisDay("2026-04-01")];
 
   it("hold the listens of their hours in the time zone of the statistics, the night across midnight", async () => {
@@ -239,8 +243,8 @@ describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
         part,
         hours: [from, to],
         listens,
-        songs: songs.map(({ id, track }) => [id, track.name]),
-        artists: artists.map(({ id, artist }) => [id, artist.name]),
+        songs: songs.items.map(({ id, track }) => [id, track.name]),
+        artists: artists.items.map(({ id, artist }) => [id, artist.name]),
       })),
       [
         {
@@ -287,7 +291,7 @@ describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
         await accountListening(plays, { metricUsed }),
         ...march,
       );
-      return morning.songs.map(({ id, listens, durationMs }) => [
+      return morning.songs.items.map(({ id, listens, durationMs }) => [
         id,
         listens,
         durationMs,
@@ -304,7 +308,7 @@ describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
     ]);
   });
 
-  it("keep their 5 songs listened the most", async () => {
+  it("show their 5 songs listened the most first, and count them all", async () => {
     const songs = ["first", "second", "third", "fourth", "fifth", "sixth"];
     await catalog(...songs);
     // Each song but the sixth twice
@@ -317,10 +321,52 @@ describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
     );
     const [morning] = await getPartsOfDay(account, ...march);
 
+    assert.equal(morning.songs.count, 6);
     assert.deepEqual(
-      morning.songs.map(({ id }) => id),
+      morning.songs.items.map(({ id }) => id),
       ["fifth", "first", "fourth", "second", "third"],
     );
+  });
+
+  it("list all the songs or the artists of a part, ranked as the tops rank them, the limit first", async () => {
+    const songs = ["un", "deux", "trois"];
+    await catalog(...songs);
+    // At 08:00 in Paris, the first song 3 times, the second twice
+    const account = await accountListening(
+      songs.flatMap((song, i) =>
+        Array.from({ length: 3 - i }, (_, day) => ({
+          song,
+          at: `2026-03-0${day + 2}T07:00:00Z`,
+        })),
+      ),
+    );
+    const listed = async (...args) => {
+      const { count, items } = await getPartOfDay(account, ...march, ...args);
+      return {
+        count,
+        items: items.map(({ id, track, artist }) => [
+          id,
+          (track ?? artist).name,
+        ]),
+      };
+    };
+
+    assert.deepEqual(await listed("morning", "songs"), {
+      count: 3,
+      items: [
+        ["un", "un"],
+        ["deux", "deux"],
+        ["trois", "trois"],
+      ],
+    });
+    assert.deepEqual(await listed("morning", "artists", 2), {
+      count: 3,
+      items: [
+        ["un-artist", "un"],
+        ["deux-artist", "deux"],
+      ],
+    });
+    assert.deepEqual(await listed("evening", "songs"), { count: 0, items: [] });
   });
 });
 
@@ -336,7 +382,8 @@ const hookFrom = (song, monday) =>
 
 describe("the hooks of a period", { skip: withoutDatabase }, () => {
   const { getHooksOfPeriod } = queries ?? {};
-  const march = [parisDay("2026-03-01"), parisDay("2026-04-01")];
+  // Paris is 2 hours ahead of UTC from the end of March
+  const march = [parisDay("2026-03-01"), new Date("2026-04-01T00:00:00+02:00")];
   let account;
 
   it("count the songs that hooked or came back in the period they start in", async () => {
@@ -360,8 +407,11 @@ describe("the hooks of a period", { skip: withoutDatabase }, () => {
 
     assert.equal(hooks.hooks, 2);
     assert.equal(hooks.comebacks, 1);
+    assert.deepEqual(hooks.perStep, [
+      { step: "2026-03", firsts: 1, clickedLate: 1, comebacks: 1 },
+    ]);
     assert.deepEqual(
-      hooks.songs.map(({ id, kind, start, weeks, plays, track }) => ({
+      hooks.songs.items.map(({ id, kind, start, weeks, plays, track }) => ({
         id,
         kind,
         start,
@@ -420,9 +470,111 @@ describe("the hooks of a period", { skip: withoutDatabase }, () => {
 
     assert.equal(hooks.hooks, 2);
     assert.equal(hooks.comebacks, 1);
+    assert.equal(hooks.songs.count, 1);
     assert.deepEqual(
-      hooks.songs.map(({ id, kind, plays }) => ({ id, kind, plays })),
+      hooks.songs.items.map(({ id, kind, plays }) => ({ id, kind, plays })),
       [{ id: "twice", kind: "comeback", plays: 13 }],
     );
   });
+
+  it("count them per month of the period, from the first listen of the account up to today", async () => {
+    await catalog("monthly");
+    const monthly = await accountListening([
+      ...hookFrom("monthly", "2026-01-05"),
+      // Back 14 weeks after
+      ...hookFrom("monthly", "2026-05-04"),
+    ]);
+    const hooks = await getHooksOfPeriod(
+      monthly,
+      parisDay("2025-07-01"),
+      parisDay("2026-12-01"),
+      new Date("2026-06-10T12:00:00Z"),
+    );
+
+    const none = { firsts: 0, clickedLate: 0, comebacks: 0 };
+    assert.deepEqual(hooks.perStep, [
+      { step: "2026-01", firsts: 1, clickedLate: 0, comebacks: 0 },
+      { step: "2026-02", ...none },
+      { step: "2026-03", ...none },
+      { step: "2026-04", ...none },
+      { step: "2026-05", firsts: 0, clickedLate: 0, comebacks: 1 },
+      { step: "2026-06", ...none },
+    ]);
+  });
+
+  it("count them per year past 24 months", async () => {
+    await catalog("yearly");
+    const yearly = await accountListening(hookFrom("yearly", "2026-01-05"));
+    const perStep = async (now) =>
+      (
+        await getHooksOfPeriod(
+          yearly,
+          parisDay("2020-01-01"),
+          parisDay("2030-01-01"),
+          new Date(now),
+        )
+      ).perStep.map(({ step }) => step);
+
+    // From January 2026 to December 2027, 24 months
+    assert.equal((await perStep("2027-12-10T12:00:00Z")).length, 24);
+    assert.deepEqual(await perStep("2028-01-10T12:00:00Z"), [
+      "2026",
+      "2027",
+      "2028",
+    ]);
+  });
 });
+
+describe(
+  "the route of the list of a part of the day",
+  { skip: withoutDatabase },
+  () => {
+    const { InfosModel, Types, UserModel, createPrivateData, getPrivateData } =
+      queries ?? {};
+
+    before(async () => {
+      await createPrivateData();
+      await catalog("routed");
+    });
+
+    it("answers the songs or the artists of a part, and no part that is none", async () => {
+      const { jwtPrivateKey } = await getPrivateData();
+      const user = await UserModel.create({
+        username: "parted",
+        spotifyId: new Types.ObjectId().toString(),
+        settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      });
+      // 08:00 in Paris
+      await InfosModel.create({
+        owner: user._id,
+        id: "routed",
+        albumId: "routed-album",
+        primaryArtistId: "routed-artist",
+        artistIds: ["routed-artist"],
+        durationMs: 3 * MINUTE,
+        played_at: new Date("2026-03-02T07:00:00Z"),
+      });
+      const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
+      const [from, to] = [parisDay("2026-03-01"), parisDay("2026-03-15")].map(
+        (date) => date.toISOString(),
+      );
+      const ask = (part, type) =>
+        fetch(
+          `${url}/spotify/habits/parts_of_day/${part}/${type}?start=${from}&end=${to}`,
+          {
+            headers: { cookie: `token=${token}` },
+            signal: AbortSignal.timeout(3000),
+          },
+        );
+
+      const response = await ask("morning", "artists");
+      const { count, items } = await response.json();
+      assert.equal(response.status, 200);
+      assert.deepEqual(
+        { count, items: items.map(({ id, artist }) => [id, artist.name]) },
+        { count: 1, items: [["routed-artist", "routed"]] },
+      );
+      assert.equal((await ask("noon", "songs")).status, 400);
+    });
+  },
+);

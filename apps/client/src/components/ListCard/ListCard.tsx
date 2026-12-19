@@ -30,16 +30,37 @@ export function LoadingList({ rows }: { rows: number }) {
   );
 }
 
+// The button that shows all of a list, while some of it is not shown
+export function ShowAll<Item>({
+  state: { list, all, loadingAll, showAll },
+}: {
+  state: ListState<CountedList<Item>>;
+}) {
+  if (!list || !((!all && list.items.length < list.count) || loadingAll)) {
+    return null;
+  }
+  return (
+    <Button
+      className={s.showAll}
+      color="inherit"
+      disabled={all}
+      onClick={showAll}>
+      {loadingAll ? sharedTexts().loading : sharedTexts().showAll(list.count)}
+    </Button>
+  );
+}
+
 // A list, its first items and all of them on demand
 export default function ListCard<Item>({
   title,
   info,
   empty,
-  state: { list, all, loadingAll, showAll },
+  state,
   row,
   right,
   header,
 }: ListCardProps<Item>) {
+  const { list } = state;
   return (
     <TitleCard
       title={title}
@@ -59,17 +80,7 @@ export default function ListCard<Item>({
           <ol className={s.list}>
             {list.items.map((item, i) => row(item, i + 1))}
           </ol>
-          {((!all && list.items.length < list.count) || loadingAll) && (
-            <Button
-              className={s.showAll}
-              color="inherit"
-              disabled={all}
-              onClick={showAll}>
-              {loadingAll
-                ? sharedTexts().loading
-                : sharedTexts().showAll(list.count)}
-            </Button>
-          )}
+          <ShowAll state={state} />
         </>
       )}
     </TitleCard>

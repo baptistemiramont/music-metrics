@@ -1,16 +1,15 @@
 import { MenuItem, Select, Skeleton } from "@mui/material";
 import { useLayoutEffect, useRef, useState } from "react";
-import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { ListeningDay, ListeningDays } from "../../services/apis/habits";
 import { calendarOf, calendarYears } from "../../services/calendar";
 import { Measure } from "../../services/timeline";
 import { formatDate, formatMonth } from "../../services/statsDays";
 import { rankedValue } from "../Recap/texts";
+import { LevelsLegend } from "./Legends";
 import { measuredOf, texts } from "./texts";
 import s from "./index.module.css";
 
-const LEVELS = [0, 1, 2, 3, 4];
 // A month named less than this many weeks before the next is not
 const MONTH_LABEL_WEEKS = 3;
 
@@ -136,17 +135,7 @@ export default function ListeningCalendar({
               )}
             </div>
           </div>
-          <div className={s.legend}>
-            <Text size="small" greyed>
-              {t.less}
-            </Text>
-            {LEVELS.map((level) => (
-              <span key={level} className={s.cell} data-level={level} />
-            ))}
-            <Text size="small" greyed>
-              {t.more}
-            </Text>
-          </div>
+          <LevelsLegend />
         </>
       )}
     </TitleCard>
