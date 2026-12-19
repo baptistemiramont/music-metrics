@@ -10,11 +10,11 @@
   </p>
   <p>
     <a href="https://music-metrics.baptistemiramont.fr"><strong>Open the app</strong></a>
-    ·
+    |
     <a href="#features">Features</a>
-    ·
+    |
     <a href="#what-this-fork-changes">The fork</a>
-    ·
+    |
     <a href="#getting-started">Getting started</a>
   </p>
   <p>
