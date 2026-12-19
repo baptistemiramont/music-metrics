@@ -1536,14 +1536,15 @@ A recap, as it was generated.
       "durationMs": 171000000,
       "share": 0.086
     },
-    "discoveries": { "songs": [], "artists": [] }
+    "discoveries": { "songs": [], "artists": [] },
+    "leftTops": { "songs": [], "artists": [], "albums": [] }
   }
 }
 ```
 
 - `years`: the years whose recap can be read, the latest first, from the recap year of the first listen
 - `rankedBy`: `number` or `duration`, what the tops, `busiestDay` and `goldenHour` rank by, the stats measurement of the account when the recap was generated
-- `tops`: the 5 best songs, artists and albums, like `/spotify/top/*`, each with its `previousRank` in the recap year before, `null` when it was not ranked then
+- `tops`: the best songs, artists and albums, up to 50, like `/spotify/top/*`, each with its `previousRank` in the recap year before, `null` when it was not ranked then
 - `tops.genres`: the 5 best genres, the `id` of each its name, counted for the main artist of each listen
 - `knownGenreShare`: the share of the listens whose main artist has a genre
 - `tops.genres` and `knownGenreShare` are missing from a recap generated before the genres were, until it is generated again
@@ -1552,6 +1553,8 @@ A recap, as it was generated.
 - `busiestDay`, `longestStreak`: days as `YYYY-MM-DD` in the stats timezone
 - `goldenHour`: the hour listened the most, with its `share` of the listens or of the time, as `rankedBy` says
 - `discoveries`: the songs and artists first heard in the recap year and still played 30 days after their first listen, the most listened first, each with `firstListenedOn`, the day of its first listen
+- `leftTops`: the songs, artists and albums of the top 10 of the recap year before that are not in `tops`, each with its `previousRank` and its `rank` in the recap year, `null` when it was not listened to
+- `leftTops` is missing from a recap generated before it was, until it is generated again
 - `{ "years": [], "underWay": 2027, "recap": null }` when no recap is open yet, `underWay` being the recap year under way, whose recap opens at its end
 - `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
 

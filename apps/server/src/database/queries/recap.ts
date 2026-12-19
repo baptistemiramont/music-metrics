@@ -12,6 +12,7 @@ import {
   RankedBy,
   Recap,
   RecapDiscovery,
+  RecapLeftItem,
   RecapTopItem,
   RecapTotals,
   StoredRecap,
@@ -33,8 +34,12 @@ import {
   rankedCreditedArtists,
 } from "./statsTools";
 
-// The items of each top of a recap.
-const TOP_SIZE = 5;
+// The items of each top of a recap but the genres, and of its top of genres.
+const TOP_SIZE = 50;
+const TOP_GENRES = 5;
+// The items of the top of the recap year before that a recap tells left its
+// top.
+const PREVIOUS_TOP = 10;
 // A new song or artist is a discovery when still played this long after its
 // first listen.
 const KEPT_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -267,30 +272,46 @@ const topItem = (
   duration_ms,
 });
 
+// The top of the period, and the items of the top of the period before that
+// left it, each with its rank in the other period.
 async function topOf(
   { itemType, shown }: (typeof topKinds)[keyof typeof topKinds],
   user: User,
   period: Period,
   previous: Period,
-): Promise<RecapTopItem[]> {
-  const items = await getBest(
-    itemType,
-    user,
-    period.start,
-    period.end,
-    TOP_SIZE,
-    0,
-  );
-  const previousRanks = await ranksAmong(
-    itemType,
-    user,
-    previous,
-    items.map(({ _id }) => _id),
-  );
-  return items.map((item) => ({
-    ...topItem(item, previousRanks),
-    ...shown(item),
-  }));
+): Promise<{ top: RecapTopItem[]; left: RecapLeftItem[] }> {
+  const [items, previousTop] = await Promise.all([
+    getBest(itemType, user, period.start, period.end, TOP_SIZE, 0),
+    getBest(itemType, user, previous.start, previous.end, PREVIOUS_TOP, 0),
+  ]);
+  const inTop = new Set(items.map(({ _id }) => _id));
+  const left = previousTop.filter(({ _id }) => !inTop.has(_id));
+  const [previousRanks, ranks] = await Promise.all([
+    ranksAmong(
+      itemType,
+      user,
+      previous,
+      items.map(({ _id }) => _id),
+    ),
+    ranksAmong(
+      itemType,
+      user,
+      period,
+      left.map(({ _id }) => _id),
+    ),
+  ]);
+  return {
+    top: items.map((item) => ({
+      ...topItem(item, previousRanks),
+      ...shown(item),
+    })),
+    left: left.map((item) => ({
+      id: item._id,
+      previousRank: item.rank,
+      rank: ranks.get(item._id) ?? null,
+      ...shown(item),
+    })),
+  };
 }
 
 // The genres of the main artist of each listen of the period, all of them
@@ -339,7 +360,7 @@ async function topGenresOf(user: User, period: Period, previous: Period) {
   return {
     knownListens: genres.knownListens,
     top: genres.ranked
-      .slice(0, TOP_SIZE)
+      .slice(0, TOP_GENRES)
       .map((genre) => topItem(genre, previousRanks)),
   };
 }
@@ -473,7 +494,12 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       newArtists: artistDiscoveries.count,
     },
     previous: previous.listens > 0 ? previous : null,
-    tops: { songs, artists, albums, genres: genres.top },
+    tops: {
+      songs: songs.top,
+      artists: artists.top,
+      albums: albums.top,
+      genres: genres.top,
+    },
     knownGenreShare:
       totals.listens > 0 ? genres.knownListens / totals.listens : 0,
     months: monthsOf(year, days),
@@ -484,6 +510,7 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       songs: songDiscoveries.kept,
       artists: artistDiscoveries.kept,
     },
+    leftTops: { songs: songs.left, artists: artists.left, albums: albums.left },
   };
 }
 

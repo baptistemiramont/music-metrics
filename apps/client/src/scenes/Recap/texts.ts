@@ -53,6 +53,13 @@ const en = {
     new: "New",
     before: (rank: number) => `#${rank} in the recap before`,
     seeAll: "See all",
+    left: "Out of the top since the recap before",
+    // While the top is folded
+    leftCount: (count: number) =>
+      `${formatNumber(count)} out of the top since the recap before`,
+    // "#2 → #72", from its rank the recap year before
+    leftRank: (previousRank: number, rank: number | null) =>
+      `#${previousRank} → ${rank === null ? "not played" : `#${rank}`}`,
   },
   genres: {
     title: "Top genres",
@@ -127,6 +134,11 @@ const fr: typeof en = {
     new: "Nouveau",
     before: (rank) => `${frenchPlace(rank)} au bilan précédent`,
     seeAll: "Tout voir",
+    left: "Sortis du top depuis le bilan précédent",
+    leftCount: (count) =>
+      `${plural(count, "sorti", "sortis")} du top depuis le bilan précédent`,
+    leftRank: (previousRank, rank) =>
+      `${frenchPlace(previousRank)} → ${rank === null ? "pas écouté" : frenchPlace(rank)}`,
   },
   genres: {
     title: "Top genres",

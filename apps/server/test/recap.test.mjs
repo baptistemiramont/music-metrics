@@ -30,6 +30,7 @@ const genres = {
   "old-artist": ["rock", "indie"],
   "new-artist": ["pop"],
   "banned-artist": ["metal"],
+  ...Object.fromEntries(numbers.map((n) => [`artist-${n}`, [`genre-${n}`]])),
 };
 
 // The recap 2026 is open from 1 December 2026, midnight in Paris.
@@ -261,6 +262,47 @@ describe("a recap", { skip: withoutDatabase }, () => {
     ]),
     ["song-02", afterNoon("2026-01-04", 10)],
   ];
+
+  it("ranks up to 50 songs, artists and albums, beside the items of the top 10 the recap year before that left them", async () => {
+    const { tops, leftTops } = await recapOf(manySongs);
+
+    const kinds = { songs: "song", artists: "artist", albums: "album" };
+    for (const [kind, prefix] of Object.entries(kinds)) {
+      const top = tops[kind].map(({ id, rank, previousRank, count }) => [
+        id,
+        rank,
+        previousRank,
+        count,
+      ]);
+      assert.equal(top.length, 50);
+      assert.deepEqual(
+        [top[0], top[1], top[49]],
+        [
+          [`${prefix}-01`, 1, 1, 3],
+          [`${prefix}-11`, 2, null, 2],
+          [`${prefix}-59`, 50, null, 2],
+        ],
+      );
+      // The second, 51st, then those not played since
+      assert.deepEqual(
+        leftTops[kind].map(({ id, previousRank, rank }) => [
+          id,
+          previousRank,
+          rank,
+        ]),
+        [
+          [`${prefix}-02`, 2, 51],
+          ...numbers
+            .slice(2, 10)
+            .map((n, i) => [`${prefix}-${n}`, i + 3, null]),
+        ],
+      );
+    }
+    assert.equal(leftTops.songs[0].track.name, "song-02");
+    assert.equal(leftTops.artists[0].artist.name, "artist-02");
+    assert.equal(leftTops.albums[0].album.name, "album-02");
+    assert.equal(tops.genres.length, 5);
+  });
 
   it("keeps all its discoveries", async () => {
     const { totals, discoveries } = await recapOf(manySongs);

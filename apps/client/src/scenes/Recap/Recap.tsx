@@ -261,6 +261,7 @@ export default function Recap() {
               <Top
                 kind={kind}
                 items={tops[kind]}
+                left={recap.leftTops?.[kind] ?? []}
                 rankedBy={recap.rankedBy}
                 compared={!!previous}
                 onSeeAll={() => seeAll(recap, `/top/${kind}`)}

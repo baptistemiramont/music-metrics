@@ -30,6 +30,18 @@ export interface RecapTopItem {
   artist?: Artist;
 }
 
+// An item of the top 10 of the recap year before that left the top of the
+// recap, with its rank then and its rank now, null when it was not listened
+// to.
+export interface RecapLeftItem {
+  id: string;
+  previousRank: number;
+  rank: number | null;
+  track?: Track;
+  album?: Album;
+  artist?: Artist;
+}
+
 // A song or an artist first heard in the recap year, still played 30 days
 // after.
 export interface RecapDiscovery {
@@ -67,6 +79,12 @@ export interface Recap {
   // Its share of the listens or of the time, as the recap ranks
   goldenHour: ({ hour: number; share: number } & Listened) | null;
   discoveries: { songs: RecapDiscovery[]; artists: RecapDiscovery[] };
+  // Missing from a recap counted before it was
+  leftTops?: {
+    songs: RecapLeftItem[];
+    artists: RecapLeftItem[];
+    albums: RecapLeftItem[];
+  };
 }
 
 // The recap years whose recap can be read, the latest first, and the recap

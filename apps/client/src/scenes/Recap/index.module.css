@@ -190,3 +190,10 @@
     gap: 10px;
   }
 }
+
+/* Above the items of the top of the recap year before that left the top,
+   or telling how many while the top is folded */
+.leftTitle {
+  margin: 20px 0 12px;
+  font-weight: normal;
+}
