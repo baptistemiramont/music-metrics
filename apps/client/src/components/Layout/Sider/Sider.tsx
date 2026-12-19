@@ -75,6 +75,7 @@ export default function Sider({ className, inSheet }: SiderProps) {
             user={user}
             pathname={location.pathname}
             category={category}
+            dense={!inSheet}
           />
         ))}
       </nav>
