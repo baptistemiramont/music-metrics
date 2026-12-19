@@ -11,12 +11,14 @@ interface SiderCategoryProps {
   category: SiderCategoryType;
   pathname: string;
   user: User;
+  dense?: boolean;
 }
 
 export default function SiderCategory({
   category,
   pathname,
   user,
+  dense,
 }: SiderCategoryProps) {
   const layoutContext = useContext(LayoutContext);
 
@@ -29,7 +31,7 @@ export default function SiderCategory({
   }
 
   return (
-    <div className={s.category} key={category.label}>
+    <div className={clsx(s.category, dense && s.dense)} key={category.label}>
       <Text element="div" onDark className={s.categoryname} size="small">
         {category.label}
       </Text>

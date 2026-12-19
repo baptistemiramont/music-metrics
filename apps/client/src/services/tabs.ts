@@ -64,10 +64,14 @@ function withoutTrailingSlash(pathname: string) {
     : pathname;
 }
 
+// The section of a page, settings for each tab of the settings
+export function section(pathname: string) {
+  return pathname.split("/")[1];
+}
+
 // Two parts of a same section, as those of the settings, which have their own
 // row of tabs. The pages of an artist, an album or a song are each their own.
 function sameSection(previous: string, next: string) {
-  const section = (pathname: string) => pathname.split("/")[1];
   return (
     section(previous) === section(next) &&
     !prefixesOfNoTab.some((prefix) => next.startsWith(prefix))

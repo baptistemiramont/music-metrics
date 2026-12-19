@@ -194,6 +194,32 @@ strong {
   background-color: none;
 }
 
+/* A square of an icon alone, as high as a row of the sider on desktop, which
+   its tooltip names */
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: inherit;
+  border-radius: var(--radius);
+}
+
+.icon-button > svg {
+  font-size: 1.35rem;
+}
+
+.icon-button:hover {
+  background-color: var(--background);
+}
+
+.icon-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .right {
   text-align: right;
 }

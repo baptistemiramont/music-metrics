@@ -43,3 +43,13 @@
   color: var(--accent) !important;
   font-weight: 600 !important;
 }
+
+/* A pointer needs less room than a finger: on desktop the rows are tighter
+   than in the sheet, so that the sider fits in the window of a laptop */
+.dense {
+  margin-bottom: 16px;
+}
+
+.dense .link {
+  min-height: 36px;
+}
