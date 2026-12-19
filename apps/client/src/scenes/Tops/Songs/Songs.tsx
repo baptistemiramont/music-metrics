@@ -87,10 +87,7 @@ export default function Songs() {
                           track={item.track}
                           album={item.album}
                           artists={[item.artist]}
-                          count={item.count}
-                          totalCount={item.total_count}
-                          duration={item.duration_ms}
-                          totalDuration={item.total_duration_ms}
+                          measures={item}
                         />
                       </RightClickable>
                     </Selectable>

@@ -2,7 +2,7 @@ import { GridRowWrapper } from "../../../../components/Grid";
 import { sortableBy } from "../../../../components/SortableColumn";
 import { Sorting, topAlbumColumns } from "../../../../services/listOrder";
 import { useAlbumGrid } from "./AlbumGrid";
-import { useMobile } from "../../../../services/hooks/hooks";
+import { useMeasures } from "../../measures";
 import { texts } from "../../texts";
 
 type Column = keyof typeof topAlbumColumns;
@@ -13,9 +13,9 @@ interface AlbumHeaderProps {
 }
 
 export default function AlbumHeader({ sorting, onSort }: AlbumHeaderProps) {
-  const [isMobile] = useMobile();
   const albumGrid = useAlbumGrid();
 
+  const { shown, aligned } = useMeasures();
   const sortable = sortableBy(sorting, onSort);
   const t = texts().columns;
 
@@ -25,9 +25,12 @@ export default function AlbumHeader({ sorting, onSort }: AlbumHeaderProps) {
     { ...albumGrid.title, node: sortable("name", t.albumName) },
     {
       ...albumGrid.count,
-      node: sortable("count", t.count, isMobile ? "right" : undefined),
+      node: shown.count && sortable("count", t.count, aligned),
     },
-    { ...albumGrid.total, node: !isMobile && sortable("total", t.total) },
+    {
+      ...albumGrid.total,
+      node: shown.total && sortable("total", t.total, aligned),
+    },
   ];
 
   return <GridRowWrapper header columns={columns} />;

@@ -2,6 +2,7 @@ import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
 import { sortableBy } from "../../../../components/SortableColumn";
 import { Sorting, topArtistColumns } from "../../../../services/listOrder";
+import { useMeasures } from "../../measures";
 import { texts } from "../../texts";
 import { useArtistGrid } from "./ArtistGrid";
 
@@ -13,9 +14,10 @@ interface ArtistHeaderProps {
 }
 
 export default function ArtistHeader({ sorting, onSort }: ArtistHeaderProps) {
-  const [isMobile, isTablet] = useMobile();
+  const [, isTablet] = useMobile();
   const artistGrid = useArtistGrid();
 
+  const { shown, aligned } = useMeasures();
   const sortable = sortableBy(sorting, onSort);
   const t = texts().columns;
 
@@ -26,9 +28,12 @@ export default function ArtistHeader({ sorting, onSort }: ArtistHeaderProps) {
     { ...artistGrid.genres, node: !isTablet && sortable("genres", t.genres) },
     {
       ...artistGrid.count,
-      node: sortable("count", t.count, isMobile ? "right" : undefined),
+      node: shown.count && sortable("count", t.count, aligned),
     },
-    { ...artistGrid.total, node: !isMobile && sortable("total", t.total) },
+    {
+      ...artistGrid.total,
+      node: shown.total && sortable("total", t.total, aligned),
+    },
   ];
 
   return <GridRowWrapper header columns={columns} />;

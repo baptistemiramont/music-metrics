@@ -2,6 +2,7 @@ import { useMobile } from "../../../../services/hooks/hooks";
 import { GridRowWrapper } from "../../../../components/Grid";
 import { sortableBy } from "../../../../components/SortableColumn";
 import { Sorting, topSongColumns } from "../../../../services/listOrder";
+import { useMeasures } from "../../measures";
 import { texts } from "../../texts";
 import { useTrackGrid } from "./TrackGrid";
 
@@ -17,6 +18,7 @@ export default function TrackHeader({ sorting, onSort }: TrackHeaderProps) {
 
   const trackGrid = useTrackGrid();
 
+  const { shown, aligned } = useMeasures();
   const sortable = sortableBy(sorting, onSort);
   const t = texts().columns;
 
@@ -31,9 +33,12 @@ export default function TrackHeader({ sorting, onSort }: TrackHeaderProps) {
     },
     {
       ...trackGrid.count,
-      node: sortable("count", t.count, isMobile ? "right" : undefined),
+      node: shown.count && sortable("count", t.count, aligned),
     },
-    { ...trackGrid.total, node: !isMobile && sortable("total", t.total) },
+    {
+      ...trackGrid.total,
+      node: shown.total && sortable("total", t.total, aligned),
+    },
     { ...trackGrid.options, node: !isMobile && <div aria-label={t.options} /> },
   ];
 

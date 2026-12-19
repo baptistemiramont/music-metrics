@@ -56,10 +56,7 @@ export default function Albums() {
                   rank={item.rank}
                   artists={[item.artist]}
                   album={item.album}
-                  count={item.count}
-                  totalCount={item.total_count}
-                  duration={item.duration_ms}
-                  totalDuration={item.total_duration_ms}
+                  measures={item}
                 />
               ))}
             </GridWrapper>

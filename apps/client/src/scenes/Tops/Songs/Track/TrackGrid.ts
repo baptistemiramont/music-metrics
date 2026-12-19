@@ -1,8 +1,8 @@
 import { commonUnits } from "../../../../components/Grid/commonUnits";
-import { useMobile } from "../../../../services/hooks/hooks";
+import { useMeasures } from "../../measures";
 
 export function useTrackGrid() {
-  const [isMobile] = useMobile();
+  const { units } = useMeasures();
 
   return {
     rank: { unit: commonUnits.rank, key: "rank" },
@@ -10,8 +10,8 @@ export function useTrackGrid() {
     title: { unit: commonUnits.mainTitle, key: "title" },
     album: { unit: commonUnits.secondaryTitle, key: "album" },
     duration: { unit: commonUnits.duration, key: "duration" },
-    count: { unit: commonUnits.percentage(isMobile), key: "count" },
-    total: { unit: commonUnits.percentage(isMobile), key: "total" },
+    count: { unit: units.count, key: "count" },
+    total: { unit: units.total, key: "total" },
     options: { unit: commonUnits.options, key: "options" },
   } as const;
 }

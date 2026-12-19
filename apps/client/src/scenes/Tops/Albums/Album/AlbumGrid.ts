@@ -1,14 +1,14 @@
 import { commonUnits } from "../../../../components/Grid/commonUnits";
-import { useMobile } from "../../../../services/hooks/hooks";
+import { useMeasures } from "../../measures";
 
 export function useAlbumGrid() {
-  const [isMobile] = useMobile();
+  const { units } = useMeasures();
 
   return {
     rank: { unit: commonUnits.rank, key: "rank" },
     cover: { unit: commonUnits.cover, key: "cover" },
     title: { unit: commonUnits.mainTitle, key: "title" },
-    count: { unit: commonUnits.percentage(isMobile), key: "count" },
-    total: { unit: commonUnits.percentage(isMobile), key: "total" },
+    count: { unit: units.count, key: "count" },
+    total: { unit: units.total, key: "total" },
   } as const;
 }

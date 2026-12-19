@@ -55,10 +55,7 @@ export default function Artists() {
                   key={item.artist.id}
                   rank={item.rank}
                   artist={item.artist}
-                  count={item.count}
-                  totalCount={item.total_count}
-                  duration={item.duration_ms}
-                  totalDuration={item.total_duration_ms}
+                  measures={item}
                 />
               ))}
             </GridWrapper>

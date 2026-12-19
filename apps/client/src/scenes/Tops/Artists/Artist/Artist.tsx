@@ -1,8 +1,5 @@
-import { formatNumber } from "../../../../services/numbers";
-import { msToDuration } from "../../../../services/stats";
 import { Artist as ArtistType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
-import ValueWithShare from "../../../../components/ValueWithShare";
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
@@ -10,27 +7,22 @@ import IdealImage from "../../../../components/IdealImage";
 import s from "./index.module.css";
 import { useArtistGrid } from "./ArtistGrid";
 import { pageOf } from "../../../../services/localFiles";
+import type { TopItemMeasures } from "../../../../services/topBar";
+import { useMeasureCells } from "../../measures";
 import { texts } from "../../texts";
 
 interface ArtistProps {
   artist: ArtistType;
-  count: number;
-  totalCount: number;
-  duration: number;
-  totalDuration: number;
+  /** Its listens and its time, against those of the period and of the
+   * number one */
+  measures: TopItemMeasures;
   rank: number;
 }
 
-export default function Artist({
-  artist,
-  duration,
-  totalDuration,
-  count,
-  totalCount,
-  rank,
-}: ArtistProps) {
-  const [isMobile, isTablet] = useMobile();
+export default function Artist({ artist, measures, rank }: ArtistProps) {
+  const [, isTablet] = useMobile();
   const artistGrid = useArtistGrid();
+  const cells = useMeasureCells(measures);
   const t = texts().artists;
 
   const genres = artist.genres.join(", ");
@@ -73,24 +65,8 @@ export default function Artist({
         </Text>
       ),
     },
-    {
-      ...artistGrid.count,
-      node: (
-        <ValueWithShare
-          value={formatNumber(count)}
-          share={count / totalCount}
-        />
-      ),
-    },
-    {
-      ...artistGrid.total,
-      node: !isMobile && (
-        <ValueWithShare
-          value={msToDuration(duration)}
-          share={duration / totalDuration}
-        />
-      ),
-    },
+    { ...artistGrid.count, node: cells.count },
+    { ...artistGrid.total, node: cells.total },
   ];
 
   return <GridRowWrapper columns={columns} to={pageOf("artist", artist)} />;
