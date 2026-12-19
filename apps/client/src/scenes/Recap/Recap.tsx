@@ -24,10 +24,17 @@ import { useAppDispatch } from "../../services/redux/tools";
 import { sharedTexts } from "../../services/sharedTexts";
 import { msToMinutes } from "../../services/stats";
 import { Timesplit } from "../../services/types";
+import DiveRow from "../Discoveries/DiveRow";
+import ReleaseRow from "../Discoveries/ReleaseRow";
+import { texts as discoveriesTexts } from "../Discoveries/texts";
+import { HookRow } from "../Habits/Hooks";
+import { texts as habitsTexts } from "../Habits/texts";
 import Discoveries from "./Discoveries";
 import Genres from "./Genres";
+import Letter from "./Letter";
 import Moments from "./Moments";
 import Months from "./Months";
+import RecapList from "./RecapList";
 import { renderRecapImage, shareRecapImage } from "./recapImage";
 import { imageOf, recapRange, texts } from "./texts";
 import Top from "./Top";
@@ -165,7 +172,8 @@ export default function Recap() {
   }
 
   const { year, years, generatedAt, recap } = answer;
-  const { totals, previous, tops } = recap;
+  const { totals, previous, tops, hooks, deepDives, releases } = recap;
+  const discoveryTexts = discoveriesTexts();
   const listened = totals.listens > 0;
   // A number beside the one of the recap before, when there is one
   const previousValue = (pick: (counted: RecapTotals) => number) =>
@@ -217,7 +225,12 @@ export default function Recap() {
       {!listened ? (
         <Text size="normal">{t.nothing}</Text>
       ) : (
-        <Grid container spacing={2} sx={{ alignItems: "stretch" }}>
+        <Grid
+          // A recap counted again, or another one, starts folded
+          key={`${year} ${generatedAt}`}
+          container
+          spacing={2}
+          sx={{ alignItems: "stretch" }}>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
               vivid
@@ -256,6 +269,7 @@ export default function Recap() {
               <Top
                 kind={kind}
                 items={tops[kind]}
+                left={recap.leftTops?.[kind] ?? []}
                 rankedBy={recap.rankedBy}
                 compared={!!previous}
                 onSeeAll={() => seeAll(recap, `/top/${kind}`)}
@@ -276,6 +290,53 @@ export default function Recap() {
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 4 }}>
             <Discoveries kind="artists" items={recap.discoveries.artists} />
+          </Grid>
+          {hooks && (
+            <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+              <RecapList
+                title={habitsTexts().hooks.title}
+                info={discoveryTexts.hooked.info(habitsTexts().hooks.info)}
+                empty={texts().hooks.empty}
+                items={hooks}
+                row={(hook, place) => (
+                  <HookRow key={hook.id} hook={hook} place={place} />
+                )}
+              />
+            </Grid>
+          )}
+          {deepDives && (
+            <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+              <RecapList
+                title={discoveryTexts.dives.title}
+                info={discoveryTexts.dives.info}
+                empty={texts().dives.empty}
+                items={deepDives}
+                row={(dive, place) => (
+                  <DiveRow key={dive.id} dive={dive} place={place} />
+                )}
+              />
+            </Grid>
+          )}
+          {releases && (
+            <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+              <RecapList
+                title={texts().releases.title}
+                info={texts().releases.info}
+                empty={texts().releases.empty}
+                items={releases}
+                row={(release, place) => (
+                  <ReleaseRow
+                    key={release.id}
+                    release={release}
+                    place={place}
+                    rankedBy={recap.rankedBy}
+                  />
+                )}
+              />
+            </Grid>
+          )}
+          <Grid size={12}>
+            <Letter year={year} recap={recap} />
           </Grid>
         </Grid>
       )}

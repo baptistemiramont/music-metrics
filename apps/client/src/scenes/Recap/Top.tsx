@@ -1,9 +1,16 @@
 import { Button } from "@mui/material";
 import { ArrowDownward, ArrowUpward } from "@mui/icons-material";
 import clsx from "clsx";
+import { ShowAll, useShownList } from "../../components/ListCard";
+import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { RankedBy, RecapTopItem } from "../../services/apis/recap";
+import {
+  RankedBy,
+  RecapLeftItem,
+  RecapTopItem,
+} from "../../services/apis/recap";
 import { sharedTexts } from "../../services/sharedTexts";
+import { FIRST } from "./RecapList";
 import Row, { itemOf, Kind } from "./Row";
 import { rankedValue, texts } from "./texts";
 import s from "./index.module.css";
@@ -40,21 +47,27 @@ export function Movement({ item }: MovementProps) {
 interface TopProps {
   kind: Kind;
   items: RecapTopItem[];
+  // The items of the top 10 of the recap year before that left it
+  left: RecapLeftItem[];
   rankedBy: RankedBy;
   compared: boolean;
   onSeeAll: () => void;
 }
 
 // A top of the recap, the values as it ranks, whatever the account measures
-// since
+// since: its first items, then all of them with those that left it
 export default function Top({
   kind,
   items,
+  left,
   rankedBy,
   compared,
   onSeeAll,
 }: TopProps) {
   const { pages } = sharedTexts();
+  const t = texts().top;
+  const state = useShownList(items, FIRST);
+  const whole = state.all || items.length <= FIRST;
   const titles: Record<Kind, string> = {
     songs: pages.topSongs,
     artists: pages.topArtists,
@@ -67,11 +80,11 @@ export default function Top({
       className={s.card}
       right={
         <Button size="small" onClick={onSeeAll}>
-          {texts().top.seeAll}
+          {t.seeAll}
         </Button>
       }>
       <ol className={s.list}>
-        {items.map((item) => (
+        {(state.list?.items ?? []).map((item) => (
           <Row
             key={item.id}
             place={item.rank}
@@ -81,6 +94,28 @@ export default function Top({
           />
         ))}
       </ol>
+      <ShowAll state={state} />
+      {!whole && left.length > 0 && (
+        <Text element="div" size="small" greyed className={s.leftTitle}>
+          {t.leftCount(left.length)}
+        </Text>
+      )}
+      {whole && left.length > 0 && (
+        <>
+          <Text element="h4" size="small" greyed className={s.leftTitle}>
+            {t.left}
+          </Text>
+          <ol className={s.list}>
+            {left.map((item) => (
+              <Row
+                key={item.id}
+                {...itemOf(kind, item)}
+                value={t.leftRank(item.previousRank, item.rank)}
+              />
+            ))}
+          </ol>
+        </>
+      )}
     </TitleCard>
   );
 }

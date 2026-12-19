@@ -12,13 +12,16 @@ import {
   RankedBy,
   Recap,
   RecapDiscovery,
+  RecapLeftItem,
   RecapTopItem,
   RecapTotals,
   StoredRecap,
 } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { longestStreakOf, statsTimezone } from "./days";
+import { getReleases } from "./discoveries";
 import { listensPerMainArtist } from "./genres";
+import { getDeepDives, getHookedSongs } from "./habits";
 import { measured, most, rankedByOf } from "./ranking";
 import { getBest, ItemType } from "./stats";
 import {
@@ -33,9 +36,12 @@ import {
   rankedCreditedArtists,
 } from "./statsTools";
 
-// The items of each top of a recap, and its discoveries of each kind.
-const TOP_SIZE = 5;
-const DISCOVERIES = 5;
+// The items of each top of a recap but the genres, and of its top of genres.
+const TOP_SIZE = 50;
+const TOP_GENRES = 5;
+// The items of the top of the recap year before that a recap tells left its
+// top.
+const PREVIOUS_TOP = 10;
 // A new song or artist is a discovery when still played this long after its
 // first listen.
 const KEPT_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -268,30 +274,46 @@ const topItem = (
   duration_ms,
 });
 
+// The top of the period, and the items of the top of the period before that
+// left it, each with its rank in the other period.
 async function topOf(
   { itemType, shown }: (typeof topKinds)[keyof typeof topKinds],
   user: User,
   period: Period,
   previous: Period,
-): Promise<RecapTopItem[]> {
-  const items = await getBest(
-    itemType,
-    user,
-    period.start,
-    period.end,
-    TOP_SIZE,
-    0,
-  );
-  const previousRanks = await ranksAmong(
-    itemType,
-    user,
-    previous,
-    items.map(({ _id }) => _id),
-  );
-  return items.map((item) => ({
-    ...topItem(item, previousRanks),
-    ...shown(item),
-  }));
+): Promise<{ top: RecapTopItem[]; left: RecapLeftItem[] }> {
+  const [items, previousTop] = await Promise.all([
+    getBest(itemType, user, period.start, period.end, TOP_SIZE, 0),
+    getBest(itemType, user, previous.start, previous.end, PREVIOUS_TOP, 0),
+  ]);
+  const inTop = new Set(items.map(({ _id }) => _id));
+  const left = previousTop.filter(({ _id }) => !inTop.has(_id));
+  const [previousRanks, ranks] = await Promise.all([
+    ranksAmong(
+      itemType,
+      user,
+      previous,
+      items.map(({ _id }) => _id),
+    ),
+    ranksAmong(
+      itemType,
+      user,
+      period,
+      left.map(({ _id }) => _id),
+    ),
+  ]);
+  return {
+    top: items.map((item) => ({
+      ...topItem(item, previousRanks),
+      ...shown(item),
+    })),
+    left: left.map((item) => ({
+      id: item._id,
+      previousRank: item.rank,
+      rank: ranks.get(item._id) ?? null,
+      ...shown(item),
+    })),
+  };
 }
 
 // The genres of the main artist of each listen of the period, all of them
@@ -340,7 +362,7 @@ async function topGenresOf(user: User, period: Period, previous: Period) {
   return {
     knownListens: genres.knownListens,
     top: genres.ranked
-      .slice(0, TOP_SIZE)
+      .slice(0, TOP_GENRES)
       .map((genre) => topItem(genre, previousRanks)),
   };
 }
@@ -369,8 +391,9 @@ const discoveryKinds = {
   },
 };
 
-// The songs or the artists first heard in the period, and the ones of them
-// still played 30 days after their first listen, the most listened first.
+// The songs or the artists first heard in the period, and all the ones of
+// them still played 30 days after their first listen, the most listened
+// first.
 async function discoveriesOf(
   {
     field,
@@ -416,7 +439,6 @@ async function discoveriesOf(
             },
           },
           { $sort: { listens: -1, _id: 1 } },
-          { $limit: DISCOVERIES },
           ...details,
           {
             $set: {
@@ -438,7 +460,11 @@ async function discoveriesOf(
   return { count: result?.count[0]?.count ?? 0, kept: result?.kept ?? [] };
 }
 
-async function computeRecap(user: User, year: number): Promise<Recap> {
+async function computeRecap(
+  user: User,
+  year: number,
+  now: Date,
+): Promise<Recap> {
   const timezone = statsTimezone(user);
   const bounds = recapBounds(year, timezone);
   const period = countedPeriod(bounds);
@@ -454,6 +480,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     songDiscoveries,
     artistDiscoveries,
     genres,
+    hooks,
+    deepDives,
+    releases,
   ] = await Promise.all([
     totalsOf(user, period),
     totalsOf(user, previousPeriod),
@@ -464,6 +493,9 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
     discoveriesOf(discoveryKinds.songs, user, period),
     discoveriesOf(discoveryKinds.artists, user, period),
     topGenresOf(user, period, previousPeriod),
+    getHookedSongs(user, period.start, period.end, now),
+    getDeepDives(user, period.start, period.end, now),
+    getReleases(user, period.start, period.end),
   ]);
   return {
     ...bounds,
@@ -474,7 +506,12 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       newArtists: artistDiscoveries.count,
     },
     previous: previous.listens > 0 ? previous : null,
-    tops: { songs, artists, albums, genres: genres.top },
+    tops: {
+      songs: songs.top,
+      artists: artists.top,
+      albums: albums.top,
+      genres: genres.top,
+    },
     knownGenreShare:
       totals.listens > 0 ? genres.knownListens / totals.listens : 0,
     months: monthsOf(year, days),
@@ -485,6 +522,10 @@ async function computeRecap(user: User, year: number): Promise<Recap> {
       songs: songDiscoveries.kept,
       artists: artistDiscoveries.kept,
     },
+    leftTops: { songs: songs.left, artists: artists.left, albums: albums.left },
+    hooks: hooks.items,
+    deepDives: deepDives.items,
+    releases: releases.items,
   };
 }
 
@@ -497,7 +538,7 @@ const shownRecap = ({ year, generatedAt, recap }: StoredRecap) => ({
 // Counts the recap again, in place of the one stored.
 export async function generateRecap(user: User, year: number, now: Date) {
   assertOpen(user, year, now);
-  const recap = await computeRecap(user, year);
+  const recap = await computeRecap(user, year, now);
   const stored = await RecapModel.findOneAndUpdate(
     { owner: user._id, year },
     { generatedAt: new Date(), recap },

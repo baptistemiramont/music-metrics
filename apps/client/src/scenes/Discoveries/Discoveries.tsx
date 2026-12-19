@@ -4,7 +4,6 @@ import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
 import ListCard, { useList } from "../../components/ListCard";
 import Text from "../../components/Text";
-import WeeksCurve from "../../components/WeeksCurve";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import {
@@ -14,12 +13,14 @@ import {
 import { sharedTexts } from "../../services/sharedTexts";
 import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
-import { formatDate, formatRelease } from "../../services/statsDays";
+import { formatDate } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import DiscoveryNumbers from "./DiscoveryNumbers";
+import DiveRow from "./DiveRow";
 import Exploration from "./Exploration";
 import LastingShare from "./LastingShare";
+import ReleaseRow from "./ReleaseRow";
 import { texts } from "./texts";
 import s from "./index.module.css";
 
@@ -144,30 +145,9 @@ export default function Discoveries() {
               info={t.dives.info}
               empty={t.dives.empty}
               state={dives}
-              row={(dive, place) => {
-                const { name, images, round } = itemOf("artists", dive);
-                return (
-                  <Row
-                    key={dive.id}
-                    place={place}
-                    images={images}
-                    round={round}
-                    name={name}
-                    detail={
-                      <Text size="small" greyed element="div">
-                        {t.dives.detail(
-                          dive.kind === "comeback",
-                          formatDate(dive.start),
-                          dive.weeks,
-                          dive.ongoing,
-                        )}
-                      </Text>
-                    }
-                    value={sharedTexts().count.listens(dive.plays)}
-                    curve={<WeeksCurve curve={dive.curve} weeks={dive.weeks} />}
-                  />
-                );
-              }}
+              row={(dive, place) => (
+                <DiveRow key={dive.id} dive={dive} place={place} />
+              )}
             />
           </Grid>
           <Grid size={LIST}>
@@ -247,35 +227,14 @@ export default function Discoveries() {
               info={t.releases.info}
               empty={t.releases.empty}
               state={releases}
-              row={(release, place) => {
-                const { name, images } = itemOf("albums", release);
-                return (
-                  <Row
-                    key={release.id}
-                    place={place}
-                    images={images}
-                    name={name}
-                    detail={
-                      <Text size="small" greyed element="div">
-                        <InlineArtist
-                          artist={release.artist}
-                          size="small"
-                          greyed
-                        />
-                        {t.releases.detail(
-                          formatRelease(release.released),
-                          release.delay,
-                        )}
-                      </Text>
-                    }
-                    value={rankedValue(
-                      measure,
-                      release.listens,
-                      release.durationMs,
-                    )}
-                  />
-                );
-              }}
+              row={(release, place) => (
+                <ReleaseRow
+                  key={release.id}
+                  release={release}
+                  place={place}
+                  rankedBy={measure}
+                />
+              )}
             />
           </Grid>
           <Grid size={LIST}>

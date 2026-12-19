@@ -29,6 +29,11 @@ export const dayIn = (timezone: string, date: Date) =>
     day: "2-digit",
   }).format(date);
 
+// The first day of a period starting at start, "YYYY-MM-DD" in the time zone:
+// a period counts the listens after its start
+export const firstDayIn = (timezone: string, start: Date) =>
+  dayIn(timezone, new Date(start.getTime() + 1));
+
 // The last day of a period ending at end, "YYYY-MM-DD" in the time zone: the
 // end of a period is not in it
 export const lastDayIn = (timezone: string, end: Date) =>

@@ -6,7 +6,7 @@ import { sharedTexts } from "../../services/sharedTexts";
 import { ListState, SHOWN } from "./useList";
 import s from "./index.module.css";
 
-interface ListCardProps<Item> {
+export interface ListCardProps<Item> {
   title: string;
   info?: string;
   // Told when there is none

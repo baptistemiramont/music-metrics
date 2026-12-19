@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CountedList } from "../../services/apis/discoveries";
 import { useAPI, useConditionalAPI } from "../../services/hooks/hooks";
 
 // What a list shows at first
@@ -42,4 +43,18 @@ export function useList<Args extends (Date | string)[], List>(
 ): ListState<List> {
   const first = useAPI(call, ...args, SHOWN);
   return useUnfolding(first, call, ...args);
+}
+
+// A list known whole: its first items, all of them once asked for
+export function useShownList<Item>(
+  items: Item[],
+  first: number,
+): ListState<CountedList<Item>> {
+  const [all, setAll] = useState(false);
+  return {
+    list: { count: items.length, items: all ? items : items.slice(0, first) },
+    all,
+    loadingAll: false,
+    showAll: () => setAll(true),
+  };
 }

@@ -1,4 +1,6 @@
 import { Album, Artist, Track } from "../types";
+import { DiveOfPeriod, Release } from "./discoveries";
+import { HookedSong } from "./habits";
 import { get, post } from "./http";
 
 // The listens of a stretch of time, and the time they last.
@@ -25,6 +27,18 @@ export interface RecapTopItem {
   previousRank: number | null;
   count: number;
   duration_ms: number;
+  track?: Track;
+  album?: Album;
+  artist?: Artist;
+}
+
+// An item of the top 10 of the recap year before that left the top of the
+// recap, with its rank then and its rank now, null when it was not listened
+// to.
+export interface RecapLeftItem {
+  id: string;
+  previousRank: number;
+  rank: number | null;
   track?: Track;
   album?: Album;
   artist?: Artist;
@@ -67,6 +81,15 @@ export interface Recap {
   // Its share of the listens or of the time, as the recap ranks
   goldenHour: ({ hour: number; share: number } & Listened) | null;
   discoveries: { songs: RecapDiscovery[]; artists: RecapDiscovery[] };
+  // The lists below are missing from a recap counted before they were
+  leftTops?: {
+    songs: RecapLeftItem[];
+    artists: RecapLeftItem[];
+    albums: RecapLeftItem[];
+  };
+  hooks?: HookedSong[];
+  deepDives?: DiveOfPeriod[];
+  releases?: Release[];
 }
 
 // The recap years whose recap can be read, the latest first, and the recap
