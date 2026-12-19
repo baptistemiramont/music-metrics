@@ -16,7 +16,7 @@ import {
   getBest,
   ItemType,
   getBestOfHour,
-  getMostListenedSongOfArtist,
+  getArtistSongs,
   getArtists,
   getRemovedListens,
   countRemovedListens,
@@ -677,12 +677,8 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
     if (!artist) {
       throw new NotFoundError();
     }
-    const mostListened = await getMostListenedSongOfArtist(
-      user,
-      artist.id,
-      body.nb,
-    );
-    spotifyIds = mostListened.map((item) => item.track.id);
+    const mostListened = await getArtistSongs(user, artist.id, body.nb);
+    spotifyIds = mostListened.items.map((item) => item.track.id);
     if (!playlistName) {
       playlistName = `My top of ${artist.name}`;
     }

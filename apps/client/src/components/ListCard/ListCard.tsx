@@ -8,7 +8,7 @@ import s from "./index.module.css";
 
 interface ListCardProps<Item> {
   title: string;
-  info: string;
+  info?: string;
   // Told when there is none
   empty: string;
   state: ListState<CountedList<Item>>;

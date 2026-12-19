@@ -1,5 +1,6 @@
 import { RankResponse } from "../rank";
 import { Album, Artist, TrackInfo, TrackWithAlbum } from "../types";
+import { CountedList } from "./discoveries";
 import { get, post } from "./http";
 
 export type ArtistStatsResponse = {
@@ -8,8 +9,6 @@ export type ArtistStatsResponse = {
     first: TrackInfo & { track: TrackWithAlbum };
     last: TrackInfo & { track: TrackWithAlbum };
   };
-  mostListened: { _id: string; count: number; track: TrackWithAlbum }[];
-  albumMostListened: { _id: string; count: number; album: Album }[];
   /** Every listen the artist is credited on, of which the featured ones */
   total: { count: number; featured: number; differents: number };
 };
@@ -52,6 +51,11 @@ export type ArtistTimelineResponse = Timeline & {
   weeks: ArtistWeeks | null;
 };
 
+// A song or an album of an artist, and its listens
+type ArtistItem<Item> = Item & { _id: string; listens: number };
+export type ArtistSong = ArtistItem<{ track: TrackWithAlbum }>;
+export type ArtistAlbum = ArtistItem<{ album: Album }>;
+
 export const artistsApi = {
   getArtists: (ids: string[]) => get<Artist[]>(`/artist/${ids.join(",")}`),
   getArtistStats: (id: string) =>
@@ -63,6 +67,10 @@ export const artistsApi = {
       `/artist/${id}/timeline`,
     ),
   getArtistRank: (id: string) => get<RankResponse>(`/artist/${id}/rank`),
+  getArtistSongs: (id: string, limit?: number) =>
+    get<CountedList<ArtistSong>>(`/artist/${id}/songs`, { limit }),
+  getArtistAlbums: (id: string, limit?: number) =>
+    get<CountedList<ArtistAlbum>>(`/artist/${id}/albums`, { limit }),
   blacklistArtist: (artistId: string) => post(`/artist/blacklist/${artistId}`),
   unblacklistArtist: (artistId: string) =>
     post(`/artist/unblacklist/${artistId}`),

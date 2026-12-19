@@ -218,6 +218,8 @@ describe("the listens an account removes", { skip: withoutDatabase }, () => {
       "/artist/rock-band/rank",
       "/artist/rock-band/timeline",
       "/artist/rock-band/listens?number=20&offset=0",
+      "/artist/rock-band/songs",
+      "/artist/rock-band/albums",
     ];
   };
 

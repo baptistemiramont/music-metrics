@@ -1,6 +1,10 @@
+import { PipelineStage } from "mongoose";
+
 import { findDives, listeningOf } from "../../tools/deepDives";
 import { ArtistModel, InfosModel } from "../Models";
+import { Album } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
+import { Track } from "../schemas/track";
 import { User } from "../schemas/user";
 import { statsTimezone, WEEK_STARTS_ON } from "./days";
 import {
@@ -70,37 +74,69 @@ export const getFirstAndLastListened = async (user: User, artistId: string) => {
   return res[0];
 };
 
-export const getMostListenedSongOfArtist = async (
+// A song or an album of an artist, and its listens
+type ArtistItem<Item> = Item & { _id: string; listens: number };
+
+// The songs or the albums of an artist, its listens grouped by the version
+// played or by the album it was played from, ranked by their listens, then by
+// their id among those with as many, so that the first listed are the first
+// of all. All of them counted, the limit first or all of them, each with its
+// details.
+const itemsOfArtist = async <Item>(
   user: User,
   artistId: string,
-  count: number,
+  field: "$id" | "$albumId",
+  limit: number | undefined,
+  details: PipelineStage.FacetPipelineStage[],
 ) => {
-  const res = await InfosModel.aggregate([
+  const [listed] = await InfosModel.aggregate<{
+    count: { count: number }[];
+    items: ArtistItem<Item>[];
+  }>([
     listensOf(user, artistId),
-    { $group: { _id: "$id", count: { $sum: 1 } } },
-    { $sort: { count: -1 } },
-    { $limit: count },
+    { $group: { _id: field, listens: { $sum: 1 } } },
+    { $sort: { listens: -1, _id: 1 } },
     {
-      $lookup: {
-        from: "tracks",
-        localField: "_id",
-        foreignField: "id",
-        as: "track",
+      $facet: {
+        count: [{ $count: "count" }],
+        items: [
+          ...(limit === undefined ? [] : [{ $limit: limit }]),
+          ...details,
+        ],
       },
     },
-    { $unwind: "$track" },
-    {
-      $lookup: {
-        from: "albums",
-        localField: "track.album",
-        foreignField: "id",
-        as: "track.album",
-      },
-    },
-    { $unwind: "$track.album" },
   ]);
-  return res;
+  return { count: listed?.count[0]?.count ?? 0, items: listed?.items ?? [] };
 };
+
+// The songs of an artist, as main or featured artist, each with its album
+export const getArtistSongs = (user: User, artistId: string, limit?: number) =>
+  itemsOfArtist<{ track: Track & { album: Album } }>(
+    user,
+    artistId,
+    "$id",
+    limit,
+    [
+      {
+        $lookup: {
+          from: "tracks",
+          localField: "_id",
+          foreignField: "id",
+          as: "track",
+        },
+      },
+      { $unwind: "$track" },
+      {
+        $lookup: {
+          from: "albums",
+          localField: "track.album",
+          foreignField: "id",
+          as: "track.album",
+        },
+      },
+      { $unwind: "$track.album" },
+    ],
+  );
 
 export const getTotalListeningOfArtist = async (
   user: User,
@@ -123,15 +159,10 @@ export const getTotalListeningOfArtist = async (
   return res[0];
 };
 
-export const getMostListenedAlbumOfArtist = async (
-  user: User,
-  artistId: string,
-) => {
-  const res = await InfosModel.aggregate([
-    listensOf(user, artistId),
-    // The album listened, which a merged version keeps
-    { $group: { _id: "$albumId", count: { $sum: 1 } } },
-    { $sort: { count: -1 } },
+// The albums the songs of an artist were played from, which a merged version
+// keeps
+export const getArtistAlbums = (user: User, artistId: string, limit?: number) =>
+  itemsOfArtist<{ album: Album }>(user, artistId, "$albumId", limit, [
     {
       $lookup: {
         from: "albums",
@@ -141,10 +172,7 @@ export const getMostListenedAlbumOfArtist = async (
       },
     },
     { $unwind: "$album" },
-    { $limit: 10 },
   ]);
-  return res;
-};
 
 // The eras of the artist, among those of all the artists
 const erasOfArtist = (user: User, artistId: string, months: ArtistMonth[]) =>
