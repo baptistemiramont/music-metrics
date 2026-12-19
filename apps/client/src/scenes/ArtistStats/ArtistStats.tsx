@@ -22,6 +22,7 @@ import FirstAndLast from "./FirstAndLast";
 import InlineArtist from "../../components/InlineArtist";
 import ItemRank from "../../components/ItemRank";
 import OverTime from "./OverTime";
+import { artistStory } from "./OverTime/story";
 import { erasText } from "./OverTime/texts";
 import { texts } from "./texts";
 import s from "./index.module.css";
@@ -90,8 +91,7 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
         {!neverListened && (
           <OverTime
             timeline={timeline}
-            artistName={stats.artist.name}
-            className={s.overtime}
+            storyOf={(loaded) => artistStory(loaded, stats.artist.name)}
           />
         )}
         <Grid

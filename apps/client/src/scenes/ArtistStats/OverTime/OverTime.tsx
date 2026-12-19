@@ -3,11 +3,12 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import ChartCard from "../../../components/ChartCard";
 import LoadingImplementedChart from "../../../components/ImplementedCharts/LoadingImplementedChart";
-import { ArtistTimelineResponse } from "../../../services/apis/artists";
+import { Timeline } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { selectStatMeasurement } from "../../../services/redux/modules/user/selector";
 import MonthsChart from "./MonthsChart";
 import SharesChart from "./SharesChart";
+import { Story } from "./story";
 import WeeksChart from "./WeeksChart";
 import { texts } from "./texts";
 import s from "./index.module.css";
@@ -17,30 +18,30 @@ const TABS = ["months", "weeks", "weekdays", "hours"] as const;
 const WEEKDAYS = [7, 1, 2, 3, 4, 5, 6];
 const HOURS = Array.from(Array(24).keys());
 
-interface OverTimeProps {
-  timeline: ArtistTimelineResponse | null;
-  artistName: string;
-  className?: string;
+interface OverTimeProps<T extends Timeline> {
+  timeline: T | null;
+  // What the chart tells of the item beside its listens, read once loaded
+  storyOf: (timeline: T) => Story;
 }
 
-// How the artist was listened to over its whole history
-export default function OverTime({
+// How an artist, a song or an album was listened to over its whole history
+export default function OverTime<T extends Timeline>({
   timeline,
-  artistName,
-  className,
-}: OverTimeProps) {
+  storyOf,
+}: OverTimeProps<T>) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("months");
   const measure = useSelector(selectStatMeasurement);
   const t = texts().overTime;
 
   if (!timeline) {
-    return <LoadingImplementedChart title={t.title} className={className} />;
+    return <LoadingImplementedChart title={t.title} className={s.card} />;
   }
+  const story = storyOf(timeline);
 
   return (
     <ChartCard
       title={t.title}
-      className={className}
+      className={s.card}
       right={
         <Tabs
           value={tab}
@@ -59,17 +60,18 @@ export default function OverTime({
         </Tabs>
       }>
       {tab === "months" && (
-        <MonthsChart timeline={timeline} measure={measure} />
+        <MonthsChart
+          timeline={timeline}
+          story={story.months}
+          measure={measure}
+        />
       )}
       {tab === "weeks" && timeline.weeks && (
-        <WeeksChart
-          weeks={timeline.weeks}
-          eras={timeline.eras}
-          artistName={artistName}
-        />
+        <WeeksChart weeks={timeline.weeks} story={story.weeks} />
       )}
       {tab === "weekdays" && (
         <SharesChart
+          itemName={story.itemName}
           keys={WEEKDAYS}
           item={timeline.weekdays}
           overall={timeline.overall.weekdays}
@@ -79,6 +81,7 @@ export default function OverTime({
       )}
       {tab === "hours" && (
         <SharesChart
+          itemName={story.itemName}
           keys={HOURS}
           item={timeline.hours}
           overall={timeline.overall.hours}

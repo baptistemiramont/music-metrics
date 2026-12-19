@@ -94,8 +94,8 @@ describe("an era", () => {
   });
 });
 
-describe("the weeks of an artist", () => {
-  it("mark the weeks of each deep dive", () => {
+describe("the weeks of an artist or a song", () => {
+  it("mark the weeks of each deep dive or hook", () => {
     const dive = {
       kind: "first",
       start: "2026-01-13",
@@ -103,14 +103,13 @@ describe("the weeks of an artist", () => {
       plays: 40,
       ongoing: false,
     };
-    const rows = weekRows({
+    const rows = weekRows(
       // Sunday 4 January 2026
-      firstWeek: "2026-01-04",
-      weeks: [1, 20, 20, 0],
-      dives: [dive],
-    });
+      { firstWeek: "2026-01-04", weeks: [1, 20, 20, 0] },
+      [dive],
+    );
     assert.deepEqual(
-      rows.map((row) => [row.x, row.y, row.dive?.plays]),
+      rows.map((row) => [row.x, row.y, row.stretch?.plays]),
       [
         [0, 1, undefined],
         [1, 20, 40],
