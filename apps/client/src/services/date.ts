@@ -1,6 +1,7 @@
 import { currentLocale } from "./language";
 import { texts } from "./texts";
 import { Timesplit } from "./types";
+import { formatRangeInLetters } from "./datesInLetters";
 
 export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
   const diff = end.getTime() - start.getTime();
@@ -80,13 +81,16 @@ export const DateFormatter = {
     const thisYear = new Date().getFullYear();
     const isThisYear =
       start.getFullYear() === thisYear && end.getFullYear() === thisYear;
-    return new Intl.DateTimeFormat(dateLocale(), {
-      day: "numeric",
-      month: "short",
-      year: isThisYear ? undefined : "numeric",
-    })
-      .formatRange(start, end)
-      .replace(/\s*–\s*/, texts().rangeSeparator);
+    return formatRangeInLetters(
+      new Intl.DateTimeFormat(dateLocale(), {
+        day: "numeric",
+        month: "short",
+        year: isThisYear ? undefined : "numeric",
+      }),
+      start,
+      end,
+      texts().rangeSeparator,
+    );
   },
   toDayMonth(date: Date) {
     return new Intl.DateTimeFormat(dateLocale(), {
