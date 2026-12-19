@@ -31,6 +31,7 @@ import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
 import Discoveries from "./Discoveries";
 import Genres from "./Genres";
+import Letter from "./Letter";
 import Moments from "./Moments";
 import Months from "./Months";
 import RecapList from "./RecapList";
@@ -334,6 +335,9 @@ export default function Recap() {
               />
             </Grid>
           )}
+          <Grid size={12}>
+            <Letter year={year} recap={recap} />
+          </Grid>
         </Grid>
       )}
     </Page>

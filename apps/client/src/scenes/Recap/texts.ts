@@ -68,6 +68,14 @@ const en = {
     info: "Albums and singles that came out in this recap year and that you listened to in it, compilations left out",
     empty: "No release of this recap year heard",
   },
+  letter: {
+    copy: "Copy text",
+    copied: "Text copied",
+    notCopied: "Could not copy the text",
+    topArtist: "Top artist",
+    topSong: "Top song",
+    topAlbum: "Top album",
+  },
   genres: {
     title: "Top genres",
     info: (percent: number) =>
@@ -155,6 +163,14 @@ const fr: typeof en = {
     title: "Sorties de l'année du bilan",
     info: "Les albums et les singles sortis pendant cette année du bilan et que tu y as écoutés, compilations exclues",
     empty: "Aucune sortie de cette année du bilan écoutée",
+  },
+  letter: {
+    copy: "Copier le texte",
+    copied: "Texte copié",
+    notCopied: "Impossible de copier le texte",
+    topArtist: "Top artiste",
+    topSong: "Top titre",
+    topAlbum: "Top album",
   },
   genres: {
     title: "Top genres",

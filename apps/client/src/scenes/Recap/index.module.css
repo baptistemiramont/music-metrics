@@ -197,3 +197,74 @@
   margin: 20px 0 12px;
   font-weight: normal;
 }
+
+/* The letter, its text beside the covers of the first of each top, under
+   them on a narrow screen */
+.letter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 40px;
+}
+
+.letterText p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 22px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.letterText p + p {
+  margin-top: 14px;
+}
+
+.letterFigure {
+  color: var(--primary);
+}
+
+.covers {
+  display: grid;
+  grid-template-columns: repeat(3, 120px);
+  gap: 16px;
+}
+
+.letterCover {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.coverImage {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-cover);
+}
+
+.coverImage.round {
+  border-radius: 50%;
+}
+
+@media screen and (max-width: 1100px) {
+  .letter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .letterText p {
+    font-size: 18px;
+  }
+
+  .covers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .coverImage {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
