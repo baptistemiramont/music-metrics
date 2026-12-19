@@ -102,6 +102,18 @@ _Avoid_: run, chain
 The morning from 5 to 11, the afternoon from 11 to 17, the evening from 17 to 22 or the night from 22 to 5, in the time zone of the statistics.
 _Avoid_: time of day (an hour), moment
 
+**Typical week**:
+The **Listens** of a period by weekday and hour, in the time zone of the statistics.
+_Avoid_: heatmap, average week
+
+**Usual week**:
+The **Typical week** of the whole history up to now, the period included, that the **Typical week** of a period is compared with.
+_Avoid_: normal week, habit
+
+**Variety**:
+The number of different songs and artists of each step of a period, from an hour to a year, against its **Listens**.
+_Avoid_: diversity, eclecticism
+
 **Discovery**:
 A song or an artist the account heard for the first time, in the period of its first **Listen**.
 _Avoid_: new release (a song just out), find
@@ -208,6 +220,7 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Forgotten favorite** artist played again after 6 months or more is a **Return**
 - Only a **Release** dated to the day, on the day of the first **Listen** of the account or later, has a **Release delay**
 - An artist is heard fast by the median **Release delay** of the **Releases** that name them first, 3 at least
+- An hour of a **Typical week** differs from the **Usual week** only when its gap is more than chance would make, counted in **Listens**
 - The current **Streak** runs up to today, or up to yesterday while today has no **Listen** yet, whatever period the statistics cover
 - The longest **Streak** of a period counts only the days in the period
 - A **Listen** falls in exactly one **Recap year**
