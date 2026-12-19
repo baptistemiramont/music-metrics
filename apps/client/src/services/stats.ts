@@ -292,17 +292,3 @@ export const msToDuration = (ms: number) => {
 
   return parts.join(" ");
 };
-
-export const getPercentMore = (old: number, now: number) => {
-  if (old === now) return 0;
-  if (old === 0) {
-    return 100;
-  }
-  if (now === 0) {
-    return -100;
-  }
-  if (now > old) {
-    return Math.floor((now / old - 1) * 100);
-  }
-  return Math.floor((1 - now / old) * 100) * -1;
-};

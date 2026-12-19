@@ -1,4 +1,5 @@
 import { subDays, subMonths, subWeeks, subYears } from "date-fns";
+import { getPercentMore } from "./numbers.ts";
 
 interface Period {
   start: Date;
@@ -26,3 +27,8 @@ export function previousPeriodOf({ start, end }: Period, unit: string): Period {
   const length = end.getTime() - start.getTime();
   return { start: new Date(start.getTime() - length), end: start };
 }
+
+// The change of a total from its Previous period, in percents, null when the
+// Previous period has no listen to compare with
+export const changeFrom = (previous: number, now: number) =>
+  previous === 0 ? null : getPercentMore(previous, now);

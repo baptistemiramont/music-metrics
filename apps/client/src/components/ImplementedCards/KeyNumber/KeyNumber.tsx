@@ -2,7 +2,7 @@ import { ArrowDownward, ArrowUpward, DragHandle } from "@mui/icons-material";
 import { Skeleton } from "@mui/material";
 import clsx from "clsx";
 import { formatNumber } from "../../../services/numbers";
-import { getPercentMore } from "../../../services/stats";
+import { changeFrom } from "../../../services/previousPeriod";
 import TitleCard from "../../TitleCard";
 import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
@@ -13,7 +13,8 @@ interface KeyNumberProps extends ImplementedCardProps {
   /** Null while it loads */
   value: number | null;
   /** What the value is compared with, when there is something: the total of
-   * the Previous period, or of the Recap year before. */
+   * the Previous period, or of the Recap year before. A total of 0 is
+   * compared with nothing. */
   previous?: {
     /** Null while it loads */
     value: number | null;
@@ -35,9 +36,12 @@ interface ComparisonProps {
 }
 
 function Comparison({ value, oldValue, unit }: ComparisonProps) {
-  const percentMore = getPercentMore(oldValue, value);
+  const percentMore = changeFrom(oldValue, value);
   const t = texts().keyNumber;
 
+  if (percentMore === null) {
+    return null;
+  }
   if (percentMore === 0) {
     return (
       <div className={s.comparison}>

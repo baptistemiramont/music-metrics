@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
-import { previousPeriodOf } from "../src/services/previousPeriod.ts";
+import {
+  changeFrom,
+  previousPeriodOf,
+} from "../src/services/previousPeriod.ts";
 
 // Dates as the clock of the browser reads them, set in Paris, where the summer
 // time starts on 29 March 2026
@@ -95,5 +98,23 @@ describe("the previous period of any other period", () => {
       end.getTime() - start.getTime(),
       whole.end.getTime() - whole.start.getTime(),
     );
+  });
+});
+
+describe("the change of a total from its previous period", () => {
+  it("is in whole percents, its fraction dropped", () => {
+    assert.deepEqual(
+      [changeFrom(100, 112.9), changeFrom(100, 87.5), changeFrom(100, 100)],
+      [12, -12, 0],
+    );
+  });
+
+  it("is all of it, when nothing is left", () => {
+    assert.equal(changeFrom(250, 0), -100);
+  });
+
+  it("is nothing to compare, when the previous period has no listen", () => {
+    assert.equal(changeFrom(0, 42), null);
+    assert.equal(changeFrom(0, 0), null);
   });
 });
