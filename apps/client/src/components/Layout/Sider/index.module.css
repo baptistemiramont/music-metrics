@@ -8,7 +8,7 @@
   color: var(--text-on-dark);
   /* Under the notch and above the home indicator of a phone, the page
      covering the whole screen (viewport-fit=cover in index.html) */
-  padding: 22px 14px calc(22px + env(safe-area-inset-bottom))
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom))
     calc(14px + env(safe-area-inset-left));
 }
 
@@ -23,12 +23,15 @@
   display: none;
 }
 
-/* In the sheet, as high as its content, which the sheet scrolls */
+/* In the sheet, as high as its content, which the sheet scrolls. A thumb
+   needs more room below the last link than a pointer, above the home
+   indicator of a phone held upright */
 .sheet {
   display: block;
   height: auto;
   padding-top: 0;
   padding-right: calc(14px + env(safe-area-inset-right));
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
 }
 
 .sheet .nav {
@@ -38,6 +41,6 @@
 .title {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   margin-left: 8px;
 }
