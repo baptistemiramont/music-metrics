@@ -13,24 +13,12 @@ import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
 import { DateFormatter } from "../../../services/date";
 import { useAPI } from "../../../services/hooks/hooks";
-import { useInfiniteScroll } from "../../../services/hooks/scrolling";
-import { Interval } from "../../../services/intervals";
+import { ALL_TIME, useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../../services/redux/tools";
-import {
-  Timesplit,
-  TrackInfoWithFullArtistAlbum,
-} from "../../../services/types";
+import { TrackInfoWithFullArtistAlbum } from "../../../services/types";
 import { texts } from "../texts";
 import s from "./index.module.css";
-
-// The list does not follow the period: an interval that never changes, so
-// that it loads once.
-const ALL_TIME: Interval = {
-  timesplit: Timesplit.all,
-  start: new Date(0),
-  end: new Date(0),
-};
 
 export default function RemovedListens() {
   const dispatch = useAppDispatch();
