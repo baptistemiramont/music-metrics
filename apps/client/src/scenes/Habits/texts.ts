@@ -47,7 +47,7 @@ const en = {
   },
   hooks: {
     title: "Hooked songs",
-    info: "A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without",
+    info: "A song hooks you when you play it about twice a week or more for weeks, 12 times at least. It comes back when it hooks you again after 12 weeks without. The bars show your listens of each week, from 4 weeks before",
     empty: "No song hooked you in this period",
     detail: (comeback: boolean, start: string, weeks: number) =>
       `, ${comeback ? "came back" : "from"} ${start} for ${plural(weeks, "week")}`,
@@ -109,7 +109,7 @@ const fr: typeof en = {
   },
   hooks: {
     title: "Titres qui t'ont accroché",
-    info: "Un titre t'accroche quand tu l'écoutes à peu près deux fois par semaine ou plus, des semaines durant, et au moins 12 fois. Il revient quand il t'accroche de nouveau après 12 semaines sans l'écouter",
+    info: "Un titre t'accroche quand tu l'écoutes à peu près deux fois par semaine ou plus, des semaines durant, et au moins 12 fois. Il revient quand il t'accroche de nouveau après 12 semaines sans l'écouter. Les barres montrent tes écoutes de chaque semaine, à partir de 4 semaines avant",
     empty: "Aucun titre ne t'a accroché sur cette période",
     detail: (comeback, start, weeks) =>
       `, ${comeback ? "revenu" : "accroché"} le ${start} pendant ${plural(weeks, "semaine")}`,

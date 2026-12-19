@@ -41,7 +41,7 @@ const DIVE_SHARE = 0.04;
 const DIVE_RISE = 2;
 const DIVE_USUAL_WEEKS = 26;
 const MIN_HOT_PLAYS = 6;
-const MIN_DIVE_PLAYS = 12;
+export const MIN_DIVE_PLAYS = 12;
 // Up to BRIDGE_WEEKS quiet weeks between busy ones stay in the dive
 const BRIDGE_WEEKS = 4;
 // A comeback starts at least COMEBACK_WEEKS weeks after the previous dive

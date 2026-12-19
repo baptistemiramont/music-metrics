@@ -399,6 +399,8 @@ describe("the hooked songs of a period", { skip: withoutDatabase }, () => {
       ],
     );
     assert.equal(hooked.items[0].track.name, "twice");
+    // Its 4 quiet weeks before it, then its weeks
+    assert.deepEqual(hooked.items[0].curve, [0, 0, 0, 0, 5, 4, 4]);
 
     const few = await getHookedSongs(account, ...half, now, 3);
     assert.equal(few.count, 7);

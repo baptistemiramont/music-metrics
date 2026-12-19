@@ -123,6 +123,22 @@ describe("the hooks a period counts", () => {
     assert.deepEqual(counted(H + 1, COMEBACK - 1), []);
   });
 
+  it("carry the listens of each week from 4 weeks before them to their last", () => {
+    // Played 3 and 2 weeks before its first hook, too little for a hook
+    const early = hooksOf([on(H - 21, 1), on(H - 14, 1), ...weekly([4, 4, 4])]);
+    assert.deepEqual(
+      hooksCountedIn(early, day(H), day(H)).map(({ curve }) => curve),
+      [[0, 1, 1, 0, 4, 4, 4]],
+    );
+    assert.deepEqual(
+      hooksCountedIn(song, day(H), day(H + 7 * 30)).map(({ curve }) => curve),
+      [
+        [0, 0, 0, 0, 4, 4, 4],
+        [0, 0, 0, 0, 4, 4, 4],
+      ],
+    );
+  });
+
   it("tell how the song came and whether it stayed on its first hook only", () => {
     assert.deepEqual(counted(H, H + 7 * 30), [
       { kind: "first", start: day(H), clickedLate: true, yearLater: false },

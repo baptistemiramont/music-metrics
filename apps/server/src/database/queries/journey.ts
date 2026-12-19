@@ -427,9 +427,9 @@ export const getHooksPerYear = async (user: User, now: Date) => {
   );
   return years.map(([year, hooks]) => ({
     year,
-    hooks: hooks.flatMap(({ id, start, weeks, plays }) => {
+    hooks: hooks.flatMap(({ id, start, weeks, plays, curve }) => {
       const song = shown.get(id);
-      return song ? [{ id, start, weeks, plays, ...song }] : [];
+      return song ? [{ id, start, weeks, plays, curve, ...song }] : [];
     }),
   }));
 };

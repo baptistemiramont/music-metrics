@@ -50,6 +50,8 @@ interface RowProps {
   name: React.ReactNode;
   detail?: React.ReactNode;
   value: string;
+  // Drawn with the value, as the curve of a hook
+  curve?: React.ReactNode;
   movement?: React.ReactNode;
 }
 
@@ -62,6 +64,7 @@ export default function Row({
   name,
   detail,
   value,
+  curve,
   movement,
 }: RowProps) {
   return (
@@ -81,7 +84,10 @@ export default function Row({
         {name}
         {detail}
       </div>
-      <span className={s.value}>{value}</span>
+      <span className={clsx(s.value, curve !== undefined && s.withCurve)}>
+        {value}
+        {curve}
+      </span>
       {movement}
     </li>
   );

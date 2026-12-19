@@ -39,6 +39,7 @@ import {
   getReturns,
 } from "../database/queries/discoveries";
 import {
+  getDeepDives,
   getHookedSongs,
   getHooksOfPeriod,
   getListeningDays,
@@ -476,6 +477,15 @@ router.get("/discoveries/hooked", isLoggedOrGuest, async (req, res) => {
   const { start, end, limit } = validate(req.query, countedList);
 
   const result = await getHookedSongs(user, start, end, new Date(), limit);
+  res.status(200).send(result);
+});
+
+// The artists dove into in the period, each once.
+router.get("/discoveries/dives", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getDeepDives(user, start, end, new Date(), limit);
   res.status(200).send(result);
 });
 

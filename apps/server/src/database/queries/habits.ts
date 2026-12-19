@@ -6,7 +6,13 @@ import {
   HOOK_PLAYS,
   hooksCountedIn,
 } from "../../tools/hooks";
-import { dayNumber, PlaysOnDay } from "../../tools/stretches";
+import { findDives, listeningOf, MIN_DIVE_PLAYS } from "../../tools/deepDives";
+import {
+  CountedStretch,
+  countedIn,
+  dayNumber,
+  PlaysOnDay,
+} from "../../tools/stretches";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -22,7 +28,12 @@ import {
 import { measuredField, most, rankedByOf } from "./ranking";
 import { artistsShown, songsShown } from "./shown";
 import { ItemType } from "./stats";
-import { basicMatch, identifiedMatch } from "./statsTools";
+import {
+  basicMatch,
+  identifiedMatch,
+  rankedCreditedArtists,
+} from "./statsTools";
+import { Plays, playsPerDay, toDays } from "./timeline";
 
 interface Day extends Listened {
   day: string;
@@ -215,10 +226,62 @@ const HOOKED_SHOWN = 5;
 
 export type HookOfPeriod = CountedHook & { id: string };
 
-const strongestFirst = (a: HookOfPeriod, b: HookOfPeriod) =>
+// A hook or a deep dive of a song or an artist
+type Strongest = Pick<CountedStretch, "plays" | "start"> & { id: string };
+
+const strongestFirst = (a: Strongest, b: Strongest) =>
   b.plays - a.plays ||
   a.start.localeCompare(b.start) ||
   a.id.localeCompare(b.id);
+
+// Each song or artist once, by its first stretch, the strongest first when
+// they are sorted so
+const strongestOfEach = <S extends Strongest>(sorted: S[]) => {
+  const seen = new Set<string>();
+  return sorted.filter(({ id }) => {
+    const first = !seen.has(id);
+    seen.add(id);
+    return first;
+  });
+};
+
+// The listens per day of each song or artist up to now, sorted by day: those
+// left by the stages, item naming what they are listens of, and too few for
+// a hook or a deep dive below minPlays.
+const daysOfEach = async (
+  user: User,
+  now: Date,
+  {
+    stages,
+    item,
+    minPlays,
+  }: { stages: PipelineStage[]; item: string; minPlays: number },
+) => {
+  const items = await InfosModel.aggregate<{ _id: string; days: PlaysOnDay[] }>(
+    [
+      ...basicMatch(user._id, new Date(0), now),
+      ...stages,
+      {
+        $group: {
+          _id: { item, day: dayOfListen(statsTimezone(user)) },
+          plays: { $sum: 1 },
+        },
+      },
+      {
+        $group: {
+          _id: "$_id.item",
+          plays: { $sum: "$plays" },
+          days: { $push: { day: "$_id.day", plays: "$plays" } },
+        },
+      },
+      { $match: { plays: { $gte: minPlays } } },
+    ],
+  );
+  return items.map(({ _id, days }) => ({
+    _id,
+    days: days.sort((a, b) => a.day.localeCompare(b.day)),
+  }));
+};
 
 // The hooks and the comebacks of songs that start in the period, found over
 // the whole history up to now, as the weeks before and after a period count
@@ -230,38 +293,18 @@ export async function hooksOfPeriod(
   now: Date,
 ): Promise<HookOfPeriod[]> {
   const timezone = statsTimezone(user);
-  const songs = await InfosModel.aggregate<{ _id: string; days: PlaysOnDay[] }>(
-    [
-      ...basicMatch(user._id, new Date(0), now),
-      identifiedMatch("id"),
-      {
-        $group: {
-          _id: { id: "$id", day: dayOfListen(timezone) },
-          plays: { $sum: 1 },
-        },
-      },
-      {
-        $group: {
-          _id: "$_id.id",
-          plays: { $sum: "$plays" },
-          days: { $push: { day: "$_id.day", plays: "$plays" } },
-        },
-      },
-      // Too few listens for a hook
-      { $match: { plays: { $gte: HOOK_PLAYS } } },
-    ],
-  );
+  const songs = await daysOfEach(user, now, {
+    stages: [identifiedMatch("id")],
+    item: "$id",
+    minPlays: HOOK_PLAYS,
+  });
 
   const today = dayIn(timezone, now);
   const from = dayIn(timezone, start);
   const to = lastDayIn(timezone, end);
   return songs
     .flatMap(({ _id, days }) => {
-      const song = findHooks(
-        days.sort((a, b) => a.day.localeCompare(b.day)),
-        today,
-        WEEK_STARTS_ON,
-      );
+      const song = findHooks(days, today, WEEK_STARTS_ON);
       return song
         ? hooksCountedIn(song, from, to).map((hook) => ({ ...hook, id: _id }))
         : [];
@@ -272,19 +315,14 @@ export async function hooksOfPeriod(
 // The songs of hooks the strongest first, each once by its strongest hook,
 // the limit first or all of them.
 async function hookedSongsOf(hooks: HookOfPeriod[], limit?: number) {
-  const seen = new Set<string>();
-  const songs = hooks.filter(({ id }) => {
-    const first = !seen.has(id);
-    seen.add(id);
-    return first;
-  });
+  const songs = strongestOfEach(hooks);
   const listed = songs.slice(0, limit ?? songs.length);
   const shown = await songsShown(listed.map(({ id }) => id));
   return {
     count: songs.length,
-    items: listed.flatMap(({ id, kind, start, weeks, plays }) => {
+    items: listed.flatMap(({ id, kind, start, weeks, plays, curve }) => {
       const song = shown.get(id);
-      return song ? [{ id, kind, start, weeks, plays, ...song }] : [];
+      return song ? [{ id, kind, start, weeks, plays, curve, ...song }] : [];
     }),
   };
 }
@@ -327,3 +365,65 @@ export const getHookedSongs = async (
   now: Date,
   limit?: number,
 ) => hookedSongsOf(await hooksOfPeriod(user, start, end, now), limit);
+
+type DiveOfPeriod = CountedStretch & { id: string };
+
+// The artists of deep dives the strongest first, each once by its strongest,
+// the limit first or all of them.
+async function divedArtistsOf(dives: DiveOfPeriod[], limit?: number) {
+  const artists = strongestOfEach(dives);
+  const listed = artists.slice(0, limit ?? artists.length);
+  const shown = await artistsShown(listed.map(({ id }) => id));
+  return {
+    count: artists.length,
+    items: listed.flatMap(
+      ({ id, kind, start, weeks, plays, ongoing, curve }) => {
+        const artist = shown.get(id);
+        return artist
+          ? [{ id, kind, start, weeks, plays, ongoing, curve, artist }]
+          : [];
+      },
+    ),
+  };
+}
+
+// The artists whose deep dive starts in the period, the first or one after
+// half a year without one, found over the whole history up to now with the
+// rules of the page of an artist, but on the listens the discoveries count:
+// none whose main artist is blacklisted. Each once by its strongest, the
+// limit first or all of them.
+export const getDeepDives = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+  limit?: number,
+) => {
+  const timezone = statsTimezone(user);
+  const [artists, allDays] = await Promise.all([
+    daysOfEach(user, now, {
+      stages: rankedCreditedArtists(user),
+      item: "$artistIds",
+      minPlays: MIN_DIVE_PLAYS,
+    }),
+    InfosModel.aggregate<Plays<string>[number]>([
+      ...basicMatch(user._id, new Date(0), now),
+      playsPerDay(timezone),
+    ]),
+  ]);
+
+  const today = dayIn(timezone, now);
+  const listening = listeningOf(toDays(allDays), today);
+  const from = dayIn(timezone, start);
+  const to = lastDayIn(timezone, end);
+  const dives = artists.flatMap(({ _id, days }): DiveOfPeriod[] => {
+    const artist = findDives(days, listening, today, WEEK_STARTS_ON);
+    return artist
+      ? countedIn(artist, artist.dives, from, to).map((dive) => ({
+          ...dive,
+          id: _id,
+        }))
+      : [];
+  });
+  return divedArtistsOf(dives.sort(strongestFirst), limit);
+};

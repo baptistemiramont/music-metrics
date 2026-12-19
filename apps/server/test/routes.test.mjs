@@ -71,6 +71,7 @@ describe("the routes of the server", () => {
       "GET /spotify/discoveries/artists",
       "GET /spotify/discoveries/returns",
       "GET /spotify/discoveries/hooked",
+      "GET /spotify/discoveries/dives",
       "GET /spotify/discoveries/releases",
       "GET /spotify/discoveries/late",
       "GET /spotify/discoveries/exploration",

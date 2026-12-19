@@ -1,0 +1,19 @@
+.curve {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  width: 64px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.curve > i {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--text-grey) 35%, transparent);
+}
+
+.curve > i.held {
+  background-color: var(--primary);
+}

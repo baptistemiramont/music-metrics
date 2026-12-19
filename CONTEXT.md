@@ -195,6 +195,7 @@ _Avoid_: quota (Spotify's), daily limit
 - An **Era** of a **Genre** counts each **Listen** for the **Genre** most voted for its **Main artist** only, never for the others
 - An artist's first **Deep dive** can start one of their **Eras**
 - A **Deep dive** after half a year without one is a return to the artist ("Dove in again")
+- An artist's first **Deep dive** counts in the period it starts in, and so does one after half a year without one, while a sooner one counts nowhere
 - A **Hook** belongs to exactly one song, which can have several
 - A song's first **Hook** counts in the period it starts in, and so does a later one after 12 weeks without one ("Came back"), while a sooner one counts nowhere
 - A song's first **Hook** clicked late when it starts 60 days or more after the song's first **Listen**

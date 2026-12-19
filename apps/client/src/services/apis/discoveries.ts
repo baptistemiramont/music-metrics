@@ -93,6 +93,20 @@ export interface LastingDiscoveries extends CountedList<LastingDiscovery> {
   tooSoon: number;
 }
 
+// An artist dove into in the period, by their strongest deep dive
+export interface DiveOfPeriod {
+  id: string;
+  kind: "first" | "comeback";
+  start: string;
+  weeks: number;
+  plays: number;
+  // The deep dive may go on
+  ongoing: boolean;
+  // Their listens of each week from 4 weeks before the deep dive to its last
+  curve: number[];
+  artist: Artist;
+}
+
 const list =
   <L>(path: string) =>
   (start: Date, end: Date, limit?: number) =>
@@ -103,6 +117,7 @@ export const discoveriesApi = {
   getNewArtists: list<CountedList<NewArtist>>("artists"),
   getReturns: list<Returns>("returns"),
   getHookedSongs: list<CountedList<HookedSong>>("hooked"),
+  getDeepDives: list<CountedList<DiveOfPeriod>>("dives"),
   getReleases: list<CountedList<Release>>("releases"),
   getLateDiscoveries: list<CountedList<LateDiscovery>>("late"),
   getLastingDiscoveries: list<LastingDiscoveries>("lasting"),

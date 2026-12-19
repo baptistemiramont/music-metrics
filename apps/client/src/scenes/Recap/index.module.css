@@ -98,6 +98,14 @@
   color: var(--text-grey);
 }
 
+/* The curve under the value, beside it on a phone */
+.withCurve {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
 .movement {
   grid-area: movement;
   flex-shrink: 0;
@@ -174,5 +182,11 @@
 
   .value {
     font-size: 13px;
+  }
+
+  .withCurve {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
   }
 }

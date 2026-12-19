@@ -752,7 +752,7 @@ The 4 parts always come, in this order. `from` and `to` are hours, the night run
 
 #### `GET /spotify/habits/hooks`
 
-The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history.
+The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history. `curve` holds the listens of each week from 4 weeks before the hook to its last week.
 
 **Query Parameters:**
 
@@ -775,6 +775,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
       "start": "2026-03-02",
       "weeks": 6,
       "plays": 31,
+      "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
       "track": { "id": "spotify-track-id", "name": "Song" },
       "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
       "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
@@ -787,7 +788,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
 
 ### Discoveries
 
-The songs and the artists first heard in the period, the artists back after a long break, the songs hooked in it, the releases out in it, the songs first heard in it that came out years before, the exploration of each of its steps and the artists first heard in it that lasted. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
+The songs and the artists first heard in the period, the artists back after a long break, the songs hooked in it, the artists dove into in it, the releases out in it, the songs first heard in it that came out years before, the exploration of each of its steps and the artists first heard in it that lasted. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
 
 #### `GET /spotify/discoveries/songs`
 
@@ -905,8 +906,39 @@ The songs hooked in the period, each once by its strongest hook, as `GET /spotif
       "start": "2026-03-02",
       "weeks": 6,
       "plays": 31,
+      "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
       "track": { "id": "spotify-track-id", "name": "Song" },
       "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+#### `GET /spotify/discoveries/dives`
+
+The artists whose deep dive starts in the period, the first or one after half a year without one, found over the whole history up to now with the rules of the page of an artist, each once by its strongest, the strongest first. A deep dive sooner after another counts nowhere. Every artist credited on a listen counts, main or featured, but unlike on their page no listen whose main artist is blacklisted. `ongoing` tells the deep dive may go on, and `curve` holds the listens of each week from 4 weeks before it to its last week.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 3,
+  "items": [
+    {
+      "id": "spotify-artist-id",
+      "kind": "first",
+      "start": "2026-03-02",
+      "weeks": 5,
+      "plays": 48,
+      "ongoing": false,
+      "curve": [0, 2, 1, 0, 12, 10, 9, 8, 9],
       "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
     }
   ]
@@ -1165,7 +1197,7 @@ The artists ranked by the median number of days from the release of an album or 
 
 #### `GET /spotify/journey/hooks`
 
-The 3 strongest first hooks of each year up to now, the latest year first. A comeback is not a first hook.
+The 3 strongest first hooks of each year up to now, the latest year first, with their `curve` as `GET /spotify/habits/hooks` gives it. A comeback is not a first hook.
 
 **Response:**
 
@@ -1179,6 +1211,7 @@ The 3 strongest first hooks of each year up to now, the latest year first. A com
         "start": "2026-03-02",
         "weeks": 7,
         "plays": 31,
+        "curve": [0, 0, 1, 0, 5, 4, 5, 4, 5, 4, 4],
         "track": { "id": "spotify-track-id", "name": "Song" },
         "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
         "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
