@@ -60,7 +60,7 @@ export function IntervalSelector({
       user ?? undefined,
     ).interval;
     if (detail.type === "userbased") {
-      return t.since(DateFormatter.toShortMonthStringYear(start));
+      return DateFormatter.toShortSince(start, end);
     }
     return DateFormatter.toShortRange(start, end);
   };

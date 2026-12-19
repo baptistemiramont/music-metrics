@@ -7,8 +7,6 @@ import { translated } from "../../services/language";
 
 const en = {
   selector: {
-    // The whole history, from the month of its first listen
-    since: (month: string) => `since ${month}`,
     label: (name: string | null) => `Period, ${name}`,
     chooseDates: "Choose dates",
     custom: "Custom date range",
@@ -38,7 +36,6 @@ const en = {
 
 const fr: typeof en = {
   selector: {
-    since: (month) => `depuis ${month}`,
     label: (name) => `Période, ${name}`,
     chooseDates: "Choisir les dates",
     custom: "Période personnalisée",

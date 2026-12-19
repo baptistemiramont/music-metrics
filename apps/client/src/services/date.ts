@@ -1,7 +1,7 @@
 import { currentLocale } from "./language";
 import { texts } from "./texts";
 import { Timesplit } from "./types";
-import { formatRangeInLetters } from "./datesInLetters";
+import { formatRangeInLetters, formatSinceInLetters } from "./datesInLetters";
 
 export function getAppropriateTimesplitFromRange(start: Date, end: Date) {
   const diff = end.getTime() - start.getTime();
@@ -86,6 +86,17 @@ export const DateFormatter = {
         day: "numeric",
         month: "short",
         year: isThisYear ? undefined : "numeric",
+      }),
+      start,
+      end,
+    );
+  },
+  // The whole history, from the month of its first listen to today
+  toShortSince(start: Date, end: Date) {
+    return formatSinceInLetters(
+      new Intl.DateTimeFormat(dateLocale(), {
+        month: "short",
+        year: "numeric",
       }),
       start,
       end,

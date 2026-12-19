@@ -3,8 +3,8 @@ import { texts } from "./texts.ts";
 
 // The dates with their month in letters, as Intl writes them, but for their
 // first day of a month, which French writes as an ordinal, "1er mars", where
-// Intl gives "1 mars", and for their ranges, written in the language of their
-// dates
+// Intl gives "1 mars", and for their ranges and the periods that run to
+// today, written in the language of their dates
 
 // The language of the dates a format writes, among those the app speaks
 const languageOfFormat = (format: Intl.DateTimeFormat) =>
@@ -53,4 +53,20 @@ export const formatRangeInLetters = (
   return language
     ? written.replace(/\s*–\s*/, texts(language).rangeSeparator)
     : written;
+};
+
+// A period from a month to today, in the language of its dates: "depuis
+// janv. 2025" with French dates and "since Jan 2025" with English ones,
+// whatever the language of the interface. In a language the app has no word
+// for, the months it covers as the format writes them: "Jan. 2025 – Dez.
+// 2026".
+export const formatSinceInLetters = (
+  format: Intl.DateTimeFormat,
+  start: Date,
+  end: Date,
+) => {
+  const language = languageOfFormat(format);
+  return language
+    ? texts(language).since(formatInLetters(format, start))
+    : formatRangeInLetters(format, start, end);
 };
