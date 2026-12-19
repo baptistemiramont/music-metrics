@@ -2,6 +2,7 @@ import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { User } from "../schemas/user";
 import { listensPerMainArtist } from "./genres";
+import { withReleaseYear } from "./releases";
 import {
   basicMatch,
   getGroupByDateProjection,
@@ -9,7 +10,6 @@ import {
   getTrackSortType,
   ranked,
   sortByTimeSplit,
-  yearOf,
 } from "./statsTools";
 
 // The artists named beside each genre.
@@ -59,44 +59,12 @@ export const getReleaseYearsPer = (
         },
       },
     },
-    {
-      $lookup: {
-        from: "tracks",
-        localField: "_id",
-        foreignField: "id",
-        pipeline: [{ $project: { _id: 0, album: 1 } }],
-        as: "version",
-      },
-    },
-    {
-      $lookup: {
-        from: "tracks",
-        localField: "_id",
-        foreignField: "mergedInto",
-        pipeline: [{ $project: { _id: 0, album: 1 } }],
-        as: "merged",
-      },
-    },
-    {
-      $set: {
-        albumIds: { $concatArrays: ["$version.album", "$merged.album"] },
-      },
-    },
-    {
-      $lookup: {
-        from: "albums",
-        localField: "albumIds",
-        foreignField: "id",
-        pipeline: [{ $project: { _id: 0, year: yearOf("$release_date") } }],
-        as: "albums",
-      },
-    },
-    { $set: { year: { $min: "$albums.year" } } },
-    { $match: { year: { $ne: null } } },
+    ...withReleaseYear,
+    { $match: { releaseYear: { $ne: null } } },
     { $unwind: "$steps" },
     {
       $group: {
-        _id: { step: "$steps.step", year: "$year" },
+        _id: { step: "$steps.step", year: "$releaseYear" },
         count: { $sum: "$steps.count" },
         duration_ms: { $sum: "$steps.duration_ms" },
       },

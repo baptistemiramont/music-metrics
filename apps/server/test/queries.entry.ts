@@ -31,8 +31,10 @@ export {
   getCollaborativeBestSongs,
 } from "../src/database/queries/collaborative";
 export {
+  getLateDiscoveries,
   getNewArtists,
   getNewSongs,
+  getReleases,
   getReturns,
 } from "../src/database/queries/discoveries";
 export {

@@ -6,6 +6,7 @@ import {
   formatDay,
   formatLongDate,
   formatMonth,
+  formatRelease,
 } from "../src/services/statsDays.ts";
 
 afterEach(() => setLanguage("en", "en-US"));
@@ -55,5 +56,33 @@ describe("a month of the statistics", () => {
     setLanguage("fr", "fr-CA");
     assert.equal(formatMonth(december, "short"), "déc.");
     assert.equal(formatMonth(december, "long"), "décembre 2025");
+  });
+});
+
+describe("a release date", () => {
+  it("is written as precisely as Spotify gives it", () => {
+    assert.deepEqual(formatRelease("2026-03-06", 2026), {
+      date: "6 Mar",
+      toTheDay: true,
+    });
+    assert.deepEqual(formatRelease("2026-03", 2026), {
+      date: "March 2026",
+      toTheDay: false,
+    });
+    assert.deepEqual(formatRelease("1987", 2026), {
+      date: "1987",
+      toTheDay: false,
+    });
+  });
+
+  it("has its year written out of the current one", () => {
+    assert.equal(formatRelease("2025-03-06", 2026).date, "6 Mar 2025");
+  });
+
+  it("is written in French", () => {
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatRelease("2026-03-01", 2026).date, "1er mars");
+    assert.equal(formatRelease("2025-12-16", 2026).date, "16 déc. 2025");
+    assert.equal(formatRelease("2026-03", 2026).date, "mars 2026");
   });
 });

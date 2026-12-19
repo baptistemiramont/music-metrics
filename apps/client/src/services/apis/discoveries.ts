@@ -1,4 +1,4 @@
-import { Artist } from "../types";
+import { Album, Artist } from "../types";
 import { HookedSong, ShownSong } from "./habits";
 import { get } from "./http";
 import { Listened } from "./recap";
@@ -48,6 +48,27 @@ export interface Returns extends CountedList<ArtistReturn> {
   returns: number;
 }
 
+// An album or a single out in the period and listened in it. Its release
+// date is the one Spotify gives, to the day, the month or the year
+// ("2026-03-06", "2026-03", "2026"). Its release delay counts the days to its
+// first listen, null when they are not known.
+export interface Release extends Listened {
+  id: string;
+  released: string;
+  delay: number | null;
+  album: Album;
+  artist: Artist;
+}
+
+// A song first heard in the period, out years before: the years from its
+// release year to the year of its first listen.
+export interface LateDiscovery extends Listened, ShownSong {
+  id: string;
+  releaseYear: number;
+  yearsLater: number;
+  firstListenedOn: string;
+}
+
 const list =
   <L>(path: string) =>
   (start: Date, end: Date, limit?: number) =>
@@ -58,4 +79,6 @@ export const discoveriesApi = {
   getNewArtists: list<CountedList<NewArtist>>("artists"),
   getReturns: list<Returns>("returns"),
   getHookedSongs: list<CountedList<HookedSong>>("hooked"),
+  getReleases: list<CountedList<Release>>("releases"),
+  getLateDiscoveries: list<CountedList<LateDiscovery>>("late"),
 };

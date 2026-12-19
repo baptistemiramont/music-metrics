@@ -1,6 +1,5 @@
 import { Era } from "../../tools/eras";
-import { dayNumber } from "../../tools/stretches";
-import { AlbumModel, ArtistModel, InfosModel } from "../Models";
+import { ArtistModel, InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { dayIn, statsTimezone } from "./days";
@@ -15,13 +14,13 @@ import {
   notBlacklisted,
 } from "./eras";
 import { measured, rankedAsTops, rankedByOf } from "./ranking";
+import { firstListenOf, releaseDelay, releasesAmong } from "./releases";
 import { artistsShown, songsShown } from "./shown";
 import {
   basicMatch,
   identifiedMatch,
   perCreditedArtist,
   rankedCreditedArtists,
-  unrankedArtists,
 } from "./statsTools";
 
 // The whole history of an account, as the music journey tells it: its eras,
@@ -335,12 +334,8 @@ export const getAlwaysThere = async (
   return { count: found.length, items: await shownItems(items, listed) };
 };
 
-// Spotify's "Various Artists", the first artist of most compilations
-const VARIOUS_ARTISTS = "0LyfQWJT6nXafLPZqxe9Of";
 // An artist is heard fast over FAST_RELEASES releases at least
 const FAST_RELEASES = 3;
-// A release date to the day, the one a release delay needs
-const RELEASE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -350,46 +345,31 @@ const median = (values: number[]) => {
     : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2);
 };
 
-// The release delays of the albums and singles that name each artist first, in
-// days of the time zone of the statistics: released on a known day, on the
-// day of the first listen of the account or later. Compilations are left out,
-// as are the releases of Various Artists and those first heard before they
-// came out (Spotify gave their song another album).
+// The known release delays of the releases that name each artist first, in
+// days of the time zone of the statistics.
 const releaseDelaysOf = async (user: User, timezone: string, now: Date) => {
-  const firsts = await InfosModel.aggregate<{ _id: string; first: Date }>([
-    ...basicMatch(user._id, new Date(0), now),
-    { $group: { _id: "$albumId", first: { $min: "$played_at" } } },
+  const [firsts, firstListen] = await Promise.all([
+    InfosModel.aggregate<{ _id: string; first: Date }>([
+      ...basicMatch(user._id, new Date(0), now),
+      { $group: { _id: "$albumId", first: { $min: "$played_at" } } },
+    ]),
+    firstListenOf(user, now),
   ]);
   const delays = new Map<string, number[]>();
-  if (firsts.length === 0) {
+  if (!firstListen) {
     return delays;
   }
-  const historyStart = dayIn(
-    timezone,
-    new Date(Math.min(...firsts.map(({ first }) => first.getTime()))),
-  );
-  const albums = await AlbumModel.find(
-    {
-      id: { $in: firsts.map(({ _id }) => _id) },
-      album_type: { $ne: "compilation" },
-    },
-    { _id: 0, id: 1, release_date: 1, artists: 1 },
-  ).lean();
+  const historyStart = dayIn(timezone, firstListen);
   const firstOf = new Map(firsts.map(({ _id, first }) => [_id, first]));
-  const leftOut = new Set([...unrankedArtists(user), VARIOUS_ARTISTS]);
-  for (const { id, release_date: released, artists } of albums) {
-    const artist = artists[0];
-    if (
-      !artist ||
-      leftOut.has(artist) ||
-      !RELEASE_DAY.test(released ?? "") ||
-      released < historyStart
-    ) {
-      continue;
-    }
-    const delay =
-      dayNumber(dayIn(timezone, firstOf.get(id)!)) - dayNumber(released);
-    if (delay >= 0) {
+  const releases = await releasesAmong(user, [...firstOf.keys()]);
+  for (const { id, release_date: released, artists } of releases) {
+    const artist = artists[0]!;
+    const delay = releaseDelay(
+      released,
+      dayIn(timezone, firstOf.get(id)!),
+      historyStart,
+    );
+    if (delay !== null) {
       delays.set(artist, [...(delays.get(artist) ?? []), delay]);
     }
   }

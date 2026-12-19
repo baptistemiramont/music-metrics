@@ -38,6 +38,24 @@ const en = {
     info: (hooks: string) =>
       `${hooks}. Each song shows once, by its strongest hook`,
   },
+  releases: {
+    title: "Out in this period",
+    info: "Albums and singles that came out in this period and that you listened to, compilations left out. The days to your first listen show when the release is dated to the day and came out after your first listen ever",
+    empty: "No release heard in this period",
+    // released: "1 Mar" to the day, else "March 2026" or "2026"
+    detail: (
+      released: { date: string; toTheDay: boolean },
+      delay: number | null,
+    ) =>
+      `, out ${released.toTheDay ? "on" : "in"} ${released.date}${delay === null ? "" : `, heard ${delay === 0 ? "the same day" : `${plural(delay, "day")} later`}`}`,
+  },
+  late: {
+    title: "Old to the world, new to you",
+    info: "Songs you heard for the first time, out 5 years or more before the year of your first listen. A song is as old as the earliest album it is on",
+    empty: "No old song discovered in this period",
+    detail: (releaseYear: number, years: number) =>
+      `, out in ${releaseYear}, discovered ${plural(years, "year")} later`,
+  },
 };
 
 const fr: typeof en = {
@@ -76,6 +94,20 @@ const fr: typeof en = {
   hooked: {
     info: (hooks) =>
       `${hooks}. Chaque titre n'apparaît qu'une fois, par sa plus forte accroche`,
+  },
+  releases: {
+    title: "Sorties de la période",
+    info: "Les albums et les singles sortis sur la période et que tu as écoutés, compilations exclues. Les jours avant ta première écoute s'affichent quand la sortie est datée au jour près et parue après ta toute première écoute",
+    empty: "Aucune sortie écoutée sur cette période",
+    detail: (released, delay) =>
+      `, sorti ${released.toTheDay ? "le" : "en"} ${released.date}${delay === null ? "" : `, écouté ${delay === 0 ? "le jour même" : `${plural(delay, "jour")} après`}`}`,
+  },
+  late: {
+    title: "Vieux titres, nouveaux pour toi",
+    info: "Les titres que tu as entendus pour la première fois, sortis 5 ans ou plus avant l'année de ta première écoute. Un titre a l'âge du plus ancien album où il figure",
+    empty: "Aucun vieux titre découvert sur cette période",
+    detail: (releaseYear, years) =>
+      `, sorti en ${releaseYear}, découvert ${plural(years, "an")} après`,
   },
 };
 

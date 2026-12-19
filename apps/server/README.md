@@ -787,7 +787,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
 
 ### Discoveries
 
-The songs and the artists first heard in the period, the artists back after a long break and the songs hooked in it. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
+The songs and the artists first heard in the period, the artists back after a long break, the songs hooked in it, the releases out in it and the songs first heard in it that came out years before. Each list takes an optional `limit`, the number of items to list first, and lists all of them without it. Its `count` counts them all. A removed listen, or one whose main artist is blacklisted, counts in none of them, and a blacklisted artist is listed in none.
 
 #### `GET /spotify/discoveries/songs`
 
@@ -912,6 +912,70 @@ The songs hooked in the period, each once by its strongest hook, as `GET /spotif
   ]
 }
 ```
+
+#### `GET /spotify/discoveries/releases`
+
+The albums and singles out in the period and listened in it, ranked as the tops rank them by their listening in the period. A release dated to the month or the year counts when all of it lies in the period. Compilations never count, nor a release of Various Artists or of a blacklisted artist.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 12,
+  "items": [
+    {
+      "id": "spotify-album-id",
+      "listens": 23,
+      "durationMs": 4140000,
+      "released": "2026-03-06",
+      "delay": 2,
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`released` is the release date Spotify gives, to the day, the month (`2026-03`) or the year (`2026`). `delay` counts the days from the release to its first listen, in the time zone of the statistics, or is `null` when they are not known: a release not dated to the day, out before the first listen of the account, or first heard before it came out.
+
+#### `GET /spotify/discoveries/late`
+
+The songs first heard in the period that came out 5 years or more before the year of their first listen, ranked as the tops rank them. A song is as old as the earliest album of its versions, the one listened to and the ones merged into it.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 8,
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "listens": 6,
+      "durationMs": 1080000,
+      "releaseYear": 1987,
+      "yearsLater": 39,
+      "firstListenedOn": "2026-03-02",
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+`yearsLater` counts the years from the release year of the song to the year of its first listen, in the time zone of the statistics.
 
 ### Music journey
 

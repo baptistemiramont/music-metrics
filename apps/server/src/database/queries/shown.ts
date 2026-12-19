@@ -1,4 +1,4 @@
-import { ArtistModel, TrackModel } from "../Models";
+import { AlbumModel, ArtistModel, TrackModel } from "../Models";
 import {
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
@@ -32,4 +32,21 @@ export async function artistsShown(ids: string[]) {
     { _id: 1, id: 1, name: 1, images: 1, genres: 1 },
   ).lean();
   return new Map(artists.map((artist) => [artist.id, artist]));
+}
+
+// An album as the lists show it, with its main artist
+export async function albumsShown(ids: string[]) {
+  const albums = await AlbumModel.find(
+    { id: { $in: ids } },
+    { _id: 1, id: 1, name: 1, artists: 1, images: 1 },
+  ).lean();
+  const mainArtists = await artistsShown(
+    albums.flatMap(({ artists }) => artists.slice(0, 1)),
+  );
+  return new Map(
+    albums.flatMap((album) => {
+      const artist = mainArtists.get(album.artists[0] ?? "");
+      return artist ? [[album.id, { album, artist }] as const] : [];
+    }),
+  );
 }
