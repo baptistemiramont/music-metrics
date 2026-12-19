@@ -15,11 +15,19 @@ interface ReleaseYearsProps {
   // Null while they load
   years: ReleaseYear[] | null;
   measure: Measure;
+  // The year whose songs and albums are shown, if any
+  opened: number | undefined;
+  onOpen: (year: number) => void;
 }
 
 // The listens of the period by the year their song first came out, with the
-// median release year
-export default function ReleaseYears({ years, measure }: ReleaseYearsProps) {
+// median release year. A click on a year shows its songs and albums.
+export default function ReleaseYears({
+  years,
+  measure,
+  opened,
+  onOpen,
+}: ReleaseYearsProps) {
   const data = everyYear(years ?? [], measure);
   const { highlighted, onHover } = useHighlight(data);
   const t = texts().releaseYears;
@@ -34,6 +42,7 @@ export default function ReleaseYears({ years, measure }: ReleaseYearsProps) {
     <ChartCard
       title={t.title}
       className={s.chart}
+      info={t.hint}
       right={
         highlighted && (
           <ChartValue
@@ -49,7 +58,12 @@ export default function ReleaseYears({ years, measure }: ReleaseYearsProps) {
         yFormat={formatCompactNumber}
         xTickGap={16}
         highlighted={highlighted}
-        onHover={onHover}>
+        onHover={onHover}
+        fillOf={(item) =>
+          item.x === opened ? "var(--primary)" : "var(--chart-soft)"
+        }
+        // A year nothing was listened from has nothing to show
+        onSelect={(item) => item.y > 0 && onOpen(item.x)}>
         {median !== undefined && (
           <ReferenceLine
             x={median}

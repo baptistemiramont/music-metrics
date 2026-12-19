@@ -677,6 +677,41 @@ The listens of each step of the period, counted for the release year of their so
 
 With `timeSplit=all`, a single step whose `_id` is `null`.
 
+#### `GET /spotify/taste/release_years/:year/:type`
+
+The songs that first came out in a year, whatever version was played, or the albums released in it by their own release date, the most listened to in the period, ranked by listens or by time as the account measures them, the limit first or all of them.
+
+**URL Parameters:**
+
+- `year`: number - The release year
+- `type`: `songs` or `albums`
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Items listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 12,
+  "items": [
+    {
+      "id": "spotify-track-id",
+      "listens": 4,
+      "durationMs": 720000,
+      "track": { "id": "spotify-track-id", "name": "Song" },
+      "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
+      "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
+    }
+  ]
+}
+```
+
+An album holds `album` and `artist`, its main one. `count` counts all the songs or albums of the year listened to in the period.
+
 ### Habits
 
 The days are those of the time zone of the statistics. A removed listen, or one whose main artist is blacklisted, counts in none of them.

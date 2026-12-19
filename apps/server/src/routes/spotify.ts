@@ -65,7 +65,12 @@ import {
   openRecapYearsOf,
   recapYearUnderWay,
 } from "../database/queries/recap";
-import { getGenres, getReleaseYearsPer } from "../database/queries/taste";
+import {
+  getGenres,
+  getReleaseYearList,
+  getReleaseYearsPer,
+  RELEASE_YEAR_LISTS,
+} from "../database/queries/taste";
 import { DateFormatter, intervalToDisplay } from "../tools/date";
 import {
   MalformedError,
@@ -419,6 +424,35 @@ router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
 });
 
 statsPerTimesplitRoute("/taste/release_years_per", getReleaseYearsPer);
+
+// A release year, and what its list holds
+const releaseYearList = z.object({
+  year: z.preprocess(toNumber, z.number().int()),
+  type: z.enum(RELEASE_YEAR_LISTS),
+});
+
+// The songs that first came out in a year, or the albums released in it, the
+// most listened to in the period, the limit first or all of them, and how
+// many there are.
+router.get(
+  "/taste/release_years/:year/:type",
+  isLoggedOrGuest,
+  async (req, res) => {
+    const { user } = req as LoggedRequest;
+    const { year, type } = validate(req.params, releaseYearList);
+    const { start, end, limit } = validate(req.query, countedList);
+
+    const result = await getReleaseYearList(
+      user,
+      start,
+      end,
+      year,
+      type,
+      limit,
+    );
+    res.status(200).send(result);
+  },
+);
 
 // The listens of each day of the period, its busiest day and its streaks.
 router.get("/habits/days", isLoggedOrGuest, async (req, res) => {

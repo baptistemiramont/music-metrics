@@ -1,4 +1,5 @@
 import { Grid } from "@mui/material";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import { api } from "../../services/apis/api";
@@ -12,6 +13,7 @@ import { Timesplit } from "../../services/types";
 import DecadesOverTime from "./DecadesOverTime";
 import MusicalAge from "./MusicalAge";
 import MusicalAgeOverTime from "./MusicalAgeOverTime";
+import ReleaseYear from "./ReleaseYear";
 import ReleaseYears from "./ReleaseYears";
 import TopGenres from "./TopGenres";
 import { texts } from "./texts";
@@ -44,6 +46,11 @@ export default function Taste() {
     interval.timesplit,
   );
   const years = period && (period[0]?.years ?? []);
+  const [opened, setOpened] = useState<number>();
+  // A year opened stays open while the period still has listens of it
+  const openedYear = years?.some((year) => year.year === opened)
+    ? opened
+    : undefined;
   // The musical age is told in the year the period ends
   const ageYear = interval.end.getFullYear();
 
@@ -56,8 +63,22 @@ export default function Taste() {
             <MusicalAge years={years} measure={measure} year={ageYear} />
           </Grid>
           <Grid size={{ xs: 12, lg: 8 }}>
-            <ReleaseYears years={years} measure={measure} />
+            <ReleaseYears
+              years={years}
+              measure={measure}
+              opened={openedYear}
+              onOpen={setOpened}
+            />
           </Grid>
+          {openedYear !== undefined && (
+            <Grid size={12}>
+              <ReleaseYear
+                year={openedYear}
+                measure={measure}
+                onClose={() => setOpened(undefined)}
+              />
+            </Grid>
+          )}
           <Grid size={{ xs: 12, lg: 6 }}>
             <TopGenres genres={genres} measure={measure} shown={GENRES_SHOWN} />
           </Grid>

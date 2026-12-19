@@ -1,8 +1,12 @@
+import { PipelineStage } from "mongoose";
 import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
+import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { listensPerMainArtist } from "./genres";
+import { measuredField, rankedByOf } from "./ranking";
 import { withReleaseYear } from "./releases";
+import { albumsShown, songsShown } from "./shown";
 import {
   basicMatch,
   getGroupByDateProjection,
@@ -10,6 +14,7 @@ import {
   getTrackSortType,
   ranked,
   sortByTimeSplit,
+  yearOf,
 } from "./statsTools";
 
 // The artists named beside each genre.
@@ -190,3 +195,90 @@ export async function getGenres(
     genres: result?.genres ?? [],
   } satisfies Genres;
 }
+
+interface ListedOfYear extends Listened {
+  _id: string;
+}
+
+// What a release year opened lists: the songs that first came out that year,
+// or the albums released that year, by their own release date. Each listen
+// goes to the item of its field, kept when it is of the year and shown with
+// its details, one without them left out.
+const YEAR_LISTS = {
+  songs: {
+    field: "$id",
+    ofYear: (year: number): PipelineStage[] => [
+      ...withReleaseYear,
+      { $match: { releaseYear: year } },
+    ],
+    shown: songsShown,
+  },
+  albums: {
+    field: "$albumId",
+    ofYear: (year: number): PipelineStage[] => [
+      {
+        $lookup: {
+          from: "albums",
+          localField: "_id",
+          foreignField: "id",
+          pipeline: [{ $project: { _id: 0, year: yearOf("$release_date") } }],
+          as: "album",
+        },
+      },
+      { $match: { "album.year": year } },
+    ],
+    shown: albumsShown,
+  },
+};
+
+export type ReleaseYearList = keyof typeof YEAR_LISTS;
+// As the route names them
+export const RELEASE_YEAR_LISTS = Object.keys(YEAR_LISTS) as ReleaseYearList[];
+
+// The songs that first came out in a year, or the albums released in it, of
+// the listens of the period, ranked as the tops rank them, the limit first or
+// all of them, and how many there are
+export const getReleaseYearList = async (
+  user: User,
+  start: Date,
+  end: Date,
+  year: number,
+  listed: ReleaseYearList,
+  limit?: number,
+) => {
+  const { field, ofYear, shown } = YEAR_LISTS[listed];
+  const [result] = await InfosModel.aggregate<{
+    counted: { count: number }[];
+    items: ListedOfYear[];
+  }>([
+    ...basicMatch(user._id, start, end),
+    {
+      $group: {
+        _id: field,
+        listens: { $sum: 1 },
+        durationMs: { $sum: "$durationMs" },
+      },
+    },
+    ...ofYear(year),
+    // By id when they tie, or their order would change from a call to another
+    { $sort: { [measuredField(rankedByOf(user))]: -1, _id: 1 } },
+    {
+      $facet: {
+        counted: [{ $count: "count" }],
+        items: [
+          ...(limit === undefined ? [] : [{ $limit: limit }]),
+          { $project: { _id: 1, listens: 1, durationMs: 1 } },
+        ],
+      },
+    },
+  ]);
+  const items = result?.items ?? [];
+  const details = await shown(items.map(({ _id }) => _id));
+  return {
+    count: result?.counted[0]?.count ?? 0,
+    items: items.flatMap(({ _id, listens, durationMs }) => {
+      const item = details.get(_id);
+      return item ? [{ id: _id, listens, durationMs, ...item }] : [];
+    }),
+  };
+};

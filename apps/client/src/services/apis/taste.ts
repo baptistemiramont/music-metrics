@@ -1,5 +1,8 @@
-import { Artist, DateId, Timesplit } from "../types";
+import { Album, Artist, DateId, Timesplit } from "../types";
+import type { CountedList } from "./discoveries";
+import type { ShownSong } from "./habits";
 import { get } from "./http";
+import type { Listened } from "./recap";
 
 // The listens counted, and their time, as the tops count them.
 export interface Counts {
@@ -36,9 +39,26 @@ export interface Genres {
   genres: Genre[];
 }
 
+// What a release year opened lists
+export type ReleaseYearList = "songs" | "albums";
+
+export type YearSong = Listened & ShownSong & { id: string };
+export type YearAlbum = Listened & { id: string; album: Album; artist: Artist };
+
 export const tasteApi = {
   getGenres: (start: Date, end: Date, limit?: number) =>
     get<Genres>("/spotify/taste/genres", { start, end, limit }),
+  getReleaseYearList: (
+    start: Date,
+    end: Date,
+    year: string,
+    type: ReleaseYearList,
+    limit?: number,
+  ) =>
+    get<CountedList<YearSong | YearAlbum>>(
+      `/spotify/taste/release_years/${year}/${type}`,
+      { start, end, limit },
+    ),
   getReleaseYearsPer: (start: Date, end: Date, timeSplit: Timesplit) =>
     get<ReleaseYears[]>("/spotify/taste/release_years_per", {
       start,

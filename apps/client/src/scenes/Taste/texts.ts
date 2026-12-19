@@ -1,6 +1,13 @@
+import type { Listened } from "../../services/apis/recap";
 import { translated } from "../../services/language";
 import { formatNumber, formatPercent, plural } from "../../services/numbers";
 import { Measure } from "../../services/timeline";
+
+const MINUTE_MS = 60_000;
+
+// The listens, or the minutes listened when the account measures time
+const countOrMinutes = ({ listens, durationMs }: Listened, measure: Measure) =>
+  measure === "number" ? listens : Math.floor(durationMs / MINUTE_MS);
 
 const en = {
   subtitle:
@@ -26,6 +33,19 @@ const en = {
       `${formatNumber(value)} ${measure === "number" ? "listens" : "min"}`,
     median: "median",
     medianLine: (year: number) => `Median ${year}`,
+    hint: "Click a year to see its songs and albums",
+  },
+  releaseYear: {
+    title: (year: number) => `Released in ${year}`,
+    close: "Close",
+    songs: "Songs",
+    albums: "Albums",
+    empty: {
+      songs: "No song of this year listened to",
+      albums: "No album of this year listened to",
+    },
+    value: (item: Listened, measure: Measure) =>
+      en.releaseYears.value(countOrMinutes(item, measure), measure),
   },
   decades: { title: "Decades over time" },
   topGenres: {
@@ -63,6 +83,19 @@ const fr: typeof en = {
         : `${formatNumber(value)} min`,
     median: "médiane",
     medianLine: (year) => `Médiane ${year}`,
+    hint: "Clique sur une année pour voir ses titres et ses albums",
+  },
+  releaseYear: {
+    title: (year) => `Sortis en ${year}`,
+    close: "Fermer",
+    songs: "Titres",
+    albums: "Albums",
+    empty: {
+      songs: "Aucun titre de cette année écouté",
+      albums: "Aucun album de cette année écouté",
+    },
+    value: (item, measure) =>
+      fr.releaseYears.value(countOrMinutes(item, measure), measure),
   },
   decades: { title: "Décennies au fil du temps" },
   topGenres: {
