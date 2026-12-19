@@ -1,29 +1,51 @@
 .root {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   padding-top: 12px;
   border-top: 1px solid var(--divider);
 }
 
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+/* Centred above the first icon below it, the magnifier: (36 - 24) / 2, an
+   .icon-button being 36px wide */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-radius: 50%;
+}
+
 /* A long name is cut, its title giving it whole */
 .name {
-  flex-grow: 1;
   min-width: 0;
-  margin-left: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The logout, last, stands apart from the settings, against a click meant
-   for them */
-.root > :last-child {
-  margin-left: 8px;
+.icons {
+  display: flex;
+  gap: 4px;
 }
 
-.root .active,
-.root .active:hover {
+.icons .active,
+.icons .active:hover {
   color: var(--accent);
   background-color: var(--hover);
 }

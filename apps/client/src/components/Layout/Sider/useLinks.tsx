@@ -32,19 +32,19 @@ import {
   TodayOutlined,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
+import { compact } from "../../../services/tools";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
 import { sharedTexts } from "../../../services/sharedTexts";
-import { compact } from "../../../services/tools";
 import { SiderCategory } from "./types";
 
 export function useLinks() {
   const affinityEnabled = useSelector(selectAffinityEnabled);
   const pages = sharedTexts().pages;
 
-  const result: Array<SiderCategory> = compact([
+  const result: Array<SiderCategory> = [
     {
       label: pages.general,
-      items: [
+      items: compact([
         {
           label: pages.home,
           link: "/",
@@ -105,7 +105,18 @@ export function useLinks() {
           icon: <InterestsOutlined />,
           iconOn: <Interests />,
         },
-      ],
+        // Last of the general pages, a category of its own costing the
+        // sider more height than its one page
+        affinityEnabled
+          ? {
+              label: pages.affinity,
+              link: "/collaborative/affinity",
+              icon: <PeopleOutlined />,
+              iconOn: <People />,
+              restrict: "guest",
+            }
+          : undefined,
+      ]),
     },
     {
       label: pages.tops,
@@ -130,21 +141,7 @@ export function useLinks() {
         },
       ],
     },
-    affinityEnabled
-      ? {
-          label: pages.withPeople,
-          items: [
-            {
-              label: pages.affinity,
-              link: "/collaborative/affinity",
-              icon: <PeopleOutlined />,
-              iconOn: <People />,
-              restrict: "guest",
-            },
-          ],
-        }
-      : undefined,
-  ]);
+  ];
   return result;
 }
 

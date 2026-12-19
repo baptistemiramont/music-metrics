@@ -58,7 +58,7 @@ export default function Sider({ className, inSheet }: SiderProps) {
     return null;
   }
 
-  // A field in the sheet, a magnifier beside the brand on desktop
+  // A field in the sheet, a magnifier at the foot of the sider on desktop
   const search = (
     <SiderSearch
       iconOnly={!inSheet}
@@ -78,7 +78,6 @@ export default function Sider({ className, inSheet }: SiderProps) {
       ) : (
         <div className={s.title}>
           <SiderTitle />
-          {search}
         </div>
       )}
       <nav className={s.nav}>
@@ -97,6 +96,7 @@ export default function Sider({ className, inSheet }: SiderProps) {
           username={user.username}
           pathname={location.pathname}
           links={account.items}
+          search={search}
         />
       )}
     </div>

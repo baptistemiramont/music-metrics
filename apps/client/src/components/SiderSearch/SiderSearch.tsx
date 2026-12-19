@@ -77,6 +77,7 @@ export default function SiderSearch({
     <>
       {iconOnly ? (
         <Tooltip
+          placement="top"
           title={
             showShortcut
               ? `${sharedTexts().search} (${stringifySequence("Meta+k")})`

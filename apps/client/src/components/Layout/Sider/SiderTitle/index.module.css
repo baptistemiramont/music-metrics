@@ -15,8 +15,6 @@
   gap: 10px;
 }
 
-/* On one line beside the magnifier of the search */
 .wordmark {
   letter-spacing: -0.5px;
-  white-space: nowrap;
 }
