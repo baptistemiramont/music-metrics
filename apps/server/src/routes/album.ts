@@ -5,6 +5,7 @@ import { getArtists, getRankOf, ItemType } from "../database";
 import {
   getAlbumSongs,
   getAlbums,
+  getAlbumTimeline,
   getFirstAndLastListenedAlbum,
 } from "../database/queries/album";
 import { NotFoundError } from "../tools/errors/error";
@@ -59,4 +60,16 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
   }
   const rank = await getRankOf(ItemType.album, user, id);
   res.status(200).send(rank);
+});
+
+router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getAlbumStats);
+
+  const timeline = await getAlbumTimeline(user, id, new Date());
+  if (!timeline) {
+    res.status(200).send({ code: "NEVER_LISTENED" });
+    return;
+  }
+  res.status(200).send(timeline);
 });

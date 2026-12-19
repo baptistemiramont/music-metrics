@@ -1,3 +1,4 @@
+import { songWeeksOf } from "../../tools/hooks";
 import { Timesplit } from "../../tools/types";
 import {
   MAX_MERGE_CHAIN,
@@ -7,12 +8,14 @@ import {
 import { InfosModel, TrackModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
+import { WEEK_STARTS_ON } from "./days";
 import {
   albumPlayedFrom,
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   identified,
 } from "./statsTools";
+import { timelineOf } from "./timeline";
 
 // A song, by its primary version, and the album of that version.
 interface PrimaryVersion {
@@ -169,4 +172,24 @@ export const getPrimaryIds = async (ids: string[]) => {
       return [id, version ? primaryIdOf(version, storedById) : id];
     }),
   );
+};
+
+// How a song was listened to over its whole history, like the rest of its
+// page: all its listens but the removed ones, whatever album they were played
+// from, and its weeks with its hooks.
+export const getSongTimeline = async (
+  user: User,
+  songId: string,
+  now: Date,
+) => {
+  const timeline = await timelineOf(
+    user,
+    { $match: { owner: user._id, id: songId, ...notRemoved } },
+    now,
+  );
+  if (!timeline) {
+    return null;
+  }
+  const { days, ...counts } = timeline;
+  return { ...counts, weeks: songWeeksOf(days, counts.today, WEEK_STARTS_ON) };
 };

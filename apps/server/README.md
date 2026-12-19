@@ -1408,6 +1408,34 @@ Get album's ranking among all albums.
 
 - `200`: `{ "index": number, "windowStart": number, "results": { "id": string, "count": number }[] }`, the rank of the album among the albums the account listened to, counted from 0, and at most 3 of them from the index `windowStart`, the album among them. The first comes with the 2 below it, the last with the 2 above it
 
+#### `GET /album/:id/timeline`
+
+How the album was listened to over its whole history, in the stats timezone, like `GET /artist/:id/timeline`.
+
+**Parameters:**
+
+- `id`: Album ID
+
+**Response:**
+
+```json
+{
+  "months": [
+    { "_id": { "year": 2025, "month": 9 }, "plays": 84, "durationMs": 15120000 }
+  ],
+  "weekdays": [{ "_id": 1, "plays": 12, "durationMs": 2160000 }],
+  "hours": [{ "_id": 15, "plays": 20, "durationMs": 3600000 }],
+  "overall": { "months": [], "weekdays": [], "hours": [] },
+  "today": "2026-12-17",
+  "weeks": { "firstWeek": "2025-01-05", "weeks": [1, 0, 2] }
+}
+```
+
+- `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of the listens played from the album, like the rest of its page
+- `overall`: the same for all the listening between the first and last listen of the album
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday
+- `{ "code": "NEVER_LISTENED" }` when the album was never listened to
+
 ## Track
 
 #### `GET /track/:ids`
@@ -1454,6 +1482,46 @@ Get track's ranking among all tracks. A merged version answers with the rank of 
 **Response:**
 
 - `200`: `{ "index": number, "windowStart": number, "results": { "id": string, "count": number }[] }`, the rank of the song among the songs the account listened to, counted from 0, and at most 3 of them from the index `windowStart`, the song among them. The first comes with the 2 below it, the last with the 2 above it
+
+#### `GET /track/:id/timeline`
+
+How the song was listened to over its whole history, in the stats timezone, like `GET /artist/:id/timeline`. A merged version answers with its primary version, which holds the listens of the song.
+
+**Parameters:**
+
+- `id`: Track ID
+
+**Response:**
+
+```json
+{
+  "months": [
+    { "_id": { "year": 2025, "month": 9 }, "plays": 31, "durationMs": 5580000 }
+  ],
+  "weekdays": [{ "_id": 1, "plays": 6, "durationMs": 1080000 }],
+  "hours": [{ "_id": 15, "plays": 9, "durationMs": 1620000 }],
+  "overall": { "months": [], "weekdays": [], "hours": [] },
+  "today": "2026-12-17",
+  "weeks": {
+    "firstWeek": "2025-01-05",
+    "weeks": [1, 0, 2],
+    "hooks": [
+      {
+        "kind": "first",
+        "start": "2025-08-30",
+        "weeks": 6,
+        "plays": 24,
+        "ongoing": false
+      }
+    ]
+  }
+}
+```
+
+- `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of every listen of the song, whatever album it was played from, blacklisted ones included, like the rest of its page
+- `overall`: the same for all the listening between the first and last listen of the song
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the hooks, when the account played the song about twice a week or more, found as `GET /spotify/habits/hooks` finds them but with the blacklisted listens
+- `{ "code": "NEVER_LISTENED" }` when the song was never listened to
 
 ## Import
 
