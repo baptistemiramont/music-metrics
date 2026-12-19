@@ -17,7 +17,8 @@ const en = {
   // "1 Dec 2026 to 18 Dec 2026", "Jan 2026 to Mar 2026"
   dayRange: (start: string, end: string) => `${start} to ${end}`,
   monthRange: (start: string, end: string) => `${start} to ${end}`,
-  // Put in place of the dash a short range is written with
+  // Put in place of the dash of a short range whose dates are written in the
+  // language, whatever the language of the interface
   rangeSeparator: " to ",
   hoursAndMinutes: (hours: number, minutes: number) =>
     hours === 0

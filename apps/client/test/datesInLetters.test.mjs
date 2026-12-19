@@ -1,32 +1,28 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, describe, it } from "node:test";
 import {
   formatInLetters,
   formatRangeInLetters,
 } from "../src/services/datesInLetters.ts";
+import { setLanguage } from "../src/services/language.ts";
 
 const short = (locale) =>
   new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
 
+const first = new Date(2026, 0, 1);
+const nineteenth = new Date(2026, 0, 19);
+const december = new Date(2026, 11, 19);
+
+afterEach(() => setLanguage("en", "en-US"));
+
 describe("a range of days", () => {
   it("starts on the 1er in French, within a month or across months", () => {
-    const first = new Date(2026, 0, 1);
     assert.equal(
-      formatRangeInLetters(
-        short("fr-FR"),
-        first,
-        new Date(2026, 0, 19),
-        " au ",
-      ),
+      formatRangeInLetters(short("fr-FR"), first, nineteenth),
       "1er au 19 janv.",
     );
     assert.equal(
-      formatRangeInLetters(
-        short("fr-FR"),
-        first,
-        new Date(2026, 11, 19),
-        " au ",
-      ),
+      formatRangeInLetters(short("fr-FR"), first, december),
       "1er janv. au 19 déc.",
     );
   });
@@ -37,16 +33,15 @@ describe("a range of days", () => {
         short("fr-CA"),
         new Date(2026, 1, 20),
         new Date(2026, 2, 1),
-        " au ",
       ),
       "20 févr. au 1er mars",
     );
   });
 
   it("is a single day when it starts and ends on it", () => {
-    const first = new Date(2026, 2, 1);
+    const march = new Date(2026, 2, 1);
     assert.equal(
-      formatRangeInLetters(short("fr-FR"), first, first, " au "),
+      formatRangeInLetters(short("fr-FR"), march, march),
       "1er mars",
     );
   });
@@ -62,34 +57,49 @@ describe("a range of days", () => {
         withYear,
         new Date(2025, 11, 1),
         new Date(2026, 0, 1),
-        " au ",
       ),
       "1er déc. 2025 au 1er janv. 2026",
     );
   });
 
-  it("follows the format of the dates, French in an English interface", () => {
+  it("is written in French in an English interface, with French dates", () => {
+    setLanguage("en", "en-US");
     assert.equal(
-      formatRangeInLetters(
-        short("fr-FR"),
-        new Date(2026, 0, 1),
-        new Date(2026, 0, 19),
-        " to ",
-      ),
-      "1er to 19 janv.",
+      formatRangeInLetters(short("fr-FR"), first, nineteenth),
+      "1er au 19 janv.",
     );
   });
 
-  it("keeps its numbers in English", () => {
+  it("is written in English in a French interface, with English dates", () => {
+    setLanguage("fr", "fr-FR");
     assert.equal(
-      formatRangeInLetters(
-        short("en-GB"),
-        new Date(2026, 0, 1),
-        new Date(2026, 0, 19),
-        " to ",
-      ),
+      formatRangeInLetters(short("en-GB"), first, nineteenth),
       "1 to 19 Jan",
     );
+    assert.equal(
+      formatRangeInLetters(short("en-US"), first, december),
+      "Jan 1 to Dec 19",
+    );
+  });
+
+  it("keeps the dash of a language the app does not speak", () => {
+    setLanguage("fr", "fr-FR");
+    assert.match(
+      formatRangeInLetters(short("de-DE"), first, nineteenth),
+      /^1\.\s*–\s*19\. Jan\.$/,
+    );
+  });
+
+  it("keeps the word or the sign of its language", () => {
+    setLanguage("fr", "fr-FR");
+    const spanish = formatRangeInLetters(short("es-AR"), first, december);
+    assert.match(spanish, / al /);
+    for (const range of [
+      spanish,
+      formatRangeInLetters(short("ja"), first, nineteenth),
+    ]) {
+      assert.doesNotMatch(range, / (au|to) /);
+    }
   });
 });
 
