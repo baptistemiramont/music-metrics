@@ -4,6 +4,7 @@ import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
 import ListCard, { useList } from "../../components/ListCard";
 import Text from "../../components/Text";
+import WeeksCurve from "../../components/WeeksCurve";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
 import {
@@ -25,9 +26,9 @@ import s from "./index.module.css";
 const LIST = { xs: 12, lg: 6 };
 
 // What the account heard for the first time over the period, or again after
-// a long break, the songs that hooked it, the releases of the period, its
-// late discoveries, its exploration over time and what became of the artists
-// it discovered
+// a long break, the songs that hooked it and the artists it dove into, the
+// releases of the period, its late discoveries, its exploration over time and
+// what became of the artists it discovered
 export default function Discoveries() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const measure = useSelector(selectStatMeasurement);
@@ -35,6 +36,7 @@ export default function Discoveries() {
   const artists = useList(api.getNewArtists, interval.start, interval.end);
   const returns = useList(api.getReturns, interval.start, interval.end);
   const hooked = useList(api.getHookedSongs, interval.start, interval.end);
+  const dives = useList(api.getDeepDives, interval.start, interval.end);
   const releases = useList(api.getReleases, interval.start, interval.end);
   const late = useList(api.getLateDiscoveries, interval.start, interval.end);
   const lasting = useList(
@@ -127,6 +129,49 @@ export default function Discoveries() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
+              title={hooks.title}
+              info={t.hooked.info(hooks.info)}
+              empty={hooks.empty}
+              state={hooked}
+              row={(hook, place) => (
+                <HookRow key={hook.id} hook={hook} place={place} />
+              )}
+            />
+          </Grid>
+          <Grid size={LIST}>
+            <ListCard
+              title={t.dives.title}
+              info={t.dives.info}
+              empty={t.dives.empty}
+              state={dives}
+              row={(dive, place) => {
+                const { name, images, round } = itemOf("artists", dive);
+                return (
+                  <Row
+                    key={dive.id}
+                    place={place}
+                    images={images}
+                    round={round}
+                    name={name}
+                    detail={
+                      <Text size="small" greyed element="div">
+                        {t.dives.detail(
+                          dive.kind === "comeback",
+                          formatDate(dive.start),
+                          dive.weeks,
+                          dive.ongoing,
+                        )}
+                      </Text>
+                    }
+                    value={sharedTexts().count.listens(dive.plays)}
+                    curve={<WeeksCurve curve={dive.curve} weeks={dive.weeks} />}
+                  />
+                );
+              }}
+            />
+          </Grid>
+          <Grid size={LIST}>
+            <ListCard
               title={t.returns.title}
               info={t.returns.info}
               empty={t.returns.empty}
@@ -161,13 +206,39 @@ export default function Discoveries() {
           </Grid>
           <Grid size={LIST}>
             <ListCard
-              title={hooks.title}
-              info={t.hooked.info(hooks.info)}
-              empty={hooks.empty}
-              state={hooked}
-              row={(hook, place) => (
-                <HookRow key={hook.id} hook={hook} place={place} />
-              )}
+              title={t.lasting.title}
+              info={t.lasting.info}
+              empty={
+                lasting.list && lasting.list.faded + lasting.list.tooSoon > 0
+                  ? t.lasting.noneLasted(lasting.list.tooSoon > 0)
+                  : t.lasting.empty
+              }
+              state={lasting}
+              header={
+                lasting.list && <LastingShare discoveries={lasting.list} />
+              }
+              row={(artist, place) => {
+                const { name, images, round } = itemOf("artists", artist);
+                return (
+                  <Row
+                    key={artist.id}
+                    place={place}
+                    images={images}
+                    round={round}
+                    name={name}
+                    detail={
+                      <Text size="small" greyed element="div">
+                        {t.lasting.firstHeard(
+                          formatDate(artist.firstListenedOn),
+                        )}
+                      </Text>
+                    }
+                    value={t.lasting.afterThreeMonths(
+                      rankedValue(measure, artist.listens, artist.durationMs),
+                    )}
+                  />
+                );
+              }}
             />
           </Grid>
           <Grid size={LIST}>
@@ -237,45 +308,8 @@ export default function Discoveries() {
               }}
             />
           </Grid>
-          <Grid size={LIST}>
+          <Grid size={12}>
             <Exploration steps={exploration} measure={measure} />
-          </Grid>
-          <Grid size={LIST}>
-            <ListCard
-              title={t.lasting.title}
-              info={t.lasting.info}
-              empty={
-                lasting.list && lasting.list.faded + lasting.list.tooSoon > 0
-                  ? t.lasting.noneLasted(lasting.list.tooSoon > 0)
-                  : t.lasting.empty
-              }
-              state={lasting}
-              header={
-                lasting.list && <LastingShare discoveries={lasting.list} />
-              }
-              row={(artist, place) => {
-                const { name, images, round } = itemOf("artists", artist);
-                return (
-                  <Row
-                    key={artist.id}
-                    place={place}
-                    images={images}
-                    round={round}
-                    name={name}
-                    detail={
-                      <Text size="small" greyed element="div">
-                        {t.lasting.firstHeard(
-                          formatDate(artist.firstListenedOn),
-                        )}
-                      </Text>
-                    }
-                    value={t.lasting.afterThreeMonths(
-                      rankedValue(measure, artist.listens, artist.durationMs),
-                    )}
-                  />
-                );
-              }}
-            />
           </Grid>
         </Grid>
       </div>

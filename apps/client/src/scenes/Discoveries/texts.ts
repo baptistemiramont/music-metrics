@@ -38,6 +38,18 @@ const en = {
     info: (hooks: string) =>
       `${hooks}. Each song shows once, by its strongest hook`,
   },
+  dives: {
+    title: "Artists you dove into",
+    info: "You dive into an artist when they take a far bigger share of your listening than usual for weeks. You dive in again after half a year without. Each artist shows once, by their strongest deep dive, ranked by your listens in it. The bars show your listens of each week, from 4 weeks before",
+    empty: "You did not dive into an artist in this period",
+    detail: (
+      comeback: boolean,
+      start: string,
+      weeks: number,
+      ongoing: boolean,
+    ) =>
+      `${comeback ? "Dove in again" : "Dove in"} on ${start} for ${plural(weeks, "week")}${ongoing ? " so far" : ""}`,
+  },
   releases: {
     title: "Out in this period",
     info: "Albums and singles that came out in this period and that you listened to, compilations left out. The days to your first listen show when the release is dated to the day and came out after your first listen ever",
@@ -114,6 +126,13 @@ const fr: typeof en = {
   hooked: {
     info: (hooks) =>
       `${hooks}. Chaque titre n'apparaît qu'une fois, par sa plus forte accroche`,
+  },
+  dives: {
+    title: "Artistes où tu as plongé",
+    info: "Tu plonges dans un artiste quand il prend des semaines durant une bien plus grande part de ton écoute que d'habitude. Tu y replonges après six mois sans. Chaque artiste n'apparaît qu'une fois, par sa plus forte plongée, classé selon tes écoutes de ces semaines. Les barres montrent tes écoutes de chaque semaine, à partir de 4 semaines avant",
+    empty: "Tu n'as plongé dans aucun artiste sur cette période",
+    detail: (comeback, start, weeks, ongoing) =>
+      `${comeback ? "Replongé" : "Plongé"} le ${start}${ongoing ? `, ${plural(weeks, "semaine")} pour l'instant` : ` pendant ${plural(weeks, "semaine")}`}`,
   },
   releases: {
     title: "Sorties de la période",

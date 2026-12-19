@@ -6,7 +6,13 @@ import {
   HOOK_PLAYS,
   hooksCountedIn,
 } from "../../tools/hooks";
-import { CountedStretch, dayNumber, PlaysOnDay } from "../../tools/stretches";
+import { findDives, listeningOf, MIN_DIVE_PLAYS } from "../../tools/deepDives";
+import {
+  CountedStretch,
+  countedIn,
+  dayNumber,
+  PlaysOnDay,
+} from "../../tools/stretches";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -22,7 +28,12 @@ import {
 import { measuredField, most, rankedByOf } from "./ranking";
 import { artistsShown, songsShown } from "./shown";
 import { ItemType } from "./stats";
-import { basicMatch, identifiedMatch } from "./statsTools";
+import {
+  basicMatch,
+  identifiedMatch,
+  rankedCreditedArtists,
+} from "./statsTools";
+import { Plays, playsPerDay, toDays } from "./timeline";
 
 interface Day extends Listened {
   day: string;
@@ -354,3 +365,65 @@ export const getHookedSongs = async (
   now: Date,
   limit?: number,
 ) => hookedSongsOf(await hooksOfPeriod(user, start, end, now), limit);
+
+type DiveOfPeriod = CountedStretch & { id: string };
+
+// The artists of deep dives the strongest first, each once by its strongest,
+// the limit first or all of them.
+async function divedArtistsOf(dives: DiveOfPeriod[], limit?: number) {
+  const artists = strongestOfEach(dives);
+  const listed = artists.slice(0, limit ?? artists.length);
+  const shown = await artistsShown(listed.map(({ id }) => id));
+  return {
+    count: artists.length,
+    items: listed.flatMap(
+      ({ id, kind, start, weeks, plays, ongoing, curve }) => {
+        const artist = shown.get(id);
+        return artist
+          ? [{ id, kind, start, weeks, plays, ongoing, curve, artist }]
+          : [];
+      },
+    ),
+  };
+}
+
+// The artists whose deep dive starts in the period, the first or one after
+// half a year without one, found over the whole history up to now with the
+// rules of the page of an artist, but on the listens the discoveries count:
+// none whose main artist is blacklisted. Each once by its strongest, the
+// limit first or all of them.
+export const getDeepDives = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+  limit?: number,
+) => {
+  const timezone = statsTimezone(user);
+  const [artists, allDays] = await Promise.all([
+    daysOfEach(user, now, {
+      stages: rankedCreditedArtists(user),
+      item: "$artistIds",
+      minPlays: MIN_DIVE_PLAYS,
+    }),
+    InfosModel.aggregate<Plays<string>[number]>([
+      ...basicMatch(user._id, new Date(0), now),
+      playsPerDay(timezone),
+    ]),
+  ]);
+
+  const today = dayIn(timezone, now);
+  const listening = listeningOf(toDays(allDays), today);
+  const from = dayIn(timezone, start);
+  const to = lastDayIn(timezone, end);
+  const dives = artists.flatMap(({ _id, days }): DiveOfPeriod[] => {
+    const artist = findDives(days, listening, today, WEEK_STARTS_ON);
+    return artist
+      ? countedIn(artist, artist.dives, from, to).map((dive) => ({
+          ...dive,
+          id: _id,
+        }))
+      : [];
+  });
+  return divedArtistsOf(dives.sort(strongestFirst), limit);
+};
