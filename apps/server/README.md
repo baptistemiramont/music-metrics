@@ -1551,7 +1551,7 @@ A recap, as it was generated.
 - `months`: the 12 months of the recap year, from December
 - `busiestDay`, `longestStreak`: days as `YYYY-MM-DD` in the stats timezone
 - `goldenHour`: the hour listened the most, with its `share` of the listens or of the time, as `rankedBy` says
-- `discoveries`: the 5 songs and artists first heard in the recap year that were the most listened, among those still played 30 days after their first listen, each with `firstListenedOn`, the day of its first listen
+- `discoveries`: the songs and artists first heard in the recap year and still played 30 days after their first listen, the most listened first, each with `firstListenedOn`, the day of its first listen
 - `{ "years": [], "underWay": 2027, "recap": null }` when no recap is open yet, `underWay` being the recap year under way, whose recap opens at its end
 - `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
 

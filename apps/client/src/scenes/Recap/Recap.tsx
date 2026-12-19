@@ -217,7 +217,12 @@ export default function Recap() {
       {!listened ? (
         <Text size="normal">{t.nothing}</Text>
       ) : (
-        <Grid container spacing={2} sx={{ alignItems: "stretch" }}>
+        <Grid
+          // A recap counted again, or another one, starts folded
+          key={`${year} ${generatedAt}`}
+          container
+          spacing={2}
+          sx={{ alignItems: "stretch" }}>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
               vivid

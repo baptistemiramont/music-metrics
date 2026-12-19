@@ -5,6 +5,11 @@ import { importQueries, withoutDatabase } from "./database.mjs";
 
 const queries = await importQueries();
 
+// The numbered songs, artists, albums and genres go from 01 to 60.
+const numbers = Array.from({ length: 60 }, (_, i) =>
+  String(i + 1).padStart(2, "0"),
+);
+
 // The songs, each credited to its artists in the order Spotify names them.
 const songs = {
   anthem: { album: "anthem-album", artists: ["old-artist"] },
@@ -12,6 +17,12 @@ const songs = {
   duet: { album: "hit-album", artists: ["new-artist", "old-artist"] },
   fling: { album: "fling-album", artists: ["fling-artist"] },
   banned: { album: "banned-album", artists: ["banned-artist"] },
+  ...Object.fromEntries(
+    numbers.map((n) => [
+      `song-${n}`,
+      { album: `album-${n}`, artists: [`artist-${n}`] },
+    ]),
+  ),
 };
 
 // The genres of each artist, none known for the one of the fling.
@@ -225,6 +236,46 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.equal(discoveries.songs[0].firstListenedOn, "2025-12-01");
     assert.equal(discoveries.songs[0].track.name, "hit");
     assert.equal(discoveries.artists[0].artist.name, "new-artist");
+  });
+
+  // An instant of the day, that many minutes after noon in UTC
+  const afterNoon = (day, minutes) =>
+    new Date(Date.parse(`${day}T12:00:00Z`) + minutes * 60_000).toISOString();
+
+  // The numbered songs 01 to 10 in March 2025, the first played 10 times down
+  // to the tenth once. In the recap 2026: the first 3 times, the 11th to the
+  // 59th twice, 2 months apart, and the second once.
+  const manySongs = [
+    ...numbers
+      .slice(0, 10)
+      .flatMap((n, i) =>
+        Array.from({ length: 10 - i }, (_, minute) => [
+          `song-${n}`,
+          afterNoon(`2025-03-${n}`, minute),
+        ]),
+      ),
+    ...[0, 1, 2].map((minute) => ["song-01", afterNoon("2026-01-04", minute)]),
+    ...numbers.slice(10, 59).flatMap((n, i) => [
+      [`song-${n}`, afterNoon("2026-01-05", i)],
+      [`song-${n}`, afterNoon("2026-03-05", i)],
+    ]),
+    ["song-02", afterNoon("2026-01-04", 10)],
+  ];
+
+  it("keeps all its discoveries", async () => {
+    const { totals, discoveries } = await recapOf(manySongs);
+
+    // The 11th to the 59th, played again 2 months after their first listen
+    const kept = numbers.slice(10, 59);
+    assert.equal(totals.newSongs, 49);
+    assert.deepEqual(
+      discoveries.songs.map(({ id }) => id),
+      kept.map((n) => `song-${n}`),
+    );
+    assert.deepEqual(
+      discoveries.artists.map(({ id }) => id),
+      kept.map((n) => `artist-${n}`),
+    );
   });
 
   it("spreads its time over its months, from December to November in the time zone of the statistics", async () => {

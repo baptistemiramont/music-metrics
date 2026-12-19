@@ -33,9 +33,8 @@ import {
   rankedCreditedArtists,
 } from "./statsTools";
 
-// The items of each top of a recap, and its discoveries of each kind.
+// The items of each top of a recap.
 const TOP_SIZE = 5;
-const DISCOVERIES = 5;
 // A new song or artist is a discovery when still played this long after its
 // first listen.
 const KEPT_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -369,8 +368,9 @@ const discoveryKinds = {
   },
 };
 
-// The songs or the artists first heard in the period, and the ones of them
-// still played 30 days after their first listen, the most listened first.
+// The songs or the artists first heard in the period, and all the ones of
+// them still played 30 days after their first listen, the most listened
+// first.
 async function discoveriesOf(
   {
     field,
@@ -416,7 +416,6 @@ async function discoveriesOf(
             },
           },
           { $sort: { listens: -1, _id: 1 } },
-          { $limit: DISCOVERIES },
           ...details,
           {
             $set: {
