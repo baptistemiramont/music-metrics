@@ -8,3 +8,8 @@ export const PARTS_OF_DAY = [
 ] as const;
 
 export type PartOfDay = (typeof PARTS_OF_DAY)[number]["part"];
+
+// The part of the day of an hour, from 0 to 23
+export const partOfHour = (hour: number): PartOfDay =>
+  PARTS_OF_DAY.find(({ from, to }) => from <= hour && hour < to)?.part ??
+  "night";

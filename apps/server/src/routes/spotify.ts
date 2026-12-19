@@ -44,6 +44,7 @@ import {
   getHooksOfPeriod,
   getListeningDays,
   getPartsOfDay,
+  getTypicalWeek,
 } from "../database/queries/habits";
 import {
   getAlwaysThere,
@@ -419,6 +420,16 @@ router.get("/habits/days", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getListeningDays(user, start, end, new Date());
+  res.status(200).send(result);
+});
+
+// The listens of each hour of each weekday of the period, against the usual
+// week.
+router.get("/habits/week", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end } = validate(req.query, interval);
+
+  const result = await getTypicalWeek(user, start, end, new Date());
   res.status(200).send(result);
 });
 

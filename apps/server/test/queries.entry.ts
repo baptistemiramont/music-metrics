@@ -45,6 +45,7 @@ export {
   getHooksOfPeriod,
   getListeningDays,
   getPartsOfDay,
+  getTypicalWeek,
 } from "../src/database/queries/habits";
 export {
   createImporterState,

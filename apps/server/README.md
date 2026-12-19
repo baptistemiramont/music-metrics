@@ -707,6 +707,39 @@ The listens of each day of the period with a listen, and what they tell: its bus
 
 `timezone` is the time zone of the statistics, `today` the day of now in it. The days of the period run from `from`, the first listen of the account or the start of the period, to `to`, today or the last day of the period, both included, and `periodDays` counts them. `longestStreak` counts only the days of the period, `currentStreak` the days in a row up to today, or up to yesterday while today has no listen, whatever the period.
 
+#### `GET /spotify/habits/week`
+
+The typical week of the period: the listens of each hour of each weekday with a listen, the weekday from 1 on Monday to 7 on Sunday. Compared with the usual week, the typical week of the whole history up to now, unless the period has none of its listens or all of them.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "hours": [{ "weekday": 1, "hour": 20, "listens": 28, "durationMs": 5040000 }],
+  "usual": {
+    "hours": [
+      {
+        "weekday": 1,
+        "hour": 20,
+        "listens": 28,
+        "expected": 12.4,
+        "ratio": 2.26,
+        "tooFew": false
+      }
+    ],
+    "more": { "weekend": false, "part": "evening", "points": 12 },
+    "fewer": { "weekend": true, "part": "morning", "points": -7 }
+  }
+}
+```
+
+The comparison counts listens only. `usual.hours` holds the 168 hours of the week, from Monday at 0. `expected` is the share of the hour in the usual week, in listens of the period. `ratio` divides the listens by it, null when chance could make the gap: it must reach twice the square root of the expected listens times the listens of a listened hour of the history, weighted by its listens, as listens come in sessions. `tooFew` tells fewer than 10 listens expected. `more` and `fewer` are the weekdays or the weekend at a part of the day that gained and lost the most points of the listening, among those whose gap is 3 points or more and more than chance, null without one.
+
 #### `GET /spotify/habits/parts_of_day`
 
 The morning, the afternoon, the evening and the night, each with all its listens and its 5 songs and 5 artists the most listened to, ranked as the tops rank them.

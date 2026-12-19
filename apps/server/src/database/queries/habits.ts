@@ -14,6 +14,7 @@ import {
   dayNumber,
   PlaysOnDay,
 } from "../../tools/stretches";
+import { comparedWeek, WeekHour } from "../../tools/usualWeek";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
@@ -209,6 +210,88 @@ export const getPartsOfDay = async (user: User, start: Date, end: Date) => {
       }),
     };
   });
+};
+
+// The hour of the week of a listen in an aggregation, its weekday from 1 on
+// Monday to 7 on Sunday
+const hourOfWeek = (timezone: string) => ({
+  weekday: { $isoDayOfWeek: { date: "$played_at", timezone } },
+  hour: { $hour: { date: "$played_at", timezone } },
+});
+
+interface ListenedHour extends Listened {
+  _id: { weekday: number; hour: number };
+}
+
+const weekHoursOf = (rows: ListenedHour[]) =>
+  rows.map(({ _id, listens, durationMs }) => ({ ..._id, listens, durationMs }));
+
+// The typical week of the period: the listens of each hour of each weekday in
+// the time zone of the statistics, but the hours without any. Compared with
+// the usual week, the whole history up to now, unless the period has none of
+// its listens or all of them.
+export const getTypicalWeek = async (
+  user: User,
+  start: Date,
+  end: Date,
+  now: Date,
+) => {
+  const timezone = statsTimezone(user);
+  const perHour = {
+    $group: {
+      _id: hourOfWeek(timezone),
+      listens: { $sum: 1 },
+      durationMs: { $sum: "$durationMs" },
+    },
+  };
+  const [result] = await InfosModel.aggregate<{
+    period: ListenedHour[];
+    usual: ListenedHour[];
+    clump: { listens: number; squares: number }[];
+  }>([
+    ...basicMatch(user._id, new Date(0), now),
+    {
+      $facet: {
+        period: [
+          { $match: { played_at: { $gt: start, $lt: end } } },
+          perHour,
+          { $sort: { "_id.weekday": 1, "_id.hour": 1 } },
+        ],
+        usual: [perHour],
+        // The clump of comparedWeek, from the listens of each listened hour
+        clump: [
+          {
+            $group: {
+              _id: {
+                day: dayOfListen(timezone),
+                hour: { $hour: { date: "$played_at", timezone } },
+              },
+              listens: { $sum: 1 },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              listens: { $sum: "$listens" },
+              squares: { $sum: { $multiply: ["$listens", "$listens"] } },
+            },
+          },
+        ],
+      },
+    },
+  ]);
+
+  const hours = weekHoursOf(result?.period ?? []);
+  const usual: WeekHour[] = weekHoursOf(result?.usual ?? []);
+  const listens = hours.reduce((sum, hour) => sum + hour.listens, 0);
+  const clump = result?.clump[0];
+  return {
+    hours,
+    usual:
+      clump && listens > 0 && listens < clump.listens
+        ? comparedWeek(hours, usual, clump.squares / clump.listens)
+        : null,
+  };
 };
 
 // The songs a period shows

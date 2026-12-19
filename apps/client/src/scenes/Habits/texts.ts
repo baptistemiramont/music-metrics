@@ -1,8 +1,23 @@
+import { PartOfDay, WeekBlock } from "../../services/apis/habits";
 import { Listened } from "../../services/apis/recap";
 import { translated } from "../../services/language";
 import { formatNumber, formatPercent, plural } from "../../services/numbers";
 import { formatDate } from "../../services/statsDays";
 import { Measure } from "../../services/timeline";
+
+// The parts of the day in the plural, as a block of the week names them
+const PARTS_EN: Record<PartOfDay, string> = {
+  morning: "mornings",
+  afternoon: "afternoons",
+  evening: "evenings",
+  night: "nights",
+};
+const PARTS_FR: Record<PartOfDay, string> = {
+  morning: "matins",
+  afternoon: "après-midi",
+  evening: "soirs",
+  night: "nuits",
+};
 
 const en = {
   habits: {
@@ -31,6 +46,53 @@ const en = {
     open: (label: string) => `${label}, see its top songs`,
     less: "Less",
     more: "More",
+  },
+  week: {
+    title: "Typical week",
+    info: "Your listening at each hour of each day of the week. Against usual, each hour is compared in listens with your usual week, the one of your whole history, and stands out only when its gap is more than chance would make",
+    tabs: { period: "This period", usual: "Against usual" },
+    // From Monday
+    weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    hour: (weekday: string, hour: string, listened: string, share: string) =>
+      `${weekday} ${hour}: ${listened}, ${share} of your listening`,
+    nothingAt: (weekday: string, hour: string) =>
+      `${weekday} ${hour}: nothing played`,
+    // ratio: how many times the usual listens, null without any
+    standsOut: (
+      weekday: string,
+      hour: string,
+      listens: string,
+      expected: string,
+      ratio: string | null,
+    ) =>
+      `${weekday} ${hour}: ${listens}, usually about ${expected}${ratio === null ? "" : ` (${ratio} times)`}`,
+    asUsual: (
+      weekday: string,
+      hour: string,
+      listens: string,
+      expected: string,
+    ) => `${weekday} ${hour}: ${listens}, as usual (about ${expected})`,
+    tooFew: (weekday: string, hour: string, listens: string) =>
+      `${weekday} ${hour}: ${listens}, too few to tell`,
+    less: "Less than usual",
+    same: "As usual",
+    more: "More than usual",
+    block: (part: PartOfDay, weekend: boolean) =>
+      `${weekend ? "weekend" : "weekday"} ${PARTS_EN[part]}`,
+    moreAndFewer: (
+      more: string,
+      morePoints: string,
+      fewer: string,
+      fewerPoints: string,
+    ) =>
+      `You listened more on ${more} than usual (${morePoints}), less on ${fewer} (${fewerPoints})`,
+    moreOnly: (more: string, points: string) =>
+      `You listened more on ${more} than usual (${points})`,
+    fewerOnly: (fewer: string, points: string) =>
+      `You listened less on ${fewer} than usual (${points})`,
+    asUsualTimes: "You listened at your usual times",
+    points: (points: number) =>
+      `${points > 0 ? "+" : ""}${plural(points, "point")}`,
   },
   parts: {
     title: "Parts of the day",
@@ -94,6 +156,34 @@ const fr: typeof en = {
     less: "Moins",
     more: "Plus",
   },
+  week: {
+    title: "Semaine type",
+    info: "Ton écoute à chaque heure de chaque jour de la semaine. Comparée à l'habitude, chaque heure se mesure en écoutes à ta semaine habituelle, celle de tout ton historique, et ne ressort que si son écart dépasse ce que ferait le hasard",
+    tabs: { period: "Cette période", usual: "Comparée à l'habitude" },
+    weekdays: ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
+    hour: (weekday, hour, listened, share) =>
+      `${weekday} ${hour} : ${listened}, ${share} de ton écoute`,
+    nothingAt: (weekday, hour) => `${weekday} ${hour} : rien écouté`,
+    standsOut: (weekday, hour, listens, expected, ratio) =>
+      `${weekday} ${hour} : ${listens}, environ ${expected} d'habitude${ratio === null ? "" : ` (${ratio} fois)`}`,
+    asUsual: (weekday, hour, listens, expected) =>
+      `${weekday} ${hour} : ${listens}, comme d'habitude (environ ${expected})`,
+    tooFew: (weekday, hour, listens) =>
+      `${weekday} ${hour} : ${listens}, trop peu pour le dire`,
+    less: "Moins que d'habitude",
+    same: "Comme d'habitude",
+    more: "Plus que d'habitude",
+    block: (part, weekend) =>
+      `les ${PARTS_FR[part]} ${weekend ? "du week-end" : "de semaine"}`,
+    moreAndFewer: (more, morePoints, fewer, fewerPoints) =>
+      `Tu as plus écouté ${more} que d'habitude (${morePoints}), moins ${fewer} (${fewerPoints})`,
+    moreOnly: (more, points) =>
+      `Tu as plus écouté ${more} que d'habitude (${points})`,
+    fewerOnly: (fewer, points) =>
+      `Tu as moins écouté ${fewer} que d'habitude (${points})`,
+    asUsualTimes: "Tu as écouté à tes heures habituelles",
+    points: (points) => `${points > 0 ? "+" : ""}${plural(points, "point")}`,
+  },
   parts: {
     title: "Moments de la journée",
     info: "Tes écoutes du matin, de 05:00 à 11:00, de l'après-midi jusqu'à 17:00, du soir jusqu'à 22:00 et de la nuit jusqu'à 05:00",
@@ -145,3 +235,28 @@ export const measuredOf = (
 // "14%", 0% of nothing
 export const formatShare = (part: number, whole: number) =>
   formatPercent(whole > 0 ? Math.round((100 * part) / whole) : 0);
+
+// "You listened more on weekday evenings than usual (+12 points), less on
+// weekend mornings (-7 points)", what stands out of the usual week
+export const weekSummary = (
+  more: WeekBlock | null,
+  fewer: WeekBlock | null,
+) => {
+  const t = texts().week;
+  const name = ({ weekend, part }: WeekBlock) => t.block(part, weekend);
+  if (more && fewer) {
+    return t.moreAndFewer(
+      name(more),
+      t.points(more.points),
+      name(fewer),
+      t.points(fewer.points),
+    );
+  }
+  if (more) {
+    return t.moreOnly(name(more), t.points(more.points));
+  }
+  if (fewer) {
+    return t.fewerOnly(name(fewer), t.points(fewer.points));
+  }
+  return t.asUsualTimes;
+};

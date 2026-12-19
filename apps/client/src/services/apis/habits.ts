@@ -48,6 +48,48 @@ export interface PartOfDayListening extends Listened {
   artists: (Counted & { artist: Artist })[];
 }
 
+// An hour of a weekday, from 1 on Monday to 7 on Sunday, and its listening
+export interface WeekHour extends Listened {
+  weekday: number;
+  hour: number;
+}
+
+// An hour of the typical week of the period against the usual week, in
+// listens
+export interface ComparedHour {
+  weekday: number;
+  hour: number;
+  listens: number;
+  // Its share of the usual week, in listens of the period
+  expected: number;
+  // Its listens over the expected ones, null when chance could make the gap
+  ratio: number | null;
+  // Too few listens expected to tell it from the usual
+  tooFew: boolean;
+}
+
+// The weekdays or the weekend at a part of the day, and the points of the
+// listening it gained on the usual week, negative when it lost some
+export interface WeekBlock {
+  weekend: boolean;
+  part: PartOfDay;
+  points: number;
+}
+
+// The typical week of the period, its hours with a listen. Compared with the
+// usual week, the whole history up to now, unless the period has none of its
+// listens or all of them.
+export interface TypicalWeek {
+  hours: WeekHour[];
+  usual: {
+    // The 168 hours of the week, from Monday at 0
+    hours: ComparedHour[];
+    // The blocks that gained and lost the most, if one stands out
+    more: WeekBlock | null;
+    fewer: WeekBlock | null;
+  } | null;
+}
+
 // A song that hooked the account, or came back, in the period, by its
 // strongest hook there.
 export interface HookedSong extends ShownSong {
@@ -77,6 +119,8 @@ export interface HooksOfPeriod {
 export const habitsApi = {
   getListeningDays: (start: Date, end: Date) =>
     get<ListeningDays>("/spotify/habits/days", { start, end }),
+  getTypicalWeek: (start: Date, end: Date) =>
+    get<TypicalWeek>("/spotify/habits/week", { start, end }),
   getPartsOfDay: (start: Date, end: Date) =>
     get<PartOfDayListening[]>("/spotify/habits/parts_of_day", { start, end }),
   getHooksOfPeriod: (start: Date, end: Date) =>
