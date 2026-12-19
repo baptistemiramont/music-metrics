@@ -46,3 +46,25 @@ export const formatMonth = (
     month: length,
     year: length === "long" ? "numeric" : undefined,
   });
+
+// A release date as Spotify gives it, to the day, the month or the year
+// ("2026-03-06", "2026-03", "2026"), as "6 Mar", the year written out of the
+// current one ("6 Mar 2025"), "March 2026" or "2026"
+export const formatRelease = (
+  released: string,
+  thisYear = new Date().getFullYear(),
+) => {
+  const [year, month, day] = released.split("-");
+  return {
+    toTheDay: day !== undefined,
+    date: day
+      ? formatted(dayDate(released), {
+          day: "numeric",
+          month: "short",
+          year: Number(year) === thisYear ? undefined : "numeric",
+        })
+      : month
+        ? formatMonth({ year: Number(year), month: Number(month) }, "long")
+        : released,
+  };
+};

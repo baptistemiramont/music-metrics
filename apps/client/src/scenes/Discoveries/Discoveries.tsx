@@ -12,7 +12,7 @@ import {
 import { sharedTexts } from "../../services/sharedTexts";
 import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
-import { formatDate } from "../../services/statsDays";
+import { formatDate, formatRelease } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import DiscoveryNumbers from "./DiscoveryNumbers";
@@ -22,7 +22,8 @@ import s from "./index.module.css";
 const LIST = { xs: 12, lg: 6 };
 
 // What the account heard for the first time over the period, or again after
-// a long break, and the songs that hooked it
+// a long break, the songs that hooked it, the releases of the period and its
+// late discoveries
 export default function Discoveries() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const measure = useSelector(selectStatMeasurement);
@@ -30,6 +31,8 @@ export default function Discoveries() {
   const artists = useList(api.getNewArtists, interval.start, interval.end);
   const returns = useList(api.getReturns, interval.start, interval.end);
   const hooked = useList(api.getHookedSongs, interval.start, interval.end);
+  const releases = useList(api.getReleases, interval.start, interval.end);
+  const late = useList(api.getLateDiscoveries, interval.start, interval.end);
   const t = texts();
   const hooks = habitsTexts().hooks;
 
@@ -150,6 +153,73 @@ export default function Discoveries() {
               row={(hook, place) => (
                 <HookRow key={hook.id} hook={hook} place={place} />
               )}
+            />
+          </Grid>
+          <Grid size={LIST}>
+            <ListCard
+              title={t.releases.title}
+              info={t.releases.info}
+              empty={t.releases.empty}
+              state={releases}
+              row={(release, place) => {
+                const { name, images } = itemOf("albums", release);
+                return (
+                  <Row
+                    key={release.id}
+                    place={place}
+                    images={images}
+                    name={name}
+                    detail={
+                      <Text size="small" greyed element="div">
+                        <InlineArtist
+                          artist={release.artist}
+                          size="small"
+                          greyed
+                        />
+                        {t.releases.detail(
+                          formatRelease(release.released),
+                          release.delay,
+                        )}
+                      </Text>
+                    }
+                    value={rankedValue(
+                      measure,
+                      release.listens,
+                      release.durationMs,
+                    )}
+                  />
+                );
+              }}
+            />
+          </Grid>
+          <Grid size={LIST}>
+            <ListCard
+              title={t.late.title}
+              info={t.late.info}
+              empty={t.late.empty}
+              state={late}
+              row={(song, place) => {
+                const { name, images } = itemOf("songs", song);
+                return (
+                  <Row
+                    key={song.id}
+                    place={place}
+                    images={images}
+                    name={name}
+                    detail={
+                      <Text size="small" greyed element="div">
+                        <InlineArtist
+                          artist={song.artist}
+                          size="small"
+                          greyed
+                        />
+                        {t.late.detail(song.releaseYear, song.yearsLater)}
+                      </Text>
+                    }
+                    value={rankedValue(measure, song.listens, song.durationMs)}
+                  />
+                );
+              }}
             />
           </Grid>
         </Grid>

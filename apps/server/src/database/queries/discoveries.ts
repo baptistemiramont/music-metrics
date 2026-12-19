@@ -1,9 +1,18 @@
+import { PipelineStage } from "mongoose";
+
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
-import { dayIn, statsTimezone } from "./days";
+import { dayIn, lastDayIn, statsTimezone } from "./days";
 import { rankedAsTops } from "./ranking";
-import { artistsShown, songsShown } from "./shown";
+import {
+  firstListenOf,
+  releaseDelay,
+  releasedWithin,
+  releasesAmong,
+  withReleaseYear,
+} from "./releases";
+import { albumsShown, artistsShown, songsShown } from "./shown";
 import {
   basicMatch,
   identifiedMatch,
@@ -54,16 +63,14 @@ interface NewSong extends Listened {
   first: { played_at: Date; artist: string };
 }
 
-// The songs first heard in the period, ranked as the tops rank them, the
-// limit first or all of them, those by an artist credited before the period,
-// and their listening against all the listening of the period.
-export const getNewSongs = async (
+// The songs first heard in the period, then these stages
+const firstHeardSongs = <Song extends NewSong>(
   user: User,
   start: Date,
   end: Date,
-  limit?: number,
-) => {
-  const songsAggregate = InfosModel.aggregate<NewSong>([
+  stages: PipelineStage[] = [],
+) =>
+  InfosModel.aggregate<Song>([
     ...basicMatch(user._id, new Date(0), end),
     identifiedMatch("id"),
     {
@@ -77,9 +84,20 @@ export const getNewSongs = async (
       },
     },
     { $match: { "first.played_at": { $gt: start } } },
+    ...stages,
   ]);
+
+// The songs first heard in the period, ranked as the tops rank them, the
+// limit first or all of them, those by an artist credited before the period,
+// and their listening against all the listening of the period.
+export const getNewSongs = async (
+  user: User,
+  start: Date,
+  end: Date,
+  limit?: number,
+) => {
   const [songs, credited, periodListened] = await Promise.all([
-    songsAggregate,
+    firstHeardSongs(user, start, end),
     firstCredits(user, end),
     periodListeningOf(user, start, end),
   ]);
@@ -115,6 +133,52 @@ export const getNewSongs = async (
             },
           ]
         : [];
+    }),
+  };
+};
+
+// A late discovery came out LATE_YEARS years or more before the year of its
+// first listen
+const LATE_YEARS = 5;
+
+interface DatedNewSong extends NewSong {
+  releaseYear: number | null;
+}
+
+// The late discoveries of the period, ranked as the tops rank them, the limit
+// first or all of them, with their release year and the years from it to the
+// year of their first listen.
+export const getLateDiscoveries = async (
+  user: User,
+  start: Date,
+  end: Date,
+  limit?: number,
+) => {
+  const timezone = statsTimezone(user);
+  const songs = await firstHeardSongs<DatedNewSong>(
+    user,
+    start,
+    end,
+    withReleaseYear,
+  );
+  const late = songs.flatMap(({ first, releaseYear, ...song }) => {
+    if (releaseYear === null) {
+      return [];
+    }
+    const firstListenedOn = dayIn(timezone, first.played_at);
+    const yearsLater = Number(firstListenedOn.slice(0, 4)) - releaseYear;
+    return yearsLater >= LATE_YEARS
+      ? [{ ...song, releaseYear, yearsLater, firstListenedOn }]
+      : [];
+  });
+
+  const listed = rankedAsTops(user, late).slice(0, limit ?? late.length);
+  const details = await songsShown(listed.map(({ _id }) => _id));
+  return {
+    count: late.length,
+    items: listed.flatMap(({ _id, ...lateSong }) => {
+      const song = details.get(_id);
+      return song ? [{ id: _id, ...lateSong, ...song }] : [];
     }),
   };
 };
@@ -279,6 +343,79 @@ export const getReturns = async (
             },
           ]
         : [];
+    }),
+  };
+};
+
+interface ListenedAlbum extends Listened {
+  _id: string;
+  first: Date;
+}
+
+// The releases out in the period and listened in it, ranked as the tops rank
+// them, the limit first or all of them, with their release date and their
+// release delay when it is known.
+export const getReleases = async (
+  user: User,
+  start: Date,
+  end: Date,
+  limit?: number,
+) => {
+  const timezone = statsTimezone(user);
+  const [albums, firstListen] = await Promise.all([
+    InfosModel.aggregate<ListenedAlbum>([
+      ...basicMatch(user._id, new Date(0), end),
+      identifiedMatch("albumId"),
+      {
+        $group: {
+          _id: "$albumId",
+          first: { $min: "$played_at" },
+          ...listenedInPeriod(start),
+        },
+      },
+      { $match: { listens: { $gt: 0 } } },
+    ]),
+    firstListenOf(user, end),
+  ]);
+  if (!firstListen) {
+    return { count: 0, items: [] };
+  }
+  const historyStart = dayIn(timezone, firstListen);
+  const from = dayIn(timezone, start);
+  const to = lastDayIn(timezone, end);
+  const releaseDates = new Map(
+    (
+      await releasesAmong(
+        user,
+        albums.map(({ _id }) => _id),
+      )
+    )
+      .filter(({ release_date }) => releasedWithin(release_date, from, to))
+      .map(({ id, release_date }) => [id, release_date]),
+  );
+  const releases = albums.flatMap(({ first, ...album }) => {
+    const released = releaseDates.get(album._id);
+    return released === undefined
+      ? []
+      : [
+          {
+            ...album,
+            released,
+            delay: releaseDelay(released, dayIn(timezone, first), historyStart),
+          },
+        ];
+  });
+
+  const listed = rankedAsTops(user, releases).slice(
+    0,
+    limit ?? releases.length,
+  );
+  const details = await albumsShown(listed.map(({ _id }) => _id));
+  return {
+    count: releases.length,
+    items: listed.flatMap(({ _id, ...release }) => {
+      const album = details.get(_id);
+      return album ? [{ id: _id, ...release, ...album }] : [];
     }),
   };
 };

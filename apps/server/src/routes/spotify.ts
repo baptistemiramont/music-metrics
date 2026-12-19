@@ -30,8 +30,10 @@ import {
   getCollaborativeBestSongs,
 } from "../database/queries/collaborative";
 import {
+  getLateDiscoveries,
   getNewArtists,
   getNewSongs,
+  getReleases,
   getReturns,
 } from "../database/queries/discoveries";
 import {
@@ -472,6 +474,24 @@ router.get("/discoveries/hooked", isLoggedOrGuest, async (req, res) => {
   const { start, end, limit } = validate(req.query, countedList);
 
   const result = await getHookedSongs(user, start, end, new Date(), limit);
+  res.status(200).send(result);
+});
+
+// The releases out in the period and listened in it.
+router.get("/discoveries/releases", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getReleases(user, start, end, limit);
+  res.status(200).send(result);
+});
+
+// The songs first heard in the period, out years before.
+router.get("/discoveries/late", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { start, end, limit } = validate(req.query, countedList);
+
+  const result = await getLateDiscoveries(user, start, end, limit);
   res.status(200).send(result);
 });
 

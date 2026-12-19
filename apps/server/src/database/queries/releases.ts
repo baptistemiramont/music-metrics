@@ -10,6 +10,9 @@ import { basicMatch, unrankedArtists, yearOf } from "./statsTools";
 
 // Spotify's "Various Artists", the first artist of most compilations
 const VARIOUS_ARTISTS = "0LyfQWJT6nXafLPZqxe9Of";
+// A release date to the year, the month or the day: "2026", "2026-03" or
+// "2026-03-10"
+const RELEASE_DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 // A release date to the day, the one a release delay needs
 const RELEASE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -28,6 +31,23 @@ export const releasesAmong = (user: User, albumIds: string[]) =>
     },
     { _id: 0, id: 1, release_date: 1, artists: 1 },
   ).lean();
+
+// Whether a release date lies wholly within the days from and to: a release
+// dated to the month or the year comes out on any of its days.
+export const releasedWithin = (released: string, from: string, to: string) => {
+  if (!RELEASE_DATE.test(released)) {
+    return false;
+  }
+  const [year, month, day] = released.split("-");
+  const first = `${year}-${month ?? "01"}-${day ?? "01"}`;
+  // Day 0 of the next month is the last day of this one
+  const last = day
+    ? first
+    : new Date(Date.UTC(Number(year), Number(month ?? 12), 0))
+        .toISOString()
+        .slice(0, 10);
+  return from <= first && last <= to;
+};
 
 // The instant of the first listen of the account before end, when it has one
 export const firstListenOf = async (user: User, end: Date) => {
