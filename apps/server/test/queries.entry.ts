@@ -11,8 +11,13 @@ export {
   TrackModel,
   UserModel,
 } from "../src/database/Models";
-export { getAlbumSongs, getAlbumTimeline } from "../src/database/queries/album";
 export {
+  getAlbumListens,
+  getAlbumSongs,
+  getAlbumTimeline,
+} from "../src/database/queries/album";
+export {
+  getArtistListens,
   getArtistTimeline,
   getFirstAndLastListened,
   getTotalListeningOfArtist,
@@ -69,6 +74,7 @@ export { getGenres, getReleaseYearsPer } from "../src/database/queries/taste";
 export { getOnThisDay } from "../src/database/queries/onThisDay";
 export {
   getListenedAlbumsOfTrack,
+  getSongListens,
   getSongTimeline,
   getTrackRecentHistory,
 } from "../src/database/queries/track";

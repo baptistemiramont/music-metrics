@@ -11,6 +11,7 @@ import {
 } from "./eras";
 import { identified } from "./statsTools";
 import { Plays, playsPerDay, timelineOf, toDays } from "./timeline";
+import { getItemListens, ItemListensPage } from "./user";
 
 export const getArtists = (artistIds: string[]) =>
   ArtistModel.find({ id: { $in: artistIds } });
@@ -23,6 +24,13 @@ export const searchArtist = (str: string) =>
 const listensOf = (user: User, artistId: string) => ({
   $match: { owner: user._id, artistIds: artistId, ...notRemoved },
 });
+
+// A page of the listens of an artist, as their page counts them
+export const getArtistListens = (
+  user: User,
+  artistId: string,
+  page: ItemListensPage,
+) => getItemListens(user, listensOf(user, artistId), page);
 
 export const getFirstAndLastListened = async (user: User, artistId: string) => {
   const res = await InfosModel.aggregate([

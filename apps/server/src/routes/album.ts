@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getArtists, getRankOf, ItemType } from "../database";
 import {
+  getAlbumListens,
   getAlbumSongs,
   getAlbums,
   getAlbumTimeline,
@@ -11,6 +12,7 @@ import {
 import { NotFoundError } from "../tools/errors/error";
 import { isLoggedOrGuest, validate, withHttpClient } from "../tools/middleware";
 import { wait } from "../tools/retry";
+import { itemListensSchema } from "../tools/zod";
 import { keepTracklist } from "../tools/tracklist";
 import { LoggedRequest, SpotifyRequest } from "../tools/types";
 
@@ -72,4 +74,13 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
     return;
   }
   res.status(200).send(timeline);
+});
+
+router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getAlbumStats);
+  const page = validate(req.query, itemListensSchema);
+
+  const listens = await getAlbumListens(user, id, page);
+  res.status(200).send(listens);
 });

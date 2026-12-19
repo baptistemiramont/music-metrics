@@ -8,6 +8,7 @@ import { WEEK_STARTS_ON } from "./days";
 import { identified } from "./statsTools";
 import { timelineOf } from "./timeline";
 import { getStoredVersions } from "./track";
+import { getItemListens, ItemListensPage } from "./user";
 
 export const getAlbums = (albumsId: string[]) =>
   AlbumModel.find({ id: { $in: albumsId } });
@@ -113,6 +114,19 @@ export const getAlbumSongs = async (user: User, albumId: string) => {
   return res;
 };
 
+// The listens of an album on its page: those played from it but the removed
+// ones.
+const listensOf = (user: User, albumId: string) => ({
+  $match: { owner: user._id, albumId, ...notRemoved },
+});
+
+// A page of the listens of an album, as its page counts them
+export const getAlbumListens = (
+  user: User,
+  albumId: string,
+  page: ItemListensPage,
+) => getItemListens(user, listensOf(user, albumId), page);
+
 // How an album was listened to over its whole history, like the rest of its
 // page: the listens played from it but the removed ones, and its weeks.
 export const getAlbumTimeline = async (
@@ -120,11 +134,7 @@ export const getAlbumTimeline = async (
   albumId: string,
   now: Date,
 ) => {
-  const timeline = await timelineOf(
-    user,
-    { $match: { owner: user._id, albumId, ...notRemoved } },
-    now,
-  );
+  const timeline = await timelineOf(user, listensOf(user, albumId), now);
   if (!timeline) {
     return null;
   }

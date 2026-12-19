@@ -10,6 +10,8 @@ import {
 } from "../Models";
 import { notRemoved, removed } from "../schemas/info";
 import { User } from "../schemas/user";
+import { statsTimezone } from "./days";
+import { monthOfListen } from "./eras";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import { albumPlayedFrom } from "./statsTools";
 
@@ -210,6 +212,15 @@ type HistoryOrder = ListOrder<"date" | "duration">;
 
 const latestFirst: HistoryOrder = { sort: "date", order: "desc" };
 
+// The sort stage of a history: listens that lasted as long, the latest first.
+const sortedBy = ({
+  sort,
+  order,
+}: Pick<HistoryOrder, "sort" | "order">): Record<string, 1 | -1> =>
+  sort === "duration"
+    ? { durationMs: direction(order), played_at: -1 }
+    : { played_at: direction(order) };
+
 // The stages that give a page of listens from the offset on, each with its
 // song, the album it was played from and the artists of the song.
 const pageOfListens = (offset: number, number: number) => [
@@ -270,15 +281,40 @@ export const getSongs = async (
           : undefined),
       },
     },
-    {
-      $sort:
-        sort === "duration"
-          ? { durationMs: direction(order), played_at: -1 }
-          : { played_at: direction(order) },
-    },
+    { $sort: sortedBy({ sort, order }) },
     ...pageOfListens(offset, number),
   ]);
 };
+
+// A page of the listens of an artist, an album or a song: from the offset on,
+// in the order asked, and of one month only when one is, "YYYY-MM" in the
+// stats timezone as their timeline counts its months.
+export interface ItemListensPage extends Pick<HistoryOrder, "sort" | "order"> {
+  offset: number;
+  number: number;
+  month?: string;
+}
+
+// The page of the listens of an item, the ones its match stage keeps.
+export const getItemListens = (
+  user: User,
+  itemMatch: { $match: object },
+  { offset, number, month, ...order }: ItemListensPage,
+) =>
+  InfosModel.aggregate([
+    itemMatch,
+    ...(month
+      ? [
+          {
+            $match: {
+              $expr: { $eq: [monthOfListen(statsTimezone(user)), month] },
+            },
+          },
+        ]
+      : []),
+    { $sort: sortedBy(order) },
+    ...pageOfListens(offset, number),
+  ]);
 
 // The listens the account removed, the latest first, from the offset on.
 export const getRemovedListens = (

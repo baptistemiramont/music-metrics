@@ -12,6 +12,7 @@ import {
   getMostListenedAlbumOfArtist,
   getRankOf,
   ItemType,
+  getArtistListens,
   getArtistTimeline,
 } from "../database";
 import { getArtistsLinkedTo } from "../database/queries/localFiles";
@@ -23,6 +24,7 @@ import {
 import { isLocalId, UNIDENTIFIED_LOCAL_ID } from "../tools/localFiles";
 import { isLoggedOrGuest, logged, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
+import { itemListensSchema } from "../tools/zod";
 
 export const router = Router();
 
@@ -86,6 +88,15 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
     return;
   }
   res.status(200).send(timeline);
+});
+
+router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+  const { id } = validate(req.params, getArtistStats);
+  const page = validate(req.query, itemListensSchema);
+
+  const listens = await getArtistListens(user, id, page);
+  res.status(200).send(listens);
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });
