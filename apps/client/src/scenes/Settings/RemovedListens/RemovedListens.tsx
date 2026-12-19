@@ -109,7 +109,7 @@ export default function RemovedListens() {
                 {listen.track.full_artists
                   .map((artist) => artist.name)
                   .join(", ")}{" "}
-                · {DateFormatter.listenedAt(new Date(listen.played_at))}
+                | {DateFormatter.listenedAt(new Date(listen.played_at))}
               </Text>
             </div>
             <IconButton
