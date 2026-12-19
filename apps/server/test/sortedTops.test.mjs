@@ -48,6 +48,22 @@ const byRank = { sort: "rank", order: "asc" };
 // The ids of the items of a top, each with its rank.
 const ranked = (top, item) => top.map((row) => [row[item].id, row.rank]);
 
+// The listens of an account, a song and the time it was played for each, a
+// day apart from the first of the month on.
+const listensOf = (owner, month, played) =>
+  played.map(([id, durationMs], day) => {
+    const { album, artists: credited } = songs[id];
+    return {
+      owner,
+      id,
+      albumId: album,
+      primaryArtistId: credited[0],
+      artistIds: credited,
+      durationMs,
+      played_at: new Date(Date.UTC(2026, month, 1 + day, 12)),
+    };
+  });
+
 describe("a top sorted or searched", { skip: withoutDatabase }, () => {
   const { AlbumModel, ArtistModel, InfosModel, TrackModel, Types } =
     queries ?? {};
@@ -73,23 +89,17 @@ describe("a top sorted or searched", { skip: withoutDatabase }, () => {
     );
     const listened = ["rose", "rose", "rose", "champs", "champs", "ailleurs"];
     await InfosModel.insertMany(
-      listened.map((id, day) => {
-        const { album, artists: credited, duration_ms } = songs[id];
-        return {
-          owner: account._id,
-          id,
-          albumId: album,
-          primaryArtistId: credited[0],
-          artistIds: credited,
-          durationMs: duration_ms,
-          played_at: new Date(Date.UTC(2026, 5, 1 + day, 12)),
-        };
-      }),
+      listensOf(
+        account._id,
+        5,
+        listened.map((id) => [id, songs[id].duration_ms]),
+      ),
     );
   });
 
-  const top = (itemType, order, nb = 10, offset = 0) =>
-    getBest(ItemType[itemType], account, start, end, nb, offset, order);
+  const topOf = (user, itemType, order, nb = 10, offset = 0) =>
+    getBest(ItemType[itemType], user, start, end, nb, offset, order);
+  const top = (...asked) => topOf(account, ...asked);
 
   it("keeps the rank of each song sorted by its title", async () => {
     const songsByTitle = await top("track", { sort: "name", order: "asc" });
@@ -260,5 +270,85 @@ describe("a top sorted or searched", { skip: withoutDatabase }, () => {
       found.map(({ count, total_count }) => [count, total_count]),
       [[3, 6]],
     );
+  });
+
+  describe("the number one its items are compared with", () => {
+    // An account that listened to the rose 3 times, briefly, the champs twice
+    // and ailleurs once, at length: the rose ranks first by its listens,
+    // ailleurs by its listening time.
+    const listener = { settings: { ...account.settings } };
+    const byTime = () => ({
+      ...listener,
+      settings: { ...listener.settings, metricUsed: "duration" },
+    });
+    const listens = [
+      ["rose", 100_000],
+      ["rose", 100_000],
+      ["rose", 100_000],
+      ["champs", 150_000],
+      ["champs", 150_000],
+      ["ailleurs", 500_000],
+    ];
+
+    before(async () => {
+      listener._id = new Types.ObjectId();
+      await InfosModel.insertMany(listensOf(listener._id, 6, listens));
+    });
+
+    const firstOf = (found) =>
+      found.map(({ first_count, first_duration_ms }) => [
+        first_count,
+        first_duration_ms,
+      ]);
+
+    it("is the first by listens, however the top is sorted, searched or paged", async () => {
+      const byTitle = await topOf(listener, "track", {
+        sort: "name",
+        order: "asc",
+      });
+      const searched = await topOf(listener, "track", {
+        ...byRank,
+        search: "akira",
+      });
+      const secondPage = await topOf(listener, "track", byRank, 1, 1);
+
+      assert.deepEqual(firstOf(byTitle), [
+        [3, 300_000],
+        [3, 300_000],
+        [3, 300_000],
+      ]);
+      assert.deepEqual(firstOf(searched), [
+        [3, 300_000],
+        [3, 300_000],
+      ]);
+      assert.deepEqual(firstOf(secondPage), [[3, 300_000]]);
+    });
+
+    it("is the first by listening time, for an account that ranks by it", async () => {
+      const found = await topOf(byTime(), "track", { ...byRank, genre: "pop" });
+
+      // Tied with the rose at 300000ms, the champs ranks before it by its id.
+      assert.deepEqual(ranked(found, "track"), [
+        ["ailleurs", 1],
+        ["champs", 2],
+      ]);
+      assert.deepEqual(firstOf(found), [
+        [1, 500_000],
+        [1, 500_000],
+      ]);
+    });
+
+    it("is the first artist the account did not blacklist", async () => {
+      const untouched = await topOf(listener, "artist", byRank);
+      const blacklisting = {
+        ...listener,
+        settings: { ...listener.settings, blacklistedArtists: ["edith"] },
+      };
+      const blacklisted = await topOf(blacklisting, "artist", byRank);
+
+      // Tied at 3 listens, Édith ranks before Zaz by her id.
+      assert.deepEqual(firstOf(untouched)[0], [3, 300_000]);
+      assert.deepEqual(firstOf(blacklisted)[0], [3, 800_000]);
+    });
   });
 });

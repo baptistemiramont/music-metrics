@@ -558,7 +558,8 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
 
 // The items of a top, each with its rank among all of them, sorted by a
 // column and narrowed to the ones searched for and to a genre, from the
-// offset on.
+// offset on. Each carries the listens and the time of the number one of the
+// whole top, the item ranked first, that its bar is compared with.
 export const getBest = async (
   itemType: ItemType,
   user: User,
@@ -570,6 +571,8 @@ export const getBest = async (
 ) => {
   const column: ColumnSort = itemType.sorts[sort] ?? byCounts.rank;
   const [hits, genreArtists] = await findNarrowing({ search, genre });
+  const rankedOn = getTrackSortType(user);
+  const rankable = { $match: { _id: { $nin: itemType.unranked(user) } } };
 
   return InfosModel.aggregate([
     ...basicMatch(user._id, start, end),
@@ -591,8 +594,8 @@ export const getBest = async (
     {
       $facet: {
         infos: [
-          { $match: { _id: { $nin: itemType.unranked(user) } } },
-          ...ranked(getTrackSortType(user)),
+          rankable,
+          ...ranked(rankedOn),
           ...(hits ? [itemType.searched(hits)] : []),
           ...(genreArtists
             ? [
@@ -619,14 +622,28 @@ export const getBest = async (
             },
           },
         ],
+        // The number one, the item ranked first
+        first: [
+          rankable,
+          ...ranked(rankedOn),
+          { $match: { rank: 1 } },
+          {
+            $project: {
+              _id: 0,
+              first_count: "$count",
+              first_duration_ms: "$duration_ms",
+            },
+          },
+        ],
       },
     },
     { $unwind: "$infos" },
     { $unwind: "$computations" },
+    { $unwind: "$first" },
     {
       $project: {
         _id: "$infos._id",
-        result: { $mergeObjects: ["$infos", "$computations"] },
+        result: { $mergeObjects: ["$infos", "$computations", "$first"] },
       },
     },
     {
