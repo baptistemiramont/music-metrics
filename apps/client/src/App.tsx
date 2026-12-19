@@ -13,6 +13,7 @@ import AllStats from "./scenes/AllStats";
 import Discoveries from "./scenes/Discoveries";
 import Journey from "./scenes/Journey";
 import OnThisDay from "./scenes/OnThisDay";
+import Profile from "./scenes/Profile";
 import Habits from "./scenes/Habits";
 import ArtistStats from "./scenes/ArtistStats";
 import History from "./scenes/History";
@@ -158,6 +159,14 @@ function App() {
                     element={
                       <PrivateRoute>
                         <Taste />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
+                    path="/profile"
+                    element={
+                      <PrivateRoute>
+                        <Profile />
                       </PrivateRoute>
                     }
                   />

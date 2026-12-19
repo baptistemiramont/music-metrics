@@ -45,6 +45,12 @@
   grid-template-areas: "place names value movement";
 }
 
+/* A row without a place, as a number one of all time on the profile */
+.unplaced {
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  grid-template-areas: "cover names value movement";
+}
+
 .place {
   grid-area: place;
   flex-shrink: 0;

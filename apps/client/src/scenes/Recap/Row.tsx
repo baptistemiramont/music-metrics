@@ -41,7 +41,8 @@ export function itemOf(
 }
 
 interface RowProps {
-  place: number;
+  // A row of a top has its place, the number ones of all time have none
+  place?: number;
   // A row shows a cover, but for a genre
   cover?: boolean;
   images?: SpotifyImage[];
@@ -64,8 +65,13 @@ export default function Row({
   movement,
 }: RowProps) {
   return (
-    <li className={clsx(s.row, !cover && s.bare)}>
-      <span className={s.place}>{place}</span>
+    <li
+      className={clsx(
+        s.row,
+        !cover && s.bare,
+        place === undefined && s.unplaced,
+      )}>
+      {place !== undefined && <span className={s.place}>{place}</span>}
       {cover && (
         <div className={clsx(s.cover, round && s.round)}>
           <IdealImage images={images ?? null} size={48} />
