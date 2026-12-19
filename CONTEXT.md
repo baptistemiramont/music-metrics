@@ -82,6 +82,10 @@ An artist that the account told Spotify not to play.
 The place of an item in a top of the period, by its listens or its listening time, as the account measures them.
 _Avoid_: position (its place in a list sorted by another column)
 
+**Artist share**:
+The part of the **Listens** of a step of a period, from a day to a year, that went to an artist as **Main artist**.
+_Avoid_: weight, dominance
+
 **Era**:
 A stretch of at least three months when one artist, or one **Genre**, clearly led the **Listens** of the account.
 _Avoid_: phase, period (the dates the statistics cover)
@@ -199,6 +203,8 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Listen** counts for each **Genre** of its **Main artist**, and for no other genre
 - A **Listen** counts for the **Release year** of its **Song**, whatever **Version** was played
 - A **Listen** whose **Song** has no known **Release year** counts for no year, and stays out of the **Musical age**
+- A **Release year** opened lists the **Songs** that first came out that year, and beside them the **Listened albums** whose own release date falls in it
+- A **Listen** counts for the **Artist share** of its **Main artist** only, so the shares of a step add up to its **Listens**
 - A **Blacklisted artist** is left out of the tops, the charts and the counts of artists, even as a **Featured artist**, but their own page still counts and ranks them
 - A **Blocked artist** is still counted
 - An item keeps its **Rank** in a top sorted by another column or narrowed by a search or a **Genre**
