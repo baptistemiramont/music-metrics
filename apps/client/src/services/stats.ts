@@ -293,13 +293,6 @@ export const msToDuration = (ms: number) => {
   return parts.join(" ");
 };
 
-export const getLastPeriod = (start: Date, end: Date) => {
-  const diff = end.getTime() - start.getTime();
-  const oldStart = new Date(start.getTime() - diff);
-  const oldEnd = new Date(end.getTime() - diff);
-  return { start: oldStart, end: oldEnd };
-};
-
 export const getPercentMore = (old: number, now: number) => {
   if (old === now) return 0;
   if (old === 0) {

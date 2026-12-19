@@ -12,11 +12,13 @@ interface KeyNumberProps extends ImplementedCardProps {
   title: string;
   /** Null while it loads */
   value: number | null;
-  /** The period before, when there is one to compare to */
+  /** What the value is compared with, when there is something: the total of
+   * the Previous period, or of the Recap year before. */
   previous?: {
     /** Null while it loads */
     value: number | null;
-    /** What the period is, a day, a week... */
+    /** The unit of the period compared: "day", "week", "month", "year",
+     * "period", or "recap" */
     unit: string;
   };
   format?: (value: number) => string;
