@@ -34,19 +34,24 @@ const listensOf = (rows, blacklistedBy) =>
     }));
   });
 
-before(async () => {
-  if (!queries) return;
-  await queries.TrackModel.insertMany(
-    SONGS.map(([id, album, artists]) => ({ id, name: id, album, artists })),
-  );
-  await queries.AlbumModel.insertMany(
-    ["album", "single", "other-album", "compilation"].map((id) => ({
-      id,
-      name: id,
-      images: [],
-    })),
-  );
-});
+// The songs and their albums, stored once by the first suite that needs them:
+// a hook at the root of the file may run before the database is emptied.
+let catalog;
+const storeCatalog = () => {
+  catalog ??= (async () => {
+    await queries.TrackModel.insertMany(
+      SONGS.map(([id, album, artists]) => ({ id, name: id, album, artists })),
+    );
+    await queries.AlbumModel.insertMany(
+      ["album", "single", "other-album", "compilation"].map((id) => ({
+        id,
+        name: id,
+        images: [],
+      })),
+    );
+  })();
+  return catalog;
+};
 
 // The song or the album of each item, with its listens
 const songsOf = ({ count, items }) => ({
@@ -64,6 +69,8 @@ describe(
   () => {
     const { InfosModel, Types, getArtistAlbums, getArtistSongs } =
       queries ?? {};
+
+    before(() => storeCatalog());
 
     // An account that listened to these listens
     async function accountListening(listens) {
@@ -180,6 +187,7 @@ describe(
     const { InfosModel, Types, UserModel, createPrivateData, getPrivateData } =
       queries ?? {};
 
+    before(() => storeCatalog());
     before(() => createPrivateData());
 
     // The answer of a route to an account that listened to the songs of the
