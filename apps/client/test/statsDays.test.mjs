@@ -7,6 +7,7 @@ import {
   formatLongDate,
   formatMonth,
   formatRelease,
+  formatMonthInSentence,
 } from "../src/services/statsDays.ts";
 
 afterEach(() => setLanguage("en", "en-US"));
@@ -84,5 +85,22 @@ describe("a release date", () => {
     assert.equal(formatRelease("2026-03-01", 2026).date, "1er mars");
     assert.equal(formatRelease("2025-12-16", 2026).date, "16 déc. 2025");
     assert.equal(formatRelease("2026-03", 2026).date, "mars 2026");
+  });
+});
+
+describe("a month in a sentence", () => {
+  it("is short with its year, in the locale of the interface", () => {
+    assert.equal(formatMonthInSentence("2025-12"), "Dec 2025");
+    assert.equal(formatMonthInSentence("2025-09-24"), "Sep 2025");
+    setLanguage("en", "en-GB");
+    assert.equal(formatMonthInSentence("2025-09"), "Sept 2025");
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatMonthInSentence("2025-12"), "déc. 2025");
+  });
+
+  it("is long with its year at the head of its listens", () => {
+    assert.equal(formatMonthInSentence("2025-09", "long"), "September 2025");
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatMonthInSentence("2025-09", "long"), "septembre 2025");
   });
 });

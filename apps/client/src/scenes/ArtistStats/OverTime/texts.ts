@@ -5,9 +5,9 @@ import {
   Stretch,
 } from "../../../services/apis/artists";
 import { Hook } from "../../../services/apis/tracks";
-import { DateFormatter } from "../../../services/date";
 import { translated } from "../../../services/language";
 import { formatNumber, formatPercent, plural } from "../../../services/numbers";
+import { formatMonthInSentence } from "../../../services/statsDays";
 import { isOngoing, Measure } from "../../../services/timeline";
 
 // "de" before a month, "d'" before one starting with a vowel: "d'avr. 2025"
@@ -135,18 +135,15 @@ const fr: typeof en = {
 
 export const texts = translated(en, fr);
 
-// "YYYY-MM" or "YYYY-MM-DD" as "Dec 2025"
-export const shortMonth = (day: string) => {
-  const [year, month] = day.split("-").map(Number);
-  return DateFormatter.toShortMonthStringYear(new Date(year!, month! - 1, 1));
-};
-
 // "since Aug 2026" for an era going on, "from Dec 2025 to Apr 2026" for
 // another
 export const eraDates = (era: Pick<Era, "from" | "to">, today: string) =>
   isOngoing(era, today)
-    ? texts().since(shortMonth(era.from))
-    : texts().fromTo(shortMonth(era.from), shortMonth(era.to));
+    ? texts().since(formatMonthInSentence(era.from))
+    : texts().fromTo(
+        formatMonthInSentence(era.from),
+        formatMonthInSentence(era.to),
+      );
 
 // "Your era from Dec 2025 to Apr 2026, again since Aug 2026"
 export const erasText = (eras: Era[], today: string) => {
@@ -176,7 +173,7 @@ const stretchesText = (
   const comebacks = count("comeback");
   const again = count("again");
   return [
-    says.first(shortMonth(first.start), first.weeks, first.ongoing),
+    says.first(formatMonthInSentence(first.start), first.weeks, first.ongoing),
     note,
     comebacks > 0 && says.comebacks(comebacks),
     again > 0 && texts().playedAgain(again),

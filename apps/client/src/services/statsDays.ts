@@ -7,8 +7,11 @@ import { formatInLetters } from "./datesInLetters.ts";
 // has here, French as its locale does, the first of a month "1er".
 
 const formats = new Map<string, Intl.DateTimeFormat>();
-const formatted = (date: Date, options: Intl.DateTimeFormatOptions) => {
-  const locale = currentLanguage() === "en" ? "en-GB" : currentLocale();
+const formattedIn = (
+  locale: string,
+  date: Date,
+  options: Intl.DateTimeFormatOptions,
+) => {
   const key = `${locale} ${JSON.stringify(options)}`;
   let format = formats.get(key);
   if (!format) {
@@ -17,6 +20,13 @@ const formatted = (date: Date, options: Intl.DateTimeFormatOptions) => {
   }
   return formatInLetters(format, date);
 };
+
+const formatted = (date: Date, options: Intl.DateTimeFormatOptions) =>
+  formattedIn(
+    currentLanguage() === "en" ? "en-GB" : currentLocale(),
+    date,
+    options,
+  );
 
 const dayDate = (day: string) => new Date(`${day}T00:00Z`);
 
@@ -46,6 +56,23 @@ export const formatMonth = (
     month: length,
     year: length === "long" ? "numeric" : undefined,
   });
+
+// "YYYY-MM" or "YYYY-MM-DD" as "Sep 2025", or "September 2025" when long, a
+// month in a sentence. Its sentence is in the language of the interface, and
+// it is written in the locale of the interface itself, as these sentences
+// always wrote it: "Sep" in American English, where the days above write
+// "Sept". On a chart, a month alone is in the format of the dates.
+export const formatMonthInSentence = (
+  month: string,
+  length: "short" | "long" = "short",
+) => {
+  const [year, number] = month.split("-").map(Number);
+  return formattedIn(
+    currentLocale(),
+    new Date(Date.UTC(year!, number! - 1, 1)),
+    { month: length, year: "numeric" },
+  );
+};
 
 // A release date as Spotify gives it, to the day, the month or the year
 // ("2026-03-06", "2026-03", "2026"), as "6 Mar", the year written out of the
