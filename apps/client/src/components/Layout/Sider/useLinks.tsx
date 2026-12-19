@@ -1,4 +1,6 @@
 import {
+  AccountCircle,
+  AccountCircleOutlined,
   Home,
   HomeOutlined,
   Celebration,
@@ -35,7 +37,7 @@ import { useSelector } from "react-redux";
 import { compact } from "../../../services/tools";
 import { selectAffinityEnabled } from "../../../services/redux/modules/settings/selector";
 import { sharedTexts } from "../../../services/sharedTexts";
-import { SiderCategory } from "./types";
+import { SiderCategory, SiderLink } from "./types";
 
 export function useLinks() {
   const affinityEnabled = useSelector(selectAffinityEnabled);
@@ -145,26 +147,42 @@ export function useLinks() {
   return result;
 }
 
-// The settings and the logout, under the pages in the sheet, at the foot of
-// the sider on desktop
-export function accountCategory(): SiderCategory {
+// The page of the account, which its name opens at the foot of the sider on
+// desktop
+export function profileLink(): SiderLink {
+  return {
+    label: sharedTexts().pages.profile,
+    link: "/profile",
+    icon: <AccountCircleOutlined />,
+    iconOn: <AccountCircle />,
+  };
+}
+
+// The settings and the logout, as icons at the foot of the sider on desktop
+export function accountLinks(): SiderLink[] {
   const pages = sharedTexts().pages;
 
+  return [
+    {
+      label: pages.settings,
+      link: "/settings/account",
+      icon: <SettingsOutlined />,
+      iconOn: <Settings />,
+    },
+    {
+      label: pages.logout,
+      link: "/logout",
+      icon: <ExitToApp />,
+      iconOn: <ExitToApp />,
+    },
+  ];
+}
+
+// The account under the pages in the sheet: its profile, its settings and
+// the logout
+export function accountCategory(): SiderCategory {
   return {
-    label: pages.settings,
-    items: [
-      {
-        label: pages.settings,
-        link: "/settings/account",
-        icon: <SettingsOutlined />,
-        iconOn: <Settings />,
-      },
-      {
-        label: pages.logout,
-        link: "/logout",
-        icon: <ExitToApp />,
-        iconOn: <ExitToApp />,
-      },
-    ],
+    label: sharedTexts().pages.account,
+    items: [profileLink(), ...accountLinks()],
   };
 }

@@ -12,7 +12,12 @@ import SiderCategory from "./SiderCategory/SiderCategory";
 import SiderFooter from "./SiderFooter";
 import SiderTitle from "./SiderTitle";
 import s from "./index.module.css";
-import { accountCategory, useLinks } from "./useLinks";
+import {
+  accountCategory,
+  accountLinks,
+  profileLink,
+  useLinks,
+} from "./useLinks";
 
 interface SiderProps {
   className?: string;
@@ -43,14 +48,13 @@ export default function Sider({ className, inSheet }: SiderProps) {
   // The sheet opens from the tab bar, which already holds some pages, and
   // ends with the account, which the sider on desktop keeps at its foot
   const categories = useLinks();
-  const account = accountCategory();
   const links = inSheet
     ? [
         ...categories.map((category) => ({
           ...category,
           items: category.items.filter((item) => !isInTabBar(item.link)),
         })),
-        account,
+        accountCategory(),
       ]
     : categories;
 
@@ -95,7 +99,8 @@ export default function Sider({ className, inSheet }: SiderProps) {
         <SiderFooter
           username={user.username}
           pathname={location.pathname}
-          links={account.items}
+          profile={profileLink()}
+          links={accountLinks()}
           search={search}
         />
       )}
