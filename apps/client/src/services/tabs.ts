@@ -104,3 +104,16 @@ export function arrivalDirection(
   }
   return Math.sign(next.historyIndex - previous.historyIndex) as Direction;
 }
+
+// Whether a page arrives at its top rather than at the scroll of the page
+// before it. Gone back or forward to, it is the browser that gives a page back
+// the scroll it had.
+export function arrivesAtTop(
+  from: string,
+  to: string,
+  backOrForward: boolean,
+): boolean {
+  return (
+    !backOrForward && withoutTrailingSlash(from) !== withoutTrailingSlash(to)
+  );
+}

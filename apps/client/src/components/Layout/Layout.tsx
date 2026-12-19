@@ -19,6 +19,7 @@ import PullToRefresh from "./Gestures/PullToRefresh";
 import { usePageArrival } from "./Gestures/usePageArrival";
 import { useTabSwipe } from "./Gestures/useTabSwipe";
 import { LayoutContext } from "./LayoutContext";
+import { useScrollToTopOnArrival } from "./useScrollToTopOnArrival";
 import { useSider } from "./useSider";
 
 interface LayoutProps {
@@ -39,6 +40,7 @@ export default function Layout({ children }: LayoutProps) {
   // lacks them
   const [installed] = useState(() => isInstalled(navigator, window));
   const content = useRef<HTMLElement>(null);
+  useScrollToTopOnArrival();
   useTabSwipe(tabBarShown);
   usePageArrival(content, siderAllowed && siderIsDrawer);
 
