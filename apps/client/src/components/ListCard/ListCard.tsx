@@ -15,6 +15,8 @@ interface ListCardProps<Item> {
   row: (item: Item, place: number) => React.ReactNode;
   // Beside the title, under it when it does not fit
   right?: React.ReactNode;
+  // Above the list once it is loaded, or above what tells there is none
+  header?: React.ReactNode;
 }
 
 // The rows shown while a list loads
@@ -36,6 +38,7 @@ export default function ListCard<Item>({
   state: { list, all, loadingAll, showAll },
   row,
   right,
+  header,
 }: ListCardProps<Item>) {
   return (
     <TitleCard
@@ -44,6 +47,7 @@ export default function ListCard<Item>({
       className={s.card}
       right={right}
       wrapRight>
+      {list !== null && header}
       {list === null ? (
         <LoadingList rows={SHOWN} />
       ) : list.count === 0 ? (

@@ -1,4 +1,4 @@
-import { Album, Artist } from "../types";
+import { Album, Artist, DateId, Timesplit } from "../types";
 import { HookedSong, ShownSong } from "./habits";
 import { get } from "./http";
 import { Listened } from "./recap";
@@ -69,6 +69,30 @@ export interface LateDiscovery extends Listened, ShownSong {
   firstListenedOn: string;
 }
 
+// A step of the period, from an hour to a year, with all its listening and
+// that of the songs first heard in it.
+export interface ExplorationStep {
+  _id: DateId | null;
+  listened: Listened;
+  newListened: Listened;
+}
+
+// An artist first credited in the period that lasted, with its listening from
+// 3 months after its first listen.
+export interface LastingDiscovery extends Listened {
+  id: string;
+  firstListenedOn: string;
+  artist: Artist;
+}
+
+// The artists first credited in the period and played 3 times or more: those
+// that lasted, listed, and how many faded and how many it is too soon to
+// tell.
+export interface LastingDiscoveries extends CountedList<LastingDiscovery> {
+  faded: number;
+  tooSoon: number;
+}
+
 const list =
   <L>(path: string) =>
   (start: Date, end: Date, limit?: number) =>
@@ -81,4 +105,11 @@ export const discoveriesApi = {
   getHookedSongs: list<CountedList<HookedSong>>("hooked"),
   getReleases: list<CountedList<Release>>("releases"),
   getLateDiscoveries: list<CountedList<LateDiscovery>>("late"),
+  getLastingDiscoveries: list<LastingDiscoveries>("lasting"),
+  getExploration: (start: Date, end: Date, timeSplit: Timesplit) =>
+    get<ExplorationStep[]>("/spotify/discoveries/exploration", {
+      start,
+      end,
+      timeSplit,
+    }),
 };

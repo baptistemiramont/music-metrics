@@ -5,6 +5,7 @@ import InlineArtist from "../../components/InlineArtist";
 import ListCard, { useList } from "../../components/ListCard";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
+import { useAPI } from "../../services/hooks/hooks";
 import {
   selectRawIntervalDetail,
   selectStatMeasurement,
@@ -16,14 +17,17 @@ import { formatDate, formatRelease } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";
 import DiscoveryNumbers from "./DiscoveryNumbers";
+import Exploration from "./Exploration";
+import LastingShare from "./LastingShare";
 import { texts } from "./texts";
 import s from "./index.module.css";
 
 const LIST = { xs: 12, lg: 6 };
 
 // What the account heard for the first time over the period, or again after
-// a long break, the songs that hooked it, the releases of the period and its
-// late discoveries
+// a long break, the songs that hooked it, the releases of the period, its
+// late discoveries, its exploration over time and what became of the artists
+// it discovered
 export default function Discoveries() {
   const { interval } = useSelector(selectRawIntervalDetail);
   const measure = useSelector(selectStatMeasurement);
@@ -33,6 +37,17 @@ export default function Discoveries() {
   const hooked = useList(api.getHookedSongs, interval.start, interval.end);
   const releases = useList(api.getReleases, interval.start, interval.end);
   const late = useList(api.getLateDiscoveries, interval.start, interval.end);
+  const lasting = useList(
+    api.getLastingDiscoveries,
+    interval.start,
+    interval.end,
+  );
+  const exploration = useAPI(
+    api.getExploration,
+    interval.start,
+    interval.end,
+    interval.timesplit,
+  );
   const t = texts();
   const hooks = habitsTexts().hooks;
 
@@ -217,6 +232,46 @@ export default function Discoveries() {
                       </Text>
                     }
                     value={rankedValue(measure, song.listens, song.durationMs)}
+                  />
+                );
+              }}
+            />
+          </Grid>
+          <Grid size={LIST}>
+            <Exploration steps={exploration} measure={measure} />
+          </Grid>
+          <Grid size={LIST}>
+            <ListCard
+              title={t.lasting.title}
+              info={t.lasting.info}
+              empty={
+                lasting.list && lasting.list.faded + lasting.list.tooSoon > 0
+                  ? t.lasting.noneLasted(lasting.list.tooSoon > 0)
+                  : t.lasting.empty
+              }
+              state={lasting}
+              header={
+                lasting.list && <LastingShare discoveries={lasting.list} />
+              }
+              row={(artist, place) => {
+                const { name, images, round } = itemOf("artists", artist);
+                return (
+                  <Row
+                    key={artist.id}
+                    place={place}
+                    images={images}
+                    round={round}
+                    name={name}
+                    detail={
+                      <Text size="small" greyed element="div">
+                        {t.lasting.firstHeard(
+                          formatDate(artist.firstListenedOn),
+                        )}
+                      </Text>
+                    }
+                    value={t.lasting.afterThreeMonths(
+                      rankedValue(measure, artist.listens, artist.durationMs),
+                    )}
                   />
                 );
               }}

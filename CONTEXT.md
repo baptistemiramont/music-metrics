@@ -110,6 +110,18 @@ _Avoid_: new release (a song just out), find
 A **Discovery** of a song whose **Release year** is 5 years or more before the year of its first **Listen**.
 _Avoid_: old song, throwback
 
+**Lasting discovery**:
+An artist **Discovery** played 3 times or more, 3 of them from 3 months after its first **Listen** at least.
+_Avoid_: stuck, kept (a **Recap**'s, still played 30 days after)
+
+**Faded discovery**:
+An artist **Discovery** played 3 times or more that is still not a **Lasting discovery** 4 months after its first **Listen**.
+_Avoid_: dropped, lost
+
+**Exploration**:
+The share of the listening of a step of a period, from an hour to a year, that went to songs first heard in that same step.
+_Avoid_: new share, discovery rate
+
 **Return**:
 An artist played again after 182 days or more without a **Listen**, having had 10 **Listens** at least before.
 _Avoid_: comeback (a **Hook**'s), dove in again (a **Deep dive**'s), rediscovery
@@ -190,6 +202,7 @@ _Avoid_: quota (Spotify's), daily limit
 - An artist is a **Discovery** at the first **Listen** that credits them, as **Main artist** or **Featured artist**
 - A song **Discovery** is by a known artist when its **Main artist** was credited on a **Listen** before the period
 - A **Recap** shows the **Discoveries** of its **Recap year** still played 30 days after their first **Listen**
+- An artist **Discovery** played fewer than 3 times is neither lasting nor faded, and one that is not lasting yet is too soon to tell until 4 months after its first **Listen**
 - A **Return** counts in the period its first **Listen** falls in, and an artist can have several
 - A **Forgotten favorite** artist played again after 6 months or more is a **Return**
 - Only a **Release** dated to the day, on the day of the first **Listen** of the account or later, has a **Release delay**
