@@ -4,6 +4,7 @@ import { setLanguage } from "../src/services/language.ts";
 import {
   formatDate,
   formatDay,
+  formatLongDate,
   formatMonth,
 } from "../src/services/statsDays.ts";
 
@@ -13,7 +14,7 @@ describe("a day of the statistics", () => {
   it("is written with its year, the day before the month in English", () => {
     assert.equal(formatDate("2026-03-01"), "1 March 2026");
     setLanguage("fr", "fr-FR");
-    assert.equal(formatDate("2026-03-01"), "1 mars 2026");
+    assert.equal(formatDate("2026-03-01"), "1er mars 2026");
   });
 
   it("is written without its year in a recap", () => {
@@ -25,6 +26,24 @@ describe("a day of the statistics", () => {
   it("is the day sent, whatever the time zone of the browser", () => {
     setLanguage("fr", "fr-FR");
     assert.equal(formatDate("2026-12-31"), "31 décembre 2026");
+  });
+});
+
+describe("the first day of a month", () => {
+  it("is written 1er in French, as an ordinal", () => {
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatDay("2026-03-01"), "1er mars");
+    assert.equal(formatLongDate("2026-03-01"), "dimanche 1er mars 2026");
+  });
+
+  it("is the only one, the 11th and the 21st staying numbers", () => {
+    setLanguage("fr", "fr-FR");
+    assert.equal(formatDay("2026-03-11"), "11 mars");
+    assert.equal(formatDay("2026-03-21"), "21 mars");
+  });
+
+  it("stays a number in English", () => {
+    assert.equal(formatLongDate("2026-03-01"), "Sunday, 1 March 2026");
   });
 });
 

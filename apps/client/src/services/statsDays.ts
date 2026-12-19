@@ -1,9 +1,10 @@
 import { currentLanguage, currentLocale } from "./language.ts";
+import { formatInLetters } from "./datesInLetters.ts";
 
 // The days of the statistics are days of their time zone, which the server
 // sends as they are ("YYYY-MM-DD"): they are written as such, whatever the
 // zone of the browser. English writes the day before the month, as it always
-// has here, French as its locale does.
+// has here, French as its locale does, the first of a month "1er".
 
 const formats = new Map<string, Intl.DateTimeFormat>();
 const formatted = (date: Date, options: Intl.DateTimeFormatOptions) => {
@@ -14,7 +15,7 @@ const formatted = (date: Date, options: Intl.DateTimeFormatOptions) => {
     format = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
     formats.set(key, format);
   }
-  return format.format(date);
+  return formatInLetters(format, date);
 };
 
 const dayDate = (day: string) => new Date(`${day}T00:00Z`);
