@@ -3,6 +3,8 @@
 
 import {
   around,
+  CountedStretch,
+  countedIn,
   dayNumber,
   dayOfNumber,
   findStretches,
@@ -12,7 +14,8 @@ import {
   Weeks,
 } from "./stretches";
 
-export interface SongHooks {
+// Its weeks are those its hooks were found in
+export interface SongHooks extends Weeks {
   // In time order
   hooks: Stretch[];
   // Its first hook started LATE_DAYS days or more after its first listen
@@ -23,8 +26,7 @@ export interface SongHooks {
 }
 
 // A hook a period counts, and what its song tells on its first hook only
-export interface CountedHook extends Stretch {
-  kind: "first" | "comeback";
+export interface CountedHook extends CountedStretch {
   clickedLate: boolean;
   // Null on a comeback
   yearLater: boolean | null;
@@ -71,14 +73,16 @@ export const findHooks = (
   if (!found) {
     return null;
   }
+  const weeks = { firstWeek: dayOfNumber(found.first), weeks: found.weeks };
   const first = found.stretches[0];
   if (!first) {
-    return { hooks: [], clickedLate: false, yearLater: null };
+    return { ...weeks, hooks: [], clickedLate: false, yearLater: null };
   }
   const start = dayNumber(first.start);
   const yearOn = start + 365;
   const played = days.map((d) => dayNumber(d.day));
   return {
+    ...weeks,
     hooks: found.stretches,
     clickedLate: start - played[0]! >= LATE_DAYS,
     yearLater:
@@ -105,23 +109,15 @@ export const songWeeksOf = (
   );
 };
 
-// The hooks of a song a period counts, from and to "YYYY-MM-DD" both in it:
-// the first and the comebacks that start in it, a hook played again sooner
-// counting nowhere
+// The hooks of a song a period counts, from and to "YYYY-MM-DD" both in it,
+// as countedIn counts them
 export const hooksCountedIn = (
-  { hooks, clickedLate, yearLater }: SongHooks,
+  song: SongHooks,
   from: string,
   to: string,
 ): CountedHook[] =>
-  hooks.flatMap((hook) =>
-    hook.kind === "again" || hook.start < from || hook.start > to
-      ? []
-      : [
-          {
-            ...hook,
-            kind: hook.kind,
-            clickedLate: hook.kind === "first" && clickedLate,
-            yearLater: hook.kind === "first" ? yearLater : null,
-          },
-        ],
-  );
+  countedIn(song, song.hooks, from, to).map((hook) => ({
+    ...hook,
+    clickedLate: hook.kind === "first" && song.clickedLate,
+    yearLater: hook.kind === "first" ? song.yearLater : null,
+  }));

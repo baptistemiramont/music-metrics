@@ -282,9 +282,9 @@ async function hookedSongsOf(hooks: HookOfPeriod[], limit?: number) {
   const shown = await songsShown(listed.map(({ id }) => id));
   return {
     count: songs.length,
-    items: listed.flatMap(({ id, kind, start, weeks, plays }) => {
+    items: listed.flatMap(({ id, kind, start, weeks, plays, curve }) => {
       const song = shown.get(id);
-      return song ? [{ id, kind, start, weeks, plays, ...song }] : [];
+      return song ? [{ id, kind, start, weeks, plays, curve, ...song }] : [];
     }),
   };
 }

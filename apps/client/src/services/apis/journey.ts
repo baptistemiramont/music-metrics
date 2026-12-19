@@ -71,6 +71,7 @@ export interface YearHooks {
     start: string;
     weeks: number;
     plays: number;
+    curve: number[];
   })[];
 }
 

@@ -752,7 +752,7 @@ The 4 parts always come, in this order. `from` and `to` are hours, the night run
 
 #### `GET /spotify/habits/hooks`
 
-The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history.
+The songs that hooked the account in the period, or came back: a hook is a stretch of weeks with about 2 listens a week or more, 12 at least, and a comeback one after 12 weeks without. Each counts in the period it starts in, found over the whole history. `curve` holds the listens of each week from 4 weeks before the hook to its last week.
 
 **Query Parameters:**
 
@@ -775,6 +775,7 @@ The songs that hooked the account in the period, or came back: a hook is a stret
       "start": "2026-03-02",
       "weeks": 6,
       "plays": 31,
+      "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
       "track": { "id": "spotify-track-id", "name": "Song" },
       "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
       "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
@@ -905,6 +906,7 @@ The songs hooked in the period, each once by its strongest hook, as `GET /spotif
       "start": "2026-03-02",
       "weeks": 6,
       "plays": 31,
+      "curve": [0, 1, 0, 0, 6, 5, 4, 6, 5, 5],
       "track": { "id": "spotify-track-id", "name": "Song" },
       "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
       "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }
@@ -1165,7 +1167,7 @@ The artists ranked by the median number of days from the release of an album or 
 
 #### `GET /spotify/journey/hooks`
 
-The 3 strongest first hooks of each year up to now, the latest year first. A comeback is not a first hook.
+The 3 strongest first hooks of each year up to now, the latest year first, with their `curve` as `GET /spotify/habits/hooks` gives it. A comeback is not a first hook.
 
 **Response:**
 
@@ -1179,6 +1181,7 @@ The 3 strongest first hooks of each year up to now, the latest year first. A com
         "start": "2026-03-02",
         "weeks": 7,
         "plays": 31,
+        "curve": [0, 0, 1, 0, 5, 4, 5, 4, 5, 4, 4],
         "track": { "id": "spotify-track-id", "name": "Song" },
         "album": { "id": "spotify-album-id", "name": "Album", "images": [] },
         "artist": { "id": "spotify-artist-id", "name": "Artist", "images": [] }

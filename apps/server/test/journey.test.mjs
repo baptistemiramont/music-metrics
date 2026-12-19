@@ -549,5 +549,6 @@ describe("the hooks of each year", { skip: withoutDatabase }, () => {
       ],
     );
     assert.equal(years[0].hooks[0].track.name, "z");
+    assert.deepEqual(years[1].hooks[0].curve, [0, 0, 0, 0, 5, 4, 4]);
   });
 });

@@ -2,6 +2,7 @@ import { Skeleton } from "@mui/material";
 import InlineArtist from "../../components/InlineArtist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
+import WeeksCurve from "../../components/WeeksCurve";
 import { HookedSong, HooksOfPeriod } from "../../services/apis/habits";
 import { formatNumber } from "../../services/numbers";
 import { sharedTexts } from "../../services/sharedTexts";
@@ -37,6 +38,7 @@ export function HookRow({ hook, place }: HookRowProps) {
         </Text>
       }
       value={sharedTexts().count.listens(hook.plays)}
+      curve={<WeeksCurve curve={hook.curve} weeks={hook.weeks} />}
     />
   );
 }

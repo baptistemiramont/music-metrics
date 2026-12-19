@@ -56,6 +56,8 @@ export interface HookedSong extends ShownSong {
   start: string;
   weeks: number;
   plays: number;
+  // Its listens of each week from 4 weeks before the hook to its last
+  curve: number[];
 }
 
 // The hooks that start in the period, the comebacks included

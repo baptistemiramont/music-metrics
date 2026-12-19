@@ -94,6 +94,48 @@ export interface Weeks {
   weeks: number[];
 }
 
+// The weeks a curve shows before its stretch
+const CURVE_WEEKS_BEFORE = 4;
+
+// A stretch a period counts, with its curve: the plays of each week from
+// CURVE_WEEKS_BEFORE weeks before its first week to its last
+export interface CountedStretch extends Stretch {
+  kind: "first" | "comeback";
+  curve: number[];
+}
+
+// The stretches of an item a period counts, from and to "YYYY-MM-DD" both in
+// it: the first and the comebacks that start in it, one played again sooner
+// counting nowhere. item: the weeks the stretches were found in.
+export const countedIn = (
+  { firstWeek, weeks }: Weeks,
+  stretches: Stretch[],
+  from: string,
+  to: string,
+): CountedStretch[] =>
+  stretches.flatMap((stretch) => {
+    if (
+      stretch.kind === "again" ||
+      stretch.start < from ||
+      stretch.start > to
+    ) {
+      return [];
+    }
+    const before =
+      Math.floor((dayNumber(stretch.start) - dayNumber(firstWeek)) / 7) -
+      CURVE_WEEKS_BEFORE;
+    return [
+      {
+        ...stretch,
+        kind: stretch.kind,
+        curve: Array.from(
+          { length: CURVE_WEEKS_BEFORE + stretch.weeks },
+          (_, i) => weeks[before + i] ?? 0,
+        ),
+      },
+    ];
+  });
+
 // The weeks of an item from its plays per day, sorted by day, null without
 // any. today and weekStartsOn: as findStretches reads them.
 export const weeksOf = (
