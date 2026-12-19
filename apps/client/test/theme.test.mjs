@@ -141,4 +141,29 @@ describe("the colors outside of the stylesheet", () => {
     assert.equal(manifest.theme_color, dark);
     assert.equal(manifest.background_color, dark);
   });
+
+  it("draw the intro of the launch on the dark ground, in the colors of the logo", () => {
+    const color = theme(".dark-vars");
+    const html = read("public/index.html");
+    const logo = html.slice(html.indexOf('<div id="intro"'));
+    assert.equal(
+      html.match(/\.intro-plays #intro \{[^}]*background-color: (#\w{6})/)[1],
+      dark,
+    );
+    assert.equal(
+      html.match(/#intro span \{[^}]*\scolor: (#\w{6})/)[1],
+      color("--text-on-dark"),
+    );
+    assert.equal(logo.match(/stroke="(#\w{6})"/)[1], color("--accent"));
+    assert.deepEqual(
+      [
+        ...logo.slice(0, logo.indexOf("</svg>")).matchAll(/fill="(#\w{6})"/g),
+      ].map(([, fill]) => fill),
+      [color("--dot"), color("--dot"), color("--dot")],
+    );
+    assert.equal(
+      read("public/intro.js").match(/INTRO_GROUND = "(#\w{6})"/)[1],
+      dark,
+    );
+  });
 });

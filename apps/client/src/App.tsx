@@ -31,17 +31,21 @@ import CollaborativeAlbums from "./scenes/Collaborative/Affinity/Albums";
 import CollaborativeArtists from "./scenes/Collaborative/Affinity/Artists";
 import RegistrationsDisabled from "./scenes/Error/RegistrationsDisabled";
 import Affinity from "./scenes/Collaborative/Affinity";
-import { useTheme } from "./services/theme";
+import { paintThemeColor, useTheme } from "./services/theme";
 import {
   selectDarkMode,
   selectLanguage,
+  selectLoaded,
+  selectUser,
 } from "./services/redux/modules/user/selector";
+import { selectAccounts } from "./services/redux/modules/admin/selector";
 import PlaylistDialog from "./components/PlaylistDialog";
 import TrackStats from "./scenes/TrackStats";
 import LongestSessions from "./scenes/LongestSessions";
 import AlbumStats from "./scenes/AlbumStats";
 import Benchmarks from "./scenes/Benchmarks";
 import ApiEndpointSetToFronted from "./scenes/Error/ApiEndpointSetToFronted";
+import { introPlays, useIntro } from "./services/intro";
 import { useDetectPointerType } from "./services/pointer";
 import { ShortcutsContextProvider } from "./services/shortcuts";
 import "./App.css";
@@ -49,6 +53,9 @@ import "./App.css";
 function App() {
   const dark = useSelector(selectDarkMode);
   const language = useSelector(selectLanguage);
+  const loaded = useSelector(selectLoaded);
+  const user = useSelector(selectUser);
+  const accounts = useSelector(selectAccounts);
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
   const theme = useTheme();
 
@@ -58,15 +65,17 @@ function App() {
     const isDark = dark === "dark" || (dark === "follow" && prefersDarkMode);
     document.body.setAttribute("class", isDark ? "dark-vars" : "light-vars");
     // The scrollbars, and the status bar of the installed app, follow the
-    // setting rather than the system.
+    // setting rather than the system. The intro keeps the bars on its dark
+    // until it leaves.
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    const ground = getComputedStyle(document.body)
-      .getPropertyValue("--content-background")
-      .trim();
-    document
-      .querySelectorAll('meta[name="theme-color"]')
-      .forEach((meta) => meta.setAttribute("content", ground));
+    if (!introPlays()) {
+      paintThemeColor();
+    }
   }, [dark, prefersDarkMode]);
+
+  // The page shows once the account is known, and its accounts too when it
+  // is logged in (PrivateRoute.tsx)
+  useIntro(loaded && (user === null || accounts.length > 0));
 
   return (
     <ShortcutsContextProvider>
