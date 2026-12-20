@@ -34,8 +34,8 @@ export type Stretch = {
   ongoing: boolean;
 };
 export type DeepDive = Stretch;
-// Weeks start on Sunday. firstWeek: "YYYY-MM-DD", the first day of the week
-// of the first play. weeks: the plays of each week from it to this one.
+// Weeks start on the first day of the account. firstWeek: "YYYY-MM-DD", the
+// first day of the week of the first play. weeks: the plays of each week from it to this one.
 export type Weeks = { firstWeek: string; weeks: number[] };
 export type ArtistWeeks = Weeks & { dives: DeepDive[] };
 // How an artist, a song or an album was listened to over its whole history

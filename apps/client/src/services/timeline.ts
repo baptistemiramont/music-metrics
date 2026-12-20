@@ -7,6 +7,7 @@ import type {
   Weeks,
 } from "./apis/artists";
 import type { User } from "./redux/modules/user/types";
+import { type WeekStartsOn, weekStartOf } from "./week.ts";
 
 // Plays, or minutes when the stats are by duration
 export type Measure = User["settings"]["metricUsed"];
@@ -137,13 +138,13 @@ export function weekRows<Of extends Pick<Stretch, "start" | "weeks">>(
 }
 
 // The months of a deep dive or a hook, "YYYY-MM": from its first listen to
-// the end of its last week, weeks starting on Sunday, this month at most
+// the end of its last week, this month at most
 export const stretchMonths = (
   stretch: Pick<Stretch, "start" | "weeks">,
   today: string,
+  weekStartsOn: WeekStartsOn,
 ) => {
-  const start = dayNumber(stretch.start);
-  const weekStart = start - new Date(start * DAY_MS).getUTCDay();
+  const weekStart = weekStartOf(dayNumber(stretch.start), weekStartsOn);
   const end = dayOfNumber(weekStart + 7 * stretch.weeks - 1).slice(0, 7);
   const thisMonth = today.slice(0, 7);
   return {

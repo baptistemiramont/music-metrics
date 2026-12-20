@@ -4,6 +4,7 @@ import {
 } from "../../../services/apis/artists";
 import { SongTimelineResponse } from "../../../services/apis/tracks";
 import { startsEra, stretchMonths } from "../../../services/timeline";
+import { weekStartsOn } from "../../../services/week";
 import { divesText, erasText, hooksText, texts } from "./texts";
 
 // A deep dive or a hook, with what the chart calls it
@@ -62,7 +63,9 @@ export const songStory = (timeline: SongTimelineResponse): Story => {
   return {
     itemName: t.shares.items.song,
     months: {
-      bands: hooks.map((hook) => stretchMonths(hook, timeline.today)),
+      bands: hooks.map((hook) =>
+        stretchMonths(hook, timeline.today, weekStartsOn()),
+      ),
       inBand: t.months.inHook,
       note,
     },

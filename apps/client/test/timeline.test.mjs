@@ -9,6 +9,9 @@ import {
   weekRows,
 } from "../src/services/timeline.ts";
 
+const SUNDAY = 0;
+const MONDAY = 1;
+
 const month = (year, m, plays, minutes = plays * 3) => ({
   _id: { year, month: m },
   plays,
@@ -123,23 +126,32 @@ describe("the weeks of an artist or a song", () => {
 
 describe("the months of a hook", () => {
   it("run from its first listen to the end of its last week", () => {
-    // Tuesday 27 January 2026, in the week of Sunday 25 January: its 2 weeks
-    // end on Saturday 7 February
+    // Tuesday 27 January 2026, in the week of Monday 26 January: its 2 weeks
+    // end on Sunday 8 February, its first one on Sunday 1 February
     const hook = { start: "2026-01-27", weeks: 2 };
-    assert.deepEqual(stretchMonths(hook, "2026-12-19"), {
+    assert.deepEqual(stretchMonths(hook, "2026-12-19", MONDAY), {
       from: "2026-01",
       to: "2026-02",
     });
-    assert.deepEqual(stretchMonths({ ...hook, weeks: 1 }, "2026-12-19"), {
+    assert.deepEqual(
+      stretchMonths({ ...hook, weeks: 1 }, "2026-12-19", MONDAY),
+      { from: "2026-01", to: "2026-02" },
+    );
+  });
+
+  it("end their weeks on Saturday when the account starts them on Sunday", () => {
+    // In the week of Sunday 25 January, which ends on Saturday 31 January
+    const hook = { start: "2026-01-27", weeks: 1 };
+    assert.deepEqual(stretchMonths(hook, "2026-12-19", SUNDAY), {
       from: "2026-01",
       to: "2026-01",
     });
   });
 
   it("stop at this month while the hook goes on", () => {
-    // Its week ends on Saturday 2 January 2027
+    // Its week ends on Sunday 3 January 2027
     const hook = { start: "2026-12-29", weeks: 1 };
-    assert.deepEqual(stretchMonths(hook, "2026-12-30"), {
+    assert.deepEqual(stretchMonths(hook, "2026-12-30", MONDAY), {
       from: "2026-12",
       to: "2026-12",
     });

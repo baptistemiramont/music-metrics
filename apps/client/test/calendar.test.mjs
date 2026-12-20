@@ -10,11 +10,37 @@ import {
 
 const days = (calendar) =>
   calendar.weeks.map((week) => week.map((cell) => cell?.day ?? null));
+const SUNDAY = 0;
+const MONDAY = 1;
 
 describe("the calendar of a period", () => {
-  it("shows a year in weeks from Sunday, the days out of the year left blank", () => {
+  it("shows a year in weeks from Monday, the days out of the year left blank", () => {
     // 1 January and 31 December 2026 are Thursdays
-    const calendar = calendarOf("2026-01-01", "2026-12-31", 2026, {});
+    const calendar = calendarOf("2026-01-01", "2026-12-31", 2026, {}, MONDAY);
+
+    assert.equal(calendar.weeks.length, 53);
+    assert.deepEqual(days(calendar)[0], [
+      null,
+      null,
+      null,
+      "2026-01-01",
+      "2026-01-02",
+      "2026-01-03",
+      "2026-01-04",
+    ]);
+    assert.deepEqual(days(calendar)[52], [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("shows a year in weeks from Sunday when the account starts its weeks on Sunday", () => {
+    const calendar = calendarOf("2026-01-01", "2026-12-31", 2026, {}, SUNDAY);
 
     assert.equal(calendar.weeks.length, 53);
     assert.deepEqual(days(calendar)[0], [
@@ -38,19 +64,19 @@ describe("the calendar of a period", () => {
   });
 
   it("names each month above the week of its first day", () => {
-    const { months } = calendarOf("2026-01-01", "2026-12-31", 2026, {});
+    const { months } = calendarOf("2026-01-01", "2026-12-31", 2026, {}, MONDAY);
 
     assert.equal(months.length, 12);
-    // Sunday 1 February starts the sixth week
+    // Sunday 1 February ends the fifth week
     assert.deepEqual(months.slice(0, 2), [
       { year: 2026, month: 1, week: 0 },
-      { year: 2026, month: 2, week: 5 },
+      { year: 2026, month: 2, week: 4 },
     ]);
   });
 
   it("shows only the days of the period in the year", () => {
     // From Wednesday 4 to Tuesday 10 March
-    const calendar = calendarOf("2026-03-04", "2026-03-10", 2026, {});
+    const calendar = calendarOf("2026-03-04", "2026-03-10", 2026, {}, SUNDAY);
 
     assert.deepEqual(days(calendar), [
       [
@@ -71,7 +97,13 @@ describe("the calendar of a period", () => {
     const values = Object.fromEntries(
       [1, 2, 3, 4, 5, 6, 7, 8].map((value, i) => [`2026-03-0${i + 1}`, value]),
     );
-    const calendar = calendarOf("2026-03-01", "2026-03-09", 2026, values);
+    const calendar = calendarOf(
+      "2026-03-01",
+      "2026-03-09",
+      2026,
+      values,
+      SUNDAY,
+    );
 
     assert.deepEqual(
       calendar.weeks.flat().map((cell) => cell && [cell.value, cell.level]),
@@ -95,10 +127,13 @@ describe("the calendar of a period", () => {
   });
 
   it("shades days of the same listening alike, the darkest", () => {
-    const calendar = calendarOf("2026-03-01", "2026-03-07", 2026, {
-      "2026-03-02": 5,
-      "2026-03-04": 5,
-    });
+    const calendar = calendarOf(
+      "2026-03-01",
+      "2026-03-07",
+      2026,
+      { "2026-03-02": 5, "2026-03-04": 5 },
+      SUNDAY,
+    );
 
     assert.deepEqual(
       calendar.weeks[0].map((cell) => cell.level),
