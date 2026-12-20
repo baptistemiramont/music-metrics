@@ -98,6 +98,10 @@ _Avoid_: hook (a song's, not an artist's), binge, phase
 A stretch of weeks when the account played a song about twice a week or more, 12 listens at least.
 _Avoid_: deep dive (an artist's, not a song's), obsession, phase
 
+**Week**:
+Seven days from the first day of the week the account chose, Monday unless it chose Sunday, in the time zone of the statistics.
+_Avoid_: ISO week, seven days (any seven days in a row)
+
 **Streak**:
 Days in a row with at least one **Listen** each, in the time zone of the statistics.
 _Avoid_: run, chain
@@ -273,6 +277,6 @@ _Avoid_: quota (Spotify's), daily limit
 - "track" meant both the Spotify object and the song heard: resolved, a **Version** is the Spotify object and a **Song** is what is heard.
 - "featuring" meant a guest named after "feat." in a title, while Spotify credits a guest and a second headliner alike: resolved, a **Featured artist** is any credited artist but the first.
 - "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
-- "week" could start on Sunday or Monday; resolved: on Sunday, like the "this week" period.
+- "week" could start on Sunday or Monday; resolved: a **Week** starts on the day the account chose, Monday unless it chose Sunday, for the "this week" period as for the weeks of a **Hook** or a **Deep dive**.
 - "year" meant both the "this year" period, from 1 January to today, and the twelve months a recap counts: resolved, a **Recap year** runs from 1 December and is named after the year it ends in.
 - "release date" meant both the date of the **Listened album** and the year a **Song** first came out: resolved, a **Release year** is the song's, and the average album release date stays the listened album's.
