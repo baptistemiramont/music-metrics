@@ -2,8 +2,8 @@ import { MouseEvent, ReactNode, useContext } from "react";
 import clsx from "clsx";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Album,
-  AlbumOutlined,
+  AccountCircle,
+  AccountCircleOutlined,
   Home,
   HomeOutlined,
   MoreHoriz,
@@ -23,7 +23,7 @@ const icons: Record<TabKey, { icon: ReactNode; iconOn: ReactNode }> = {
   home: { icon: <HomeOutlined />, iconOn: <Home /> },
   songs: { icon: <MusicNoteOutlined />, iconOn: <MusicNote /> },
   artists: { icon: <PersonOutlined />, iconOn: <Person /> },
-  albums: { icon: <AlbumOutlined />, iconOn: <Album /> },
+  profile: { icon: <AccountCircleOutlined />, iconOn: <AccountCircle /> },
   more: { icon: <MoreHoriz />, iconOn: <MoreHoriz /> },
 };
 
@@ -31,6 +31,7 @@ function TabContent({ tab, active }: { tab: TabKey; active: boolean }) {
   const icon = icons[tab];
   const labels: Record<TabKey, string> = {
     home: sharedTexts().pages.home,
+    profile: sharedTexts().pages.profile,
     ...texts().tabs,
   };
   return (

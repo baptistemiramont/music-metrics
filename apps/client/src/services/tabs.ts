@@ -7,7 +7,7 @@ export const tabs = [
   { key: "home", link: "/" },
   { key: "songs", link: "/top/songs" },
   { key: "artists", link: "/top/artists" },
-  { key: "albums", link: "/top/albums" },
+  { key: "profile", link: "/profile" },
 ] as const;
 
 export type TabKey = (typeof tabs)[number]["key"] | "more";
@@ -86,10 +86,12 @@ export function section(pathname: string) {
 }
 
 // Two parts of a same section, as those of the settings, which have their own
-// row of tabs. The pages of an artist, an album or a song are each their own.
+// row of tabs. The pages of an artist, an album or a song are each their own,
+// and so are the tops, whose row of tabs the tab bar stands for on mobile.
 function sameSection(previous: string, next: string) {
   return (
     section(previous) === section(next) &&
+    section(next) !== "top" &&
     !prefixesOfNoTab.some((prefix) => next.startsWith(prefix))
   );
 }

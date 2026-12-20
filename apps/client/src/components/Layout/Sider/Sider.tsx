@@ -49,13 +49,10 @@ export default function Sider({ className, inSheet }: SiderProps) {
   // ends with the account, which the sider on desktop keeps at its foot
   const categories = useLinks();
   const links = inSheet
-    ? [
-        ...categories.map((category) => ({
-          ...category,
-          items: category.items.filter((item) => !isInTabBar(item.link)),
-        })),
-        accountCategory(),
-      ]
+    ? [...categories, accountCategory()].map((category) => ({
+        ...category,
+        items: category.items.filter((item) => !isInTabBar(item.link)),
+      }))
     : categories;
 
   if (!user) {
