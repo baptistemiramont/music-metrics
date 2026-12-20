@@ -21,6 +21,7 @@ import {
   endOfYear,
   subHours,
 } from "date-fns";
+import { weekStartsOn } from "../../../services/week";
 import { MenuItem } from "../../ui/MenuItem/MenuItem";
 import { texts } from "../texts";
 import s from "./index.module.css";
@@ -143,8 +144,9 @@ const presets: Array<{
   {
     key: "previousWeek",
     create: () => {
-      const startOfLastWeek = startOfWeek(subWeeks(new Date(), 1));
-      return [startOfLastWeek, endOfWeek(startOfLastWeek)];
+      const weekOptions = { weekStartsOn: weekStartsOn() };
+      const startOfLastWeek = startOfWeek(subWeeks(new Date(), 1), weekOptions);
+      return [startOfLastWeek, endOfWeek(startOfLastWeek, weekOptions)];
     },
   },
   {
@@ -178,6 +180,11 @@ interface RangePickerProps {
 export default function RangePicker({ value, onChange }: RangePickerProps) {
   const [hover, setHover] = useState<Date | undefined>();
   const t = texts().rangePicker;
+  // The weeks of the calendar start on the account's day, not the language's
+  const locale = {
+    ...t.locale,
+    options: { ...t.locale.options, weekStartsOn: weekStartsOn() },
+  };
 
   const internSetValue = (date: Date) => {
     const [first, second] = value;
@@ -196,7 +203,7 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
   return (
     <LocalizationProvider
       dateAdapter={AdapterDateFns}
-      adapterLocale={t.locale}
+      adapterLocale={locale}
       localeText={t.localeText}>
       <div className={s.panel}>
         <div className={s.presets}>

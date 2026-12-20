@@ -14,10 +14,10 @@ import { texts } from "./texts";
 import { getMinOfArray } from "./tools";
 import { Timesplit } from "./types";
 import { getFirstListenedAt } from "./user";
+import { weekStartsOn } from "./week";
 
 const now = new Date();
 const startOfToday = startOfDay(now);
-const startOfThisWeek = startOfWeek(now);
 const startOfThisMonth = startOfMonth(now);
 const startOfThisYear = startOfYear(now);
 
@@ -69,7 +69,11 @@ export const presetIntervals = [
     type: "preset",
     name: "This week",
     unit: "week",
-    interval: { timesplit: Timesplit.day, start: startOfThisWeek, end: now },
+    // Read each time: the account, and the day its weeks start on, come after
+    get interval() {
+      const start = startOfWeek(now, { weekStartsOn: weekStartsOn() });
+      return { timesplit: Timesplit.day, start, end: now };
+    },
   },
   {
     type: "preset",
