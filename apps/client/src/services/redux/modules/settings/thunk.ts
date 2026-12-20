@@ -1,5 +1,6 @@
 import { api } from "../../../apis/api";
 import { LanguageSetting } from "../../../language";
+import { FirstDayOfWeek } from "../../../week";
 import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
@@ -154,6 +155,31 @@ export const changeStatUnit = myAsyncThunk<
     throw e;
   }
 });
+
+export const changeFirstDayOfWeek = myAsyncThunk<void, FirstDayOfWeek>(
+  "@settings/change-first-day-of-week",
+  async (day, tapi) => {
+    try {
+      await api.setSetting("firstDayOfWeek", day);
+      await tapi.dispatch(checkLogged());
+      tapi.dispatch(
+        alertMessage({
+          level: "success",
+          message: texts().settings.firstDayOfWeek(day),
+        }),
+      );
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: texts().settings.firstDayOfWeekNotSaved(day),
+        }),
+      );
+      throw e;
+    }
+  },
+);
 
 // The interface is shown again in the language saved
 export const changeLanguage = myAsyncThunk<void, LanguageSetting>(

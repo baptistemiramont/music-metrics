@@ -1,5 +1,6 @@
 import { Interval } from "../../../intervals";
 import { LanguageSetting } from "../../../language";
+import { FirstDayOfWeek } from "../../../week";
 
 export type DarkModeType = "light" | "dark" | "follow";
 export interface User {
@@ -21,6 +22,8 @@ export interface User {
     language: LanguageSetting | undefined;
     timezone: string | null | undefined;
     dateFormat: string;
+    // Missing from an account made before there was a choice
+    firstDayOfWeek: FirstDayOfWeek | undefined;
     blacklistedArtists: string[] | undefined;
   };
   publicToken: string | null;

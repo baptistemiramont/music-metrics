@@ -2,6 +2,7 @@ import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
 import { recognizedToken } from "../../../keptToken";
 import { applyLanguage } from "../../../language";
+import { applyFirstDayOfWeek } from "../../../week";
 import {
   answeredFromKept,
   isUnreachable,
@@ -22,6 +23,8 @@ export const checkLogged = myAsyncThunk<User | null, void>(
         // The server does not say whether the account is the one of the link
         // the tab shows: the reducer decides it the same way, once answered
         const sent = selectPublicToken(tapi.getState());
+        // The weeks of the statistics, the account's on its public link too
+        applyFirstDayOfWeek(data.user.settings.firstDayOfWeek);
         if (recognizedToken(sent, data.user) !== null) {
           DateFormatter.setCurrentUsedDateFormat("default");
           applyLanguage("follow");
