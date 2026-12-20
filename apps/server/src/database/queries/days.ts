@@ -4,18 +4,14 @@ import { User } from "../schemas/user";
 
 // The days of the statistics, and the streaks of days with a listen.
 
-// Weeks start on Sunday, like the "this week" period of the client
-export const WEEK_STARTS_ON = 0;
-// The same day, as MongoDB names it
-export const FIRST_WEEKDAY = [
-  "sunday",
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-][WEEK_STARTS_ON]!;
+// The first day of the account's weeks, as MongoDB names it: Monday unless
+// it chose Sunday
+export const firstDayOfWeek = (user: User) =>
+  user.settings.firstDayOfWeek === "sunday" ? "sunday" : "monday";
+
+// The same day as a weekday number, 0 for Sunday
+export const weekStartsOn = (user: User) =>
+  firstDayOfWeek(user) === "sunday" ? 0 : 1;
 
 export const statsTimezone = (user: User) =>
   user.settings.timezone ?? getWithDefault("TIMEZONE", "Europe/Paris");

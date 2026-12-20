@@ -27,7 +27,7 @@ import {
   lastDayIn,
   longestStreakOf,
   statsTimezone,
-  WEEK_STARTS_ON,
+  weekStartsOn,
 } from "./days";
 import { measuredField, most, rankedByOf } from "./ranking";
 import { artistsShown, songsShown } from "./shown";
@@ -518,7 +518,7 @@ export async function hooksOfPeriod(
   const to = lastDayIn(timezone, end);
   return songs
     .flatMap(({ _id, days }) => {
-      const song = findHooks(days, today, WEEK_STARTS_ON);
+      const song = findHooks(days, today, weekStartsOn(user));
       return song
         ? hooksCountedIn(song, from, to).map((hook) => ({ ...hook, id: _id }))
         : [];
@@ -666,7 +666,7 @@ export const getDeepDives = async (
   const from = firstDayIn(timezone, start);
   const to = lastDayIn(timezone, end);
   const dives = artists.flatMap(({ _id, days }): DiveOfPeriod[] => {
-    const artist = findDives(days, listening, today, WEEK_STARTS_ON);
+    const artist = findDives(days, listening, today, weekStartsOn(user));
     return artist
       ? countedIn(artist, artist.dives, from, to).map((dive) => ({
           ...dive,

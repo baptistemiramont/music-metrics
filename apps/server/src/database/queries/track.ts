@@ -8,7 +8,7 @@ import {
 import { InfosModel, TrackModel } from "../Models";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
-import { WEEK_STARTS_ON } from "./days";
+import { weekStartsOn } from "./days";
 import {
   albumPlayedFrom,
   getGroupByDateProjection,
@@ -201,5 +201,8 @@ export const getSongTimeline = async (
     return null;
   }
   const { days, ...counts } = timeline;
-  return { ...counts, weeks: songWeeksOf(days, counts.today, WEEK_STARTS_ON) };
+  return {
+    ...counts,
+    weeks: songWeeksOf(days, counts.today, weekStartsOn(user)),
+  };
 };

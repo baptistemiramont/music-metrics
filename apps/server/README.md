@@ -748,7 +748,7 @@ The listens of each step of the period with a listen, and its 5 main artists the
 }
 ```
 
-The step goes by the length of the period: `day` up to 14 days, `week` up to 92 days, `month` up to 800 days, `year` past that. Up to 2 days it is `null`, without any step. `start` is the first day of the step in the time zone of the statistics, a week starting on Sunday.
+The step goes by the length of the period: `day` up to 14 days, `week` up to 92 days, `month` up to 800 days, `year` past that. Up to 2 days it is `null`, without any step. `start` is the first day of the step in the time zone of the statistics, a week starting on the first day of the week of the account, Monday unless it chose Sunday.
 
 ### Habits
 
@@ -1670,7 +1670,7 @@ How the artist was listened to over its whole history, in the stats timezone.
 - `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of every listen the artist is credited on, main or featured, blacklisted ones included, like the rest of its page
 - `overall`: the same for all the listening between the first and last listen of the artist
 - `eras`: the stretches of at least 3 months when the artist led the listening, without the blacklisted listens and with a listen counting for each credited artist of its song (the unidentified local files and the blacklisted artists, even featured, count in the listening but never lead)
-- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the deep dives, when the artist took a far bigger share of the listening than usual
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on the first day of the week of the account, Monday unless it chose Sunday, and the deep dives, when the artist took a far bigger share of the listening than usual
 - `{ "code": "NEVER_LISTENED" }` when the artist was never listened to
 
 #### `GET /artist/:id/listens`
@@ -1857,7 +1857,7 @@ How the album was listened to over its whole history, in the stats timezone, lik
 
 - `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of the listens played from the album, like the rest of its page
 - `overall`: the same for all the listening between the first and last listen of the album
-- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on the first day of the week of the account, Monday unless it chose Sunday
 - `{ "code": "NEVER_LISTENED" }` when the album was never listened to
 
 #### `GET /album/:id/listens`
@@ -1958,7 +1958,7 @@ How the song was listened to over its whole history, in the stats timezone, like
 
 - `months`, `weekdays` (ISO, 1 is Monday) and `hours`: the plays and time of every listen of the song, whatever album it was played from, blacklisted ones included, like the rest of its page
 - `overall`: the same for all the listening between the first and last listen of the song
-- `weeks`: the plays of each week from the one of the first listen, weeks starting on Sunday, and the hooks, when the account played the song about twice a week or more, found as `GET /spotify/habits/hooks` finds them but with the blacklisted listens
+- `weeks`: the plays of each week from the one of the first listen, weeks starting on the first day of the week of the account, Monday unless it chose Sunday, and the hooks, when the account played the song about twice a week or more, found as `GET /spotify/habits/hooks` finds them but with the blacklisted listens
 - `{ "code": "NEVER_LISTENED" }` when the song was never listened to
 
 #### `GET /track/:id/listens`
