@@ -39,8 +39,8 @@ const en = {
   },
   calendar: {
     title: "Calendar",
-    // The weekdays named beside the calendar, from Sunday
-    weekdays: ["", "Mon", "", "Wed", "", "Fri", ""],
+    // The weekdays named beside the calendar, from Monday, the others blank
+    weekdays: ["Mon", "", "Wed", "", "Fri", "", ""],
     day: (date: string, listened: string | undefined) =>
       `${date}: ${listened ?? "nothing played"}`,
     open: (label: string) => `${label}, see its top songs`,
@@ -162,7 +162,7 @@ const fr: typeof en = {
   },
   calendar: {
     title: "Calendrier",
-    weekdays: ["", "lun.", "", "mer.", "", "ven.", ""],
+    weekdays: ["lun.", "", "mer.", "", "ven.", "", ""],
     day: (date, listened) => `${date} : ${listened ?? "rien écouté"}`,
     open: (label) => `${label}, voir ses titres les plus écoutés`,
     less: "Moins",

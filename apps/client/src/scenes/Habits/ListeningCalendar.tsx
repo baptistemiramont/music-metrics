@@ -5,6 +5,7 @@ import { ListeningDay, ListeningDays } from "../../services/apis/habits";
 import { calendarOf, calendarYears } from "../../services/calendar";
 import { Measure } from "../../services/timeline";
 import { formatDate, formatMonth } from "../../services/statsDays";
+import { weekdaysFrom, weekStartsOn } from "../../services/week";
 import { rankedValue } from "../Recap/texts";
 import { LevelsLegend } from "./Legends";
 import { measuredOf, texts } from "./texts";
@@ -39,7 +40,7 @@ export default function ListeningCalendar({
   );
   const calendar =
     days && year !== undefined
-      ? calendarOf(days.from, days.to, year, values)
+      ? calendarOf(days.from, days.to, year, values, weekStartsOn())
       : null;
 
   // On a narrow screen the year scrolls sideways: it starts at its last day
@@ -95,12 +96,12 @@ export default function ListeningCalendar({
                   {formatMonth({ year: y, month }, "short")}
                 </span>
               ))}
-              {t.weekdays.map((name, weekday) => (
+              {weekdaysFrom(weekStartsOn()).map((weekday, row) => (
                 <span
                   key={weekday}
                   className={s.weekday}
-                  style={{ gridRow: weekday + 2, gridColumn: 1 }}>
-                  {name}
+                  style={{ gridRow: row + 2, gridColumn: 1 }}>
+                  {t.weekdays[weekday - 1]}
                 </span>
               ))}
               {calendar.weeks.flatMap((week, w) =>

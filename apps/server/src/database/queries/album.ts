@@ -4,7 +4,7 @@ import { AlbumModel, InfosModel } from "../Models";
 import { TracklistVersion } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
 import { User } from "../schemas/user";
-import { WEEK_STARTS_ON } from "./days";
+import { weekStartsOn } from "./days";
 import { identified } from "./statsTools";
 import { timelineOf } from "./timeline";
 import { getStoredVersions } from "./track";
@@ -139,5 +139,5 @@ export const getAlbumTimeline = async (
     return null;
   }
   const { days, ...counts } = timeline;
-  return { ...counts, weeks: weeksOf(days, counts.today, WEEK_STARTS_ON) };
+  return { ...counts, weeks: weeksOf(days, counts.today, weekStartsOn(user)) };
 };

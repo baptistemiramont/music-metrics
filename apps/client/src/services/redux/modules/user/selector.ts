@@ -72,6 +72,10 @@ export const selectDateFormat = createSelector(
   selectUser,
   (user) => user?.settings.dateFormat ?? "default",
 );
+export const selectFirstDayOfWeek = createSelector(
+  selectUser,
+  (user) => user?.settings.firstDayOfWeek ?? "monday",
+);
 export const selectStatMeasurement = createSelector(
   selectUser,
   (user) => user?.settings.metricUsed ?? "number",

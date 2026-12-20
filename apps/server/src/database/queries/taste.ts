@@ -3,7 +3,7 @@ import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
-import { FIRST_WEEKDAY, statsTimezone } from "./days";
+import { firstDayOfWeek, statsTimezone } from "./days";
 import { listensPerMainArtist } from "./genres";
 import { measuredField, rankedByOf } from "./ranking";
 import { withReleaseYear } from "./releases";
@@ -256,7 +256,7 @@ export const getArtistShares = async (user: User, start: Date, end: Date) => {
                   date: "$played_at",
                   unit: step,
                   timezone,
-                  startOfWeek: FIRST_WEEKDAY,
+                  startOfWeek: firstDayOfWeek(user),
                 },
               },
             },

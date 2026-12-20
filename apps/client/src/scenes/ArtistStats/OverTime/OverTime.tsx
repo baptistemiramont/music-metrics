@@ -6,6 +6,7 @@ import LoadingImplementedChart from "../../../components/ImplementedCharts/Loadi
 import { Timeline } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { selectStatMeasurement } from "../../../services/redux/modules/user/selector";
+import { weekdaysFrom, weekStartsOn } from "../../../services/week";
 import MonthsChart from "./MonthsChart";
 import SharesChart from "./SharesChart";
 import { Story } from "./story";
@@ -14,8 +15,6 @@ import { texts } from "./texts";
 import s from "./index.module.css";
 
 const TABS = ["months", "weeks", "weekdays", "hours"] as const;
-// Weeks start on Sunday, like the "this week" period
-const WEEKDAYS = [7, 1, 2, 3, 4, 5, 6];
 const HOURS = Array.from(Array(24).keys());
 
 interface OverTimeProps<T extends Timeline> {
@@ -76,7 +75,7 @@ export default function OverTime<T extends Timeline>({
       {tab === "weekdays" && (
         <SharesChart
           itemName={story.itemName}
-          keys={WEEKDAYS}
+          keys={weekdaysFrom(weekStartsOn())}
           item={timeline.weekdays}
           overall={timeline.overall.weekdays}
           measure={measure}

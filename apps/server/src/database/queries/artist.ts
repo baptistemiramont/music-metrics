@@ -6,7 +6,7 @@ import { Album } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
 import { Track } from "../schemas/track";
 import { User } from "../schemas/user";
-import { statsTimezone, WEEK_STARTS_ON } from "./days";
+import { statsTimezone, weekStartsOn } from "./days";
 import {
   ArtistMonth,
   artistErasOf,
@@ -212,7 +212,7 @@ export const getArtistTimeline = async (
       days,
       listeningOf(toDays(allDays), counts.today),
       counts.today,
-      WEEK_STARTS_ON,
+      weekStartsOn(user),
     ),
   };
 };

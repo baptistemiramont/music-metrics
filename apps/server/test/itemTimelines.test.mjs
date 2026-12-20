@@ -9,7 +9,7 @@ import { serve } from "./server.mjs";
 const queries = await importQueries();
 const { url } = queries ? await serve(queries.app) : {};
 
-// A Saturday: its week started on Sunday 13 December
+// A Saturday: its week started on Monday 14 December
 const NOW = new Date("2026-12-19T10:00:00Z");
 
 // Listens of songs, each [song, album played from, "YYYY-MM-DD", times],
@@ -35,7 +35,7 @@ describe(
       queries ?? {};
 
     // An account that listened to these listens, in Paris
-    async function accountListening(listens) {
+    async function accountListening(listens, { firstDayOfWeek } = {}) {
       const account = {
         _id: new Types.ObjectId(),
         settings: {
@@ -43,6 +43,7 @@ describe(
           metricUsed: "number",
           timezone: "Europe/Paris",
           blacklistedArtists: [],
+          ...(firstDayOfWeek && { firstDayOfWeek }),
         },
       };
       await InfosModel.insertMany(
@@ -82,8 +83,8 @@ describe(
 
       const { weeks } = await getSongTimeline(account, "hit", NOW);
 
-      assert.equal(weeks.firstWeek, "2026-05-31");
-      // From the week of 31 May to the week of 13 December
+      assert.equal(weeks.firstWeek, "2026-06-01");
+      // From the week of 1 June to the week of 14 December
       assert.equal(weeks.weeks.length, 29);
       assert.deepEqual(weeks.weeks.slice(0, 4), [4, 4, 4, 0]);
       assert.deepEqual(weeks.hooks, [
@@ -95,6 +96,22 @@ describe(
           ongoing: false,
         },
       ]);
+    });
+
+    it("counts the weeks of a song from Sunday when the account starts its weeks on Sunday", async () => {
+      // A Sunday and the Monday after it
+      const account = await accountListening(
+        listensOf([
+          ["hit", "album", "2026-06-07"],
+          ["hit", "album", "2026-06-08"],
+        ]),
+        { firstDayOfWeek: "sunday" },
+      );
+
+      const { weeks } = await getSongTimeline(account, "hit", NOW);
+
+      assert.equal(weeks.firstWeek, "2026-06-07");
+      assert.deepEqual(weeks.weeks.slice(0, 2), [2, 0]);
     });
 
     it("leaves out the removed listens of a song and keeps those of a blacklisted artist", async () => {
@@ -141,7 +158,7 @@ describe(
       const { weeks } = await getAlbumTimeline(account, "album", NOW);
 
       assert.deepEqual(Object.keys(weeks).sort(), ["firstWeek", "weeks"]);
-      assert.equal(weeks.firstWeek, "2026-05-31");
+      assert.equal(weeks.firstWeek, "2026-06-01");
       assert.deepEqual(weeks.weeks.slice(0, 4), [4, 4, 4, 0]);
     });
 

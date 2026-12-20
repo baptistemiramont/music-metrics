@@ -220,7 +220,7 @@ describe("the deep dives of a period", { skip: withoutDatabase }, () => {
 
   it("carry the listens of each week from 4 weeks before the deep dive to its last", async () => {
     const account = await accountListening([
-      // Weeks start on Sunday: this Monday is 2 weeks before the dive's
+      // Weeks start on Monday: this one is 2 weeks before the dive's
       { artists: ["diver"], at: "2026-02-16T11:00:00Z" },
       ...diveFrom(["diver"], "2026-03-02"),
     ]);

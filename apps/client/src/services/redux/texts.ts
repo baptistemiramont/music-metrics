@@ -1,4 +1,5 @@
 import { translated } from "../language";
+import { FirstDayOfWeek } from "../week";
 
 // The messages the actions of the store show
 
@@ -39,6 +40,14 @@ const en = {
       `Updated stat measurement to ${measure}`,
     statMeasurementNotSaved: (measure: "number" | "duration") =>
       `Could not update stat measurement to ${measure}`,
+    firstDayOfWeek: (day: FirstDayOfWeek): string =>
+      day === "sunday"
+        ? "Weeks now start on Sunday"
+        : "Weeks now start on Monday",
+    firstDayOfWeekNotSaved: (day: FirstDayOfWeek): string =>
+      day === "sunday"
+        ? "Weeks could not start on Sunday"
+        : "Weeks could not start on Monday",
   },
   admin: {
     accountsNotLoaded: "Could not retrieve all the registered accounts",
@@ -104,6 +113,14 @@ const fr: typeof en = {
       measure === "number"
         ? "Les stats n'ont pas pu passer au compte des écoutes"
         : "Les stats n'ont pas pu passer au temps d'écoute",
+    firstDayOfWeek: (day) =>
+      day === "sunday"
+        ? "Les semaines commencent désormais le dimanche"
+        : "Les semaines commencent désormais le lundi",
+    firstDayOfWeekNotSaved: (day) =>
+      day === "sunday"
+        ? "Les semaines n'ont pas pu passer au dimanche"
+        : "Les semaines n'ont pas pu passer au lundi",
   },
   admin: {
     accountsNotLoaded: "Les comptes inscrits n'ont pas pu être récupérés",

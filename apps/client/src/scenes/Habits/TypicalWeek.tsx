@@ -8,13 +8,13 @@ import { levelsAmong } from "../../services/calendar";
 import { formatNumber } from "../../services/numbers";
 import { sharedTexts } from "../../services/sharedTexts";
 import { Measure } from "../../services/timeline";
+import { weekdaysFrom, weekStartsOn } from "../../services/week";
 import { formatHour, rankedValue } from "../Recap/texts";
 import { LevelsLegend, SeriesLegend } from "./Legends";
 import { formatShare, measuredOf, texts, weekSummary } from "./texts";
 import s from "./index.module.css";
 
 const VIEWS = ["period", "usual"] as const;
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const hourKey = (weekday: number, hour: number) => `${weekday}-${hour}`;
 // An hour gets its full colour at MAX_RATIO times its usual listens or at a
@@ -35,9 +35,11 @@ interface Cell {
   label: string;
 }
 
-// The hours of the days of the week, from Monday, each cell told by its label
+// The hours of the days of the week, from its first day, each cell told by
+// its label
 function WeekGrid({ cell }: { cell: (weekday: number, hour: number) => Cell }) {
   const t = texts().week;
+  const weekdays = weekdaysFrom(weekStartsOn());
   return (
     <div className={s.week}>
       {HOURS.filter((hour) => hour % 3 === 0).map((hour) => (
@@ -48,15 +50,15 @@ function WeekGrid({ cell }: { cell: (weekday: number, hour: number) => Cell }) {
           {formatHour(hour)}
         </span>
       ))}
-      {t.weekdays.map((name, i) => (
+      {weekdays.map((weekday, row) => (
         <span
-          key={name}
+          key={weekday}
           className={s.weekday}
-          style={{ gridRow: i + 2, gridColumn: 1 }}>
-          {name}
+          style={{ gridRow: row + 2, gridColumn: 1 }}>
+          {t.weekdays[weekday - 1]}
         </span>
       ))}
-      {WEEKDAYS.flatMap((weekday) =>
+      {weekdays.flatMap((weekday, row) =>
         HOURS.map((hour) => {
           const { level, color, label } = cell(weekday, hour);
           return (
@@ -65,7 +67,7 @@ function WeekGrid({ cell }: { cell: (weekday: number, hour: number) => Cell }) {
               className={s.cell}
               data-level={level}
               style={{
-                gridRow: weekday + 1,
+                gridRow: row + 2,
                 gridColumn: hour + 2,
                 backgroundColor: color,
               }}

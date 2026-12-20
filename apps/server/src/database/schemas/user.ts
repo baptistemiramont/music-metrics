@@ -6,6 +6,10 @@ export type DarkModeType = "follow" | "dark" | "light";
 export const LANGUAGE_SETTINGS = ["follow", "en", "fr"] as const;
 export type LanguageSettingType = (typeof LANGUAGE_SETTINGS)[number];
 
+// The day the weeks of the statistics start on
+export const FIRST_DAYS_OF_WEEK = ["monday", "sunday"] as const;
+export type FirstDayOfWeek = (typeof FIRST_DAYS_OF_WEEK)[number];
+
 export interface User {
   _id: Types.ObjectId;
   username: string;
@@ -24,6 +28,7 @@ export interface User {
     language: LanguageSettingType;
     timezone: string | undefined;
     dateFormat: string;
+    firstDayOfWeek: FirstDayOfWeek;
     blacklistedArtists: string[];
   };
   lastImport: string | null;
@@ -61,6 +66,11 @@ export const UserSchema = new Schema<User>(
       blacklistedArtists: [{ type: String }],
       timezone: { type: String, default: undefined, required: false },
       dateFormat: { type: String, required: true },
+      firstDayOfWeek: {
+        type: String,
+        enum: FIRST_DAYS_OF_WEEK,
+        default: "monday",
+      },
     },
     lastImport: { type: String, default: null },
     publicToken: { type: String, default: null, index: true },

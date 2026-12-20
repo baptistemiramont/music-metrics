@@ -191,6 +191,13 @@ const en = {
     count: "Count",
     duration: "Duration",
   },
+  firstDayOfWeek: {
+    title: "Weeks",
+    explain: "The day the weeks start on, in the periods as in the statistics.",
+    line: "First day of the week",
+    monday: "Monday",
+    sunday: "Sunday",
+  },
   spotifyRequests: {
     title: "Spotify requests",
     explain:
@@ -471,6 +478,14 @@ const fr: typeof en = {
     line: "Mesure",
     count: "Nombre d'écoutes",
     duration: "Temps d'écoute",
+  },
+  firstDayOfWeek: {
+    title: "Semaines",
+    explain:
+      "Le jour où commencent les semaines, dans les périodes comme dans les stats.",
+    line: "Premier jour de la semaine",
+    monday: "Lundi",
+    sunday: "Dimanche",
   },
   spotifyRequests: {
     title: "Requêtes Spotify",

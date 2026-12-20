@@ -18,11 +18,19 @@ const ARTISTS = ["a", "b", "c", "d", "e", "f", "g"];
 // An account in Paris that listened at these instants, 3 minutes each unless
 // told otherwise, to songs of these credited artists, the main one first. A
 // listen can be removed or by a blacklisted artist.
-function accountListening(plays, { metricUsed = "number" } = {}) {
+function accountListening(
+  plays,
+  { metricUsed = "number", firstDayOfWeek } = {},
+) {
   const { InfosModel, Types } = queries;
   const account = {
     _id: new Types.ObjectId(),
-    settings: { metricUsed, timezone: "Europe/Paris", blacklistedArtists: [] },
+    settings: {
+      metricUsed,
+      timezone: "Europe/Paris",
+      blacklistedArtists: [],
+      ...(firstDayOfWeek && { firstDayOfWeek }),
+    },
   };
   return InfosModel.insertMany(
     plays.map(({ artists, at, ms = 3 * MINUTE, left }) => ({
@@ -162,8 +170,8 @@ describe("the artist shares of a period", { skip: withoutDatabase }, () => {
     ]);
   });
 
-  it("go by day up to 14 days, by week from Sunday up to 92 days, by month up to 800 days and by year past that, and not at all up to 2 days", async () => {
-    // Wednesday 4 March 2026, its week starting on Sunday 1 March
+  it("go by day up to 14 days, by week from Monday up to 92 days, by month up to 800 days and by year past that, and not at all up to 2 days", async () => {
+    // Wednesday 4 March 2026, its week starting on Monday 2 March
     const account = await accountListening(
       listensOf("a", 1, "2026-03-04T12:00:00Z"),
     );
@@ -183,7 +191,7 @@ describe("the artist shares of a period", { skip: withoutDatabase }, () => {
     ]);
     assert.deepEqual(await stepsFrom("2026-02-15", "2026-03-15"), [
       "week",
-      ["2026-03-01"],
+      ["2026-03-02"],
     ]);
     // 92 days, then 800, outside of summer time
     assert.equal((await stepsFrom("2025-11-01", "2026-02-01"))[0], "week");
@@ -199,6 +207,24 @@ describe("the artist shares of a period", { skip: withoutDatabase }, () => {
       "year",
       ["2026-01-01"],
     ]);
+  });
+
+  it("go by week from Sunday when the account starts its weeks on Sunday", async () => {
+    // Wednesday 4 March 2026, its week starting on Sunday 1 March
+    const account = await accountListening(
+      listensOf("a", 1, "2026-03-04T12:00:00Z"),
+      { firstDayOfWeek: "sunday" },
+    );
+    const { step, steps } = await getArtistShares(
+      account,
+      parisDay("2026-02-15"),
+      parisDay("2026-03-15"),
+    );
+
+    assert.deepEqual(
+      [step, steps.map(({ start }) => start)],
+      ["week", ["2026-03-01"]],
+    );
   });
 });
 

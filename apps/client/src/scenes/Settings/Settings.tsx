@@ -30,6 +30,7 @@ import SetAdmin from "./SetAdmin";
 import SpotifyAccountInfos from "./SpotifyAccountInfos";
 import Timezone from "./Timezone";
 import DateFormat from "./DateFormat";
+import FirstDayOfWeek from "./FirstDayOfWeek";
 import { StatMeasurement } from "./StatMeasurement";
 import EnableAffinity from "./EnableAffinity";
 import MergeVersions from "./MergeVersions";
@@ -127,6 +128,7 @@ export default function Settings() {
                 {!isPublic && <RemovedListens />}
                 {!isPublic && <Timezone />}
                 {!isPublic && <DateFormat />}
+                {!isPublic && <FirstDayOfWeek />}
                 {!isPublic && <StatMeasurement />}
               </Masonry>
             }

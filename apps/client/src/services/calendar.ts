@@ -1,7 +1,9 @@
 // The calendar of the listening of a period, a year at a time: a cell per day
-// in columns of weeks from Sunday, shaded by the listening of the day. The
-// days are "YYYY-MM-DD" of the time zone of the statistics, counted in UTC
-// whatever the zone of the browser.
+// in columns of weeks, shaded by the listening of the day. The days are
+// "YYYY-MM-DD" of the time zone of the statistics, counted in UTC whatever the
+// zone of the browser.
+
+import { type WeekStartsOn, weekStartOf } from "./week.ts";
 
 export interface CalendarCell {
   day: string;
@@ -11,7 +13,8 @@ export interface CalendarCell {
 }
 
 export interface Calendar {
-  // Columns of 7 days from Sunday, null for the days not shown
+  // Columns of 7 days from the first day of the week, null for the days not
+  // shown
   weeks: (CalendarCell | null)[][];
   // The week of the first day shown of each month
   months: { year: number; month: number; week: number }[];
@@ -24,8 +27,6 @@ export const LEVELS = 4;
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
 const dayOfNumber = (n: number) =>
   new Date(n * DAY_MS).toISOString().slice(0, 10);
-// 1970-01-01 (day 0) was a Thursday
-const weekday = (n: number) => (((n + 4) % 7) + 7) % 7;
 
 // The years a period spans, the latest first. first and last are its days.
 export const calendarYears = (first: string, last: string) => {
@@ -57,10 +58,11 @@ export function calendarOf(
   last: string,
   year: number,
   values: Record<string, number>,
+  weekStartsOn: WeekStartsOn,
 ): Calendar {
   const from = Math.max(dayNumber(first), dayNumber(`${year}-01-01`));
   const to = Math.min(dayNumber(last), dayNumber(`${year}-12-31`));
-  const start = from - weekday(from);
+  const start = weekStartOf(from, weekStartsOn);
 
   const levelOf = levelsAmong(
     Object.entries(values)
