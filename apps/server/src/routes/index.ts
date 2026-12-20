@@ -13,7 +13,10 @@ import {
   setUserPublicToken,
   storeInUser,
 } from "../database";
-import { LANGUAGE_SETTINGS } from "../database/schemas/user";
+import {
+  FIRST_DAYS_OF_WEEK,
+  LANGUAGE_SETTINGS,
+} from "../database/schemas/user";
 import { MusicMetricsError, NotFoundError } from "../tools/errors/error";
 import {
   admin,
@@ -57,6 +60,7 @@ const settingsSchema = z.object({
     .nullable()
     .transform((e) => e ?? undefined)
     .optional(),
+  firstDayOfWeek: z.enum(FIRST_DAYS_OF_WEEK).optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {

@@ -2117,11 +2117,14 @@ Update user settings.
   "darkMode": "follow" | "dark" | "light"?,
   "language": "follow" | "en" | "fr"?, // "follow": the browser's
   "timezone": string?,
-  "dateFormat": string?
+  "dateFormat": string?,
+  "firstDayOfWeek": "monday" | "sunday"?
 }
 ```
 
 `language` is the language of the interface, English or French, or the first of the browser's the app speaks with `follow`, the default.
+
+`firstDayOfWeek` is the day the weeks of the statistics start on, `monday` by default.
 
 #### `POST /generate-public-token`
 
