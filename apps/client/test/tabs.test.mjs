@@ -5,6 +5,7 @@ import {
   arrivalDirection,
   arrivesAtTop,
   neighbourTab,
+  tabLink,
 } from "../src/services/tabs.ts";
 
 describe("the active tab of the tab bar, on mobile", () => {
@@ -36,22 +37,58 @@ describe("the active tab of the tab bar, on mobile", () => {
 
 describe("the tab a swipe leads to", () => {
   it("is the neighbour in the order of the tab bar", () => {
-    assert.equal(neighbourTab("/top/songs", 1), "/top/artists");
-    assert.equal(neighbourTab("/top/songs", -1), "/");
+    assert.equal(neighbourTab("/top/songs", 1, ""), "/top/artists");
+    assert.equal(neighbourTab("/top/songs", -1, ""), "/");
+  });
+
+  it("keeps the genre from a top to another", () => {
+    assert.equal(
+      neighbourTab("/top/songs", 1, "?genre=rock&sort=count"),
+      "/top/artists?genre=rock",
+    );
+    assert.equal(neighbourTab("/", 1, "?genre=rock"), "/top/songs");
   });
 
   it("is none past the ends of the row, More being no page", () => {
-    assert.equal(neighbourTab("/", -1), null);
-    assert.equal(neighbourTab("/top/albums", 1), null);
+    assert.equal(neighbourTab("/", -1, ""), null);
+    assert.equal(neighbourTab("/top/albums", 1, ""), null);
   });
 
   it("is none from a page out of the tab bar", () => {
-    assert.equal(neighbourTab("/history", 1), null);
-    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1), null);
+    assert.equal(neighbourTab("/history", 1, ""), null);
+    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1, ""), null);
   });
 
   it("is none without a swipe", () => {
-    assert.equal(neighbourTab("/top/songs", 0), null);
+    assert.equal(neighbourTab("/top/songs", 0, ""), null);
+  });
+});
+
+describe("the link of a tab", () => {
+  it("keeps the genre of a top for another top", () => {
+    assert.equal(
+      tabLink("/top/artists", "/top/songs", "?genre=hip%20hop"),
+      "/top/artists?genre=hip+hop",
+    );
+  });
+
+  it("is the bare page from a top without genre", () => {
+    assert.equal(
+      tabLink("/top/artists", "/top/songs", "?sort=count"),
+      "/top/artists",
+    );
+  });
+
+  it("drops the genre for a page that is no top", () => {
+    assert.equal(tabLink("/profile", "/top/songs", "?genre=rock"), "/profile");
+    assert.equal(tabLink("/", "/top/songs", "?genre=rock"), "/");
+  });
+
+  it("carries no genre from a page that is no top", () => {
+    assert.equal(
+      tabLink("/top/songs", "/history", "?genre=rock"),
+      "/top/songs",
+    );
   });
 });
 

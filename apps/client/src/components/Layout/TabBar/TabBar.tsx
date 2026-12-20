@@ -14,7 +14,7 @@ import {
 } from "@mui/icons-material";
 import { prefersReducedMotion } from "../../../services/gestures";
 import { sharedTexts } from "../../../services/sharedTexts";
-import { activeTab, TabKey, tabs } from "../../../services/tabs";
+import { activeTab, TabKey, tabLink, tabs } from "../../../services/tabs";
 import { LayoutContext } from "../LayoutContext";
 import { texts } from "../texts";
 import s from "./index.module.css";
@@ -58,7 +58,7 @@ function scrollToTopOnTap(event: MouseEvent<HTMLAnchorElement>) {
 // The main pages under the thumb on mobile, More opening the sheet of the
 // rest of the menu. Dark in both themes, like the sider it stands for.
 export default function TabBar() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const layoutContext = useContext(LayoutContext);
   const active = activeTab(pathname);
 
@@ -67,7 +67,7 @@ export default function TabBar() {
       {tabs.map(({ key, link }) => (
         <Link
           key={key}
-          to={link}
+          to={tabLink(link, pathname, search)}
           className={clsx(s.tab, active === key && s.active)}
           aria-current={active === key ? "page" : undefined}
           onClick={active === key ? scrollToTopOnTap : undefined}>

@@ -30,7 +30,7 @@ function keepsItsGesture(target: EventTarget | null) {
 // The swipe between neighbouring tabs: a clear glide sideways opens the next
 // tab or the one before, in the direction of the finger.
 export function useTabSwipe(active: boolean) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
 
   useGlide({
@@ -40,6 +40,7 @@ export function useTabSwipe(active: boolean) {
       const link = neighbourTab(
         pathname,
         swipeDirection(glide, window.innerWidth),
+        search,
       );
       if (link) {
         navigate(link);

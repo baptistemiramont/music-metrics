@@ -1,4 +1,5 @@
 import ButtonsHeader from "../../components/ButtonsHeader";
+import { useSider } from "../../components/Layout/useSider";
 import { texts } from "./texts";
 
 interface TopTabsProps {
@@ -7,9 +8,14 @@ interface TopTabsProps {
 }
 
 // The tabs of the 3 tops, each opening narrowed to the genre of the one shown,
-// on the period the browser tab keeps
+// on the period the browser tab keeps. On mobile, the tab bar stands for them.
 export default function TopTabs({ genre }: TopTabsProps) {
   const t = texts().tabs;
+  const { siderIsDrawer } = useSider();
+
+  if (siderIsDrawer) {
+    return null;
+  }
 
   return (
     <ButtonsHeader
