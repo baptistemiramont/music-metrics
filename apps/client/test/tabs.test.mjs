@@ -5,6 +5,7 @@ import {
   arrivalDirection,
   arrivesAtTop,
   neighbourTab,
+  tabLink,
 } from "../src/services/tabs.ts";
 
 describe("the active tab of the tab bar, on mobile", () => {
@@ -12,11 +13,12 @@ describe("the active tab of the tab bar, on mobile", () => {
     assert.equal(activeTab("/"), "home");
     assert.equal(activeTab("/top/songs"), "songs");
     assert.equal(activeTab("/top/artists"), "artists");
-    assert.equal(activeTab("/top/albums"), "albums");
+    assert.equal(activeTab("/profile"), "profile");
   });
 
   it("is More for a page reached from the drawer", () => {
     assert.equal(activeTab("/history"), "more");
+    assert.equal(activeTab("/top/albums"), "more");
     assert.equal(activeTab("/sessions"), "more");
     assert.equal(activeTab("/settings/account"), "more");
     assert.equal(activeTab("/collaborative/top/songs/average"), "more");
@@ -36,22 +38,59 @@ describe("the active tab of the tab bar, on mobile", () => {
 
 describe("the tab a swipe leads to", () => {
   it("is the neighbour in the order of the tab bar", () => {
-    assert.equal(neighbourTab("/top/songs", 1), "/top/artists");
-    assert.equal(neighbourTab("/top/songs", -1), "/");
+    assert.equal(neighbourTab("/top/songs", 1, ""), "/top/artists");
+    assert.equal(neighbourTab("/top/songs", -1, ""), "/");
+    assert.equal(neighbourTab("/top/artists", 1, ""), "/profile");
+  });
+
+  it("keeps the genre from a top to another", () => {
+    assert.equal(
+      neighbourTab("/top/songs", 1, "?genre=rock&sort=count"),
+      "/top/artists?genre=rock",
+    );
+    assert.equal(neighbourTab("/top/artists", 1, "?genre=rock"), "/profile");
   });
 
   it("is none past the ends of the row, More being no page", () => {
-    assert.equal(neighbourTab("/", -1), null);
-    assert.equal(neighbourTab("/top/albums", 1), null);
+    assert.equal(neighbourTab("/", -1, ""), null);
+    assert.equal(neighbourTab("/profile", 1, ""), null);
   });
 
   it("is none from a page out of the tab bar", () => {
-    assert.equal(neighbourTab("/history", 1), null);
-    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1), null);
+    assert.equal(neighbourTab("/history", 1, ""), null);
+    assert.equal(neighbourTab("/artist/4tZwfgrHOc3mvqYlEYSvVi", -1, ""), null);
   });
 
   it("is none without a swipe", () => {
-    assert.equal(neighbourTab("/top/songs", 0), null);
+    assert.equal(neighbourTab("/top/songs", 0, ""), null);
+  });
+});
+
+describe("the link of a tab", () => {
+  it("keeps the genre of a top for another top", () => {
+    assert.equal(
+      tabLink("/top/artists", "/top/songs", "?genre=hip%20hop"),
+      "/top/artists?genre=hip+hop",
+    );
+  });
+
+  it("is the bare page from a top without genre", () => {
+    assert.equal(
+      tabLink("/top/artists", "/top/songs", "?sort=count"),
+      "/top/artists",
+    );
+  });
+
+  it("drops the genre for a page that is no top", () => {
+    assert.equal(tabLink("/profile", "/top/songs", "?genre=rock"), "/profile");
+    assert.equal(tabLink("/", "/top/songs", "?genre=rock"), "/");
+  });
+
+  it("carries no genre from a page that is no top", () => {
+    assert.equal(
+      tabLink("/top/songs", "/history", "?genre=rock"),
+      "/top/songs",
+    );
   });
 });
 
@@ -71,9 +110,9 @@ describe("the side a page arrives from, on mobile", () => {
   });
 
   it("follows the order of the tab bar on going back between two tabs", () => {
-    // Home was opened from Albums, and going back returns to Albums, further
+    // Home was opened from Profile, and going back returns to Profile, further
     // in the row
-    assert.equal(arrivalDirection(visit("/", 5), visit("/top/albums", 4)), 1);
+    assert.equal(arrivalDirection(visit("/", 5), visit("/profile", 4)), 1);
   });
 
   it("is the right on going forward to another page", () => {
@@ -117,6 +156,13 @@ describe("the side a page arrives from, on mobile", () => {
         visit("/settings/statistics", 3),
       ),
       null,
+    );
+  });
+
+  it("is an arrival between two tops, which have no row of tabs on mobile", () => {
+    assert.equal(
+      arrivalDirection(visit("/top/songs", 3), visit("/top/albums", 4)),
+      1,
     );
   });
 
