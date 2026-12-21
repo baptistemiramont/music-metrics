@@ -1,15 +1,16 @@
 import { ArrowDownward, ArrowUpward, DragHandle } from "@mui/icons-material";
-import { Skeleton } from "@mui/material";
+import { Skeleton, Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { formatNumber } from "../../../services/numbers";
 import { changeFrom } from "../../../services/previousPeriod";
-import TitleCard from "../../TitleCard";
 import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
 import s from "./index.module.css";
 
 interface KeyNumberProps extends ImplementedCardProps {
-  title: string;
+  /** Reads after the number, which it agrees with: the raw value, before
+   * format */
+  title: (value: number) => string;
   /** Null while it loads */
   value: number | null;
   /** What the value is compared with, when there is something: the total of
@@ -23,7 +24,7 @@ interface KeyNumberProps extends ImplementedCardProps {
     unit: string;
   };
   format?: (value: number) => string;
-  /** What comes after the number */
+  /** What comes under the number */
   legend?: string;
   /** The number of the page that counts the most */
   vivid?: boolean;
@@ -42,25 +43,29 @@ function Comparison({ value, oldValue, unit }: ComparisonProps) {
   if (percentMore === null) {
     return null;
   }
-  if (percentMore === 0) {
-    return (
-      <div className={s.comparison}>
-        <DragHandle className={s.more} />
-        {value === oldValue ? t.same(unit) : t.aboutSame(unit)}
-      </div>
-    );
+  let icon = <DragHandle className={s.more} />;
+  let short = t.short.aboutSame(unit);
+  let sentence = t.aboutSame(unit);
+  if (percentMore === 0 && value === oldValue) {
+    short = t.short.same(unit);
+    sentence = t.same(unit);
+  } else if (percentMore > 0) {
+    icon = <ArrowUpward className={s.more} />;
+    short = t.short.more(percentMore, unit);
+    sentence = t.more(percentMore, unit);
+  } else if (percentMore < 0) {
+    icon = <ArrowDownward className={s.less} />;
+    short = t.short.less(-percentMore, unit);
+    sentence = t.less(-percentMore, unit);
   }
+  // A tap shows the sentence on a phone, where nothing hovers
   return (
-    <div className={s.comparison}>
-      {percentMore > 0 ? (
-        <ArrowUpward className={s.more} />
-      ) : (
-        <ArrowDownward className={s.less} />
-      )}
-      {percentMore > 0
-        ? t.more(percentMore, unit)
-        : t.less(Math.abs(percentMore), unit)}
-    </div>
+    <Tooltip title={sentence} enterTouchDelay={0}>
+      <div className={s.comparison}>
+        {icon}
+        {short}
+      </div>
+    </Tooltip>
   );
 }
 
@@ -77,30 +82,32 @@ export default function KeyNumber({
 
   if (value === null || previous?.value === null) {
     return (
-      <TitleCard title={title} className={cardClassName}>
-        <div className={s.number}>
-          <Skeleton width={120} />
+      <div className={cardClassName}>
+        <div className={s.head}>
+          <Skeleton className={s.number} width={90} />
+          <Skeleton className={s.title} width={80} />
         </div>
-        <div className={s.comparison}>
-          <Skeleton width={160} />
-        </div>
-      </TitleCard>
+        <Skeleton className={s.comparison} width={160} />
+      </div>
     );
   }
 
   return (
-    <TitleCard title={title} className={cardClassName} fade>
-      <div className={s.value}>
-        <strong className={s.number}>{format(value)}</strong>
-        {legend && <span className={s.legend}>{legend}</span>}
+    <div className={cardClassName}>
+      <div className="fade">
+        <div className={s.head}>
+          <strong className={s.number}>{format(value)}</strong>
+          <h3 className={s.title}>{title(value)}</h3>
+        </div>
+        {legend && <div className={s.legend}>{legend}</div>}
+        {previous && (
+          <Comparison
+            value={value}
+            oldValue={previous.value}
+            unit={previous.unit}
+          />
+        )}
       </div>
-      {previous && (
-        <Comparison
-          value={value}
-          oldValue={previous.value}
-          unit={previous.unit}
-        />
-      )}
-    </TitleCard>
+    </div>
   );
 }

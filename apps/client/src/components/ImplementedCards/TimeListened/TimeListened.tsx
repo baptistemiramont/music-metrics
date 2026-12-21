@@ -17,12 +17,11 @@ export default function TimeListened({ className }: TimeListenedProps) {
 
   return (
     <KeyNumber
-      title={t.title}
+      title={(ms) => t.title(msToMinutes(ms))}
       className={className}
       value={value}
       previous={previous}
       format={(ms) => formatNumber(msToMinutes(ms))}
-      legend={t.minutes}
     />
   );
 }

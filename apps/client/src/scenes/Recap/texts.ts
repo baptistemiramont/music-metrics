@@ -32,11 +32,6 @@ const en = {
       `Counted on ${date}, with the listens known then`,
     countAgain: "Count again",
     nothing: "Nothing was listened to in this recap year.",
-    songsListened: "Songs listened",
-    timeListened: "Time listened",
-    minutes: "minutes",
-    artistsListened: "Artists listened",
-    differentSongs: "Different songs",
     new: (count: number) => `${formatNumber(count)} new`,
   },
   // "18% of the listens"
@@ -127,11 +122,6 @@ const fr: typeof en = {
       `Calculé le ${date}, avec les écoutes connues à ce moment-là`,
     countAgain: "Recalculer",
     nothing: "Rien n'a été écouté pendant cette année du bilan.",
-    songsListened: "Titres écoutés",
-    timeListened: "Temps d'écoute",
-    minutes: "minutes",
-    artistsListened: "Artistes écoutés",
-    differentSongs: "Titres différents",
     new: (count) => plural(count, "nouveau", "nouveaux"),
   },
   shareOf: (rankedBy, percent) =>

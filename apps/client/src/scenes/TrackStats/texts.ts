@@ -7,7 +7,8 @@ const en = {
     context: "Context",
     listenedOn: "Listened on",
     times: (count: number) => plural(count, "time"),
-    timesListened: "Times listened",
+    timesListened: (count: number): string =>
+      count === 1 ? "listen" : "listens",
     topMonths: (song: string) => `Top two months you listened to ${song}`,
     // The listens of a month, and their share of all the listens of the song
     monthListens: (count: number, percent: number) =>
@@ -33,7 +34,7 @@ const fr: typeof en = {
     context: "Contexte",
     listenedOn: "Écouté depuis",
     times: (count: number) => plural(count, "fois", "fois"),
-    timesListened: "Nombre d'écoutes",
+    timesListened: (count: number) => (count < 2 ? "écoute" : "écoutes"),
     topMonths: (song: string) =>
       `Les deux mois où tu as le plus écouté ${song}`,
     monthListens: (count: number, percent: number) =>
