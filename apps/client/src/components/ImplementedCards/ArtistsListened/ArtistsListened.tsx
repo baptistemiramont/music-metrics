@@ -19,7 +19,6 @@ export default function ArtistsListened({ className }: ArtistsListenedProps) {
       className={className}
       value={value}
       previous={previous}
-      legend={t.different(value ?? 0)}
     />
   );
 }

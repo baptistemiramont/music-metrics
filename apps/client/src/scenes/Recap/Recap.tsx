@@ -26,6 +26,7 @@ import { msToMinutes } from "../../services/stats";
 import { Timesplit } from "../../services/types";
 import DiveRow from "../Discoveries/DiveRow";
 import ReleaseRow from "../Discoveries/ReleaseRow";
+import { texts as cardTexts } from "../../components/ImplementedCards/texts";
 import { texts as discoveriesTexts } from "../Discoveries/texts";
 import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
@@ -83,6 +84,7 @@ export default function Recap() {
   const [generating, setGenerating] = useState(false);
   const [sharing, setSharing] = useState(false);
   const t = texts().page;
+  const cards = cardTexts();
 
   useEffect(() => {
     let current = true;
@@ -234,23 +236,22 @@ export default function Recap() {
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
               vivid
-              title={t.songsListened}
+              title={cards.songsListened.title}
               value={totals.listens}
               previous={previousValue((counted) => counted.listens)}
             />
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title={t.timeListened}
+              title={(ms) => cards.timeListened.title(msToMinutes(ms))}
               value={totals.durationMs}
               previous={previousValue((counted) => counted.durationMs)}
               format={(ms) => formatNumber(msToMinutes(ms))}
-              legend={t.minutes}
             />
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title={t.artistsListened}
+              title={cards.artistsListened.title}
               value={totals.artists}
               previous={previousValue((counted) => counted.artists)}
               legend={t.new(totals.newArtists)}
@@ -258,7 +259,7 @@ export default function Recap() {
           </Grid>
           <Grid size={{ xs: 6, lg: 3 }}>
             <KeyNumber
-              title={t.differentSongs}
+              title={cards.differentSongs.title}
               value={totals.songs}
               previous={previousValue((counted) => counted.songs)}
               legend={t.new(totals.newSongs)}

@@ -34,3 +34,24 @@ describe("the comparison of a key number with its previous period", () => {
     );
   });
 });
+
+describe("the label of a key number", () => {
+  it("reads after the number in English", () => {
+    const t = texts();
+    assert.equal(t.timeListened.title(211), "minutes listened");
+    assert.equal(t.timeListened.title(1), "minute listened");
+    assert.equal(t.artistsListened.title(79), "different artists");
+    assert.equal(t.songsListened.title(1), "song listened");
+    assert.equal(t.differentSongs.title(59), "different songs");
+  });
+
+  it("reads after the number in French, singular up to 1", () => {
+    setLanguage("fr", "fr-FR");
+    const t = texts();
+    assert.equal(t.timeListened.title(211), "minutes d'écoute");
+    assert.equal(t.timeListened.title(1), "minute d'écoute");
+    assert.equal(t.artistsListened.title(0), "artiste différent");
+    assert.equal(t.songsListened.title(65), "titres écoutés");
+    assert.equal(t.differentSongs.title(59), "titres différents");
+  });
+});

@@ -24,11 +24,8 @@ const englishVersus = (unit: string) =>
   `vs ${ENGLISH_VERSUS[unit] ?? "previous period"}`;
 
 const en = {
-  artistsListened: {
-    title: "Artists listened",
-    // After the number of artists
-    different: (_count: number) => "different",
-  },
+  // The titles of the key numbers read after their number
+  artistsListened: { title: (_count: number) => "different artists" },
   bestArtist: {
     title: "Best artist",
     imageAlt: "Your best artist",
@@ -47,7 +44,7 @@ const en = {
     minutes: "Minutes listened",
     shortMinutes: "Minutes",
   },
-  differentSongs: { title: "Different songs" },
+  differentSongs: { title: (_count: number) => "different songs" },
   // unit: the period compared, as the interval names it ("day", "week",
   // "month", "year", "period"), or "recap". The short texts show on the card,
   // the sentences in its tooltip.
@@ -67,8 +64,14 @@ const en = {
     less: (percent: number, unit: string) =>
       `${formatPercent(percent)} less than ${englishBefore(unit)}`,
   },
-  songsListened: { title: "Songs listened" },
-  timeListened: { title: "Time listened", minutes: "minutes" },
+  songsListened: {
+    title: (count: number): string =>
+      count === 1 ? "song listened" : "songs listened",
+  },
+  timeListened: {
+    title: (count: number): string =>
+      count === 1 ? "minute listened" : "minutes listened",
+  },
 };
 
 // What a total is compared with, after "que", by the unit of its period: its
@@ -95,8 +98,7 @@ const frenchVersus = (unit: string) =>
 
 const fr: typeof en = {
   artistsListened: {
-    title: "Artistes écoutés",
-    different: (count) => (count < 2 ? "différent" : "différents"),
+    title: (count) => (count < 2 ? "artiste différent" : "artistes différents"),
   },
   bestArtist: {
     title: "Artiste préféré",
@@ -116,7 +118,9 @@ const fr: typeof en = {
     minutes: "Minutes d'écoute",
     shortMinutes: "Minutes",
   },
-  differentSongs: { title: "Titres différents" },
+  differentSongs: {
+    title: (count) => (count < 2 ? "titre différent" : "titres différents"),
+  },
   keyNumber: {
     short: {
       same: (unit) => `Stable ${frenchVersus(unit)}`,
@@ -133,8 +137,12 @@ const fr: typeof en = {
     less: (percent, unit) =>
       `${formatPercent(percent)} de moins ${frenchThan(unit)}`,
   },
-  songsListened: { title: "Titres écoutés" },
-  timeListened: { title: "Temps d'écoute", minutes: "minutes" },
+  songsListened: {
+    title: (count) => (count < 2 ? "titre écouté" : "titres écoutés"),
+  },
+  timeListened: {
+    title: (count) => (count < 2 ? "minute d'écoute" : "minutes d'écoute"),
+  },
 };
 
 export const texts = translated(en, fr);

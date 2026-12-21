@@ -6,7 +6,8 @@ const en = {
     neverListened:
       "You never listened to this artist, might be someone else registered",
     rankLoading: "Artist rank is loading",
-    songsListened: "Songs listened",
+    songsListened: (count: number): string =>
+      count === 1 ? "song listened" : "songs listened",
     featured: (count: number) => `${formatNumber(count)} as featured`,
     mostListenedTracks: "Most listened tracks",
     mostListenedAlbums: "Most listened albums",
@@ -40,7 +41,7 @@ const fr: typeof en = {
     neverListened:
       "Tu n'as jamais écouté cet artiste, quelqu'un d'autre inscrit ici l'a peut-être fait",
     rankLoading: "Chargement du classement de l'artiste",
-    songsListened: "Titres écoutés",
+    songsListened: (count) => (count < 2 ? "titre écouté" : "titres écoutés"),
     featured: (count) =>
       `dont ${formatNumber(count)} en tant qu'artiste invité`,
     mostListenedTracks: "Titres les plus écoutés",

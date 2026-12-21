@@ -3,13 +3,14 @@ import { Skeleton, Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { formatNumber } from "../../../services/numbers";
 import { changeFrom } from "../../../services/previousPeriod";
-import TitleCard from "../../TitleCard";
 import { texts } from "../texts";
 import { ImplementedCardProps } from "../types";
 import s from "./index.module.css";
 
 interface KeyNumberProps extends ImplementedCardProps {
-  title: string;
+  /** Reads after the number, which it agrees with: the raw value, before
+   * format */
+  title: (value: number) => string;
   /** Null while it loads */
   value: number | null;
   /** What the value is compared with, when there is something: the total of
@@ -23,7 +24,7 @@ interface KeyNumberProps extends ImplementedCardProps {
     unit: string;
   };
   format?: (value: number) => string;
-  /** What comes after the number */
+  /** What comes under the number */
   legend?: string;
   /** The number of the page that counts the most */
   vivid?: boolean;
@@ -81,30 +82,32 @@ export default function KeyNumber({
 
   if (value === null || previous?.value === null) {
     return (
-      <TitleCard title={title} className={cardClassName}>
-        <div className={s.number}>
-          <Skeleton width={120} />
+      <div className={cardClassName}>
+        <div className={s.head}>
+          <Skeleton className={s.number} width={90} />
+          <Skeleton className={s.title} width={80} />
         </div>
-        <div className={s.comparison}>
-          <Skeleton width={160} />
-        </div>
-      </TitleCard>
+        <Skeleton className={s.comparison} width={160} />
+      </div>
     );
   }
 
   return (
-    <TitleCard title={title} className={cardClassName} fade>
-      <div className={s.value}>
-        <strong className={s.number}>{format(value)}</strong>
-        {legend && <span className={s.legend}>{legend}</span>}
+    <div className={cardClassName}>
+      <div className="fade">
+        <div className={s.head}>
+          <strong className={s.number}>{format(value)}</strong>
+          <h3 className={s.title}>{title(value)}</h3>
+        </div>
+        {legend && <div className={s.legend}>{legend}</div>}
+        {previous && (
+          <Comparison
+            value={value}
+            oldValue={previous.value}
+            unit={previous.unit}
+          />
+        )}
       </div>
-      {previous && (
-        <Comparison
-          value={value}
-          oldValue={previous.value}
-          unit={previous.unit}
-        />
-      )}
-    </TitleCard>
+    </div>
   );
 }
