@@ -12,6 +12,7 @@ import SiderCategory from "./SiderCategory/SiderCategory";
 import SiderFooter from "./SiderFooter";
 import SiderTitle from "./SiderTitle";
 import s from "./index.module.css";
+import { SiderCategory as SiderCategoryType } from "./types";
 import {
   accountCategory,
   accountLinks,
@@ -49,10 +50,7 @@ export default function Sider({ className, inSheet }: SiderProps) {
   // ends with the account, which the sider on desktop keeps at its foot
   const categories = useLinks();
   const links = inSheet
-    ? [...categories, accountCategory()].map((category) => ({
-        ...category,
-        items: category.items.filter((item) => !isInTabBar(item.link)),
-      }))
+    ? sheetCategories([...categories, accountCategory()])
     : categories;
 
   if (!user) {
@@ -103,4 +101,19 @@ export default function Sider({ className, inSheet }: SiderProps) {
       )}
     </div>
   );
+}
+
+// The pages of the sheet, without those of the tab bar. The tab bar takes all
+// the tops but one, too few for a category of their own: it ends the general
+// pages.
+function sheetCategories(categories: SiderCategoryType[]) {
+  const left = categories.map((category) => ({
+    ...category,
+    items: category.items.filter((item) => !isInTabBar(item.link)),
+  }));
+  const [general, tops, ...others] = left;
+  if (!general || !tops) {
+    return left;
+  }
+  return [{ ...general, items: [...general.items, ...tops.items] }, ...others];
 }
