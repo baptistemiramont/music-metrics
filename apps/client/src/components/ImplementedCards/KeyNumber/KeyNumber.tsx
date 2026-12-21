@@ -1,5 +1,5 @@
 import { ArrowDownward, ArrowUpward, DragHandle } from "@mui/icons-material";
-import { Skeleton } from "@mui/material";
+import { Skeleton, Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { formatNumber } from "../../../services/numbers";
 import { changeFrom } from "../../../services/previousPeriod";
@@ -42,25 +42,29 @@ function Comparison({ value, oldValue, unit }: ComparisonProps) {
   if (percentMore === null) {
     return null;
   }
-  if (percentMore === 0) {
-    return (
-      <div className={s.comparison}>
-        <DragHandle className={s.more} />
-        {value === oldValue ? t.same(unit) : t.aboutSame(unit)}
-      </div>
-    );
+  let icon = <DragHandle className={s.more} />;
+  let short = t.short.aboutSame(unit);
+  let sentence = t.aboutSame(unit);
+  if (percentMore === 0 && value === oldValue) {
+    short = t.short.same(unit);
+    sentence = t.same(unit);
+  } else if (percentMore > 0) {
+    icon = <ArrowUpward className={s.more} />;
+    short = t.short.more(percentMore, unit);
+    sentence = t.more(percentMore, unit);
+  } else if (percentMore < 0) {
+    icon = <ArrowDownward className={s.less} />;
+    short = t.short.less(-percentMore, unit);
+    sentence = t.less(-percentMore, unit);
   }
+  // A tap shows the sentence on a phone, where nothing hovers
   return (
-    <div className={s.comparison}>
-      {percentMore > 0 ? (
-        <ArrowUpward className={s.more} />
-      ) : (
-        <ArrowDownward className={s.less} />
-      )}
-      {percentMore > 0
-        ? t.more(percentMore, unit)
-        : t.less(Math.abs(percentMore), unit)}
-    </div>
+    <Tooltip title={sentence} enterTouchDelay={0}>
+      <div className={s.comparison}>
+        {icon}
+        {short}
+      </div>
+    </Tooltip>
   );
 }
 

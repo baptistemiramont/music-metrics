@@ -1,5 +1,5 @@
-import { translated } from "../../services/language";
-import { formatPercent } from "../../services/numbers";
+import { translated } from "../../services/language.ts";
+import { formatPercent } from "../../services/numbers.ts";
 
 // What a total is compared with, by the unit of its period: its Previous
 // period, or the Recap year before
@@ -12,6 +12,16 @@ const ENGLISH_BEFORE: Record<string, string> = {
 };
 const englishBefore = (unit: string) =>
   ENGLISH_BEFORE[unit] ?? "the previous period";
+
+const ENGLISH_VERSUS: Record<string, string> = {
+  day: "yesterday",
+  week: "last week",
+  month: "last month",
+  year: "last year",
+  recap: "last recap",
+};
+const englishVersus = (unit: string) =>
+  `vs ${ENGLISH_VERSUS[unit] ?? "previous period"}`;
 
 const en = {
   artistsListened: {
@@ -39,8 +49,17 @@ const en = {
   },
   differentSongs: { title: "Different songs" },
   // unit: the period compared, as the interval names it ("day", "week",
-  // "month", "year", "period"), or "recap"
+  // "month", "year", "period"), or "recap". The short texts show on the card,
+  // the sentences in its tooltip.
   keyNumber: {
+    short: {
+      same: (unit: string) => `Steady ${englishVersus(unit)}`,
+      aboutSame: (unit: string) => `Nearly steady ${englishVersus(unit)}`,
+      more: (percent: number, unit: string) =>
+        `${formatPercent(percent)} ${englishVersus(unit)}`,
+      less: (percent: number, unit: string) =>
+        `${formatPercent(percent)} ${englishVersus(unit)}`,
+    },
     same: (unit: string) => `Same as ${englishBefore(unit)}`,
     aboutSame: (unit: string) => `About the same as ${englishBefore(unit)}`,
     more: (percent: number, unit: string) =>
@@ -63,6 +82,16 @@ const FRENCH_BEFORE: Record<string, string> = {
 };
 const frenchThan = (unit: string) =>
   FRENCH_BEFORE[unit] ?? "que la période précédente";
+
+const FRENCH_VERSUS: Record<string, string> = {
+  day: "hier",
+  week: "semaine dernière",
+  month: "mois dernier",
+  year: "année dernière",
+  recap: "bilan précédent",
+};
+const frenchVersus = (unit: string) =>
+  `vs ${FRENCH_VERSUS[unit] ?? "période précédente"}`;
 
 const fr: typeof en = {
   artistsListened: {
@@ -89,6 +118,14 @@ const fr: typeof en = {
   },
   differentSongs: { title: "Titres différents" },
   keyNumber: {
+    short: {
+      same: (unit) => `Stable ${frenchVersus(unit)}`,
+      aboutSame: (unit) => `Presque stable ${frenchVersus(unit)}`,
+      more: (percent, unit) =>
+        `${formatPercent(percent)} ${frenchVersus(unit)}`,
+      less: (percent, unit) =>
+        `${formatPercent(percent)} ${frenchVersus(unit)}`,
+    },
     same: (unit) => `Autant ${frenchThan(unit)}`,
     aboutSame: (unit) => `À peu près autant ${frenchThan(unit)}`,
     more: (percent, unit) =>
