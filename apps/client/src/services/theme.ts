@@ -117,7 +117,11 @@ export const useTheme = () => {
         styleOverrides: { root: { color: "var(--primary) !important" } },
       },
       MuiSkeleton: {
-        styleOverrides: { rectangular: { borderRadius: "var(--radius)" } },
+        styleOverrides: {
+          // A fixed width never overflows a narrower card, on a phone
+          root: { maxWidth: "100%" },
+          rectangular: { borderRadius: "var(--radius)" },
+        },
       },
     },
     shape: { borderRadius: 10 },
