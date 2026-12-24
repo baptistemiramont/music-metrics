@@ -74,7 +74,7 @@ describe("the playlist routes", { skip: withoutDatabase }, () => {
     return { status: response.status, body: text ? JSON.parse(text) : null };
   };
 
-  it("create a playlist of the songs in their order, each once, without the local files", async () => {
+  it("create a private playlist of the songs in their order, each once, without the local files", async () => {
     const { status } = await create({
       name: "Forgotten songs",
       songIds: ["b", "local-file", "a", "b"],
@@ -83,6 +83,7 @@ describe("the playlist routes", { skip: withoutDatabase }, () => {
     assert.equal(status, 204);
     assert.equal(received[0].path, "/me/playlists");
     assert.equal(received[0].body.name, "Forgotten songs");
+    assert.equal(received[0].body.public, false);
     assert.deepEqual(received.slice(1), [
       {
         path: "/playlists/created/items",
