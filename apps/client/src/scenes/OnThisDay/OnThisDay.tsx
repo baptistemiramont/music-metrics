@@ -7,6 +7,7 @@ import IdealImage from "../../components/IdealImage";
 import InlineArtist from "../../components/InlineArtist";
 import InlineTrack from "../../components/InlineTrack";
 import { LoadingList } from "../../components/ListCard";
+import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -107,17 +108,23 @@ export default function OnThisDay() {
               {t.empty(todayShown)}
             </Text>
           ) : (
-            <ol className={s.years}>
-              {onThisDay.years.map((year) => (
-                <YearRow
-                  key={year.day}
-                  year={year}
-                  yearsAgo={yearOf(onThisDay.today) - yearOf(year.day)}
-                  measure={measure}
-                  openDay={(day) => open(onThisDay.timezone, day)}
-                />
-              ))}
-            </ol>
+            <>
+              <ol className={s.years}>
+                {onThisDay.years.map((year) => (
+                  <YearRow
+                    key={year.day}
+                    year={year}
+                    yearsAgo={yearOf(onThisDay.today) - yearOf(year.day)}
+                    measure={measure}
+                    openDay={(day) => open(onThisDay.timezone, day)}
+                  />
+                ))}
+              </ol>
+              <SongsToPlaylist
+                name={`${pages.onThisDay}, ${todayShown}`}
+                songs={() => onThisDay.years.map(({ song }) => song)}
+              />
+            </>
           )}
         </TitleCard>
       </div>

@@ -3,8 +3,10 @@ import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
 import ListCard, { useList } from "../../components/ListCard";
+import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
+import { DateFormatter } from "../../services/date";
 import { useAPI } from "../../services/hooks/hooks";
 import {
   selectRawIntervalDetail,
@@ -53,6 +55,9 @@ export default function Discoveries() {
   );
   const t = texts();
   const hooks = habitsTexts().hooks;
+  // The name of a playlist of the period
+  const ofPeriod = (title: string) =>
+    `${title}, ${DateFormatter.toShortRange(interval.start, interval.end)}`;
 
   return (
     <div>
@@ -101,6 +106,15 @@ export default function Discoveries() {
               info={t.newSongs.info}
               empty={t.newSongs.empty}
               state={songs}
+              actions={
+                <SongsToPlaylist
+                  name={ofPeriod(t.newSongs.title)}
+                  songs={async () =>
+                    (await api.getNewSongs(interval.start, interval.end)).data
+                      .items
+                  }
+                />
+              }
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
                 return (
@@ -134,6 +148,15 @@ export default function Discoveries() {
               info={t.hooked.info(hooks.info)}
               empty={hooks.empty}
               state={hooked}
+              actions={
+                <SongsToPlaylist
+                  name={ofPeriod(hooks.title)}
+                  songs={async () =>
+                    (await api.getHookedSongs(interval.start, interval.end))
+                      .data.items
+                  }
+                />
+              }
               row={(hook, place) => (
                 <HookRow key={hook.id} hook={hook} place={place} />
               )}
@@ -243,6 +266,15 @@ export default function Discoveries() {
               info={t.late.info}
               empty={t.late.empty}
               state={late}
+              actions={
+                <SongsToPlaylist
+                  name={ofPeriod(t.late.title)}
+                  songs={async () =>
+                    (await api.getLateDiscoveries(interval.start, interval.end))
+                      .data.items
+                  }
+                />
+              }
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
                 return (

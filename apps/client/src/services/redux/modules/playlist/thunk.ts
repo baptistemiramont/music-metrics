@@ -1,5 +1,7 @@
 import { api } from "../../../apis/api";
+import { texts } from "../../texts";
 import { myAsyncThunk } from "../../tools";
+import { alertMessage } from "../message/reducer";
 import { Playlist, PlaylistContext } from "./types";
 
 export const fetchPlaylists = myAsyncThunk<Playlist[] | null, void>(
@@ -28,9 +30,16 @@ export const addToPlaylist = myAsyncThunk<void, AddToPlaylistPayload>(
         "name" in payload ? payload.name : undefined,
         payload.context,
       );
+      tapi.dispatch(
+        alertMessage({ level: "success", message: texts().playlist.saved }),
+      );
       tapi.dispatch(fetchPlaylists()).catch(console.error);
     } catch (e) {
       console.error(e);
+      tapi.dispatch(
+        alertMessage({ level: "error", message: texts().playlist.notSaved }),
+      );
+      throw e;
     }
   },
 );

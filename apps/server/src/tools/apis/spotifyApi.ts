@@ -145,7 +145,7 @@ export class SpotifyAPI {
       const chk = chunks[i]!;
 
       const client = await this.checkToken();
-      await client.post(`/playlists/${id}/tracks`, {
+      await client.post(`/playlists/${id}/items`, {
         data: { uris: chk.map((trackId) => `spotify:track:${trackId}`) },
       });
     }
@@ -159,7 +159,7 @@ export class SpotifyAPI {
   public async createPlaylist(name: string, ids: string[]) {
     const client = await this.checkToken();
     const { data } = await client.post(`/me/playlists`, {
-      data: { name, public: true, collaborative: false, description: "" },
+      data: { name, public: false, collaborative: false, description: "" },
     });
     return this.handleAddIdsToPlaylist(data.id, ids);
   }

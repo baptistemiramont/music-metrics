@@ -9,9 +9,15 @@ import { texts } from "./texts";
 interface DiscoveriesProps {
   kind: "songs" | "artists";
   items: RecapDiscovery[];
+  // Under the list
+  actions?: React.ReactNode;
 }
 
-export default function Discoveries({ kind, items }: DiscoveriesProps) {
+export default function Discoveries({
+  kind,
+  items,
+  actions,
+}: DiscoveriesProps) {
   const t = texts().discoveries;
   const { count } = sharedTexts();
 
@@ -21,6 +27,7 @@ export default function Discoveries({ kind, items }: DiscoveriesProps) {
       info={t.info(30)}
       empty={t.none}
       items={items}
+      actions={actions}
       row={(item, place) => {
         const { name, images, round } = itemOf(kind, item);
         return (

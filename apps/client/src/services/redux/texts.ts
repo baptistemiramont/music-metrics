@@ -18,6 +18,10 @@ const en = {
     notBlacklisted: "Could not blacklist this artist",
     notUnblacklisted: "Could not unblacklist this artist",
   },
+  playlist: {
+    saved: "The songs are in the playlist",
+    notSaved: "Could not add the songs to the playlist",
+  },
   settings: {
     serverUnreachable: "The web application can't communicate with the server",
     registrations: (open: boolean) => `Updated registration status to ${open}`,
@@ -82,6 +86,10 @@ const fr: typeof en = {
     notPlayed: "Le titre n'a pas pu être lu",
     notBlacklisted: "Cet artiste n'a pas pu être exclu des stats",
     notUnblacklisted: "Cet artiste n'a pas pu être réintégré aux stats",
+  },
+  playlist: {
+    saved: "Les titres sont dans la playlist",
+    notSaved: "Les titres n'ont pas pu être ajoutés à la playlist",
   },
   settings: {
     serverUnreachable: "L'application n'arrive pas à joindre le serveur",

@@ -41,17 +41,15 @@ export default function PlaylistDialog() {
   const context = useSelector(selectPlaylistContext);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState(0);
-  const [playlistName, setPlaylistName] = useState("");
+  // Null until it is typed: the name the list proposes, if any
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const playlistName =
+    typedName ?? (context?.type === "list" ? context.name : "");
   const [selectedPlaylist, setSelectedPlaylist] = useState("");
   const [requested, setRequested] = useState(false);
 
   const changeNumber = (newNb: number) => {
-    if (
-      !context ||
-      (context.type !== "top" &&
-        context.type !== "affinity" &&
-        context.type !== "top-artist")
-    ) {
+    if (!context || context.type === "specific") {
       return;
     }
     dispatch(setPlaylistContext({ ...context, nb: newNb }));
@@ -59,7 +57,7 @@ export default function PlaylistDialog() {
 
   const reset = () => {
     dispatch(clearPlaylistContext());
-    setPlaylistName("");
+    setTypedName(null);
     setSelectedPlaylist("");
     setTab(0);
     setLoading(false);
@@ -83,14 +81,19 @@ export default function PlaylistDialog() {
       return;
     }
     setLoading(true);
-    await dispatch(
+    const added = await dispatch(
       addToPlaylist({
         id: tab === 1 ? selectedPlaylist : undefined,
         name: playlistName,
         context,
       }),
     );
-    reset();
+    // Kept open once it failed, to try again
+    if (addToPlaylist.fulfilled.match(added)) {
+      reset();
+    } else {
+      setLoading(false);
+    }
   };
 
   return (
@@ -109,7 +112,7 @@ export default function PlaylistDialog() {
           fullWidth
           placeholder={t.name}
           value={playlistName}
-          onChange={(ev) => setPlaylistName(ev.target.value)}
+          onChange={(ev) => setTypedName(ev.target.value)}
         />
       </TabPanel>
       <TabPanel index={1} value={tab}>
@@ -135,9 +138,7 @@ export default function PlaylistDialog() {
           </Select>
         </FormControl>
       </TabPanel>
-      {(context?.type === "top" ||
-        context?.type === "affinity" ||
-        context?.type === "top-artist") && (
+      {context && context.type !== "specific" && (
         <CountChooser value={context.nb} setValue={changeNumber} />
       )}
       <div className={s.button}>

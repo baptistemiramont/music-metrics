@@ -300,7 +300,7 @@ Get user's Spotify playlists.
 
 #### `POST /spotify/playlist/create`
 
-Create a new Spotify playlist or add tracks to existing playlist.
+Create a new Spotify playlist, a private one, or add songs to an existing playlist. The local files are left out, as Spotify takes none in a playlist.
 
 **Body:**
 
@@ -309,7 +309,7 @@ Create a new Spotify playlist or add tracks to existing playlist.
   "playlistId": string?, // Existing playlist ID (optional)
   "name": string?, // New playlist name (optional)
   "sortKey": string?, // Sort key for tracks (default "count")
-  "type": "top" | "affinity" | "single", // Playlist type
+  "type": "top" | "affinity" | "top-artist" | "specific", // Playlist type
 
   // For type "top"
   "interval": {
@@ -327,8 +327,12 @@ Create a new Spotify playlist or add tracks to existing playlist.
   "userIds": string[], // User IDs for collaboration
   "mode": "intersection" | "union", // Collaboration mode
 
-  // For type "single"
-  "songId": string // Single track ID to add
+  // For type "top-artist"
+  "artistId": string, // Artist whose top songs to include
+  "nb": number, // Number of tracks to include
+
+  // For type "specific"
+  "songIds": string[] // Song IDs to add, in this order
 }
 ```
 

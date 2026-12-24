@@ -17,6 +17,8 @@ export interface ListCardProps<Item> {
   right?: React.ReactNode;
   // Above the list once it is loaded, or above what tells there is none
   header?: React.ReactNode;
+  // Under the list, once it has items
+  actions?: React.ReactNode;
 }
 
 // The rows shown while a list loads
@@ -59,6 +61,7 @@ export default function ListCard<Item>({
   row,
   right,
   header,
+  actions,
 }: ListCardProps<Item>) {
   const { list } = state;
   return (
@@ -81,6 +84,7 @@ export default function ListCard<Item>({
             {list.items.map((item, i) => row(item, i + 1))}
           </ol>
           <ShowAll state={state} />
+          {actions}
         </>
       )}
     </TitleCard>
