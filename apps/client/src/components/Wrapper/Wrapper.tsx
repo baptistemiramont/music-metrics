@@ -12,6 +12,7 @@ import {
   openingToken,
   TOKEN_WORD,
 } from "../../services/keptToken";
+import { keepDeviceNotified } from "../../services/notifications";
 import { getAccounts } from "../../services/redux/modules/admin/thunk";
 import { getSettings } from "../../services/redux/modules/settings/thunk";
 import {
@@ -19,6 +20,7 @@ import {
   setPublicToken,
 } from "../../services/redux/modules/user/reducer";
 import {
+  selectLanguage,
   selectPublicToken,
   selectUser,
 } from "../../services/redux/modules/user/selector";
@@ -31,6 +33,8 @@ export default function Wrapper() {
   const dispatch = useAppDispatch();
   const user = useSelector(selectUser);
   const publicToken = useSelector(selectPublicToken);
+  const language = useSelector(selectLanguage);
+  const notifiedAccount = user && !user.isGuest ? user._id : null;
   const [query, setQuery] = useSearchParams();
 
   const token = openingToken(query, SessionStorage.get(KEPT_TOKEN_KEY));
@@ -74,6 +78,12 @@ export default function Wrapper() {
       init().catch(console.error);
     }
   }, [dispatch, user]);
+
+  useEffect(() => {
+    if (notifiedAccount) {
+      keepDeviceNotified(language).catch(console.error);
+    }
+  }, [notifiedAccount, language]);
 
   return null;
 }

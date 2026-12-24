@@ -6,6 +6,10 @@ import { logout } from "../../services/redux/modules/user/reducer";
 import { alertMessage } from "../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../services/redux/tools";
 import { forgetKeptResponses, isUnreachable } from "../../services/offline";
+import {
+  turnNotificationsOff,
+  unsubscribeDevice,
+} from "../../services/notifications";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../services/storage";
 import { useNavigate } from "../../services/hooks/useNavigate";
 import { texts } from "./texts";
@@ -16,6 +20,8 @@ export default function Logout() {
 
   useEffect(() => {
     async function dologout() {
+      // While the account is still logged in: the device is its own to forget
+      await turnNotificationsOff().catch(console.error);
       try {
         await api.logout();
       } catch (e) {
@@ -27,6 +33,8 @@ export default function Logout() {
           return;
         }
       }
+      // Still on when the server could not forget the device above
+      await unsubscribeDevice().catch(console.error);
       dispatch(logout());
       LocalStorage.delete(REMEMBER_ME_KEY);
       await forgetKeptResponses();

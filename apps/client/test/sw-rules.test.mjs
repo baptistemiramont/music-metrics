@@ -7,7 +7,9 @@ const {
   isKeptRequest,
   isUpdateCheck,
   keptKey,
+  pageOf,
   shellAssets,
+  shownNotification,
 } = require("../public/sw-rules.js");
 
 const api = "https://music.example/api";
@@ -152,5 +154,39 @@ describe("keptKey", () => {
 
   it("keeps requests to different routes apart", () => {
     assert.notEqual(keptKey(`${api}/artist/1`), keptKey(`${api}/album/1`));
+  });
+});
+
+describe("shownNotification", () => {
+  it("shows what the server sent, and keeps the page it opens", () => {
+    const sent = { title: "Your week", body: "4 listens", url: "/recap" };
+
+    assert.deepEqual(shownNotification(JSON.stringify(sent)), {
+      title: "Your week",
+      options: {
+        body: "4 listens",
+        icon: "/icon-192.png",
+        data: { url: "/recap" },
+      },
+    });
+  });
+
+  it("still shows one for a push it cannot read", () => {
+    assert.equal(shownNotification(undefined).title, "Music Metrics");
+    assert.equal(shownNotification("not JSON").title, "Music Metrics");
+  });
+});
+
+describe("pageOf", () => {
+  const origin = "https://music.example";
+
+  it("is a page of the app, its home unless told", () => {
+    assert.equal(pageOf("/recap", origin), "https://music.example/recap");
+    assert.equal(pageOf(undefined, origin), "https://music.example/");
+  });
+
+  it("is never a page of another site", () => {
+    assert.equal(pageOf("https://other.example/", origin), `${origin}/`);
+    assert.equal(pageOf("//other.example/", origin), `${origin}/`);
   });
 });

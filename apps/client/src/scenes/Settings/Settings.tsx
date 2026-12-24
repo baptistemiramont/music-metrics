@@ -20,6 +20,7 @@ import AllowRegistration from "./AllowRegistration";
 import BlacklistArtist from "./BlacklistArtist";
 import DarkMode from "./DarkMode";
 import Language from "./Language";
+import Notifications from "./Notifications";
 import DeleteUser from "./DeleteUser";
 import Importer from "./Importer";
 import s from "./index.module.css";
@@ -97,6 +98,7 @@ export default function Settings() {
                 )}
                 <DarkMode />
                 {!isPublic && <Language />}
+                {!isPublic && <Notifications />}
                 {!isPublic && <RelogToSpotify />}
                 {!isPublic && <Importer />}
                 {!isPublic && <PublicToken />}

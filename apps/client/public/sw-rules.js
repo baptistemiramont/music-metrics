@@ -61,12 +61,38 @@ function shellAssets(html, origin) {
   return [...assets];
 }
 
+// What to show of a push, as the server writes it (tools/notifications there).
+function shownNotification(text) {
+  let sent = {};
+  try {
+    sent = JSON.parse(text) ?? {};
+  } catch {
+    // Shown by the name of the app alone
+  }
+  return {
+    title: sent.title ?? "Music Metrics",
+    options: {
+      body: sent.body,
+      icon: "/icon-192.png",
+      data: { url: sent.url },
+    },
+  };
+}
+
+// The page a notification opens: one of the app, its home unless told.
+function pageOf(url, origin) {
+  const page = new URL(url ?? "/", origin);
+  return page.origin === origin ? page.href : `${origin}/`;
+}
+
 if (typeof module === "object") {
   module.exports = {
     apiBase,
     isKeptRequest,
     isUpdateCheck,
     keptKey,
+    pageOf,
     shellAssets,
+    shownNotification,
   };
 }
