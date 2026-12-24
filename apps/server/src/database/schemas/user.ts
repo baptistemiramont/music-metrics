@@ -10,6 +10,10 @@ export type LanguageSettingType = (typeof LANGUAGE_SETTINGS)[number];
 export const FIRST_DAYS_OF_WEEK = ["monday", "sunday"] as const;
 export type FirstDayOfWeek = (typeof FIRST_DAYS_OF_WEEK)[number];
 
+// What the account is notified of, each of which it can mute
+export const NOTIFICATION_KINDS = ["week", "recap", "service"] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
 export interface User {
   _id: Types.ObjectId;
   username: string;
@@ -30,6 +34,7 @@ export interface User {
     dateFormat: string;
     firstDayOfWeek: FirstDayOfWeek;
     blacklistedArtists: string[];
+    mutedNotifications: NotificationKind[];
   };
   lastImport: string | null;
   publicToken: string | null;
@@ -37,6 +42,15 @@ export interface User {
   // The artists the user told Spotify not to play, as the last account data
   // imported lists them: they still count in the statistics.
   bannedArtists: string[];
+  // What it was last notified of, never to be notified of it twice
+  notified?: {
+    // The first day of the week after the one told, "YYYY-MM-DD"
+    week?: string;
+    // The recap year whose opening was told
+    recap?: number;
+    // Set while Spotify refuses the account
+    refused?: boolean;
+  };
 }
 
 export const UserSchema = new Schema<User>(
@@ -64,6 +78,7 @@ export const UserSchema = new Schema<User>(
       },
       language: { type: String, enum: LANGUAGE_SETTINGS, default: "follow" },
       blacklistedArtists: [{ type: String }],
+      mutedNotifications: [{ type: String, enum: NOTIFICATION_KINDS }],
       timezone: { type: String, default: undefined, required: false },
       dateFormat: { type: String, required: true },
       firstDayOfWeek: {
@@ -76,6 +91,11 @@ export const UserSchema = new Schema<User>(
     publicToken: { type: String, default: null, index: true },
     firstListenedAt: { type: Date },
     bannedArtists: [{ type: String }],
+    notified: {
+      week: { type: String },
+      recap: { type: Number },
+      refused: { type: Boolean },
+    },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );

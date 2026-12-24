@@ -24,6 +24,7 @@
   - [Import](#import)
   - [Global Preferences](#global-preferences)
   - [Account Settings](#account-settings)
+  - [Notifications](#notifications)
 
 ## Prometheus
 
@@ -2122,13 +2123,16 @@ Update user settings.
   "language": "follow" | "en" | "fr"?, // "follow": the browser's
   "timezone": string?,
   "dateFormat": string?,
-  "firstDayOfWeek": "monday" | "sunday"?
+  "firstDayOfWeek": "monday" | "sunday"?,
+  "mutedNotifications": ("week" | "recap" | "service")[]?
 }
 ```
 
 `language` is the language of the interface, English or French, or the first of the browser's the app speaks with `follow`, the default.
 
 `firstDayOfWeek` is the day the weeks of the statistics start on, `monday` by default.
+
+`mutedNotifications` are the kinds of notifications the account does not want, on all its devices, none by default.
 
 #### `POST /generate-public-token`
 
@@ -2137,3 +2141,41 @@ Generate new public access token.
 #### `POST /delete-public-token`
 
 Delete public access token.
+
+## Notifications
+
+The devices an account is notified on, by the push service of their browser. A public link cannot use these routes.
+
+#### `GET /notifications/key`
+
+Get the public key a browser needs to subscribe to its push service.
+
+**Response:**
+
+```json
+{ "publicKey": string }
+```
+
+#### `POST /notifications/devices`
+
+Notify the account on this device, or update it. A device already known goes to the account that sends it. Returns 204.
+
+**Body:**
+
+```json
+{
+  "endpoint": string, // of Chrome, Safari, Firefox or Edge's push service
+  "keys": { "p256dh": string, "auth": string },
+  "language": "en" | "fr" // used while the language of the account is "follow"
+}
+```
+
+#### `POST /notifications/devices/forget`
+
+Stop notifying the account on this device. Returns 204, even for a device it does not have.
+
+**Body:**
+
+```json
+{ "endpoint": string }
+```

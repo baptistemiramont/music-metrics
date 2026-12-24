@@ -5,6 +5,7 @@ import { FirstDayOfWeek } from "../week";
 
 const en = {
   languageNotSaved: "Could not save the language",
+  notificationsNotSaved: "Could not save the notifications",
   user: {
     renamed: (name: string) => `Successfully renamed to ${name}`,
     notRenamed: (name: string) => `Could not rename to ${name}`,
@@ -73,6 +74,7 @@ const en = {
 
 const fr: typeof en = {
   languageNotSaved: "La langue n'a pas pu être enregistrée",
+  notificationsNotSaved: "Les notifications n'ont pas pu être enregistrées",
   user: {
     renamed: (name) => `Ton nom est désormais ${name}`,
     notRenamed: (name) => `Impossible de changer ton nom en ${name}`,

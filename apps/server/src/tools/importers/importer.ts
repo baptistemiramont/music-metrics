@@ -20,6 +20,7 @@ import { requestSource } from "../apis/requestSource";
 import { MusicMetricsError } from "../errors/error";
 import { logger } from "../logger";
 import { Metrics } from "../metrics";
+import { notifyImportEnded } from "../notifications/notify";
 import { clearCache } from "./cache";
 import { FullPrivacyImporter } from "./full_privacy";
 import { ImportPausedError } from "./pause";
@@ -222,6 +223,7 @@ async function importHistory<T extends ImporterStateType>(
   clearCache(userId);
   let existingState: ImporterStateFromType<T> | null = null;
   let started = false;
+  let ended: "success" | "failure" | null = null;
   try {
     if (existingStateId) {
       existingState = (await getImporterState<T>(existingStateId)) ?? null;
@@ -259,6 +261,7 @@ async function importHistory<T extends ImporterStateType>(
     Metrics.importsTotal
       .labels({ status: "success", user: userId, type: name })
       .inc();
+    ended = "success";
   } catch (e) {
     if (e instanceof ImportPausedError) {
       if (existingState) {
@@ -279,6 +282,7 @@ async function importHistory<T extends ImporterStateType>(
       throw e;
     }
     logger.error(e);
+    ended = "failure";
     logger.error(
       "This import failed, but metadata is kept so that you can retry it later in the settings",
     );
@@ -289,6 +293,35 @@ async function importHistory<T extends ImporterStateType>(
     delete userImporters[userId];
     if (existingState) {
       delete runningImports[existingState._id.toString()];
+    }
+    // Once the account can import again, as the notification of a failure
+    // tells it to
+    if (ended) {
+      await notifyImportEnded(user, ended);
+    }
+  }
+}
+
+// Nobody waits for the answer of an import resumed by the server: refused, as
+// when its files are gone, it is notified as a failure.
+async function resumeInterrupted(state: ImporterState) {
+  let started = false;
+  try {
+    await runImporter(
+      state._id.toString(),
+      state.type,
+      state.user.toString(),
+      state.metadata,
+      (success) => {
+        started = success;
+      },
+    );
+  } finally {
+    const user = started
+      ? null
+      : await getUserFromField("_id", state.user, false);
+    if (user) {
+      await notifyImportEnded(user, "failure");
     }
   }
 }
@@ -304,13 +337,7 @@ export async function resumeImportsAtStart() {
     logger.info(
       `Resuming the ${state.type} import interrupted by the restart (${state.current}/${state.total})`,
     );
-    runImporter(
-      state._id.toString(),
-      state.type,
-      state.user.toString(),
-      state.metadata,
-      () => {},
-    ).catch(logger.error);
+    resumeInterrupted(state).catch(logger.error);
   }
 }
 

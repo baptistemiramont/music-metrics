@@ -62,6 +62,36 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+// Every push shows a notification: Safari turns off those of an app that
+// receives one without showing it.
+self.addEventListener("push", (event) => {
+  const { title, options } = shownNotification(event.data?.text());
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    openPage(pageOf(event.notification.data?.url, location.origin)),
+  );
+});
+
+// In the app already open, if any, else in a new window
+async function openPage(url) {
+  const [client] = await self.clients.matchAll({ type: "window" });
+  if (client) {
+    try {
+      await client.focus();
+      await client.navigate(url);
+      return;
+    } catch (error) {
+      // A page this service worker does not control yet cannot be navigated
+      console.error(error);
+    }
+  }
+  await self.clients.openWindow(url);
+}
+
 // Keeps index.html once the files it loads are kept, and forgets those of an
 // older version.
 async function keepShell(page) {

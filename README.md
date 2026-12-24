@@ -94,6 +94,7 @@ Spotify now gives personal applications a small quota, which an import of severa
 - **Installable**, with its own name, icon and colours.
 - **Opens on its logo**: on a phone, where the sider and its logo give way to the tab bar, the logo draws itself as the app loads, once a session.
 - **Works offline**: it opens with the statistics last seen online, and says when they date from.
+- **Notifications**: turned on for each device in the settings, they tell the listens of the finished week and its top artist, the opening of the recap on 1 December, the end of an import, and when Spotify refuses the account and its listens are no longer recorded. Each kind can be turned off. They need the app served over HTTPS and, on an iPhone, added to the home screen. The server makes the keys it signs them with, so there is nothing to configure.
 - **Tells of a new version**: left open, as an installed app often is for days, it offers to reload once a new version is out.
 - **Stays logged in** when the browser restarts, for as long as `COOKIE_VALIDITY_MS` says.
 

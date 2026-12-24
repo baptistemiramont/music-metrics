@@ -5,7 +5,7 @@ import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { checkLogged } from "../user/thunk";
-import { User } from "../user/types";
+import { NotificationKind, User } from "../user/types";
 import { texts } from "../../texts";
 
 export const getSettings = myAsyncThunk<GlobalPreferences | null, void>(
@@ -192,6 +192,26 @@ export const changeLanguage = myAsyncThunk<void, LanguageSetting>(
       console.error(e);
       tapi.dispatch(
         alertMessage({ level: "error", message: texts().languageNotSaved }),
+      );
+      throw e;
+    }
+  },
+);
+
+// The switches show what is saved
+export const changeMutedNotifications = myAsyncThunk<void, NotificationKind[]>(
+  "@settings/change-muted-notifications",
+  async (muted, tapi) => {
+    try {
+      await api.setSetting("mutedNotifications", muted);
+      await tapi.dispatch(checkLogged());
+    } catch (e) {
+      console.error(e);
+      tapi.dispatch(
+        alertMessage({
+          level: "error",
+          message: texts().notificationsNotSaved,
+        }),
       );
       throw e;
     }

@@ -73,6 +73,23 @@ const en = {
     mail: "Mail",
     product: "Product type",
   },
+  notifications: {
+    title: "Notifications",
+    device: "On this device",
+    install:
+      "Add Music Metrics to your home screen, then open it from there to turn the notifications on.",
+    blocked:
+      "The notifications are blocked: allow them for Music Metrics in the settings of the device or of the browser.",
+    unavailable: "This browser cannot receive notifications.",
+    notTurned: (on: boolean) =>
+      `Could not turn the notifications ${on ? "on" : "off"}`,
+    everyDevice: "What to be notified of, on every device where they are on:",
+    kinds: {
+      week: "The week just finished, at 10 am",
+      recap: "The recap, on 1 December",
+      service: "The end of the imports, and listens no longer recorded",
+    },
+  },
   relog: { title: "Miscellaneous", line: "Relog to Spotify", relog: "Relog" },
   publicToken: {
     title: "Public token",
@@ -355,6 +372,24 @@ const fr: typeof en = {
     id: "Identifiant",
     mail: "E-mail",
     product: "Type d'offre",
+  },
+  notifications: {
+    title: "Notifications",
+    device: "Sur cet appareil",
+    install:
+      "Ajoute Music Metrics à ton écran d'accueil, puis ouvre-la de là pour activer les notifications.",
+    blocked:
+      "Les notifications sont bloquées : autorise-les pour Music Metrics dans les réglages de l'appareil ou du navigateur.",
+    unavailable: "Ce navigateur ne peut pas recevoir de notifications.",
+    notTurned: (on) =>
+      `Les notifications n'ont pas pu être ${on ? "activées" : "désactivées"}`,
+    everyDevice:
+      "Ce qui est notifié, sur tous les appareils où elles sont actives :",
+    kinds: {
+      week: "La semaine finie, à 10 h",
+      recap: "Le bilan, le 1er décembre",
+      service: "La fin des imports et les écoutes qui ne s'enregistrent plus",
+    },
   },
   relog: {
     title: "Divers",

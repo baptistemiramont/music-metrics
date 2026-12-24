@@ -3,9 +3,8 @@ import { describe, it } from "node:test";
 
 import { importBuilt } from "./server.mjs";
 
-const { isDatabaseUnreachable, mongo } = await importBuilt(
-  "./test/looper.entry.ts",
-);
+const { HttpError, isAccessRefused, isDatabaseUnreachable, mongo } =
+  await importBuilt("./test/looper.entry.ts");
 
 describe("a database that stops answering", () => {
   it("is recognized by the looper", async () => {
@@ -25,5 +24,25 @@ describe("a database that stops answering", () => {
       isDatabaseUnreachable(new Error("Spotify did not answer")),
       false,
     );
+  });
+});
+
+describe("an account Spotify refuses", () => {
+  const refusal = (status, body = "") =>
+    new HttpError({ status, statusText: "", body });
+
+  it("is recognized once its access is revoked, or taken from the application", () => {
+    assert.equal(
+      isAccessRefused(refusal(400, '{"error":"invalid_grant"}')),
+      true,
+    );
+    assert.equal(isAccessRefused(refusal(401)), true);
+    assert.equal(isAccessRefused(refusal(403)), true);
+  });
+
+  it("is not mistaken for an outage, a bad request or the network", () => {
+    assert.equal(isAccessRefused(refusal(500)), false);
+    assert.equal(isAccessRefused(refusal(400, "{}")), false);
+    assert.equal(isAccessRefused(new TypeError("fetch failed")), false);
   });
 });

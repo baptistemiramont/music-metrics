@@ -58,7 +58,7 @@ interface Period {
 // basicMatch leaves out the listens played on the start of its period: the
 // period counted starts a millisecond earlier, for a listen at midnight on
 // 1 December to count in the recap year it starts.
-const countedPeriod = ({ start, end }: Period): Period => ({
+export const countedPeriod = ({ start, end }: Period): Period => ({
   start: new Date(start.getTime() - 1),
   end,
 });

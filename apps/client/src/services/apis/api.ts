@@ -8,6 +8,7 @@ import { habitsApi } from "./habits";
 import { historyApi } from "./history";
 import { importsApi } from "./imports";
 import { journeyApi } from "./journey";
+import { notificationsApi } from "./notifications";
 import { onThisDayApi } from "./onThisDay";
 import { playlistsApi } from "./playlists";
 import { recapApi } from "./recap";
@@ -36,5 +37,6 @@ export const api = {
   ...discoveriesApi,
   ...journeyApi,
   ...onThisDayApi,
+  ...notificationsApi,
   ...versionsApi,
 };

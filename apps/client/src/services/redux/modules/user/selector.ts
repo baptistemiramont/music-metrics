@@ -2,6 +2,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { RootState } from "../..";
 import { getRawIntervalDetail, RawIntervalDetail } from "../../../intervals";
 import { browserLanguages, resolveLanguage } from "../../../language";
+import { NotificationKind } from "./types";
 import { fromReduxIntervalDetail } from "./utils";
 
 const selectUserState = (state: RootState) => state.user;
@@ -93,4 +94,10 @@ export const selectBannedArtist = (artistId: string) =>
 export const selectBlacklistedArtists = createSelector(
   selectUser,
   (user) => user?.settings.blacklistedArtists ?? [],
+);
+// None by default, as one list for the components that select it
+const NONE_MUTED: NotificationKind[] = [];
+export const selectMutedNotifications = createSelector(
+  selectUser,
+  (user) => user?.settings.mutedNotifications ?? NONE_MUTED,
 );

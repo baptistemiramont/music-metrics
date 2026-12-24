@@ -182,6 +182,18 @@ _Avoid_: anniversary, throwback, memory
 A link that shows the statistics of an account to anyone who opens it, without logging in.
 _Avoid_: share link, guest link, public token (the secret the link carries)
 
+**Notification**:
+A message a **Notified device** shows about the finished **Week** of the account, the opening of its **Recap** or a **Service alert**.
+_Avoid_: reminder, alert (a **Service alert**), message (the ones inside the app)
+
+**Notified device**:
+A browser or an installed app where an account turned the **Notifications** on.
+_Avoid_: subscription, phone
+
+**Service alert**:
+A **Notification** that an import ended or failed, or that Spotify refuses the account and its listens are no longer recorded.
+_Avoid_: error, warning
+
 **Paused import**:
 An import its account stopped, which keeps its place in the files and resumes from it.
 _Avoid_: cancelled import, stopped import
@@ -255,6 +267,12 @@ _Avoid_: quota (Spotify's), daily limit
 - A **Recap letter** tells only what its **Recap** counted, each sentence left out when its numbers are missing
 - **On this day** shows each earlier year in which a **Song** was listened to on today's date, with the **Song** listened the most that day, as the account measures it, and all the **Listens** of the day
 - A tab opened from a **Public link** keeps showing its account until the tab is closed, its visitor logs out, or the account replaces or removes the link
+- A **Notified device** belongs to one account, the last one logged in on it, and stops being one at its logout
+- An account mutes a kind of **Notification** on all its **Notified devices** at once
+- The **Notifications** of a **Week** and of a **Recap** come from 10 in the morning, in the time zone of the statistics, on the first day of the next **Week** and on 1 December, or later that same day when the server was stopped, never after
+- A finished **Week** or a **Recap** without a **Listen** has no **Notification**
+- The refusal of an account by Spotify is one **Service alert**, sent once a **Notified device** can receive it, until its listens are recorded again
+- An import its account paused has no **Service alert**
 - A **Paused import** stays paused until its account resumes it or cleans it up, even across a restart of the server, which resumes the imports it interrupted
 - A request to Spotify counts for exactly one **Request source**, each time it is sent, a request sent again after a **Rate limit** included
 - The requests of a **Request source** are those of the whole instance, whatever account they are sent for
