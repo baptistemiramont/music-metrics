@@ -13,3 +13,13 @@
 .item {
   border-radius: var(--radius) !important;
 }
+
+/* On a phone, where the tab bar takes over from the sider, the tabs share the
+   width equally */
+@media screen and (max-width: 900px) {
+  .tabs .item {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+}
