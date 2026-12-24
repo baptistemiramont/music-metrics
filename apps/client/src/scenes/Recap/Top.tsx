@@ -52,6 +52,8 @@ interface TopProps {
   rankedBy: RankedBy;
   compared: boolean;
   onSeeAll: () => void;
+  // Under the top
+  actions?: React.ReactNode;
 }
 
 // A top of the recap, the values as it ranks, whatever the account measures
@@ -63,6 +65,7 @@ export default function Top({
   rankedBy,
   compared,
   onSeeAll,
+  actions,
 }: TopProps) {
   const { pages } = sharedTexts();
   const t = texts().top;
@@ -95,6 +98,7 @@ export default function Top({
         ))}
       </ol>
       <ShowAll state={state} />
+      {actions}
       {!whole && left.length > 0 && (
         <Text element="div" size="small" greyed className={s.leftTitle}>
           {t.leftCount(left.length)}

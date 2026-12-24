@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
 import ListCard, { LoadingList, useList } from "../../components/ListCard";
+import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
@@ -107,6 +108,14 @@ export default function Journey() {
               empty={forgottenEmpty}
               state={forgottenSongs}
               right={quietTabs}
+              actions={
+                <SongsToPlaylist
+                  name={t.forgottenSongs.title}
+                  songs={async () =>
+                    (await api.getForgottenSongs(since)).data.items
+                  }
+                />
+              }
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
                 return (
@@ -174,6 +183,14 @@ export default function Journey() {
               info={t.songsAlwaysThere.info}
               empty={t.songsAlwaysThere.empty}
               state={songsAlwaysThere}
+              actions={
+                <SongsToPlaylist
+                  name={t.songsAlwaysThere.title}
+                  songs={async () =>
+                    (await api.getSongsAlwaysThere()).data.items
+                  }
+                />
+              }
               row={(song, place) => {
                 const { name, images } = itemOf("songs", song);
                 return (

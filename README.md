@@ -37,7 +37,7 @@
 - **Home**: the songs, time and artists listened over a period and how they compare with the one before, the best artist and the best song.
 - **History**: every listen, the latest first, over the period or since the first one. It searches its songs and narrows to a genre, and a tap on a listen opens its song.
 - **Any period**: today, this week, this month, this year, since the first listen or between two dates, applied to every page. Weeks start on Monday, or on Sunday for an account that chooses it in its settings.
-- **Tops**: the most listened songs, artists and albums, by number of listens or by duration. They sort by any column, search their names and narrow to a genre, and a tap on a row opens its page. The songs become a Spotify playlist in a tap.
+- **Tops**: the most listened songs, artists and albums, by number of listens or by duration. They sort by any column, search their names and narrow to a genre, and a tap on a row opens its page. The songs become a private Spotify playlist in a tap, as do the other lists of songs: the forgotten ones and those always there, the new ones, the late discoveries and the hooked ones of the period, those of the recap and those of this day in earlier years.
 - **Artist, album and song pages**: the first and last listens, the rank among the others, and the favourite months of a song.
 - **An artist over time**: every month and week since the first listen, the eras when the artist led your listening, the deep dives when you played them far more than usual, and the days and hours you play them against the rest.
 - **All stats**: the best artists, how listening spreads over the day and between artists, the best of each hour, the age of the albums.

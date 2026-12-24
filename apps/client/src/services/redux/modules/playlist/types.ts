@@ -31,8 +31,18 @@ export interface PlaylistTopArtistSongsContext {
   nb: number;
 }
 
+// The songs of a list, all of them, the first nb to be added
+export interface PlaylistListContext {
+  type: "list";
+  // Proposed for the playlist
+  name: string;
+  songIds: string[];
+  nb: number;
+}
+
 export type PlaylistContext =
   | PlaylistTopSongsContext
   | PlaylistSingleSongContext
   | PlaylistAffinityContext
-  | PlaylistTopArtistSongsContext;
+  | PlaylistTopArtistSongsContext
+  | PlaylistListContext;

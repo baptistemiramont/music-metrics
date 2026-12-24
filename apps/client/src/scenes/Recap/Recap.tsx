@@ -6,6 +6,7 @@ import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import Loader from "../../components/Loader";
 import LoadingButton from "../../components/LoadingButton";
+import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
 import {
@@ -181,6 +182,10 @@ export default function Recap() {
   const previousValue = (pick: (counted: RecapTotals) => number) =>
     previous ? { value: pick(previous), unit: "recap" } : undefined;
 
+  const toPlaylist = (title: string, songs: { id: string }[]) => (
+    <SongsToPlaylist name={`${title}, ${t.title(year)}`} songs={() => songs} />
+  );
+
   return (
     <Page
       title={t.title(year)}
@@ -274,6 +279,10 @@ export default function Recap() {
                 rankedBy={recap.rankedBy}
                 compared={!!previous}
                 onSeeAll={() => seeAll(recap, `/top/${kind}`)}
+                actions={
+                  kind === "songs" &&
+                  toPlaylist(sharedTexts().pages.topSongs, tops.songs)
+                }
               />
             </Grid>
           ))}
@@ -287,7 +296,14 @@ export default function Recap() {
             <Genres recap={recap} compared={!!previous} />
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-            <Discoveries kind="songs" items={recap.discoveries.songs} />
+            <Discoveries
+              kind="songs"
+              items={recap.discoveries.songs}
+              actions={toPlaylist(
+                texts().discoveries.songs,
+                recap.discoveries.songs,
+              )}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 6, lg: 4 }}>
             <Discoveries kind="artists" items={recap.discoveries.artists} />
@@ -299,6 +315,7 @@ export default function Recap() {
                 info={discoveryTexts.hooked.info(habitsTexts().hooks.info)}
                 empty={texts().hooks.empty}
                 items={hooks}
+                actions={toPlaylist(habitsTexts().hooks.title, hooks)}
                 row={(hook, place) => (
                   <HookRow key={hook.id} hook={hook} place={place} />
                 )}
