@@ -12,6 +12,7 @@ import { router as artistRouter } from "./routes/artist";
 import { router as globalRouter } from "./routes/global";
 import { router as importRouter } from "./routes/importer";
 import { router as metricsRouter } from "./routes/metrics";
+import { router as notificationsRouter } from "./routes/notifications";
 import { router as oauthRouter } from "./routes/oauth";
 import { router as searchRouter } from "./routes/search";
 import { router as spotifyRouter } from "./routes/spotify";
@@ -106,6 +107,7 @@ const routers: [string, express.Router][] = [
   ["/track", trackRouter],
   ["/versions", versionsRouter],
   ["/search", searchRouter],
+  ["/notifications", notificationsRouter],
   ["/", importRouter],
   ["/", metricsRouter],
 ];

@@ -9,6 +9,10 @@ import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { requestSource } from "../tools/apis/requestSource";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
 import { logger } from "../tools/logger";
+import {
+  notifyAccessRefused,
+  rearmAccessRefused,
+} from "../tools/notifications/notify";
 import { retryPromise, wait } from "../tools/retry";
 import {
   completeArtists,
@@ -115,6 +119,14 @@ const completeIncompleteArtists = async () => {
 export const isDatabaseUnreachable = (error: unknown) =>
   error instanceof mongo.MongoServerSelectionError;
 
+// Whether Spotify refuses the account itself, until it logs in again: its
+// access was revoked, or it is no longer among the users of the application.
+// An outage or the network fails otherwise.
+export const isAccessRefused = (error: unknown) =>
+  error instanceof HttpError &&
+  ([401, 403].includes(error.status) ||
+    (error.status === 400 && error.body.includes("invalid_grant")));
+
 const recordListens = async () => {
   while (true) {
     try {
@@ -125,12 +137,16 @@ const recordListens = async () => {
         for (const us of users) {
           try {
             await loop(us);
+            await rearmAccessRefused(us);
           } catch (error) {
             if (error instanceof QuotaExceededError) {
               logger.warn(`[${us.username}]: ${error.message}`);
               continue;
             }
             logger.error(`[${us.username}]: Error during refresh`, error);
+            if (isAccessRefused(error)) {
+              await notifyAccessRefused(us);
+            }
             if (error instanceof HttpError) {
               logger.info("Response of failed request", error.message);
               continue;

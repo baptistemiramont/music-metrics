@@ -115,6 +115,7 @@ export {
   canUserImport,
   cleanupImport,
   removeUnclaimedImportFiles,
+  resumeImportsAtStart,
   runImporter,
   startImporter,
 } from "../src/tools/importers/importer";
@@ -124,4 +125,10 @@ export { newImportMemory, storeListens } from "../src/tools/importers/listens";
 export { Database } from "../src/tools/database";
 export { longWriteDbLock } from "../src/tools/lock";
 export { notAlreadyImporting } from "../src/tools/middleware";
+export {
+  notifyAccessRefused,
+  notifyImportEnded,
+  rearmAccessRefused,
+  sendDueNotifications,
+} from "../src/tools/notifications/notify";
 export { deleteUser } from "../src/tools/user";

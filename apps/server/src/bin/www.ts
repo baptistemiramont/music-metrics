@@ -11,6 +11,7 @@ import {
 import { genreLookupLoop } from "../tools/genreLookups";
 import { isrcLookupLoop } from "../tools/isrcLookups";
 import { logger } from "../tools/logger";
+import { notificationLoop } from "../tools/notifications/notify";
 
 export function startServer() {
   const port = getWithDefault("PORT", 8080);
@@ -63,6 +64,7 @@ export function startServer() {
       dbLoop().catch(logger.error);
       isrcLookupLoop().catch(logger.error);
       genreLookupLoop().catch(logger.error);
+      notificationLoop().catch(logger.error);
     })
     .catch(console.error);
 }

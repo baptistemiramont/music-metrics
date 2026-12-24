@@ -16,6 +16,7 @@ import {
 import {
   FIRST_DAYS_OF_WEEK,
   LANGUAGE_SETTINGS,
+  NOTIFICATION_KINDS,
 } from "../database/schemas/user";
 import { MusicMetricsError, NotFoundError } from "../tools/errors/error";
 import {
@@ -61,6 +62,7 @@ const settingsSchema = z.object({
     .transform((e) => e ?? undefined)
     .optional(),
   firstDayOfWeek: z.enum(FIRST_DAYS_OF_WEEK).optional(),
+  mutedNotifications: z.array(z.enum(NOTIFICATION_KINDS)).optional(),
 });
 
 router.post("/settings", logged, async (req, res) => {

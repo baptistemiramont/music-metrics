@@ -6,6 +6,7 @@ import { GlobalPreferencesSchema } from "./schemas/globalPreference";
 import { ImporterStateSchema } from "./schemas/import";
 import { InfosSchema } from "./schemas/info";
 import { MigrationSchema } from "./schemas/migration";
+import { NotifiedDeviceSchema } from "./schemas/notifiedDevice";
 import { PrivateDataSchema } from "./schemas/privateData";
 import { RecapSchema } from "./schemas/recap";
 import {
@@ -30,6 +31,10 @@ export const GlobalPreferencesModel = model(
   GlobalPreferencesSchema,
 );
 export const ImporterStateModel = model("ImporterState", ImporterStateSchema);
+export const NotifiedDeviceModel = model(
+  "NotifiedDevice",
+  NotifiedDeviceSchema,
+);
 export const PrivateDataModel = model("PrivateData", PrivateDataSchema);
 export const RecapModel = model("Recap", RecapSchema);
 export const IsrcLookupModel = model("IsrcLookup", IsrcLookupSchema);

@@ -42,13 +42,16 @@ function offsetAt(instant: number, timezone: string) {
   return asUtc - Math.floor(instant / 1000) * 1000;
 }
 
-// Midnight of 1 December of this year in the time zone, as an instant. The
+// Midnight of this day, "YYYY-MM-DD", in the time zone, as an instant. The
 // offset is read again at the instant found, in case it differs there.
-function firstOfDecember(year: number, timezone: string) {
-  const midnight = Date.UTC(year, DECEMBER, 1);
+export function midnightOf(day: string, timezone: string) {
+  const midnight = Date.parse(`${day}T00:00:00Z`);
   const guess = midnight - offsetAt(midnight, timezone);
   return new Date(midnight - offsetAt(guess, timezone));
 }
+
+const firstOfDecember = (year: number, timezone: string) =>
+  midnightOf(`${year}-12-01`, timezone);
 
 // The recap year named after this year: from its start, included, to its
 // end, excluded.

@@ -3,6 +3,7 @@ import {
   deleteAllOrphanTracks,
   deleteUser as dbDeleteUser,
 } from "../database";
+import { forgetDevicesOf } from "../database/queries/notifications";
 import { deleteRecapsOf } from "../database/queries/recap";
 import { deleteImportsOf, withoutImports } from "./importers/importer";
 import { longWriteDbLock } from "./lock";
@@ -16,6 +17,7 @@ export const deleteUser = (userId: string) =>
       await deleteImportsOf(userId);
       await deleteAllInfosFromUserId(userId);
       await deleteRecapsOf(userId);
+      await forgetDevicesOf(userId);
       await dbDeleteUser(userId);
       await deleteAllOrphanTracks();
     } finally {
