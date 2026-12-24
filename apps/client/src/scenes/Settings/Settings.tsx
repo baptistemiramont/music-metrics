@@ -8,7 +8,7 @@ import Masonry from "../../components/Masonry";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
 import { sharedTexts } from "../../services/sharedTexts";
-import { useAPI } from "../../services/hooks/hooks";
+import { useConditionalAPI } from "../../services/hooks/hooks";
 import { selectSettings } from "../../services/redux/modules/settings/selector";
 import {
   selectIsPublic,
@@ -40,9 +40,10 @@ import { texts } from "./texts";
 
 export default function Settings() {
   const settings = useSelector(selectSettings);
-  const sme = useAPI(api.sme);
   const user = useSelector(selectUser);
   const isPublic = useSelector(selectIsPublic);
+  // The server answers a guest 401 here, which would send them to the login
+  const [sme] = useConditionalAPI(!isPublic, api.sme);
   const t = texts().settings;
 
   if (!settings) {
