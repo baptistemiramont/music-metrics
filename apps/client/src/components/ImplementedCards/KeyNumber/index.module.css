@@ -10,6 +10,7 @@
 
 /* The title beside the number, under it when a long number leaves no room */
 .head {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,11 +24,24 @@
   letter-spacing: -0.05em;
 }
 
+/* Takes what the number leaves of its row, or a whole row under it */
+.label {
+  flex: 1 1 min-content;
+}
+
 /* One word a line */
 .title {
   width: min-content;
   font-size: 16px;
   line-height: 1.25;
+}
+
+/* On one line under the number: only there is the label as wide as the head
+   (100cqw), which turns the min-width from negative, thus none, to the whole
+   row. Not for the bar of the title as it loads, which has no label. */
+.label > .title {
+  display: block;
+  min-width: min(100%, (100% - 100cqw + 1px) * 999);
 }
 
 .legend {
@@ -69,6 +83,10 @@
 }
 
 @media screen and (max-width: 960px) {
+  .head {
+    column-gap: 8px;
+  }
+
   .number {
     font-size: 34px;
   }
@@ -80,5 +98,15 @@
   .comparison {
     align-items: flex-start;
     margin-top: 12px;
+  }
+}
+
+/* The cards of a phone up to 428px wide, 2 a row: small enough for
+   "artistes différents" to hold on one line from 375px, and beside 3 digits
+   from 390px */
+@container (max-width: 154px) {
+  .title {
+    font-size: 12px;
+    letter-spacing: -0.05em;
   }
 }

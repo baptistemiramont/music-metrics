@@ -97,7 +97,9 @@ export default function KeyNumber({
       <div className="fade">
         <div className={s.head}>
           <strong className={s.number}>{format(value)}</strong>
-          <h3 className={s.title}>{title(value)}</h3>
+          <h3 className={s.label}>
+            <span className={s.title}>{title(value)}</span>
+          </h3>
         </div>
         {legend && <div className={s.legend}>{legend}</div>}
         {previous && (
