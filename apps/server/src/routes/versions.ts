@@ -1,3 +1,8 @@
+import {
+  MergeResult,
+  VersionMergePlan,
+  VersionMergeStatus,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -11,6 +16,7 @@ import {
   releaseMerge,
   startLookups,
 } from "../database/queries/versionMerge";
+import { answer } from "../tools/answer";
 import { MusicMetricsError } from "../tools/errors/error";
 import { longWriteDbLock } from "../tools/lock";
 import { logger } from "../tools/logger";
@@ -26,22 +32,20 @@ router.get("/merge", logged, admin, async (_req, res) => {
     getVersionMergeJob(),
     getLookupProgress(),
   ]);
-  res
-    .status(200)
-    .send({
-      lookups: {
-        state: !job ? "not-started" : (job.stoppedReason ?? "running"),
-        quotaUntil: job?.quotaUntil,
-        waitReason: job?.waitReason,
-        ...progress,
-      },
-      merging: job?.merging ?? false,
-      lastMerge: job?.lastMerge,
-    });
+  answer<VersionMergeStatus>(res)({
+    lookups: {
+      state: !job ? "not-started" : (job.stoppedReason ?? "running"),
+      quotaUntil: job?.quotaUntil,
+      waitReason: job?.waitReason,
+      ...progress,
+    },
+    merging: job?.merging ?? false,
+    lastMerge: job?.lastMerge,
+  });
 });
 
 router.get("/merge/plan", logged, admin, async (_req, res) => {
-  res.status(200).send(await getMergePlan());
+  answer<VersionMergePlan>(res)(await getMergePlan());
 });
 
 router.post("/merge/lookups/start", logged, admin, async (req, res) => {
@@ -86,7 +90,7 @@ router.post("/merge", logged, admin, async (req, res) => {
     logger.info(
       `[isrc] merged ${result.versionsMerged} versions, ${result.listensMoved} listens moved`,
     );
-    res.status(200).send(result);
+    answer<MergeResult>(res)(result);
   } catch (error) {
     await releaseMerge();
     throw error;

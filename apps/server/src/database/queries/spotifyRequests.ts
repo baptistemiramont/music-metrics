@@ -1,15 +1,17 @@
 import {
+  REQUEST_SOURCES,
+  RequestCounts,
+  RequestSource,
+} from "@music-metrics/contract";
+
+import {
   BACKGROUND_SOURCES,
   BUDGET_RESUME_ROOM,
   BudgetUsage,
   DAY_MS,
   DEFAULT_REQUEST_BUDGET,
 } from "../../tools/apis/budget";
-import {
-  REQUEST_SOURCES,
-  RequestSource,
-  SentRequest,
-} from "../../tools/apis/requestSource";
+import { SentRequest } from "../../tools/apis/requestSource";
 import { logger } from "../../tools/logger";
 import {
   GlobalPreferencesModel,
@@ -169,7 +171,7 @@ export async function getSpotifyRequests(now = new Date()) {
   return {
     sources: Object.fromEntries(
       REQUEST_SOURCES.map((source) => [source, windows([source])]),
-    ),
+    ) as Record<RequestSource, RequestCounts>,
     total: windows(),
     budget: { budget, used, freedAt },
     limits,

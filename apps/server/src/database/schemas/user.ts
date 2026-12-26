@@ -1,18 +1,13 @@
+import {
+  DarkModeType,
+  FIRST_DAYS_OF_WEEK,
+  FirstDayOfWeek,
+  LANGUAGE_SETTINGS,
+  LanguageSetting,
+  NOTIFICATION_KINDS,
+  NotificationKind,
+} from "@music-metrics/contract";
 import { Schema, Types } from "mongoose";
-
-export type DarkModeType = "follow" | "dark" | "light";
-
-// The language of the interface, or "follow" for the browser's
-export const LANGUAGE_SETTINGS = ["follow", "en", "fr"] as const;
-export type LanguageSettingType = (typeof LANGUAGE_SETTINGS)[number];
-
-// The day the weeks of the statistics start on
-export const FIRST_DAYS_OF_WEEK = ["monday", "sunday"] as const;
-export type FirstDayOfWeek = (typeof FIRST_DAYS_OF_WEEK)[number];
-
-// What the account is notified of, each of which it can mute
-export const NOTIFICATION_KINDS = ["week", "recap", "service"] as const;
-export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export interface User {
   _id: Types.ObjectId;
@@ -29,7 +24,7 @@ export interface User {
     nbElements: number;
     metricUsed: "number" | "duration";
     darkMode: DarkModeType;
-    language: LanguageSettingType;
+    language: LanguageSetting;
     timezone: string | undefined;
     dateFormat: string;
     firstDayOfWeek: FirstDayOfWeek;

@@ -1,6 +1,6 @@
+import { GlobalPreferences } from "@music-metrics/contract";
 import { Request } from "express";
 
-import { GlobalPreferences } from "../database/schemas/globalPreference";
 import { User } from "../database/schemas/user";
 import { SpotifyAPI } from "./apis/spotifyApi";
 
@@ -17,20 +17,12 @@ export interface LoggedRequest extends Request {
 }
 
 export interface OptionalLoggedRequest extends Request {
-  user: User | null;
+  // The id beside the one of the database, which Mongoose adds
+  user: (User & { id: string }) | null;
 }
 
 export interface SpotifyRequest extends Request {
   client: SpotifyAPI;
-}
-
-export enum Timesplit {
-  all = "all",
-  hour = "hour",
-  day = "day",
-  week = "week",
-  month = "month",
-  year = "year",
 }
 
 export type Unpack<T> = T extends (infer U)[] ? U : T;

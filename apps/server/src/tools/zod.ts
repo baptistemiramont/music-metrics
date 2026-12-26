@@ -1,6 +1,5 @@
+import { Timesplit } from "@music-metrics/contract";
 import { z } from "zod";
-
-import { Timesplit } from "./types";
 
 export function toBoolean(str: unknown) {
   if (typeof str === "boolean") {

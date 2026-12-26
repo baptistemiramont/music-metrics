@@ -14,7 +14,7 @@ export interface Track {
   id: string;
   is_local: boolean;
   name: string;
-  preview_url: string;
+  preview_url: string | null;
   track_number: number;
   type: string;
   uri: string;

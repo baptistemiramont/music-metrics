@@ -1,15 +1,5 @@
+import { RequestSource } from "@music-metrics/contract";
 import { AsyncLocalStorage } from "node:async_hooks";
-
-// The work of the server a request to Spotify is sent for
-export const REQUEST_SOURCES = [
-  "listens",
-  "imports",
-  "isrc",
-  "tracklists",
-  "logins",
-  "other",
-] as const;
-export type RequestSource = (typeof REQUEST_SOURCES)[number];
 
 // Named by the work that sends requests, around all it does: the requests
 // sent outside any count as "other"

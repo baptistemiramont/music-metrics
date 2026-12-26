@@ -1,7 +1,8 @@
+import { RequestSource } from "@music-metrics/contract";
+
 import { logger } from "../logger";
 import { HeldBackError } from "./heldBack";
 import {
-  RequestSource,
   SentOutcome,
   SentRequest,
   endpointOf,

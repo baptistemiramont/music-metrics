@@ -1,4 +1,20 @@
-import { Router } from "express";
+import {
+  Album,
+  AlbumDateRatio,
+  Artist,
+  BestOfHour,
+  DifferentArtistsPer,
+  FeatRatio,
+  ListenCount,
+  MostListenedArtists,
+  MostListenedSongs,
+  SongsPer,
+  TimeOfHour,
+  TimePer,
+  TopItem,
+  Track,
+} from "@music-metrics/contract";
+import { RequestHandler, Response, Router } from "express";
 import { z } from "zod";
 
 import {
@@ -15,6 +31,12 @@ import {
   ItemType,
 } from "../../database";
 import { getGenres } from "../../database/queries/taste";
+import {
+  StoredAlbum,
+  StoredArtist,
+  StoredTrack,
+} from "../../database/schemas/types";
+import { answer } from "../../tools/answer";
 import { isLoggedOrGuest, validate } from "../../tools/middleware";
 import { LoggedRequest } from "../../tools/types";
 import { interval, listOrder, toNumber } from "../../tools/zod";
@@ -26,28 +48,36 @@ router.get("/listened_to", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { start, end } = validate(req.query, interval);
 
-  const result = await getSongsPer(user, start, end);
-  if (result.length > 0) {
-    res.status(200).send({ count: result[0].count });
-    return;
-  }
-  res.status(200).send({ count: 0 });
+  const [listened] = await getSongsPer(user, start, end);
+  answer<ListenCount>(res)({ count: listened?.count ?? 0 });
 });
 
-statsPerTimesplitRoute(router, "/most_listened", getMostListenedSongs);
-statsPerTimesplitRoute(router, "/most_listened_artist", getMostListenedArtist);
-statsPerTimesplitRoute(router, "/songs_per", getSongsPer);
-statsPerTimesplitRoute(router, "/time_per", getTimePer);
-statsPerTimesplitRoute(router, "/album_date_ratio", albumDateRatio);
-statsPerTimesplitRoute(router, "/feat_ratio", featRatio);
-statsPerTimesplitRoute(router, "/different_artists_per", differentArtistsPer);
+statsPerTimesplitRoute<MostListenedSongs[]>(
+  router,
+  "/most_listened",
+)(getMostListenedSongs);
+statsPerTimesplitRoute<MostListenedArtists[]>(
+  router,
+  "/most_listened_artist",
+)(getMostListenedArtist);
+statsPerTimesplitRoute<SongsPer[]>(router, "/songs_per")(getSongsPer);
+statsPerTimesplitRoute<TimePer[]>(router, "/time_per")(getTimePer);
+statsPerTimesplitRoute<AlbumDateRatio[]>(
+  router,
+  "/album_date_ratio",
+)(albumDateRatio);
+statsPerTimesplitRoute<FeatRatio[]>(router, "/feat_ratio")(featRatio);
+statsPerTimesplitRoute<DifferentArtistsPer[]>(
+  router,
+  "/different_artists_per",
+)(differentArtistsPer);
 
 router.get("/time_per_hour_of_day", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
   const { start, end } = validate(req.query, interval);
 
   const result = await getDayRepartition(user, start, end);
-  res.status(200).send(result);
+  answer<TimeOfHour[]>(res)(result);
 });
 
 const intervalPerSchemaNbOffset = interval.extend({
@@ -81,7 +111,7 @@ for (const [path, itemType] of topItems) {
       search,
       genre,
     });
-    res.status(200).send(result);
+    answer<TopItem[]>(res)(result);
   });
 }
 
@@ -91,21 +121,43 @@ router.get("/top/genres", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const { genres } = await getGenres(user, start, end);
-  res.status(200).send(genres.map(({ genre }) => genre));
+  answer<string[]>(res)(genres.map(({ genre }) => genre));
 });
 
-const bestOfHourItems: [string, ItemType][] = [
-  ["/top/hour-repartition/songs", ItemType.track],
-  ["/top/hour-repartition/albums", ItemType.album],
-  ["/top/hour-repartition/artists", ItemType.artist],
-];
-
-for (const [path, itemType] of bestOfHourItems) {
-  router.get(path, isLoggedOrGuest, async (req, res) => {
+// The items of a kind the most listened to at each hour of the day
+const bestOfHourRoute =
+  <Item extends StoredTrack | StoredAlbum | StoredArtist>(
+    itemType: ItemType,
+    send: (
+      res: Response,
+      items: Awaited<ReturnType<typeof getBestOfHour<Item>>>,
+    ) => void,
+  ): RequestHandler =>
+  async (req, res) => {
     const { user } = req as LoggedRequest;
     const { start, end } = validate(req.query, interval);
 
-    const items = await getBestOfHour(itemType, user, start, end);
-    res.status(200).send(items);
-  });
-}
+    send(res, await getBestOfHour<Item>(itemType, user, start, end));
+  };
+
+router.get(
+  "/top/hour-repartition/songs",
+  isLoggedOrGuest,
+  bestOfHourRoute<StoredTrack>(ItemType.track, (res, items) =>
+    answer<BestOfHour<Track>[]>(res)(items),
+  ),
+);
+router.get(
+  "/top/hour-repartition/albums",
+  isLoggedOrGuest,
+  bestOfHourRoute<StoredAlbum>(ItemType.album, (res, items) =>
+    answer<BestOfHour<Album>[]>(res)(items),
+  ),
+);
+router.get(
+  "/top/hour-repartition/artists",
+  isLoggedOrGuest,
+  bestOfHourRoute<StoredArtist>(ItemType.artist, (res, items) =>
+    answer<BestOfHour<Artist>[]>(res)(items),
+  ),
+);

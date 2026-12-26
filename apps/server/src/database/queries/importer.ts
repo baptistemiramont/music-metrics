@@ -1,20 +1,23 @@
 import {
+  ImporterStateStatus,
+  ImportLookups,
+  WaitReason,
+} from "@music-metrics/contract";
+
+import {
   ImporterState,
   ImporterStateFromType,
-  ImporterStateStatus,
   ImporterStateType,
-  ImportLookups,
 } from "../../tools/importers/types";
-import { WaitReason } from "../../tools/apis/heldBack";
 import { ImporterStateModel } from "../Models";
 
 export const createImporterState = (
   userId: string,
-  state: Omit<ImporterState, "_id" | "user">,
+  state: Omit<ImporterState, "_id" | "createdAt" | "user">,
 ) =>
   ImporterStateModel.create({ user: userId, ...state } as Omit<
     ImporterState,
-    "_id" | "user"
+    "_id" | "createdAt" | "user"
   >);
 
 export const setImporterStateStatus = (

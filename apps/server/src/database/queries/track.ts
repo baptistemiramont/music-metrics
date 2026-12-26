@@ -1,5 +1,6 @@
+import { Timesplit } from "@music-metrics/contract";
+
 import { songWeeksOf } from "../../tools/hooks";
-import { Timesplit } from "../../tools/types";
 import {
   MAX_MERGE_CHAIN,
   primaryIdOf,
@@ -7,6 +8,7 @@ import {
 } from "../../tools/versions";
 import { InfosModel, TrackModel } from "../Models";
 import { notRemoved } from "../schemas/info";
+import { StoredAlbum, StoredArtist, StoredListen } from "../schemas/types";
 import { User } from "../schemas/user";
 import { weekStartsOn } from "./days";
 import {
@@ -40,8 +42,8 @@ export const searchTrack = (str: string) =>
     mergedInto: { $exists: false },
     ...identified(),
   })
-    .populate("full_album")
-    .populate("full_artists");
+    .populate<{ full_album: StoredAlbum | null }>("full_album")
+    .populate<{ full_artists: StoredArtist[] }>("full_artists");
 
 export const getTrackListenedCount = (user: User, trackId: string) =>
   InfosModel.where({
@@ -54,7 +56,10 @@ export const getTrackFirstAndLastListened = async (
   user: User,
   trackId: string,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<{
+    first: StoredListen;
+    last: StoredListen;
+  }>([
     { $match: { owner: user._id, id: trackId, ...notRemoved } },
     { $sort: { played_at: 1 } },
     {
@@ -69,7 +74,11 @@ export const getTrackFirstAndLastListened = async (
 };
 
 export const bestPeriodOfTrack = async (user: User, trackId: string) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<{
+    _id: { year: number; month: number };
+    count: number;
+    total: number;
+  }>([
     { $match: { owner: user._id, id: trackId, ...notRemoved } },
     {
       $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
@@ -94,7 +103,7 @@ export const bestPeriodOfTrack = async (user: User, trackId: string) => {
 // The albums the listens of a song were played from, with its listens from
 // each, the most listened first.
 export const getListenedAlbumsOfTrack = (user: User, song: PrimaryVersion) =>
-  InfosModel.aggregate([
+  InfosModel.aggregate<{ count: number; album: StoredAlbum }>([
     { $match: { owner: user._id, id: song.id, ...notRemoved } },
     { $group: { _id: "$albumId", count: { $sum: 1 } } },
     withPrimaryVersionAlbum(song),
@@ -114,7 +123,7 @@ export const getListenedAlbumsOfTrack = (user: User, song: PrimaryVersion) =>
 
 // The latest listens of a song, each with the album it was played from.
 export const getTrackRecentHistory = (user: User, song: PrimaryVersion) =>
-  InfosModel.aggregate([
+  InfosModel.aggregate<StoredListen & { album: StoredAlbum }>([
     { $match: { owner: user._id, id: song.id, ...notRemoved } },
     { $sort: { played_at: -1 } },
     { $limit: 10 },

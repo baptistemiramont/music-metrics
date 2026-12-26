@@ -1,3 +1,10 @@
+import {
+  AdminAccount,
+  FIRST_DAYS_OF_WEEK,
+  LANGUAGE_SETTINGS,
+  Me,
+  NOTIFICATION_KINDS,
+} from "@music-metrics/contract";
 import { randomUUID } from "crypto";
 
 import { Router } from "express";
@@ -13,11 +20,7 @@ import {
   setUserPublicToken,
   storeInUser,
 } from "../database";
-import {
-  FIRST_DAYS_OF_WEEK,
-  LANGUAGE_SETTINGS,
-  NOTIFICATION_KINDS,
-} from "../database/schemas/user";
+import { answer } from "../tools/answer";
 import { MusicMetricsError, NotFoundError } from "../tools/errors/error";
 import {
   admin,
@@ -76,10 +79,10 @@ router.post("/settings", logged, async (req, res) => {
 router.get("/me", optionalLoggedOrGuest, async (req, res) => {
   const { user } = req as OptionalLoggedRequest;
   if (user) {
-    res.status(200).send({ status: true, user });
+    answer<Me>(res)({ status: true, user });
     return;
   }
-  res.status(200).send({ status: false });
+  answer<Me>(res)({ status: false });
 });
 
 router.post("/generate-public-token", logged, async (req, res) => {
@@ -87,7 +90,7 @@ router.post("/generate-public-token", logged, async (req, res) => {
 
   const token = randomUUID();
   await setUserPublicToken(user._id.toString(), token);
-  res.status(200).send(token);
+  answer<string>(res)(token);
 });
 
 router.post("/delete-public-token", logged, async (req, res) => {
@@ -99,16 +102,14 @@ router.post("/delete-public-token", logged, async (req, res) => {
 
 router.get("/accounts", isLoggedOrGuest, async (_, res) => {
   const users = await getAllUsers(false);
-  res
-    .status(200)
-    .send(
-      users.map((user) => ({
-        id: user._id.toString(),
-        username: user.username,
-        admin: user.admin,
-        firstListenedAt: user.firstListenedAt,
-      })),
-    );
+  answer<AdminAccount[]>(res)(
+    users.map((user) => ({
+      id: user._id.toString(),
+      username: user.username,
+      admin: user.admin,
+      firstListenedAt: user.firstListenedAt,
+    })),
+  );
 });
 
 const setAdmin = z.object({ id: z.string() });

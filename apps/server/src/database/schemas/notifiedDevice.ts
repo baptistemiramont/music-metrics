@@ -1,8 +1,5 @@
+import { Language, LANGUAGES } from "@music-metrics/contract";
 import { Schema, Types } from "mongoose";
-
-// The languages the notifications are written in
-export const NOTIFICATION_LANGUAGES = ["en", "fr"] as const;
-export type NotificationLanguage = (typeof NOTIFICATION_LANGUAGES)[number];
 
 // A browser or an installed app an account turned the notifications on in,
 // with what its push service gave to reach it.
@@ -11,7 +8,7 @@ export interface NotifiedDevice {
   endpoint: string;
   keys: { p256dh: string; auth: string };
   // The one it shows the interface in, for an account that follows it
-  language: NotificationLanguage;
+  language: Language;
 }
 
 export const NotifiedDeviceSchema = new Schema<NotifiedDevice>({
@@ -26,5 +23,5 @@ export const NotifiedDeviceSchema = new Schema<NotifiedDevice>({
     p256dh: { type: String, required: true },
     auth: { type: String, required: true },
   },
-  language: { type: String, enum: NOTIFICATION_LANGUAGES, required: true },
+  language: { type: String, enum: LANGUAGES, required: true },
 });

@@ -1,6 +1,7 @@
+import { JourneyItems, Listened, QuietFor } from "@music-metrics/contract";
+
 import { Era } from "../../tools/eras";
 import { ArtistModel, InfosModel } from "../Models";
-import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { dayIn, statsTimezone } from "./days";
 import { HookOfPeriod, hooksOfPeriod } from "./habits";
@@ -154,10 +155,6 @@ export const getEras = async (user: User, now: Date) => {
   };
 };
 
-// What a list of the journey holds
-export const JOURNEY_ITEMS = ["songs", "artists"] as const;
-export type JourneyItems = (typeof JOURNEY_ITEMS)[number];
-
 // The listens of each song, or of each credited artist but those that rank
 // nowhere, in each month of the whole history up to now, months of the time
 // zone
@@ -204,10 +201,6 @@ const shownItems = async <Item extends { _id: string }>(
     return artist ? [{ id: _id, ...item, artist }] : [];
   });
 };
-
-// How long a favorite was not played to be forgotten
-export const QUIET_FOR = ["3m", "6m", "1y"] as const;
-export type QuietFor = (typeof QUIET_FOR)[number];
 
 // The days without a listen a favorite needs to be forgotten. After 6 months
 // of them, its next listen is a return.

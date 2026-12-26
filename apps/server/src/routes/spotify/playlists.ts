@@ -1,3 +1,4 @@
+import { CollaborativeMode, Playlist } from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -8,10 +9,8 @@ import {
   getTrackBySpotifyId,
   ItemType,
 } from "../../database";
-import {
-  CollaborativeMode,
-  getCollaborativeBestSongs,
-} from "../../database/queries/collaborative";
+import { getCollaborativeBestSongs } from "../../database/queries/collaborative";
+import { answer } from "../../tools/answer";
 import { uniq } from "../../tools/arrays";
 import { DateFormatter, intervalToDisplay } from "../../tools/date";
 import {
@@ -49,9 +48,9 @@ router.get("/playlists", logged, withHttpClient, async (req, res) => {
   const { client, user } = req as LoggedRequest & SpotifyRequest;
 
   const playlists = await client.playlists();
-  res
-    .status(200)
-    .send(playlists.filter((playlist) => playlist.owner.id === user.spotifyId));
+  answer<Playlist[]>(res)(
+    playlists.filter((playlist) => playlist.owner.id === user.spotifyId),
+  );
 });
 
 const createPlaylistBase = z.object({

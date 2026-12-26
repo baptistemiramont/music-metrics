@@ -1,4 +1,5 @@
-import { Listened, RankedBy } from "../schemas/recap";
+import { Listened, RankedBy } from "@music-metrics/contract";
+
 import { User } from "../schemas/user";
 
 // What the tops and the moments rank by, as the tops of the app do.

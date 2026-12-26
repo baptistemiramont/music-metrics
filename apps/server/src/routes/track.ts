@@ -1,3 +1,11 @@
+import {
+  NeverListened,
+  RankResponse,
+  SongTimelineResponse,
+  Track,
+  TrackInfoWithFullArtistAlbum,
+  TrackStatsResponse,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -16,6 +24,7 @@ import {
   ItemType,
 } from "../database";
 import { getAlbums } from "../database/queries/album";
+import { answer } from "../tools/answer";
 import { NotFoundError } from "../tools/errors/error";
 import { isLoggedOrGuest, validate } from "../tools/middleware";
 import { LoggedRequest } from "../tools/types";
@@ -31,7 +40,7 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
   if (!tracks || tracks.length === 0) {
     throw new NotFoundError();
   }
-  res.status(200).send(tracks);
+  answer<Track[]>(res)(tracks);
 });
 
 const getTrackStats = z.object({ id: z.string() });
@@ -48,15 +57,6 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   if (!track || !trackArtist) {
     throw new NotFoundError();
   }
-  const promises = [
-    getAlbums([track.album]),
-    getTrackListenedCount(user, id),
-    getArtists([trackArtist]),
-    getTrackFirstAndLastListened(user, track.id),
-    bestPeriodOfTrack(user, track.id),
-    getTrackRecentHistory(user, track),
-    getListenedAlbumsOfTrack(user, track),
-  ];
   const [
     [album],
     count,
@@ -65,23 +65,32 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
     bestPeriod,
     recentHistory,
     listenedAlbums,
-  ] = await Promise.all(promises);
-  if (!count) {
-    res.status(200).send({ code: "NEVER_LISTENED" });
+  ] = await Promise.all([
+    getAlbums([track.album]),
+    getTrackListenedCount(user, id),
+    getArtists([trackArtist]),
+    getTrackFirstAndLastListened(user, track.id),
+    bestPeriodOfTrack(user, track.id),
+    getTrackRecentHistory(user, track),
+    getListenedAlbumsOfTrack(user, track),
+  ]);
+  if (!count || !firstLast) {
+    answer<NeverListened>(res)({ code: "NEVER_LISTENED" });
     return;
   }
-  res
-    .status(200)
-    .send({
-      track,
-      artist,
-      album,
-      bestPeriod,
-      firstLast,
-      recentHistory,
-      listenedAlbums,
-      total: { count },
-    });
+  if (!artist || !album) {
+    throw new NotFoundError();
+  }
+  answer<TrackStatsResponse>(res)({
+    track,
+    artist,
+    album,
+    bestPeriod,
+    firstLast,
+    recentHistory,
+    listenedAlbums,
+    total: { count },
+  });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
@@ -93,7 +102,7 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
     throw new NotFoundError();
   }
   const rank = await getRankOf(ItemType.track, user, id);
-  res.status(200).send(rank);
+  answer<RankResponse>(res)(rank);
 });
 
 router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
@@ -102,10 +111,10 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
 
   const timeline = await getSongTimeline(user, id, new Date());
   if (!timeline) {
-    res.status(200).send({ code: "NEVER_LISTENED" });
+    answer<NeverListened>(res)({ code: "NEVER_LISTENED" });
     return;
   }
-  res.status(200).send(timeline);
+  answer<SongTimelineResponse>(res)(timeline);
 });
 
 router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
@@ -114,5 +123,5 @@ router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
   const page = validate(req.query, itemListensSchema);
 
   const listens = await getSongListens(user, id, page);
-  res.status(200).send(listens);
+  answer<TrackInfoWithFullArtistAlbum[]>(res)(listens);
 });

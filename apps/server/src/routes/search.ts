@@ -1,8 +1,10 @@
+import { SearchResults } from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
 import { searchArtist, searchTrack } from "../database";
 import { searchAlbum } from "../database/queries/album";
+import { answer } from "../tools/answer";
 import { isLoggedOrGuest, validate } from "../tools/middleware";
 
 export const router = Router();
@@ -17,5 +19,5 @@ router.get("/:query", isLoggedOrGuest, async (req, res) => {
     searchTrack(query),
     searchAlbum(query),
   ]);
-  res.status(200).send({ artists, tracks, albums });
+  answer<SearchResults>(res)({ artists, tracks, albums });
 });

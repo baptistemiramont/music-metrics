@@ -1,3 +1,8 @@
+import {
+  AwaitedDetails,
+  ImporterState,
+  ImportStarted,
+} from "@music-metrics/contract";
 import { Response, Router } from "express";
 import multer from "multer";
 import { z } from "zod";
@@ -7,6 +12,7 @@ import {
   getImporterState,
   getUserImporterState,
 } from "../database/queries/importer";
+import { answer } from "../tools/answer";
 import {
   MalformedError,
   MusicMetricsError,
@@ -51,7 +57,7 @@ const answerStart = (res: Response, started: boolean) => {
   if (!started) {
     throw new ImportInitFailedError();
   }
-  res.status(200).send({ code: "IMPORT_STARTED" });
+  answer<ImportStarted>(res)({ code: "IMPORT_STARTED" });
 };
 
 // Both exports at once: ten years of history take more than 50 files
@@ -162,12 +168,12 @@ router.delete("/import/clean/:id", logged, async (req, res) => {
 
 // What the imports left to ask Spotify for, whatever account they are from
 router.get("/imports/awaited", logged, async (_req, res) => {
-  res.status(200).send(await countAwaited());
+  answer<AwaitedDetails>(res)(await countAwaited());
 });
 
 router.get("/imports", logged, async (req, res) => {
   const { user } = req as LoggedRequest;
 
   const state = await getUserImporterState(user._id.toString());
-  res.status(200).send(state);
+  answer<ImporterState[]>(res)(state);
 });

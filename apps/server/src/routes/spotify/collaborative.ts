@@ -1,12 +1,18 @@
+import {
+  AffinityAlbum,
+  AffinityArtist,
+  AffinitySong,
+  CollaborativeMode,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
 import {
-  CollaborativeMode,
   getCollaborativeBestAlbums,
   getCollaborativeBestArtists,
   getCollaborativeBestSongs,
 } from "../../database/queries/collaborative";
+import { answer } from "../../tools/answer";
 import { affinityAllowed, logged, validate } from "../../tools/middleware";
 import { LoggedRequest } from "../../tools/types";
 import { intervalPerSchema } from "../../tools/zod";
@@ -46,7 +52,7 @@ router.get(
       mode,
       50,
     );
-    res.status(200).send(result);
+    answer<AffinitySong[]>(res)(result);
   },
 );
 
@@ -68,7 +74,7 @@ router.get(
       end,
       mode,
     );
-    res.status(200).send(result);
+    answer<AffinityAlbum[]>(res)(result);
   },
 );
 
@@ -90,6 +96,6 @@ router.get(
       end,
       mode,
     );
-    res.status(200).send(result);
+    answer<AffinityArtist[]>(res)(result);
   },
 );

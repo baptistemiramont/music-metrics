@@ -9,6 +9,7 @@ import {
   UserModel,
 } from "../Models";
 import { notRemoved, removed } from "../schemas/info";
+import { ShownListen } from "../schemas/types";
 import { User } from "../schemas/user";
 import { statsTimezone } from "./days";
 import { monthOfListen } from "./eras";
@@ -257,7 +258,7 @@ export const getSongs = async (
 ) => {
   const [hits, genreArtists] = await findNarrowing({ search, genre });
 
-  return InfosModel.aggregate([
+  return InfosModel.aggregate<ShownListen>([
     {
       $match: {
         owner: new Types.ObjectId(userId),
@@ -301,7 +302,7 @@ export const getItemListens = (
   itemMatch: { $match: object },
   { offset, number, month, ...order }: ItemListensPage,
 ) =>
-  InfosModel.aggregate([
+  InfosModel.aggregate<ShownListen>([
     itemMatch,
     ...(month
       ? [
@@ -322,7 +323,7 @@ export const getRemovedListens = (
   offset: number,
   number: number,
 ) =>
-  InfosModel.aggregate([
+  InfosModel.aggregate<ShownListen>([
     { $match: { owner: new Types.ObjectId(userId), ...removed } },
     { $sort: { played_at: -1 } },
     ...pageOfListens(offset, number),

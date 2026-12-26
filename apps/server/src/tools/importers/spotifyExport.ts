@@ -1,3 +1,4 @@
+import { ImportLookups, WaitReason } from "@music-metrics/contract";
 import { unlink } from "fs/promises";
 
 import { z } from "zod";
@@ -14,7 +15,6 @@ import {
   storeTrackAlbumArtist,
 } from "../../spotify/dbTools";
 import { backgroundTurn } from "../apis/backgroundTurn";
-import { WaitReason } from "../apis/heldBack";
 import { SpotifyAPI } from "../apis/spotifyApi";
 import { storeDetailsAtHand } from "../detailLookups";
 import { logger } from "../logger";
@@ -22,7 +22,7 @@ import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
 import { ImportPausedError } from "./pause";
 import { waitWhileHeldBack } from "./quota";
-import { HistoryImporter, ImporterStateType, ImportLookups } from "./types";
+import { HistoryImporter, ImporterStateType } from "./types";
 
 // What an import asks Spotify for
 export type ImportClient = Pick<SpotifyAPI, "search" | "getArtist">;

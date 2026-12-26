@@ -1,3 +1,4 @@
+import { SpotifyImage, SpotifyMe } from "@music-metrics/contract";
 import { Types } from "mongoose";
 
 import { getUserFromField, storeInUser } from "../../database";
@@ -53,14 +54,10 @@ export function playerRefusalOf(error: unknown) {
   }
 }
 
-export interface SpotifyMe {
-  id: string;
-  display_name: string;
-}
-
 interface SpotifyPlaylist {
   id: string;
   name: string;
+  images: SpotifyImage[] | null;
   owner: { id: string };
 }
 

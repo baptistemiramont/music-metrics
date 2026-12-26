@@ -1,6 +1,8 @@
+import { CollaborativeMode } from "@music-metrics/contract";
 import { PipelineStage, Types } from "mongoose";
 
 import { InfosModel, UserModel } from "../Models";
+import { LightSong } from "../schemas/types";
 import { ItemType } from "./stats";
 import {
   basicMatchUsers,
@@ -9,15 +11,19 @@ import {
   lightTrackLookupPipeline,
 } from "./statsTools";
 
-export enum CollaborativeMode {
-  AVERAGE = "average",
-  MINIMA = "minima",
-}
+// The shares of an item, beside its listens, those of the period and its share
+// for each account, in fields named after its id
+type Affinity = {
+  _id: string;
+  average_percents: number;
+  minima: number;
+  [ofAccount: string]: unknown;
+};
 
 // The items the accounts share most, ranked by the share of its listens each
 // account gives them: the average of the shares, or the smallest one. The
 // details are the stages that complete an item.
-const getCollaborativeBest = async (
+const getCollaborativeBest = async <Details>(
   itemType: ItemType,
   userIds: string[],
   start: Date,
@@ -46,7 +52,7 @@ const getCollaborativeBest = async (
   const totalOf = (owner: Types.ObjectId) =>
     totals.find(({ _id }) => _id.equals(owner))?.count ?? 0;
 
-  return InfosModel.aggregate([
+  return InfosModel.aggregate<Affinity & Details>([
     { $match: match },
     ...itemType.rows,
     // Each account leaves out the items it ranks nowhere, from its own rows.
@@ -112,14 +118,22 @@ export const getCollaborativeBestSongs = (
   mode: CollaborativeMode,
   limit: number,
 ) =>
-  getCollaborativeBest(ItemType.track, userIds, start, end, mode, limit, [
-    { $lookup: lightTrackLookupPipeline("_id") },
-    { $unwind: "$track" },
-    { $lookup: lightAlbumLookupPipeline() },
-    { $unwind: "$album" },
-    { $lookup: lightArtistLookupPipeline() },
-    { $unwind: "$artist" },
-  ]);
+  getCollaborativeBest<LightSong>(
+    ItemType.track,
+    userIds,
+    start,
+    end,
+    mode,
+    limit,
+    [
+      { $lookup: lightTrackLookupPipeline("_id") },
+      { $unwind: "$track" },
+      { $lookup: lightAlbumLookupPipeline() },
+      { $unwind: "$album" },
+      { $lookup: lightArtistLookupPipeline() },
+      { $unwind: "$artist" },
+    ],
+  );
 
 // The albums are the ones listened, which a merged version keeps.
 export const getCollaborativeBestAlbums = (
@@ -128,12 +142,20 @@ export const getCollaborativeBestAlbums = (
   end: Date,
   mode: CollaborativeMode,
 ) =>
-  getCollaborativeBest(ItemType.album, userIds, start, end, mode, 50, [
-    { $lookup: lightAlbumLookupPipeline("_id") },
-    { $unwind: "$album" },
-    { $lookup: lightArtistLookupPipeline("album.artists") },
-    { $unwind: "$artist" },
-  ]);
+  getCollaborativeBest<Omit<LightSong, "track">>(
+    ItemType.album,
+    userIds,
+    start,
+    end,
+    mode,
+    50,
+    [
+      { $lookup: lightAlbumLookupPipeline("_id") },
+      { $unwind: "$album" },
+      { $lookup: lightArtistLookupPipeline("album.artists") },
+      { $unwind: "$artist" },
+    ],
+  );
 
 // A listen counts for each credited artist of its song, but the ones its
 // account blacklisted.
@@ -143,7 +165,15 @@ export const getCollaborativeBestArtists = (
   end: Date,
   mode: CollaborativeMode,
 ) =>
-  getCollaborativeBest(ItemType.artist, userIds, start, end, mode, 50, [
-    { $lookup: lightArtistLookupPipeline("_id", false) },
-    { $unwind: "$artist" },
-  ]);
+  getCollaborativeBest<Pick<LightSong, "artist">>(
+    ItemType.artist,
+    userIds,
+    start,
+    end,
+    mode,
+    50,
+    [
+      { $lookup: lightArtistLookupPipeline("_id", false) },
+      { $unwind: "$artist" },
+    ],
+  );

@@ -16,6 +16,7 @@ const SONGS = [
   ["b-side", "single", ["band"]],
   ["duet", "other-album", ["singer", "band"]],
   ["solo", "other-album", ["singer"]],
+  ["demo", "unknown-album", ["newcomer"]],
 ];
 
 // Listens of each song, [song, album played from, times], credited like
@@ -190,9 +191,14 @@ describe(
     before(() => storeCatalog());
     before(() => createPrivateData());
 
-    // The answer of a route to an account that listened to the songs of the
-    // band, logged in
-    async function answer(path) {
+    const BAND_LISTENS = [
+      ["hit", "album", 3],
+      ["deep-cut", "album", 2],
+      ["b-side", "single", 1],
+    ];
+
+    // The answer of a route to an account with these listens, logged in
+    async function answer(path, rows = BAND_LISTENS) {
       const { jwtPrivateKey } = await getPrivateData();
       const user = await UserModel.create({
         username: "listener",
@@ -200,11 +206,7 @@ describe(
         settings: { dateFormat: "default", timezone: "Europe/Paris" },
       });
       await InfosModel.insertMany(
-        listensOf([
-          ["hit", "album", 3],
-          ["deep-cut", "album", 2],
-          ["b-side", "single", 1],
-        ]).map((listen) => ({ owner: user._id, ...listen })),
+        listensOf(rows).map((listen) => ({ owner: user._id, ...listen })),
       );
       const token = jwt.sign({ userId: user._id.toString() }, jwtPrivateKey);
       const response = await fetch(`${url}${path}`, {
@@ -248,6 +250,18 @@ describe(
           ["single", 1],
         ],
       });
+    });
+
+    it("answer the stats of an artist listened to on an album that is not known", async () => {
+      await queries.ArtistModel.create({ id: "newcomer", name: "newcomer" });
+
+      const { status, body } = await answer("/artist/newcomer/stats", [
+        ["demo", "unknown-album", 2],
+      ]);
+
+      assert.equal(status, 200);
+      assert.equal(body.total.count, 2);
+      assert.equal(body.firstLast, undefined);
     });
 
     it("turn down a limit that is not one", async () => {

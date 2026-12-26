@@ -1,6 +1,7 @@
 // Built as a single module by the tests of the queries: the models they fill
 // must be the ones the queries read, connected by the same mongoose, and the
 // cache an importer reads the one the tests fill.
+export { CollaborativeMode } from "@music-metrics/contract";
 export { connect, disconnect, Types } from "mongoose";
 export { app } from "../src/app";
 export {
@@ -25,7 +26,6 @@ export {
   getTotalListeningOfArtist,
 } from "../src/database/queries/artist";
 export {
-  CollaborativeMode,
   getCollaborativeBestAlbums,
   getCollaborativeBestArtists,
   getCollaborativeBestSongs,

@@ -1,10 +1,9 @@
+import { DateId, Listened, Timesplit } from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
 
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { dayNumber } from "../../tools/stretches";
-import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
-import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { dayIn, firstDayIn, lastDayIn, statsTimezone } from "./days";
 import { rankedAsTops } from "./ranking";
@@ -192,7 +191,7 @@ export const getLateDiscoveries = async (
 // A step of a period, from an hour to a year, or the whole period, with
 // all its listening and that of the songs first heard in it.
 export interface ExplorationStep {
-  _id: Record<string, number> | null;
+  _id: DateId | null;
   listened: Listened;
   newListened: Listened;
 }

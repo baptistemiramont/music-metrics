@@ -1,3 +1,14 @@
+import {
+  Artist,
+  ArtistAlbum,
+  ArtistSong,
+  ArtistStatsResponse,
+  ArtistTimelineResponse,
+  CountedList,
+  NeverListened,
+  RankResponse,
+  TrackInfoWithFullArtistAlbum,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -16,6 +27,7 @@ import {
   getArtistTimeline,
 } from "../database";
 import { getArtistsLinkedTo } from "../database/queries/localFiles";
+import { answer } from "../tools/answer";
 import { MalformedError, NotFoundError } from "../tools/errors/error";
 import {
   linkLocalArtist,
@@ -36,7 +48,7 @@ router.get("/:ids", isLoggedOrGuest, async (req, res) => {
   if (!artists || artists.length === 0) {
     throw new NotFoundError();
   }
-  res.status(200).send(artists);
+  answer<Artist[]>(res)(artists);
 });
 
 const getArtistStats = z.object({ id: z.string() });
@@ -49,16 +61,15 @@ router.get("/:id/stats", isLoggedOrGuest, async (req, res) => {
   if (!artist) {
     throw new NotFoundError();
   }
-  const promises = [
+  const [firstLast, total] = await Promise.all([
     getFirstAndLastListened(user, id),
     getTotalListeningOfArtist(user, id),
-  ];
-  const [firstLast, total] = await Promise.all(promises);
+  ]);
   if (!total) {
-    res.status(200).send({ code: "NEVER_LISTENED" });
+    answer<NeverListened>(res)({ code: "NEVER_LISTENED" });
     return;
   }
-  res.status(200).send({ artist, firstLast, total });
+  answer<ArtistStatsResponse>(res)({ artist, firstLast, total });
 });
 
 router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
@@ -70,7 +81,7 @@ router.get("/:id/rank", isLoggedOrGuest, async (req, res) => {
     throw new NotFoundError();
   }
   const rank = await getRankOf(ItemType.artist, user, id);
-  res.status(200).send(rank);
+  answer<RankResponse>(res)(rank);
 });
 
 router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
@@ -79,10 +90,10 @@ router.get("/:id/timeline", isLoggedOrGuest, async (req, res) => {
 
   const timeline = await getArtistTimeline(user, id, new Date());
   if (!timeline) {
-    res.status(200).send({ code: "NEVER_LISTENED" });
+    answer<NeverListened>(res)({ code: "NEVER_LISTENED" });
     return;
   }
-  res.status(200).send(timeline);
+  answer<ArtistTimelineResponse>(res)(timeline);
 });
 
 router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
@@ -91,7 +102,7 @@ router.get("/:id/listens", isLoggedOrGuest, async (req, res) => {
   const page = validate(req.query, itemListensSchema);
 
   const listens = await getArtistListens(user, id, page);
-  res.status(200).send(listens);
+  answer<TrackInfoWithFullArtistAlbum[]>(res)(listens);
 });
 
 const listOfArtist = z.object(listLimit);
@@ -104,7 +115,7 @@ router.get("/:id/songs", isLoggedOrGuest, async (req, res) => {
   const { limit } = validate(req.query, listOfArtist);
 
   const songs = await getArtistSongs(user, id, limit);
-  res.status(200).send(songs);
+  answer<CountedList<ArtistSong>>(res)(songs);
 });
 
 // The albums the songs of the artist were played from, the same way
@@ -114,7 +125,7 @@ router.get("/:id/albums", isLoggedOrGuest, async (req, res) => {
   const { limit } = validate(req.query, listOfArtist);
 
   const albums = await getArtistAlbums(user, id, limit);
-  res.status(200).send(albums);
+  answer<CountedList<ArtistAlbum>>(res)(albums);
 });
 
 const search = z.object({ query: z.string().min(3).max(64) });
@@ -123,7 +134,7 @@ router.get("/search/:query", isLoggedOrGuest, async (req, res) => {
   const { query } = validate(req.params, search);
 
   const results = await searchArtist(query);
-  res.status(200).send(results);
+  answer<Artist[]>(res)(results);
 });
 
 const blacklist = z.object({ id: z.string() });
@@ -187,5 +198,5 @@ router.post("/unlink/:id", logged, async (req, res) => {
 router.get("/:id/linked", isLoggedOrGuest, async (req, res) => {
   const { id } = validate(req.params, getArtistStats);
 
-  res.status(200).send(await getArtistsLinkedTo(id));
+  answer<Artist[]>(res)(await getArtistsLinkedTo(id));
 });

@@ -1,6 +1,9 @@
+import {
+  ImporterStateStatus,
+  ImportLookups,
+  WaitReason,
+} from "@music-metrics/contract";
 import { Types } from "mongoose";
-
-import { WaitReason } from "../apis/heldBack";
 
 export interface HistoryImporter<T extends ImporterStateType> {
   init: (
@@ -15,26 +18,13 @@ export interface HistoryImporter<T extends ImporterStateType> {
   ) => Promise<void>;
 }
 
-export type ImporterStateStatus =
-  | "progress"
-  | "paused"
-  | "success"
-  | "failure"
-  | "failure-removed";
-
-// What a run has to look up on Spotify, from where it started or resumed, and
-// what it has looked up: the songs of the account data.
 // Failed or paused: its files are kept to resume it, until it is cleaned up.
 export const isResumable = (status: ImporterStateStatus) =>
   status === "failure" || status === "paused";
 
-export interface ImportLookups {
-  done: number;
-  total: number;
-}
-
 export interface BaseImporterState {
   _id: Types.ObjectId;
+  createdAt: Date;
   user: Types.ObjectId;
   type: string;
   current: number;
