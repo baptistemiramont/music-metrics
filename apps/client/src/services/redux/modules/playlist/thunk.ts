@@ -5,16 +5,11 @@ import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { PlaylistContext } from "./types";
 
-export const fetchPlaylists = myAsyncThunk<Playlist[] | null, void>(
+export const fetchPlaylists = myAsyncThunk<Playlist[], void>(
   "@playlist/fetch",
   async () => {
-    try {
-      const { data } = await api.getPlaylists();
-      return data;
-    } catch (e) {
-      console.error(e);
-    }
-    return null;
+    const { data } = await api.getPlaylists();
+    return data;
   },
 );
 

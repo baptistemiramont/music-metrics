@@ -5,6 +5,7 @@ import { ThemeProvider } from "@mui/system";
 import { useSelector } from "react-redux";
 import Layout from "./components/Layout";
 import Message from "./components/Message";
+import FailureBanner from "./components/FailureBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import PageBoundary from "./components/PageBoundary";
 import PrivateRoute from "./components/PrivateRoute";
@@ -111,6 +112,7 @@ function App() {
             <Fragment key={language}>
               <Message />
               <UpdateBanner />
+              <FailureBanner />
               <PlaylistDialog />
               <Layout>
                 <PageBoundary>

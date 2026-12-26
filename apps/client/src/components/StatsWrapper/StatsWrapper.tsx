@@ -2,8 +2,9 @@ import { CircularProgress } from "@mui/material";
 import { ReactNode } from "react";
 import { NeverListened } from "@music-metrics/contract";
 import { useParams } from "react-router-dom";
-import { useAPI } from "../../services/hooks/hooks";
+import { usePageAPI } from "../../services/hooks/hooks";
 import FullscreenCentered from "../FullscreenCentered";
+import PageFailure from "../PageFailure";
 import Text from "../Text";
 import { texts } from "./texts";
 
@@ -22,7 +23,11 @@ export default function StatsWrapper<S extends object>({
   children,
 }: StatsWrapperProps<S>) {
   const params = useParams();
-  const stats = useAPI(getStats, params.id || "");
+  const { data: stats, failure } = usePageAPI(getStats, params.id || "");
+
+  if (failure) {
+    return <PageFailure missing={failure.missing} />;
+  }
 
   if (stats === null) {
     return (

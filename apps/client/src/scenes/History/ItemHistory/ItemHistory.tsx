@@ -5,10 +5,11 @@ import Header from "../../../components/Header";
 import IdealImage from "../../../components/IdealImage";
 import { MonthFilter } from "../../../components/ListFilters";
 import { SELECTION_HELP } from "../../../components/Selectable/Selectable.context";
+import PageFailure from "../../../components/PageFailure";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
-import { useAPI, useConditionalAPI } from "../../../services/hooks/hooks";
+import { usePageAPI, useConditionalAPI } from "../../../services/hooks/hooks";
 import { ALL_TIME, useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { useListOrder } from "../../../services/hooks/useListOrder";
 import {
@@ -81,7 +82,7 @@ function ItemListens({ item, id }: { item: HistoryItem; id: string }) {
       api.getItemListens(item, id, number, offset, page),
     asked,
   );
-  const details = useAPI(detailsOf[item], id);
+  const { data: details, failure } = usePageAPI(detailsOf[item], id);
   // The listens removed or put back so far, which change the months
   const [changes, setChanges] = useState(0);
   const [timeline] = useConditionalAPI(true, timelineAfter, item, id, changes);
@@ -93,6 +94,10 @@ function ItemListens({ item, id }: { item: HistoryItem; id: string }) {
     setQuery((previous) => changeAddress(previous, { month: chosen }), {
       replace: true,
     });
+
+  if (failure) {
+    return <PageFailure missing={failure.missing} />;
+  }
 
   return (
     <div>

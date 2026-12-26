@@ -19,6 +19,7 @@ const en = {
     // Before a year is chosen
     yearly: "Your listening from 1 December to 30 November",
     unreadable: "This recap cannot be read.",
+    missing: "There is no recap for this year.",
     loading:
       "Loading your recap, counting it the first time can take a bit of time",
     underWay: (year: number) =>
@@ -110,6 +111,7 @@ const fr: typeof en = {
     range: (year) => `Du 1er décembre ${year - 1} au 30 novembre ${year}`,
     yearly: "Ton écoute du 1er décembre au 30 novembre",
     unreadable: "Impossible de lire ce bilan.",
+    missing: "Il n'y a pas de bilan pour cette année.",
     loading:
       "Chargement de ton bilan, le premier calcul peut prendre un peu de temps",
     underWay: (year) =>

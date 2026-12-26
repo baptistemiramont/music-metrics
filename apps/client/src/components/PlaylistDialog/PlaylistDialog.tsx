@@ -22,6 +22,7 @@ import {
   addToPlaylist,
   fetchPlaylists,
 } from "../../services/redux/modules/playlist/thunk";
+import { loadOrNote } from "../../services/failedCalls";
 import { useAppDispatch } from "../../services/redux/tools";
 import Dialog from "../Dialog";
 import IdealImage from "../IdealImage";
@@ -46,7 +47,6 @@ export default function PlaylistDialog() {
   const playlistName =
     typedName ?? (context?.type === "list" ? context.name : "");
   const [selectedPlaylist, setSelectedPlaylist] = useState("");
-  const [requested, setRequested] = useState(false);
 
   const changeNumber = (newNb: number) => {
     if (!context || context.type === "specific") {
@@ -66,12 +66,11 @@ export default function PlaylistDialog() {
   const open = !!context;
 
   useEffect(() => {
-    if (open && !playlists && !requested) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRequested(true);
-      dispatch(fetchPlaylists()).catch(console.error);
+    if (!open || playlists) {
+      return undefined;
     }
-  }, [dispatch, open, playlists, requested]);
+    return loadOrNote(() => dispatch(fetchPlaylists()).unwrap());
+  }, [dispatch, open, playlists]);
 
   const canAdd =
     (tab === 0 && !!playlistName) || (tab === 1 && !!selectedPlaylist);

@@ -70,6 +70,12 @@ export function isUnreachable(error: unknown) {
   );
 }
 
+// Whether the server has nothing where a request asked: it would answer the
+// same again.
+export function isMissing(error: unknown) {
+  return isAxiosError(error) && error.response?.status === 404;
+}
+
 // So that nobody reads the stats of an account offline after its logout.
 export async function forgetKeptResponses() {
   LocalStorage.delete(KEPT_ACCOUNT_KEY);
