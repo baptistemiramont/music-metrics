@@ -341,6 +341,7 @@ Create a new Spotify playlist, a private one, or add songs to an existing playli
 
 - `204`: Successfully created or updated playlist
 - `400`: Invalid request, or `{ "code": "NO_SPOTIFY_TRACKS" }`, the tracks to add are all local files
+- `401`: Not logged in, or `{ "code": "AFFINITY_NOT_ALLOWED" }`, an affinity playlist while an admin disabled the affinity
 - `404`: Artist not found
 - `500`: Server error
 
