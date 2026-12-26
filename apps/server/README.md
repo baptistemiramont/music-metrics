@@ -1989,7 +1989,7 @@ Import privacy data.
 
 **Body:**
 
-- Multipart form with files named "imports"
+- Multipart form with files named "imports", 200 at most and 20 MB each
 
 **Response:**
 
@@ -2000,7 +2000,7 @@ Import privacy data.
 
 #### `POST /import/full-privacy`
 
-Import the extended streaming history, with the body and the responses of `POST /import/privacy`.
+Import the extended streaming history, along with the files of the account data or without them, with the body and the responses of `POST /import/privacy`. Its listens are stored without a request to Spotify, which is asked for the details of their versions later.
 
 #### `POST /import/retry`
 
@@ -2052,7 +2052,15 @@ Clean up a failed or paused import: its files are removed, and it can no longer 
 
 #### `GET /imports`
 
-Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`. While it runs, `lookups` gives what it has looked up on Spotify since it started or resumed, the versions of the extended streaming history or the songs of the account data, `done` out of `total`, and `quotaWaitUntil` the end of a wait for the Spotify quota, or for the request budget to have room again, which `waitReason` (`quota` or `budget`) tells apart.
+Get the imports of the account, the latest first. Each has its `status` (`progress`, `paused`, `success`, `failure` or `failure-removed`, failed or paused before it was cleaned up) and the listens of its files it has read, `current` out of `total`. While it runs, `lookups` gives what it has looked up on Spotify since it started or resumed, the songs of the account data, `done` out of `total`, and `quotaWaitUntil` the end of a wait for the Spotify quota, or for the request budget to have room again, which `waitReason` (`quota` or `budget`) tells apart.
+
+#### `GET /imports/awaited`
+
+Get what the imports of the instance left to ask Spotify for: the details of `versions`, and the images of `artists`.
+
+**Response:**
+
+- `200`: `{ "versions": number, "artists": number }`
 
 ## Global Preferences
 

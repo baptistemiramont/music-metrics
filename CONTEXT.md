@@ -28,6 +28,10 @@ _Avoid_: polled listen, live listen
 A **Listen** read from an export the account asked Spotify for, at the time the play ended.
 _Avoid_: exported listen, backfilled listen
 
+**Awaited details**:
+What Spotify is still to tell of a **Version** or an artist that an import stored with the names its export gives.
+_Avoid_: pending track, placeholder, incomplete version
+
 **Removed listen**:
 A **Listen** the account took out of its statistics, and can restore.
 _Avoid_: deleted listen, hidden listen
@@ -224,6 +228,12 @@ _Avoid_: quota (Spotify's), daily limit
 - Two **Versions** with the same ISRC are the same **Song**
 - An **Imported listen** is the same play as a **Listen** of its **Song** stored before the import, a **Recorded listen** or one imported earlier, that follows it by less than 15 minutes or precedes it by less than a minute, and is not stored again
 - A **Listen** stored before an import is the same play as one **Imported listen** at most, the closest
+- The two exports hold the same play when it ended in the same minute after as long, whatever name each gives its **Song**
+- An **Imported listen** of the account data, known to the minute alone, is the play of the extended streaming history that ended in that minute, of the same **Song** if there is one, and takes its **Version** and its time
+- A **Listen** the extended streaming history holds takes the time it gives, and is then the same play as an **Imported listen** less than a minute apart only
+- A **Listen** of a **Version** with **Awaited details** counts everywhere under the names of its export, but where the missing details are needed, as its **Release year**
+- **Awaited details** are asked for the **Versions** listened to last first, then for the artists, within the **Request budget** (ADR 0004)
+- A **Version** Spotify no longer has keeps its **Listens** and the names of its export
 - A **Listen** counts for each **Credited artist** of the **Version** it was played from, in every ranking and count of artists, even once that version is merged
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere, a **Recorded listen** and an **Imported listen** alike
 - A **Removed listen** counts nowhere, not even on the pages of its song, its album or its artist

@@ -1,6 +1,6 @@
 import { PipelineStage } from "mongoose";
 
-import { LOCAL_ID } from "../../tools/localFiles";
+import { NOT_ON_SPOTIFY } from "../../tools/awaitedDetails";
 import { ArtistModel } from "../Models";
 import { User } from "../schemas/user";
 import { basicMatch } from "./statsTools";
@@ -52,7 +52,7 @@ export const getArtistIdsToLookUp = async (max: number, now: Date) =>
   (
     await ArtistModel.find(
       {
-        id: { $not: LOCAL_ID },
+        id: { $not: NOT_ON_SPOTIFY },
         $or: [
           { genresLookedUpAt: { $exists: false } },
           {

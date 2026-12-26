@@ -6,11 +6,17 @@ export type ImporterStateStatus =
   | "failure-removed";
 
 // What a run has to look up on Spotify, from where it started or resumed, and
-// what it has looked up: the versions of the extended streaming history, the
-// songs of the account data.
+// what it has looked up: the songs of the account data.
 export interface ImportLookups {
   done: number;
   total: number;
+}
+
+// What the imports left to ask Spotify for: the details of versions, and the
+// images of artists.
+export interface AwaitedDetails {
+  versions: number;
+  artists: number;
 }
 
 export enum ImporterStateType {

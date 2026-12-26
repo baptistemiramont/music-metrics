@@ -13,7 +13,7 @@ function getKey(track: string, artist: string) {
   return `${track}-${artist}`;
 }
 
-export function getFromCacheString(userId: string, str: string) {
+function getFromCacheString(userId: string, str: string) {
   if (!(userId in cache)) {
     cache[userId] = {};
   }
@@ -29,7 +29,7 @@ export function getFromCache(
   return getFromCacheString(userId, key);
 }
 
-export function setToCacheString(
+function setToCacheString(
   userId: string,
   str: string,
   trackObject: SpotifyTrackCacheItem,

@@ -9,46 +9,18 @@ import { playsOf, spotifyVersionOf } from "./extendedHistory.mjs";
 
 const queries = await importQueries();
 
-// Versions neither stored nor met earlier in the history: the import asks
-// Spotify for them in 3 requests, of 50, 50 and 20.
-const unknownIds = Array.from({ length: 120 }, (_, i) => `paused-${i}`);
-
-// Answers as Spotify does, keeps the size of each request, and runs what is
-// given for a request while it is under way, by its number.
-function fakeSpotify(duringRequest) {
-  const asked = [];
-  return {
-    asked,
-    async getSeveralTracks(ids) {
-      asked.push(ids.length);
-      duringRequest[asked.length]?.();
-      return ids.map((id) => spotifyVersionOf(id));
-    },
-    async getArtist(id) {
-      return { id, name: id, genres: [], images: [] };
-    },
-  };
-}
-
 describe(
   "an extended streaming history import paused by its account",
   { skip: withoutDatabase },
   () => {
     const { InfosModel, Types, UserModel } = queries ?? {};
-    const {
-      FullPrivacyImporter,
-      clearCache,
-      createImporterState,
-      getImporterState,
-    } = queries ?? {};
+    const { FullPrivacyImporter, createImporterState, getImporterState } =
+      queries ?? {};
 
-    const duringRequest = {};
-    const spotify = fakeSpotify(duringRequest);
     let directory;
     let user;
-    let file;
+    let files;
     let stateId;
-    let paused;
     before(async () => {
       directory = await mkdtemp(join(tmpdir(), "music-metrics-import-"));
       user = await UserModel.create({
@@ -56,50 +28,42 @@ describe(
         spotifyId: new Types.ObjectId().toString(),
         settings: { dateFormat: "default" },
       });
-      const plays = playsOf(unknownIds);
-      file = join(directory, "plays.json");
-      await writeFile(file, JSON.stringify(plays));
+      const plays = playsOf(["old-1", "old-2", "new-1"]);
+      files = [join(directory, "old.json"), join(directory, "new.json")];
+      await writeFile(files[0], JSON.stringify(plays.slice(0, 2)));
+      await writeFile(files[1], JSON.stringify(plays.slice(2)));
       const state = await createImporterState(user._id.toString(), {
         type: "full-privacy",
         current: 0,
         total: plays.length,
-        metadata: [file],
+        metadata: files,
         status: "progress",
       });
       stateId = state._id.toString();
 
-      const importer = new FullPrivacyImporter(user, spotify);
-      duringRequest[2] = () => importer.pause();
-      await importer.init(null, [file]);
-      await assert.rejects(importer.run(stateId), {
-        name: "ImportPausedError",
-      });
-      paused = await getImporterState(stateId);
+      const importer = new FullPrivacyImporter(user);
+      await importer.init(null, files);
+      const running = importer.run(stateId);
+      importer.pause();
+      await assert.rejects(running, { name: "ImportPausedError" });
     });
     after(() => rm(directory, { recursive: true }));
 
-    it("stops before its next request to Spotify", () => {
-      assert.deepEqual(spotify.asked, [50, 50]);
+    const storedIds = async () =>
+      (await InfosModel.find({ owner: user._id })).map(({ id }) => id).sort();
+
+    it("stops before its next file, the latest listens stored first", async () => {
+      assert.deepEqual(await storedIds(), ["new-1"]);
+      assert.equal((await getImporterState(stateId)).current, 1);
     });
 
-    it("counts the versions it asked Spotify for, out of those it has to", () => {
-      assert.equal(paused.lookups.done, 100);
-      assert.equal(paused.lookups.total, 120);
-    });
-
-    it("resumes where it stopped, and stores every listen once", async () => {
-      // Emptied when an import resumes.
-      clearCache(user._id.toString());
-      const resumed = new FullPrivacyImporter(user, spotify);
-      await resumed.init(await getImporterState(stateId), [file]);
+    it("resumes, and stores every listen once", async () => {
+      const resumed = new FullPrivacyImporter(user);
+      await resumed.init(await getImporterState(stateId), files);
       await resumed.run(stateId);
 
-      assert.deepEqual(spotify.asked, [50, 50, 20]);
-      const listens = await InfosModel.find({ owner: user._id });
-      assert.deepEqual(listens.map(({ id }) => id).sort(), unknownIds.sort());
-      const state = await getImporterState(stateId);
-      assert.equal(state.lookups.done, 20);
-      assert.equal(state.lookups.total, 20);
+      assert.deepEqual(await storedIds(), ["new-1", "old-1", "old-2"]);
+      assert.equal((await getImporterState(stateId)).current, 3);
     });
   },
 );

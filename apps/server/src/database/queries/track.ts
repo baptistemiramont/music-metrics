@@ -32,14 +32,6 @@ const withPrimaryVersionAlbum = ({ album }: PrimaryVersion) => ({
 export const getTracks = (tracksId: string[]) =>
   TrackModel.find({ id: { $in: tracksId } });
 
-// Those of these versions that are stored, by their id alone.
-export const getStoredIds = async (ids: string[]) =>
-  new Set(
-    (await TrackModel.find({ id: { $in: ids } }, { id: 1 })).map(
-      (track) => track.id,
-    ),
-  );
-
 // A merged version has no listens of its own: its song is found under the
 // primary version.
 export const searchTrack = (str: string) =>

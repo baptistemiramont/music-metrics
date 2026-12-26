@@ -8,6 +8,9 @@ export interface Infos {
   artistIds: string[];
   durationMs: number;
   played_at: Date;
+  // How long it was played, which only the extended streaming history tells:
+  // with its time, it names the same play in both exports
+  playedMs?: number;
   // Why the listen counts nowhere: its main artist is blacklisted, though
   // their own page still counts it, or the account removed it.
   blacklistedBy?: ("artist" | "listen")[];
@@ -33,6 +36,7 @@ export const InfosSchema = new Schema<Infos>(
     durationMs: { type: Number },
 
     played_at: { type: Date, index: true },
+    playedMs: { type: Number, required: false },
     blacklistedBy: {
       type: [String],
       enum: ["artist", "listen"],

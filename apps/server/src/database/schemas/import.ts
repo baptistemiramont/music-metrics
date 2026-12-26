@@ -9,10 +9,6 @@ export const ImporterStateSchema = new Schema<ImporterState>(
     total: { type: Number, required: true },
     current: { type: Number, default: 0 },
     metadata: {},
-    period: {
-      type: new Schema({ start: Date, end: Date }, { _id: false }),
-      required: false,
-    },
     lookups: {
       type: new Schema({ done: Number, total: Number }, { _id: false }),
       required: false,

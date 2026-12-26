@@ -27,6 +27,8 @@ const withoutIsrc = {
   mergedInto: { $exists: false },
   isrc: { $exists: false },
   id: { $not: LOCAL_ID },
+  // Its details bring its ISRC
+  detailsAwaited: { $exists: false },
 };
 
 const toLookUpPipeline = () => [

@@ -1,23 +1,24 @@
-import { readFile } from "fs/promises";
+import { readFile, unlink } from "fs/promises";
 
 import { z } from "zod";
 
-import { getTracks as getStoredTracks } from "../../database";
-import { getAccountDataPeriods } from "../../database/queries/importer";
-import { getStoredIds } from "../../database/queries/track";
-import { Track } from "../../database/schemas/track";
+import { setImporterStateCurrent } from "../../database/queries/importer";
 import { User } from "../../database/schemas/user";
-import { SEVERAL_TRACKS_MAX } from "../apis/spotifyApi";
-import { getLocalPlaysOfExtendedHistory, isLocalUri } from "../localFiles";
+import {
+  ExtendedHistoryLine,
+  getLocalPlaysOfExtendedHistory,
+  isLocalUri,
+  MIN_PLAYED_MS,
+} from "../localFiles";
+import { longWriteDbLock } from "../lock";
 import { logger } from "../logger";
 import { Unpack } from "../types";
-import { compact } from "../arrays";
-import { getFromCacheString, setToCacheString } from "./cache";
-import { fromSpotify, Listen, ListenedVersion } from "./listens";
+import { ArtistIds, ExtendedPlay, storeExtendedPlays } from "./extendedPlays";
 import { storeLocalPlays } from "./localPlays";
-import { isWithinPeriods } from "./period";
-import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
-import { ImportPeriod } from "./types";
+import { ImportPausedError } from "./pause";
+import { PrivacyImporter } from "./privacy";
+import { ImportClient } from "./spotifyExport";
+import { FullPrivacyImporterState, HistoryImporter } from "./types";
 
 const fullPrivacyFileSchema = z.array(
   z.object({
@@ -26,224 +27,181 @@ const fullPrivacyFileSchema = z.array(
     spotify_track_uri: z.string().nullable(),
     master_metadata_track_name: z.string().nullable(),
     master_metadata_album_artist_name: z.string().nullable(),
+    master_metadata_album_album_name: z.string().nullish(),
   }),
 );
 
 export type FullPrivacyItem = Unpack<z.infer<typeof fullPrivacyFileSchema>>;
 
-const addListens = (
-  listens: Listen[],
-  track: ListenedVersion,
-  playedAts: string[],
-) => {
-  for (const playedAt of playedAts) {
-    listens.push({ track, playedAt: new Date(playedAt) });
-  }
-};
+const readJson = async (path: string): Promise<unknown> =>
+  JSON.parse((await readFile(path)).toString());
 
-// The version a play of the history counts for, none for a play the import
-// leaves out.
-const versionIdOf = (content: FullPrivacyItem, periods: ImportPeriod[]) => {
-  const uri = content.spotify_track_uri;
-  if (isLocalUri(uri)) {
-    // Spotify does not know a local file: its URI names it instead of an id,
-    // and its plays are stored once the versions are.
-    return undefined;
-  }
+const isExtendedHistory = (content: unknown) =>
+  Array.isArray(content) &&
+  (content.length === 0 || content[0]?.ms_played !== undefined);
+
+// The play a line of the history counts for, none for one the import leaves
+// out: a short one, one Spotify lost the title of, or one of a local file,
+// which its URI names instead of an id.
+const playOf = (line: FullPrivacyItem): ExtendedPlay | undefined => {
+  const uri = line.spotify_track_uri;
+  const title = line.master_metadata_track_name;
+  const artist = line.master_metadata_album_artist_name;
   if (
     !uri ||
-    !content.master_metadata_track_name ||
-    !content.master_metadata_album_artist_name
+    isLocalUri(uri) ||
+    !title ||
+    !artist ||
+    line.ms_played < MIN_PLAYED_MS
   ) {
     return undefined;
   }
-  if (content.ms_played < 30 * 1000) {
-    return undefined;
-  }
-  if (isWithinPeriods(periods, new Date(content.ts))) {
-    // Already imported from the account data (see PrivacyImporterState).
-    return undefined;
-  }
-  const id = FullPrivacyImporter.idFromSpotifyURI(uri);
-  if (!id) {
+  const versionId = uri.split(":")[2];
+  if (!versionId) {
     logger.warn(`Could not get spotify id from uri: ${uri}`);
+    return undefined;
   }
-  return id || undefined;
+  return {
+    versionId,
+    title,
+    artist,
+    album: line.master_metadata_album_album_name ?? "",
+    playedAt: new Date(line.ts),
+    playedMs: line.ms_played,
+  };
 };
 
-// The versions to ask Spotify for, those not stored yet, once each.
-const countUnknown = async (ids: (string | undefined)[]) => {
-  const distinct = [...new Set(compact(ids))];
-  const stored = await getStoredIds(distinct);
-  return distinct.filter((id) => !stored.has(id)).length;
-};
+interface HistoryFile {
+  path: string;
+  lines: number;
+  // The time of its first line, in the format of the export, which sorts
+  since: string;
+}
 
-const fromStored = (track: Track): ListenedVersion => ({
-  id: track.id,
-  name: track.name,
-  albumId: track.album,
-  artistIds: Array.from(track.artists),
-  durationMs: track.duration_ms,
-});
+// The extended streaming history, whose listens are stored at once with what
+// it tells: the details of their versions are asked to Spotify later, by the
+// detail lookups. Its files are read one at a time, the latest first, as years
+// of history do not fit in memory. The account data given along comes after,
+// for what the extended history does not hold.
+export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
+  private user: User;
 
-export class FullPrivacyImporter extends SpotifyExportImporter<
-  "full-privacy",
-  FullPrivacyItem
-> {
+  private userId: string;
+
+  private files: HistoryFile[] = [];
+
+  private historyLines = 0;
+
+  private accountData: PrivacyImporter;
+
+  private hasAccountData = false;
+
+  private resumeFrom = 0;
+
+  private pauseController = new AbortController();
+
   constructor(user: User, client?: ImportClient) {
-    super(user, fullPrivacyFileSchema, client);
+    this.user = user;
+    this.userId = user._id.toString();
+    this.accountData = new PrivacyImporter(user, client);
   }
 
-  static idFromSpotifyURI = (uri: string) => uri.split(":")[2];
-
-  search = async (spotifyIds: string[]) => {
-    if (spotifyIds.length === 0) {
-      return [];
-    }
-    return this.askSpotify((api) => api.getSeveralTracks(spotifyIds));
+  pause = () => {
+    this.pauseController.abort(new ImportPausedError());
+    this.accountData.pause();
   };
 
-  protected initWithFiles = async (filePaths: string[]) => {
-    const files = await Promise.all(filePaths.map((f) => readFile(f)));
-    const filesContent = files.map((f) => JSON.parse(f.toString()));
-
-    const totalContent = filesContent.reduce<FullPrivacyItem[]>((acc, curr) => {
-      acc.push(...curr);
-      return acc;
-    }, []);
-
-    return this.initWithJSONContent(totalContent);
-  };
-
-  resolvePendingListens = async (
-    idsToSearch: Record<string, string[]>,
-    items: Listen[],
-    force = false,
+  init = async (
+    existingState: Pick<FullPrivacyImporterState, "current"> | null,
+    filePaths: string[],
   ) => {
-    const ids = Object.keys(idsToSearch);
-    // Waits for enough versions to fill a request to Spotify.
-    if (ids.length < SEVERAL_TRACKS_MAX && !force) {
-      return idsToSearch;
+    const accountDataPaths: string[] = [];
+    try {
+      for (const path of filePaths) {
+        const content = await readJson(path);
+        if (!isExtendedHistory(content)) {
+          accountDataPaths.push(path);
+          continue;
+        }
+        const history = fullPrivacyFileSchema.safeParse(content);
+        if (!history.success) {
+          logger.error(
+            "A file of the extended streaming history could not be read",
+            JSON.stringify(history.error.issues.slice(0, 5), null, " "),
+          );
+          return null;
+        }
+        const [first] = history.data;
+        if (first) {
+          const { length: lines } = history.data;
+          this.files.push({ path, lines, since: first.ts });
+        }
+      }
+    } catch (error) {
+      logger.error(error);
+      return null;
     }
-    // Stored by an earlier import or by the polling, a track costs no request.
-    const storedTracks: Track[] = await getStoredTracks(ids);
-    const storedIds = new Set(storedTracks.map((track) => track.id));
-    for (const track of storedTracks) {
-      addListens(items, fromStored(track), idsToSearch[track.id] ?? []);
+    this.files.sort((a, b) => (a.since < b.since ? 1 : -1));
+    this.historyLines = this.files.reduce((sum, { lines }) => sum + lines, 0);
+    this.resumeFrom = existingState?.current ?? 0;
+    if (accountDataPaths.length === 0) {
+      return { total: this.historyLines };
     }
-    const missingIds = ids.filter((id) => !storedIds.has(id));
-    logger.info(
-      `${storedTracks.length} tracks already stored, ${missingIds.length} asked to Spotify`,
+    this.hasAccountData = true;
+    const inited = await this.accountData.init(
+      { current: Math.max(0, this.resumeFrom - this.historyLines) },
+      accountDataPaths,
     );
-    const searchedItems = await this.search(missingIds);
-    if (missingIds.length > 0) {
-      await this.countLookups(missingIds.length);
-    }
-    await this.storeTracks(compact(searchedItems));
-    for (const [index, searchedItem] of searchedItems.entries()) {
-      const id = missingIds[index];
-      if (!id) {
-        continue;
-      }
-      if (searchedItem === undefined) {
-        setToCacheString(this.userId.toString(), id, { exists: false });
-        continue;
-      }
-      const playedAt = idsToSearch[searchedItem.id];
-      if (!playedAt) {
-        logger.error("Cannot add item", searchedItem.id, "no played_at found");
-        continue;
-      }
-      setToCacheString(this.userId.toString(), searchedItem.id, {
-        exists: true,
-        track: searchedItem,
-      });
-      addListens(items, fromSpotify(searchedItem), playedAt);
-      logger.info(
-        `Adding ${searchedItem.name} - ${searchedItem.artists[0]?.name} from data`,
-      );
-    }
-    idsToSearch = {};
-    return idsToSearch;
+    return inited && { total: this.historyLines + inited.total };
   };
 
-  run = async (id: string) => {
-    this.id = id;
-    let items: Listen[] = [];
-    // Id of song to played_at
-    let idsToSearch: Record<string, string[]> = {};
-    // The first element whose listens wait in idsToSearch for their version,
-    // from which an interrupted import resumes, or they would never be stored.
-    // Their versions are found all at once, when idsToSearch is emptied.
-    let firstPending: number | undefined;
-    if (!this.elements) {
-      return false;
-    }
-    const accountData = await getAccountDataPeriods(this.userId);
-    if (accountData.periods.length > 0) {
-      logger.info(
-        `Leaving out the listens of ${accountData.periods.length} account data imports`,
-      );
-    }
-    if (accountData.withoutPeriod > 0) {
-      // Finished before their period was kept: their files are gone.
-      logger.warn(
-        `${accountData.withoutPeriod} account data imports kept no period: the listens they share with this history may count twice`,
-      );
-    }
-    const versionIds = this.elements.map((content) =>
-      versionIdOf(content, accountData.periods),
-    );
-    const leftOut = versionIds.filter((versionId) => !versionId).length;
-    if (leftOut > 0) {
-      logger.info(
-        `${leftOut} plays left out: local files, plays shorter than 30 seconds or imported from the account data`,
-      );
-    }
-    await this.startLookups(
-      await countUnknown(versionIds.slice(this.currentItem)),
-    );
-    for (let i = this.currentItem; i < this.elements.length; i += 1) {
-      this.stopIfPaused();
-      this.currentItem = i;
-      logger.info(`Importing... (${i}/${this.elements.length})`);
-      const content = this.elements[i]!;
-      const spotifyId = versionIds[i];
-      if (!spotifyId) {
-        continue;
+  // Read again from its start when it was interrupted: its listens stored
+  // before are known, and not stored twice.
+  private storeHistory = async (id: string) => {
+    const artistIds: ArtistIds = new Map();
+    const localLines: ExtendedHistoryLine[] = [];
+    let read = 0;
+    for (const { path, lines } of this.files) {
+      this.pauseController.signal.throwIfAborted();
+      const history = fullPrivacyFileSchema.parse(await readJson(path));
+      // The detail lookups replace the artists it names: never meanwhile
+      await longWriteDbLock.lock();
+      try {
+        await storeExtendedPlays(
+          this.userId,
+          history.flatMap((line) => playOf(line) ?? []),
+          artistIds,
+        );
+      } finally {
+        longWriteDbLock.unlock();
       }
-      const item = getFromCacheString(this.userId.toString(), spotifyId);
-      if (!item) {
-        const arrayOfPlayedAt = idsToSearch[spotifyId] ?? [];
-        arrayOfPlayedAt.push(content.ts);
-        idsToSearch[spotifyId] = arrayOfPlayedAt;
-        firstPending ??= i;
-        idsToSearch = await this.resolvePendingListens(idsToSearch, items);
-        if (Object.keys(idsToSearch).length === 0) {
-          firstPending = undefined;
-        }
-      } else if (item.exists) {
-        items.push({
-          track: fromSpotify(item.track),
-          playedAt: new Date(content.ts),
-        });
-      }
-      if (items.length >= 20) {
-        await this.storeBatch(items, firstPending);
-        items = [];
-      }
-    }
-    await this.resolvePendingListens(idsToSearch, items, true);
-    if (items.length > 0) {
-      await this.storeBatch(items);
-      items = [];
+      // Those kept may have been replaced once the lock is released
+      artistIds.clear();
+      localLines.push(
+        ...history.filter((line) => isLocalUri(line.spotify_track_uri)),
+      );
+      read += lines;
+      await setImporterStateCurrent(id, read);
     }
     // Once the tracks are stored, for the local files to join the artists and
     // the albums they brought.
     await storeLocalPlays(
       this.user,
-      getLocalPlaysOfExtendedHistory(this.elements),
+      getLocalPlaysOfExtendedHistory(localLines),
     );
-    return true;
+  };
+
+  run = async (id: string) => {
+    if (this.resumeFrom <= this.historyLines) {
+      await this.storeHistory(id);
+    }
+    this.pauseController.signal.throwIfAborted();
+    return this.hasAccountData
+      ? this.accountData.run(id, this.historyLines)
+      : true;
+  };
+
+  cleanup = async (filePaths: string[]) => {
+    await Promise.all(filePaths.map((path) => unlink(path)));
   };
 }

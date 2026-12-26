@@ -2,6 +2,7 @@ import { Response, Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 
+import { countAwaited } from "../database/queries/awaitedDetails";
 import {
   getImporterState,
   getUserImporterState,
@@ -53,10 +54,13 @@ const answerStart = (res: Response, started: boolean) => {
   res.status(200).send({ code: "IMPORT_STARTED" });
 };
 
+// Both exports at once: ten years of history take more than 50 files
+const MAX_FILES = 200;
+
 const upload = multer({
   dest: importFilesFolder,
   limits: {
-    files: 50,
+    files: MAX_FILES,
     fileSize: 1024 * 1024 * 20, // 20 mo
   },
 });
@@ -65,7 +69,7 @@ router.post(
   "/import/privacy",
   logged,
   notAlreadyImporting,
-  upload.array("imports", 50),
+  upload.array("imports", MAX_FILES),
   async (req, res) => {
     const { files, user } = req as LoggedRequest;
 
@@ -91,7 +95,7 @@ router.post(
   "/import/full-privacy",
   logged,
   notAlreadyImporting,
-  upload.array("imports", 50),
+  upload.array("imports", MAX_FILES),
   async (req, res) => {
     const { files, user } = req as LoggedRequest;
 
@@ -154,6 +158,11 @@ router.delete("/import/clean/:id", logged, async (req, res) => {
   const importState = await ownImportState(id, user);
   await cleanupImport(importState._id.toString());
   res.status(204).end();
+});
+
+// What the imports left to ask Spotify for, whatever account they are from
+router.get("/imports/awaited", logged, async (_req, res) => {
+  res.status(200).send(await countAwaited());
 });
 
 router.get("/imports", logged, async (req, res) => {
