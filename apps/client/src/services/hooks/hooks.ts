@@ -2,6 +2,8 @@ import { useMediaQuery } from "@mui/material";
 import { MouseEvent, TouchEvent, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
+import { loadOrNote } from "../failedCalls";
+import { isMissing } from "../offline";
 import { selectUser } from "../redux/modules/user/selector";
 import { UnboxPromise } from "../types";
 import { useNavigate } from "./useNavigate";
@@ -20,12 +22,12 @@ function requestOf(call: unknown, args: unknown[]): unknown[] {
   );
 }
 
-// Whether the answer is to this request, compared as the dependencies of an
-// effect are.
-function answers<D>(
-  answer: Answer<D> | null,
+// Whether the answer, or the failure, is to this request, compared as the
+// dependencies of an effect are.
+function answers<A extends { request: unknown[] }>(
+  answer: A | null,
   request: unknown[],
-): answer is Answer<D> {
+): answer is A {
   return (
     answer !== null &&
     answer.request.length === request.length &&
@@ -33,15 +35,24 @@ function answers<D>(
   );
 }
 
+// A request that failed, with its error.
+interface Failure {
+  request: unknown[];
+  error: unknown;
+}
+
 // The latest answer to the request while it is on, kept as the next one loads
 // and forgotten as it goes off. A response to a request replaced since is
-// dropped.
+// dropped. A request that fails is noted, to be asked again: told is whether the
+// page tells it by itself.
 function useAnswer<D>(
   request: unknown[],
   on: boolean,
   ask: () => Promise<{ data: D }>,
-): Answer<D> | null {
+  told = false,
+): { answer: Answer<D> | null; failure: Failure | null } {
   const [answer, setAnswer] = useState<Answer<D> | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   if (!on && answer !== null) {
     setAnswer(null);
   }
@@ -51,21 +62,28 @@ function useAnswer<D>(
       return undefined;
     }
     let replaced = false;
-    async function fetch() {
-      const result = await ask();
-      if (!replaced) {
-        setAnswer({ request, data: result.data });
+    const stop = loadOrNote(async () => {
+      setFailure(null);
+      try {
+        const result = await ask();
+        if (!replaced) {
+          setAnswer({ request, data: result.data });
+        }
+      } catch (error) {
+        if (!replaced) {
+          setFailure({ request, error });
+        }
+        throw error;
       }
-    }
-
-    fetch().catch(console.error);
+    }, told);
     return () => {
       replaced = true;
+      stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, ...request]);
 
-  return answer;
+  return { answer, failure };
 }
 
 // The data of the call, null until it answers and again as soon as its
@@ -75,8 +93,36 @@ export function useAPI<Fn extends (...ags: any[]) => Promise<{ data: D }>, D>(
   ...args: Parameters<Fn>
 ): null | UnboxPromise<ReturnType<Fn>>["data"] {
   const request = requestOf(call, args);
-  const answer = useAnswer(request, true, () => call(...args));
+  const { answer } = useAnswer(request, true, () => call(...args));
   return answers(answer, request) ? answer.data : null;
+}
+
+// The data of the call a whole page stands on, as useAPI gives it, and how the
+// call failed: the page has to show it, in place of its data.
+export function usePageAPI<
+  Fn extends (...ags: any[]) => Promise<{ data: D }>,
+  D,
+>(
+  call: Fn,
+  ...args: Parameters<Fn>
+): {
+  data: null | UnboxPromise<ReturnType<Fn>>["data"];
+  // missing: the server has nothing there, and would answer the same again
+  failure: { missing: boolean } | null;
+} {
+  const request = requestOf(call, args);
+  const { answer, failure } = useAnswer(
+    request,
+    true,
+    () => call(...args),
+    true,
+  );
+  return {
+    data: answers(answer, request) ? answer.data : null,
+    failure: answers(failure, request)
+      ? { missing: isMissing(failure.error) }
+      : null,
+  };
 }
 
 // The data of the call while the condition holds, null as soon as it does
@@ -90,7 +136,7 @@ export function useConditionalAPI<
   ...args: Parameters<Fn>
 ): [null | UnboxPromise<ReturnType<Fn>>["data"], boolean] {
   const request = requestOf(call, args);
-  const answer = useAnswer(request, condition, () => call(...args));
+  const { answer } = useAnswer(request, condition, () => call(...args));
   if (!condition) {
     return [null, false];
   }
@@ -108,22 +154,18 @@ export function useLoadByIds<T extends { id: string }>(
   const loaded = ids.length === 0 || ids.every((id) => id in items);
 
   useEffect(() => {
-    async function fetchItems() {
-      if (!loaded && ids.length > 0) {
-        try {
-          const { data } = await fetchByIds(ids);
-          setItems(
-            data.reduce<Record<string, T>>((acc, curr) => {
-              acc[curr.id] = curr;
-              return acc;
-            }, {}),
-          );
-        } catch (e) {
-          console.error(e);
-        }
-      }
+    if (loaded) {
+      return undefined;
     }
-    fetchItems();
+    return loadOrNote(async () => {
+      const { data } = await fetchByIds(ids);
+      setItems(
+        data.reduce<Record<string, T>>((acc, curr) => {
+          acc[curr.id] = curr;
+          return acc;
+        }, {}),
+      );
+    });
   }, [fetchByIds, items, ids, loaded]);
 
   return { items, loaded };

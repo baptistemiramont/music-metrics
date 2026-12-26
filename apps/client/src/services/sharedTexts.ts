@@ -52,6 +52,7 @@ const en = {
   cancel: "Cancel",
   save: "Save",
   close: "Close",
+  retry: "Try again",
   noData: "No data",
 };
 
@@ -103,6 +104,7 @@ const fr: typeof en = {
   cancel: "Annuler",
   save: "Enregistrer",
   close: "Fermer",
+  retry: "Réessayer",
   noData: "Aucune donnée",
 };
 

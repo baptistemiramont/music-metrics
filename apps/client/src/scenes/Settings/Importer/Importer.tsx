@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircularProgress, LinearProgress } from "@mui/material";
 import { useSelector } from "react-redux";
 import { AwaitedDetails } from "@music-metrics/contract";
 import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
 import { api } from "../../../services/apis/api";
+import { loadOrNote } from "../../../services/failedCalls";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { DateFormatter } from "../../../services/date";
@@ -25,14 +26,9 @@ export default function Importer() {
   const imports = useSelector(selectImportStates);
   const [awaited, setAwaited] = useState<AwaitedDetails>();
 
-  const fetch = useCallback(
-    (force = false) => dispatch(getImports(force)).catch(console.error),
-    [dispatch],
-  );
-
   useEffect(() => {
-    fetch().catch(console.error);
-  }, [fetch]);
+    return loadOrNote(() => dispatch(getImports()).unwrap());
+  }, [dispatch]);
 
   const running = imports?.find((st) => st.status === "progress");
 
@@ -45,7 +41,7 @@ export default function Importer() {
       return;
     }
     async function refresh() {
-      await fetch(true).catch(console.error);
+      await dispatch(getImports(true)).catch(console.error);
       timeout.current = setTimeout(refresh, REFRESH_IF_RUNNING_INTERVAL);
     }
 
@@ -54,14 +50,14 @@ export default function Importer() {
     }, REFRESH_IF_RUNNING_INTERVAL);
 
     return () => clearTimeout(timeout.current);
-  }, [fetch, isAtLeastOneImportRunning]);
+  }, [dispatch, isAtLeastOneImportRunning]);
 
   // Read again as the import goes on, and once it ended.
   useEffect(() => {
-    api
-      .getAwaitedDetails()
-      .then(({ data }) => setAwaited(data))
-      .catch(console.error);
+    return loadOrNote(async () => {
+      const { data } = await api.getAwaitedDetails();
+      setAwaited(data);
+    });
   }, [running?.current, isAtLeastOneImportRunning]);
 
   if (!imports) {

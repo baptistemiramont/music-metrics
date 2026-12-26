@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Timesplit } from "@music-metrics/contract";
+import { noteFailedCall } from "../failedCalls";
 import { Interval } from "../intervals";
 
 // The items a page of an infinite list asks the server for.
@@ -55,12 +56,16 @@ export function useInfiniteScroll<T, O = undefined>(
   // Whether a page of the list is on its way: InfiniteScroll asks again as
   // the list empties, and would have the same page sent twice.
   const loading = useRef(false);
+  // The page asked for last, once it failed: of which list, and whether it was
+  // to start it
+  const [failure, setFailure] = useState<{ listKey: string; isNew: boolean }>();
 
   // Asks for the next page of the list, or for its first one again.
   const load = (isNew = false) => {
     if ((!hasMore || loading.current) && !isNew) return;
     const asked = list.current;
     loading.current = true;
+    setFailure(undefined);
     call(
       interval.start,
       interval.end,
@@ -80,7 +85,12 @@ export function useInfiniteScroll<T, O = undefined>(
           hasMore: more,
         }));
       })
-      .catch(console.error)
+      .catch((error) => {
+        console.error(error);
+        if (asked === list.current) {
+          setFailure({ listKey, isNew });
+        }
+      })
       .finally(() => {
         if (asked === list.current) {
           loading.current = false;
@@ -89,12 +99,19 @@ export function useInfiniteScroll<T, O = undefined>(
   };
   const startList = useEffectEvent(() => load(true));
   const loadMore = useEffectEvent(() => load());
+  const loadAgain = useEffectEvent(() => load(failure?.isNew));
 
   useEffect(() => {
     list.current += 1;
     loading.current = false;
     startList();
   }, [listKey]);
+
+  const failed = failure?.listKey === listKey;
+  useEffect(
+    () => (failed ? noteFailedCall(() => loadAgain()) : undefined),
+    [failed],
+  );
 
   // InfiniteScroll asks for more when the end of the list comes into view. On a
   // tall screen the first items leave it in view, and nothing would ask again.

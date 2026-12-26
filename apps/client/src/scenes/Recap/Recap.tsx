@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Grid, MenuItem, Select } from "@mui/material";
 import { IosShare, Refresh } from "@mui/icons-material";
@@ -12,11 +12,12 @@ import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import Loader from "../../components/Loader";
 import LoadingButton from "../../components/LoadingButton";
+import RetryButton from "../../components/RetryButton";
 import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
 import { DateFormatter } from "../../services/date";
-import { useIsGuest } from "../../services/hooks/hooks";
+import { useIsGuest, usePageAPI } from "../../services/hooks/hooks";
 import { useNavigate } from "../../services/hooks/useNavigate";
 import { formatNumber } from "../../services/numbers";
 import { alertMessage } from "../../services/redux/modules/message/reducer";
@@ -73,30 +74,18 @@ export default function Recap() {
   const isGuest = useIsGuest();
   const [query, setQuery] = useSearchParams();
   const asked = Number(query.get("year")) || undefined;
-  // What the server answered for the recap year asked, until another one is
-  const [loaded, setLoaded] = useState<{
+  const { data, failure } = usePageAPI(api.getRecap, asked);
+  // The recap counted again, over the one read, until another one is asked
+  const [countedAgain, setCountedAgain] = useState<{
     asked: number | undefined;
-    answer?: RecapAnswer;
-    failed?: boolean;
+    answer: RecapAnswer;
   } | null>(null);
-  const shown = loaded?.asked === asked ? loaded : null;
-  const answer = shown?.answer ?? null;
-  const failed = !!shown?.failed;
+  const answer =
+    countedAgain && countedAgain.asked === asked ? countedAgain.answer : data;
   const [generating, setGenerating] = useState(false);
   const [sharing, setSharing] = useState(false);
   const t = texts().page;
   const cards = cardTexts();
-
-  useEffect(() => {
-    let current = true;
-    api
-      .getRecap(asked)
-      .then(({ data }) => current && setLoaded({ asked, answer: data }))
-      .catch(() => current && setLoaded({ asked, failed: true }));
-    return () => {
-      current = false;
-    };
-  }, [asked]);
 
   function chooseYear(year: number) {
     query.set("year", String(year));
@@ -124,8 +113,8 @@ export default function Recap() {
   async function generate(year: number) {
     setGenerating(true);
     try {
-      const { data } = await api.generateRecap(year);
-      setLoaded({ asked, answer: data });
+      const { data: again } = await api.generateRecap(year);
+      setCountedAgain({ asked, answer: again });
       dispatch(
         alertMessage({ level: "success", message: t.countedAgain(year) }),
       );
@@ -150,10 +139,13 @@ export default function Recap() {
     }
   }
 
-  if (failed) {
+  if (failure && !answer) {
     return (
       <Page>
-        <Text size="normal">{t.unreadable}</Text>
+        <Text element="div" size="normal">
+          {failure.missing ? t.missing : t.unreadable}
+        </Text>
+        {!failure.missing && <RetryButton />}
       </Page>
     );
   }
