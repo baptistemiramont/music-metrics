@@ -40,6 +40,7 @@ export {
   getReturns,
 } from "../src/database/queries/discoveries";
 export {
+  getCurrentStreak,
   getDeepDives,
   getHookedSongs,
   getHooksOfPeriod,

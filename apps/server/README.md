@@ -788,6 +788,16 @@ The listens of each day of the period with a listen, and what they tell: its bus
 
 `timezone` is the time zone of the statistics, `today` the day of now in it. The days of the period run from `from`, the first listen of the account or the start of the period, to `to`, today or the last day of the period, both included, and `periodDays` counts them. `longestStreak` counts only the days of the period, `currentStreak` the days in a row up to today, or up to yesterday while today has no listen, whatever the period.
 
+#### `GET /spotify/habits/streak`
+
+The current streak: the days in a row with a listen up to today, or up to yesterday while today has none yet, in which case `listenedToday` is `false`.
+
+**Response:**
+
+```json
+{ "days": 9, "listenedToday": true }
+```
+
 #### `GET /spotify/habits/week`
 
 The typical week of the period: the listens of each hour of each weekday with a listen, the weekday from 1 on Monday to 7 on Sunday. Compared with the usual week, the typical week of the whole history up to now, unless the period has none of its listens or all of them.

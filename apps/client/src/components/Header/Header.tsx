@@ -16,6 +16,8 @@ interface HeaderProps {
   title: React.ReactNode;
   tinyTitle?: string;
   subtitle: ReactNode;
+  /** Under the title and the subtitle, whatever the width */
+  underTitle?: ReactNode;
   hideInterval?: boolean;
 }
 
@@ -25,6 +27,7 @@ export default function Header({
   title,
   tinyTitle,
   subtitle,
+  underTitle,
   hideInterval,
 }: HeaderProps) {
   const dispatch = useAppDispatch();
@@ -44,6 +47,7 @@ export default function Header({
             {siderIsDrawer && tinyTitle ? tinyTitle : title}
           </Text>
           {!siderIsDrawer && <Text size="normal">{subtitle}</Text>}
+          {underTitle}
         </div>
       </div>
       {right}

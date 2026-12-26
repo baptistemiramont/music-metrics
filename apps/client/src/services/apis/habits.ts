@@ -1,5 +1,6 @@
 import {
   CountedList,
+  CurrentStreak,
   HooksOfPeriod,
   ListeningDays,
   PartArtist,
@@ -16,6 +17,7 @@ import { get } from "./http";
 export const habitsApi = {
   getListeningDays: (start: Date, end: Date) =>
     get<ListeningDays>("/spotify/habits/days", { start, end }),
+  getCurrentStreak: () => get<CurrentStreak>("/spotify/habits/streak"),
   getTypicalWeek: (start: Date, end: Date) =>
     get<TypicalWeek>("/spotify/habits/week", { start, end }),
   getPartsOfDay: (start: Date, end: Date) =>

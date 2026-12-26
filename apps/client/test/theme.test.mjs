@@ -95,6 +95,12 @@ for (const selector of [".dark-vars", ".light-vars"]) {
         readable(mark, "--background", GRAPHIC);
       }
     });
+
+    it("keep the flames of the streak visible on the page", () => {
+      for (const flame of ["--primary", "--text-grey", ...series]) {
+        readable(flame, "--content-background", GRAPHIC);
+      }
+    });
   });
 }
 

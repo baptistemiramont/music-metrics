@@ -24,6 +24,13 @@ export interface ListeningDays {
   periodDays: number;
 }
 
+// The days in a row with a listen up to today, or up to yesterday while today
+// has none yet.
+export interface CurrentStreak {
+  days: number;
+  listenedToday: boolean;
+}
+
 export type PartOfDay = "morning" | "afternoon" | "evening" | "night";
 
 interface Counted extends Listened {

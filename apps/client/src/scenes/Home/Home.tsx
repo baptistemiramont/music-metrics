@@ -1,4 +1,4 @@
-import { Grid } from "@mui/material";
+import { Grid, useMediaQuery } from "@mui/material";
 import { useSelector } from "react-redux";
 import Header from "../../components/Header";
 import ArtistsListened from "../../components/ImplementedCards/ArtistsListened";
@@ -11,10 +11,13 @@ import ListeningRepartition from "../../components/ImplementedCharts/ListeningRe
 import TimeListenedPer from "../../components/ImplementedCharts/TimeListenedPer";
 import { selectUser } from "../../services/redux/modules/user/selector";
 import s from "./index.module.css";
+import Streak from "./Streak";
 import { texts } from "./texts";
 
 export default function Home() {
   const user = useSelector(selectUser);
+  // Narrower, the streak beside the period would cut the title
+  const streakBesidePeriod = useMediaQuery("(min-width: 1101px)");
 
   if (!user) {
     return null;
@@ -28,6 +31,8 @@ export default function Home() {
         title={t.welcome(user.username)}
         tinyTitle={t.tinyTitle}
         subtitle={t.subtitle}
+        underTitle={!streakBesidePeriod && <Streak tiny />}
+        right={streakBesidePeriod && <Streak />}
       />
       <div className={s.content}>
         <Grid container spacing={2} sx={{ alignItems: "stretch" }}>
