@@ -34,7 +34,7 @@
 
 ## Features
 
-- **Home**: the songs, time and artists listened over a period and how they compare with the one before, the best artist and the best song.
+- **Home**: the songs, time and artists listened over a period and how they compare with the one before, the best artist and the best song. A flame counts the days in a row with a listen, and grows from 1 day to 1000.
 - **History**: every listen, the latest first, over the period or since the first one. It searches its songs and narrows to a genre, and a tap on a listen opens its song.
 - **Any period**: today, this week, this month, this year, since the first listen or between two dates, applied to every page. Weeks start on Monday, or on Sunday for an account that chooses it in its settings.
 - **Tops**: the most listened songs, artists and albums, by number of listens or by duration. They sort by any column, search their names and narrow to a genre, and a tap on a row opens its page. The songs become a private Spotify playlist in a tap, as do the other lists of songs: the forgotten ones and those always there, the new ones, the late discoveries and the hooked ones of the period, those of the recap and those of this day in earlier years.
