@@ -15,7 +15,7 @@ import { router as metricsRouter } from "./routes/metrics";
 import { router as notificationsRouter } from "./routes/notifications";
 import { router as oauthRouter } from "./routes/oauth";
 import { router as searchRouter } from "./routes/search";
-import { router as spotifyRouter } from "./routes/spotify";
+import { spotifyRouters } from "./routes/spotify";
 import { router as trackRouter } from "./routes/track";
 import { router as versionsRouter } from "./routes/versions";
 import { get } from "./tools/env";
@@ -100,7 +100,10 @@ app.use(express.json());
 const routers: [string, express.Router][] = [
   ["/", indexRouter],
   ["/oauth", oauthRouter],
-  ["/spotify", spotifyRouter],
+  ...spotifyRouters.map((router): [string, express.Router] => [
+    "/spotify",
+    router,
+  ]),
   ["/global", globalRouter],
   ["/artist", artistRouter],
   ["/album", albumRouter],

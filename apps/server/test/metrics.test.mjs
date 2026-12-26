@@ -37,6 +37,8 @@ describe("the HTTP metrics", () => {
       "/artist/2/stats",
       "/ARTIST/3/stats",
       "/album/1/stats",
+      "/spotify/journey/forgotten/songs",
+      "/spotify/recap",
       "/accounts",
     ]) {
       assert.equal((await fetch(url + path)).status, 401);
@@ -45,6 +47,8 @@ describe("the HTTP metrics", () => {
     assert.deepEqual(await countedRequests(401), {
       "/artist/:id/stats": 3,
       "/album/:id/stats": 1,
+      "/spotify/journey/forgotten/:items": 1,
+      "/spotify/recap": 1,
       "/accounts": 1,
     });
   });
