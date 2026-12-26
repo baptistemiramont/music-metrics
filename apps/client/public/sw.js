@@ -106,7 +106,7 @@ async function keepShell(page) {
   const kept = (await cache.keys()).map((request) => request.url);
   const missing = assets.filter((url) => !kept.includes(url));
   // A file missing leaves the previous version whole, offline.
-  await Promise.all(missing.map((url) => cache.add(url)));
+  await Promise.all(missing.map((url) => keepFile(cache, url)));
   await cache.put("/", response);
 
   const older = kept.filter(
@@ -119,6 +119,18 @@ async function keepShell(page) {
     // responses.
     await caches.delete(API_CACHE);
   }
+}
+
+async function keepFile(cache, url) {
+  const response = await fetch(url);
+  if (!isFile(response, url)) {
+    throw new Error(`${url} is not served`);
+  }
+  await cache.put(url, response);
+}
+
+function isFile(response, url) {
+  return isFileAsked(url, response.ok, response.headers.get("content-type"));
 }
 
 // Every route of the client is index.html: the page comes from the network
@@ -149,7 +161,7 @@ async function fromCacheFirst(request) {
     return cached;
   }
   const response = await fetch(request);
-  if (response.ok) {
+  if (isFile(response, request.url)) {
     const cache = await caches.open(SHELL_CACHE);
     await cache.put(request, response.clone());
   }
