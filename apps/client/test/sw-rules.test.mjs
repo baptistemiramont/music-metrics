@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const {
+  isFileAsked,
   isKeptRequest,
   isUpdateCheck,
   keptKey,
@@ -41,6 +42,22 @@ describe("shellAssets", () => {
     assert.deepEqual(shellAssets(withFont, "https://music.example"), [
       "https://music.example/variables.js",
     ]);
+  });
+});
+
+describe("isFileAsked", () => {
+  const script = "https://music.example/static/js/async/7.30c961e813.js";
+
+  it("takes the script asked for", () => {
+    assert.equal(isFileAsked(script, true, "application/javascript"), true);
+  });
+
+  it("refuses index.html in place of a script the server no longer has", () => {
+    assert.equal(isFileAsked(script, true, "text/html; charset=utf-8"), false);
+  });
+
+  it("refuses a failure", () => {
+    assert.equal(isFileAsked(script, false, "application/javascript"), false);
   });
 });
 

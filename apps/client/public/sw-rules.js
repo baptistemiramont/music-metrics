@@ -61,6 +61,14 @@ function shellAssets(html, origin) {
   return [...assets];
 }
 
+// Whether an answer is the file asked for. The server answers index.html for a
+// script or a style it no longer has, as after a deployment: kept under their
+// name, it would break the page that loads them.
+function isFileAsked(url, ok, contentType) {
+  const isStatic = new URL(url).pathname.startsWith("/static/");
+  return ok && !(isStatic && contentType?.startsWith("text/html"));
+}
+
 // What to show of a push, as the server writes it (tools/notifications there).
 function shownNotification(text) {
   let sent = {};
@@ -88,6 +96,7 @@ function pageOf(url, origin) {
 if (typeof module === "object") {
   module.exports = {
     apiBase,
+    isFileAsked,
     isKeptRequest,
     isUpdateCheck,
     keptKey,
