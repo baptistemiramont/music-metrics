@@ -48,7 +48,12 @@ const details = (id, fields = {}) => ({
 describe("an import of both exports", { skip: withoutDatabase }, () => {
   const { AlbumModel, ArtistModel, InfosModel, TrackModel } = queries ?? {};
   const { Types, UserModel, FullPrivacyImporter } = queries ?? {};
-  const { completeDetails, countAwaited, createImporterState } = queries ?? {};
+  const { countAwaited, createImporterState } = queries ?? {};
+  const { countCompletedListens, createDetailLookups, getReachedAt } =
+    queries ?? {};
+  const { QuotaExceededError } = queries ?? {};
+
+  const completeDetails = (client) => createDetailLookups().complete(client);
   const { storeDetailsAtHand, storeIterationOfLoop, HttpError, SpotifyAPI } =
     queries ?? {};
   const { getImporterState, correctListen, removeListens } = queries ?? {};
@@ -120,6 +125,9 @@ describe("an import of both exports", { skip: withoutDatabase }, () => {
       async getSeveralTracks(ids) {
         asked.push(...ids);
         return ids.map((id) => versions.find((version) => version.id === id));
+      },
+      async searchTracks() {
+        return [];
       },
       async getArtistIfAny(id) {
         asked.push(id);
@@ -252,9 +260,7 @@ describe("an import of both exports", { skip: withoutDatabase }, () => {
     const client = answering(["old", "new", "middle"].map((id) => details(id)));
 
     await completeDetails(client);
-    assert.deepEqual(client.asked, ["new", "middle", "old"]);
-    assert.deepEqual(await countAwaited(), { versions: 0, artists: 1 });
-    await completeDetails(client);
+    assert.deepEqual(client.asked, ["new", "middle", "old", "singer-id"]);
     assert.deepEqual(await countAwaited(), { versions: 0, artists: 0 });
     assert.equal(await completeDetails(client), 0);
 
@@ -470,13 +476,113 @@ describe("an import of both exports", { skip: withoutDatabase }, () => {
     },
   );
 
+  const awaitedOnly = { detailsAwaited: { $exists: true } };
+
+  // Once Spotify held back the tracks asked by id.
+  const HELD_UNTIL = new Date("2026-03-02T08:00:00Z");
+  const searching = (results) => {
+    const client = answering([]);
+    const searches = [];
+    return {
+      ...client,
+      searches,
+      async getSeveralTracks() {
+        client.asked.push("by id");
+        throw new QuotaExceededError("tracks", HELD_UNTIL);
+      },
+      async searchTracks(title, artist) {
+        searches.push([title, artist]);
+        return results[title] ?? [];
+      },
+      async getArtistIfAny(id) {
+        return { id, name: "Singer", genres: [], images: [] };
+      },
+    };
+  };
+
+  it("searches the versions by name while their ids are held back", async () => {
+    await importFiles([
+      extended("one", "2026-03-01T12:00:00Z"),
+      extended("two", "2025-03-01T12:00:00Z"),
+      extended("three", "2024-03-01T12:00:00Z"),
+    ]);
+    const client = searching({
+      // Its results may hold others that are awaited too
+      "Title one": [details("other"), details("one"), details("three")],
+      // The same title, but not the version played
+      "Title two": [details("cover", { name: "Title two" })],
+    });
+    let now = new Date("2026-03-01T20:00:00Z").getTime();
+    const lookups = createDetailLookups(() => now);
+
+    await lookups.complete(client);
+    assert.deepEqual(await getReachedAt(), new Date("2025-03-01T12:00:00Z"));
+    await lookups.complete(client);
+    assert.equal(lookups.getWait("versions"), undefined);
+    await lookups.complete(client);
+
+    assert.deepEqual(client.searches, [
+      ["Title one", "Singer"],
+      ["Title two", "Singer"],
+    ]);
+    assert.equal(await TrackModel.countDocuments({ id: "cover" }), 0);
+    assert.deepEqual(await countAwaited(), { versions: 1, artists: 0 });
+    assert.deepEqual(await countCompletedListens(user), {
+      total: 3,
+      completed: 2,
+    });
+    assert.deepEqual(await getReachedAt(), new Date("2025-03-01T12:00:00Z"));
+    assert.deepEqual(lookups.getWait("versions"), {
+      until: HELD_UNTIL,
+      reason: "quota",
+    });
+    const byId = () => client.asked.filter((asked) => asked === "by id").length;
+    assert.equal(byId(), 1);
+
+    now = HELD_UNTIL.getTime();
+    await lookups.complete(client);
+    assert.equal(byId(), 2);
+  });
+
+  it("leaves the searches to a running import", async () => {
+    await importFiles([extended("one", "2026-03-01T12:00:00Z")]);
+    const client = searching({ "Title one": [details("one")] });
+    const lookups = createDetailLookups(() => 0);
+
+    await lookups.complete(client, true);
+    assert.deepEqual(client.searches, []);
+    await lookups.complete(client);
+    assert.equal((await countAwaited()).versions, 0);
+  });
+
+  it("goes on past a title the search cannot read", async () => {
+    await importFiles([
+      extended("one", "2026-03-01T12:00:00Z"),
+      extended("two", "2025-03-01T12:00:00Z"),
+    ]);
+    const client = searching({ "Title two": [details("two")] });
+    const lookups = createDetailLookups(() => 0);
+    const { searchTracks } = client;
+    client.searchTracks = async (title, artist) => {
+      if (title === "Title one") {
+        throw new HttpError({ status: 400, statusText: "", body: "" });
+      }
+      return searchTracks(title, artist);
+    };
+
+    await lookups.complete(client);
+    await lookups.complete(client);
+
+    assert.deepEqual(await TrackModel.distinct("id", awaitedOnly), ["one"]);
+  });
+
   it("keeps the versions awaited when Spotify refuses the access", async () => {
     const refused = new SpotifyAPI(user._id.toString(), async () => {
       throw new HttpError({ status: 403, statusText: "", body: "" });
     });
     await importFiles([extended("one", "2026-03-01T12:00:42Z")]);
 
-    await assert.rejects(completeDetails(refused));
+    assert.equal(await completeDetails(refused), 0);
 
     assert.equal((await countAwaited()).versions, 1);
   });

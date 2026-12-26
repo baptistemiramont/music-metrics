@@ -94,7 +94,7 @@ type ArtistsClient = Pick<SpotifyAPI, "getArtist">;
 
 // Artist images and genres take one request per artist. Past the Spotify
 // quota, artists are stored with what their tracks tell about them, and
-// completeArtists fills them in later: nothing waits for the quota to reset.
+// completeArtist fills them in later: nothing waits for the quota to reset.
 // A used-up request budget is thrown instead, for the import to wait for it:
 // the recording of the listens would complete them outside the budget.
 const getArtistsOrIncomplete = async (
@@ -144,54 +144,49 @@ const getArtistsOrIncomplete = async (
   return [...artists, ...incompleteArtists];
 };
 
-// Fills in a few incomplete artists, those listened to last first, and gives
-// how many it asked Spotify for.
-export const completeArtists = async (
+// Fills in the incomplete artist listened to last, and gives how many it asked
+// Spotify for.
+export const completeArtist = async (
   client: Pick<SpotifyAPI, "getArtistIfAny">,
-  max: number,
 ) => {
-  const incompleteArtists: Artist[] = await ArtistModel.find({
-    incomplete: true,
-  })
-    .sort({ detailsAwaited: -1 })
-    .limit(max);
-  let completed = 0;
-  for (const { id } of incompleteArtists) {
-    const artist = await client.getArtistIfAny(id);
-    if (!artist) {
-      // Spotify no longer returns it: it keeps what its tracks told about it.
-      await ArtistModel.updateOne(
-        { id },
-        { $unset: { incomplete: 1, detailsAwaited: 1 } },
-      );
-      continue;
-    }
+  const incomplete = await ArtistModel.findOne({ incomplete: true }).sort({
+    detailsAwaited: -1,
+  });
+  if (!incomplete) {
+    return 0;
+  }
+  const { id } = incomplete;
+  const artist = await client.getArtistIfAny(id);
+  if (!artist) {
+    // Spotify no longer returns it: it keeps what its tracks told about it.
     await ArtistModel.updateOne(
       { id },
-      [
-        {
-          $set: {
-            external_urls: { $literal: artist.external_urls },
-            spotifyGenres: { $literal: artist.genres ?? [] },
-            href: { $literal: artist.href },
-            images: { $literal: artist.images ?? [] },
-            name: { $literal: artist.name },
-            type: { $literal: artist.type },
-            uri: { $literal: artist.uri },
-          },
-        },
-        // MusicBrainz may have been asked while it was incomplete
-        { $set: { genres: shownGenres } },
-        { $unset: ["incomplete", "detailsAwaited"] },
-      ],
-      { updatePipeline: true },
+      { $unset: { incomplete: 1, detailsAwaited: 1 } },
     );
-    completed += 1;
+    return 1;
   }
-  if (completed > 0) {
-    logger.info(`Completed ${completed} artists stored without images`);
-  }
-  return incompleteArtists.length;
+  await ArtistModel.updateOne(
+    { id },
+    [
+      {
+        $set: {
+          external_urls: { $literal: artist.external_urls },
+          spotifyGenres: { $literal: artist.genres ?? [] },
+          href: { $literal: artist.href },
+          images: { $literal: artist.images ?? [] },
+          name: { $literal: artist.name },
+          type: { $literal: artist.type },
+          uri: { $literal: artist.uri },
+        },
+      },
+      // MusicBrainz may have been asked while it was incomplete
+      { $set: { genres: shownGenres } },
+      { $unset: ["incomplete", "detailsAwaited"] },
+    ],
+    { updatePipeline: true },
+  );
+  logger.info(`Completed the artist ${artist.name}, stored without images`);
+  return 1;
 };
 
 // A stored version played again tells its ISRC, which spares looking it up.

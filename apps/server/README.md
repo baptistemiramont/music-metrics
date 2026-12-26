@@ -2060,11 +2060,11 @@ Get the imports of the account, the latest first. Each has its `status` (`progre
 
 #### `GET /imports/awaited`
 
-Get what the imports of the instance left to ask Spotify for: the details of `versions`, and the images of `artists`.
+Get what the imports of the instance left to ask Spotify for: the details of `versions`, and the images of `artists`. `listens` counts those of the account, and those of them whose version has its details. `reachedAt` is when the version asked for next was last listened to, and `wait` is there while Spotify can be asked for no version, or for no artist once only artists are left.
 
 **Response:**
 
-- `200`: `{ "versions": number, "artists": number }`
+- `200`: `{ "versions": number, "artists": number, "listens": { "total": number, "completed": number }, "reachedAt"?: date, "wait"?: { "until": date, "reason": "quota" | "budget" } }`
 
 ## Global Preferences
 

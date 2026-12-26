@@ -5,6 +5,7 @@ import { connect } from "../database";
 import { dbLoop } from "../spotify/looper";
 import { get, getWithDefault } from "../tools/env";
 import {
+  isAnyImportRunning,
   removeUnclaimedImportFiles,
   resumeImportsAtStart,
 } from "../tools/importers/importer";
@@ -64,7 +65,7 @@ export function startServer() {
       }
       dbLoop().catch(logger.error);
       isrcLookupLoop().catch(logger.error);
-      detailLookupLoop().catch(logger.error);
+      detailLookupLoop(isAnyImportRunning).catch(logger.error);
       genreLookupLoop().catch(logger.error);
       notificationLoop().catch(logger.error);
     })

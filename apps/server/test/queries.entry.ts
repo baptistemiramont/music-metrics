@@ -122,10 +122,14 @@ export {
   startImporter,
 } from "../src/tools/importers/importer";
 export {
-  completeDetails,
+  createDetailLookups,
   storeDetailsAtHand,
 } from "../src/tools/detailLookups";
-export { countAwaited } from "../src/database/queries/awaitedDetails";
+export {
+  countAwaited,
+  countCompletedListens,
+  getReachedAt,
+} from "../src/database/queries/awaitedDetails";
 export { lookUpGenres } from "../src/tools/genreLookups";
 export { keepTracklist } from "../src/tools/tracklist";
 export { newImportMemory, storeListens } from "../src/tools/importers/listens";

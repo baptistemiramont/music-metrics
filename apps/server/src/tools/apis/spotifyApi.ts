@@ -322,6 +322,11 @@ export class SpotifyAPI {
   }
 
   public async search(track: string, artist: string) {
+    return (await this.searchTracks(track, artist)).at(0);
+  }
+
+  // Every track the search gives, the best match first.
+  async searchTracks(track: string, artist: string): Promise<SpotifyTrack[]> {
     try {
       const client = await this.checkToken();
       const limitedTrack = track.slice(0, 100);
@@ -331,11 +336,11 @@ export class SpotifyAPI {
           limitedTrack,
         )}+artist:${encodeURIComponent(limitedArtist)}&type=track&limit=10`,
       );
-      return res.data.tracks.items[0] as SpotifyTrack;
+      return res.data.tracks.items;
     } catch (e) {
       if (e instanceof HttpError) {
         if (e.status === 404) {
-          return undefined;
+          return [];
         }
       }
       throw e;
