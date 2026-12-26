@@ -1,5 +1,5 @@
-// The calendar of the listening of a period, a year at a time: a cell per day
-// in columns of weeks, shaded by the listening of the day. The days are
+// The calendar of the listening of a period, a year at a time: a cell per day,
+// week after week, shaded by the listening of the day. The days are
 // "YYYY-MM-DD" of the time zone of the statistics, counted in UTC whatever the
 // zone of the browser.
 
@@ -10,10 +10,12 @@ export interface CalendarCell {
   value: number;
   // 0 without listening, then 1 to 4 by its rank among the days with some
   level: number;
+  // Whether it is the first day shown of its month
+  startsMonth: boolean;
 }
 
 export interface Calendar {
-  // Columns of 7 days from the first day of the week, null for the days not
+  // Weeks of 7 days from the first day of the week, null for the days not
   // shown
   weeks: (CalendarCell | null)[][];
   // The week of the first day shown of each month
@@ -81,8 +83,9 @@ export function calendarOf(
     }
     const day = dayOfNumber(n);
     const value = values[day] ?? 0;
-    weeks[week].push({ day, value, level: levelOf(value) });
-    if (n === from || day.endsWith("-01")) {
+    const startsMonth = n === from || day.endsWith("-01");
+    weeks[week].push({ day, value, level: levelOf(value), startsMonth });
+    if (startsMonth) {
       months.push({
         year: Number(day.slice(0, 4)),
         month: Number(day.slice(5, 7)),
@@ -96,6 +99,14 @@ export function calendarOf(
   }
   return { weeks, months };
 }
+
+// The most weeks a month touches
+const MOST_WEEKS_IN_ROWS = 6;
+
+// Whether the weeks run in rows, as on a wall calendar, rather than in
+// columns, where so few would leave most of the width empty
+export const weeksRunInRows = ({ weeks }: Calendar) =>
+  weeks.length <= MOST_WEEKS_IN_ROWS;
 
 // How far ahead of UTC the time zone is at an instant, in milliseconds, the
 // instant on a whole second

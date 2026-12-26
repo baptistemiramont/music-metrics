@@ -6,6 +6,7 @@ import {
   calendarYears,
   instantsOfDay,
   levelsAmong,
+  weeksRunInRows,
 } from "../src/services/calendar.ts";
 
 const days = (calendar) =>
@@ -159,6 +160,28 @@ describe("the years of the calendar of a period", () => {
       calendarYears("2024-11-20", "2026-03-10"),
       [2026, 2025, 2024],
     );
+  });
+});
+
+describe("the way the weeks of a calendar run", () => {
+  const inRows = (first, last) =>
+    weeksRunInRows(calendarOf(first, last, 2026, {}, MONDAY));
+
+  it("is in rows for a day, a week and any month", () => {
+    assert.equal(inRows("2026-12-26", "2026-12-26"), true);
+    assert.equal(inRows("2026-12-21", "2026-12-26"), true);
+    // From a Saturday to a Monday, over 6 weeks, the most a month touches
+    assert.equal(inRows("2026-08-01", "2026-08-31"), true);
+  });
+
+  it("is in columns for longer periods, up to the year", () => {
+    // The Monday after the 6 weeks of August
+    assert.equal(inRows("2026-08-01", "2026-09-07"), false);
+    assert.equal(inRows("2026-01-01", "2026-12-31"), false);
+  });
+
+  it("follows the days shown of the year, not the whole period", () => {
+    assert.equal(inRows("2025-01-01", "2026-01-10"), true);
   });
 });
 
