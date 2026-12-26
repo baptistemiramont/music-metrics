@@ -18,11 +18,16 @@
   padding-bottom: 4px;
 }
 
-/* The weeks share the width, each at least --cell wide, the days square */
+/* The weeks share the width, the days square, from --cell wide to
+   --widest-cell: 24px, or what the 53 weeks of a year take to fill a wider
+   screen */
 .calendar {
   --cell: 12px;
   --gap: 3px;
+  --weekdays: 32px;
+  --widest-cell: max(24px, calc((100% - var(--weekdays)) / 53 - var(--gap)));
   display: grid;
+  justify-content: start;
   gap: var(--gap);
   width: 100%;
 }
@@ -42,6 +47,46 @@
 .weekday {
   align-self: center;
   padding-right: 6px;
+}
+
+/* The weeks in rows, the days as wide as they fit and of one height */
+.wallCalendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wallWeekday {
+  padding-bottom: 4px;
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+  color: var(--text-grey);
+}
+
+.wallCalendar > .cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  aspect-ratio: auto;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  /* "1er sept." takes two lines on a phone */
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-on-light);
+}
+
+/* Read on their shades in light and dark */
+.wallCalendar > .cell[data-level="2"],
+.wallCalendar > .cell[data-level="3"] {
+  color: var(--on-accent);
+}
+
+.wallCalendar > .cell[data-level="4"] {
+  color: var(--on-primary);
 }
 
 /* A day, shaded by its rank among the days with listening */
