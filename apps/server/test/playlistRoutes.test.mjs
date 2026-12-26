@@ -12,7 +12,17 @@ const queries = await importQueries();
 const { url } = queries ? await serve(queries.app) : {};
 
 describe("the playlist routes", { skip: withoutDatabase }, () => {
-  const { Types, UserModel, createPrivateData, getPrivateData } = queries ?? {};
+  const {
+    AlbumModel,
+    ArtistModel,
+    GlobalPreferencesModel,
+    InfosModel,
+    TrackModel,
+    Types,
+    UserModel,
+    createPrivateData,
+    getPrivateData,
+  } = queries ?? {};
   const { fetch } = globalThis;
   let cookie;
   // The requests Spotify received, and those it fails, by their path
@@ -120,5 +130,101 @@ describe("the playlist routes", { skip: withoutDatabase }, () => {
     const { status } = await create({ name: "Mine", songIds: ["a"] });
 
     assert.equal(status, 500);
+  });
+
+  describe("for the affinity", () => {
+    const listened = new Date("2026-03-02T09:00:00Z");
+    let affinity;
+
+    // A song only another account listened to
+    before(async () => {
+      const other = await UserModel.create({
+        username: "other",
+        spotifyId: new Types.ObjectId().toString(),
+        settings: { dateFormat: "default", timezone: "Europe/Paris" },
+      });
+      await ArtistModel.create({ id: "singer", name: "Singer" });
+      await AlbumModel.create({
+        id: "album",
+        name: "Album",
+        artists: ["singer"],
+      });
+      await TrackModel.create({
+        id: "theirs",
+        name: "Theirs",
+        album: "album",
+        artists: ["singer"],
+      });
+      await InfosModel.create({
+        owner: other._id,
+        id: "theirs",
+        albumId: "album",
+        primaryArtistId: "singer",
+        artistIds: ["singer"],
+        durationMs: 180_000,
+        played_at: listened,
+      });
+      affinity = {
+        type: "affinity",
+        name: "Ours",
+        interval: { start: "2026-03-01", end: "2026-04-01" },
+        nb: 10,
+        userIds: [other._id.toString()],
+        mode: "average",
+      };
+    });
+
+    beforeEach(() => GlobalPreferencesModel.deleteMany());
+
+    it("create a playlist from the listens of the accounts", async () => {
+      await GlobalPreferencesModel.create({ allowAffinity: true });
+
+      const { status } = await create(affinity);
+
+      assert.equal(status, 204);
+      assert.deepEqual(received.at(-1), {
+        path: "/playlists/created/items",
+        body: { uris: ["spotify:track:theirs"] },
+      });
+    });
+
+    it("create nothing once an admin disabled it", async () => {
+      await GlobalPreferencesModel.create({ allowAffinity: false });
+
+      const { status, body } = await create(affinity);
+
+      assert.deepEqual(
+        { status, body },
+        { status: 401, body: { code: "AFFINITY_NOT_ALLOWED" } },
+      );
+      assert.deepEqual(received, []);
+    });
+
+    it("answer as the tops of the affinity do once disabled", async () => {
+      await GlobalPreferencesModel.create({ allowAffinity: false });
+
+      const answers = await Promise.all(
+        ["songs", "albums", "artists"].map(async (items) => {
+          const response = await fetch(
+            `${url}/spotify/collaborative/top/${items}`,
+            { headers: { cookie }, signal: AbortSignal.timeout(3000) },
+          );
+          return { status: response.status, body: await response.json() };
+        }),
+      );
+
+      assert.deepEqual(
+        answers,
+        Array(3).fill({ status: 401, body: { code: "AFFINITY_NOT_ALLOWED" } }),
+      );
+    });
+
+    it("still create the other playlists once disabled", async () => {
+      await GlobalPreferencesModel.create({ allowAffinity: false });
+
+      const { status } = await create({ name: "Mine", songIds: ["a"] });
+
+      assert.equal(status, 204);
+    });
   });
 });

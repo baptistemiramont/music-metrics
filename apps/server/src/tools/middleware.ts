@@ -283,14 +283,20 @@ class AffinityNotAllowedError extends MusicMetricsError {
   }
 }
 
+// For a route that reads the listens of other accounts for some of its requests
+// only. The routes that always do take affinityAllowed.
+export const assertAffinityAllowed = async () => {
+  const globalPreferences = await getGlobalPreferences();
+  if (!globalPreferences?.allowAffinity) {
+    throw new AffinityNotAllowedError();
+  }
+};
+
 export const affinityAllowed = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  const globalPreferences = await getGlobalPreferences();
-  if (!globalPreferences?.allowAffinity) {
-    throw new AffinityNotAllowedError();
-  }
+  await assertAffinityAllowed();
   next();
 };

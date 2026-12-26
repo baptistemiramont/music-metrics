@@ -82,6 +82,7 @@ import { isLocalId } from "../tools/localFiles";
 import { PARTS_OF_DAY } from "../tools/partsOfDay";
 import {
   affinityAllowed,
+  assertAffinityAllowed,
   isLoggedOrGuest,
   logged,
   validate,
@@ -795,6 +796,7 @@ router.post("/playlist/create", logged, withHttpClient, async (req, res) => {
       )}`;
     }
   } else if (body.type === "affinity") {
+    await assertAffinityAllowed();
     if (!playlistName) {
       playlistName = `Music Metrics Playlist • ${DateFormatter.toDayMonthYear(user.settings.dateFormat, new Date())}`;
     }
