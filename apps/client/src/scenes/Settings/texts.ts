@@ -106,72 +106,27 @@ const en = {
     title: "Import data",
     importing: (current: number, total: number, percent: number) =>
       `Importing ${current} of ${total}, ${formatPercent(percent)}`,
-    type: "Import type",
-    types: {
-      [ImporterStateType.privacy]: "Account data",
-      [ImporterStateType.fullPrivacy]: "Extended streaming history",
-    },
-    fine: "Everything looks fine for the import to work",
+    // What the imports left to ask Spotify for, over the next hours or days
+    awaited: (versions: number, artists: number) =>
+      `Details still to come from Spotify, the latest listens first: ${plural(versions, "track")}, ${plural(artists, "artist")}`,
     import: "Import",
     here: "here",
   },
-  // The import of the account data, the files of each kind given
-  privacy: {
-    explain: (
-      here: ReactNode,
-      history: ReactNode,
-      playlist: ReactNode,
-      library: ReactNode,
-    ) =>
+  exportFiles: {
+    explain: (here: ReactNode) =>
       createElement(
         Fragment,
         null,
-        "Here you can import previous data from Spotify privacy data. You can request them ",
+        "Import the history Spotify sends on request. You can ask for it ",
         here,
-        ". It usually takes a week for them to get back to you. Once received, upload here your files beginning with ",
-        history,
-        ", the ones beginning with ",
-        playlist,
-        " for the local files you added to Spotify to be recognized, and ",
-        library,
-        " for the artists you told Spotify not to play to be tagged.",
+        ": the account data for the last year, the extended streaming history for all the years before too. Add the folder of each once received, both in the same import if you have them.",
       ),
-    select:
-      "Select your StreamingHistoryX.json, PlaylistX.json and YourLibrary.json files",
-    wrong: (history: ReactNode, playlist: ReactNode, library: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Some files do not begin with ",
-        history,
-        ", ",
-        playlist,
-        " or ",
-        library,
-        ", import might not work",
-      ),
-  },
-  // The import of the extended streaming history, the file given
-  fullPrivacy: {
-    explain: (file: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Here you can import previous data from Spotify privacy data. This is the data you requested by mail specifically asking for extended data. It usually takes a few weeks for them to get back to you. Once received, upload here your files beginning with ",
-        file,
-        ".",
-      ),
-    readMore: (here: ReactNode) =>
-      createElement(Fragment, null, "Read more ", here),
-    select: "Select your Streaming_History_Audio.json files",
-    wrong: (file: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Some file do not being with ",
-        file,
-        ", import might not work",
-      ),
+    addFolder: "Add a folder",
+    addFiles: "Add files",
+    clear: "Clear",
+    none: "No file of a Spotify history here",
+    chosen: (extendedHistory: number, accountData: number) =>
+      `Ready to import: ${plural(extendedHistory, "file")} of extended streaming history, ${plural(accountData, "file")} of account data`,
   },
   importHistory: {
     title: "Import history",
@@ -411,70 +366,26 @@ const fr: typeof en = {
     title: "Importer des données",
     importing: (current: number, total: number, percent: number) =>
       `Import en cours : ${formatNumber(current)} sur ${formatNumber(total)}, ${formatPercent(percent)}`,
-    type: "Type d'import",
-    types: {
-      [ImporterStateType.privacy]: "Données du compte",
-      [ImporterStateType.fullPrivacy]: "Historique d'écoute étendu",
-    },
-    fine: "Tout semble prêt pour l'import",
+    awaited: (versions: number, artists: number) =>
+      `Détails encore attendus de Spotify, des dernières écoutes aux plus anciennes : ${plural(versions, "titre")}, ${plural(artists, "artiste")}`,
     import: "Importer",
     here: "ici",
   },
-  privacy: {
-    explain: (
-      here: ReactNode,
-      history: ReactNode,
-      playlist: ReactNode,
-      library: ReactNode,
-    ) =>
+  exportFiles: {
+    explain: (here: ReactNode) =>
       createElement(
         Fragment,
         null,
-        "Ici, tu peux importer ton historique depuis les données de confidentialité de Spotify. Tu peux les demander ",
+        "Importe l'historique que Spotify envoie sur demande. Tu peux le demander ",
         here,
-        ". Spotify met en général une semaine à répondre. Une fois les données reçues, envoie ici tes fichiers qui commencent par ",
-        history,
-        ", ceux qui commencent par ",
-        playlist,
-        " pour que les fichiers locaux ajoutés à Spotify soient reconnus, et ",
-        library,
-        " pour repérer les artistes que tu as bloqués dans Spotify.",
+        " : les données du compte pour la dernière année, l'historique d'écoute étendu pour toutes les années d'avant aussi. Ajoute le dossier de chacun une fois reçu, les deux dans le même import si tu les as.",
       ),
-    select:
-      "Choisir tes fichiers StreamingHistoryX.json, PlaylistX.json et YourLibrary.json",
-    wrong: (history: ReactNode, playlist: ReactNode, library: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Certains fichiers ne commencent ni par ",
-        history,
-        ", ni par ",
-        playlist,
-        ", ni par ",
-        library,
-        ", l'import risque de ne pas marcher",
-      ),
-  },
-  fullPrivacy: {
-    explain: (file: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Ici, tu peux importer ton historique depuis les données de confidentialité de Spotify. Ce sont les données que tu as demandées en précisant vouloir l'historique étendu. Spotify met en général quelques semaines à répondre. Une fois les données reçues, envoie ici tes fichiers qui commencent par ",
-        file,
-        ".",
-      ),
-    readMore: (here: ReactNode) =>
-      createElement(Fragment, null, "En savoir plus ", here),
-    select: "Choisir tes fichiers Streaming_History_Audio.json",
-    wrong: (file: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Certains fichiers ne commencent pas par ",
-        file,
-        ", l'import risque de ne pas marcher",
-      ),
+    addFolder: "Ajouter un dossier",
+    addFiles: "Ajouter des fichiers",
+    clear: "Effacer",
+    none: "Aucun fichier d'un historique Spotify ici",
+    chosen: (extendedHistory: number, accountData: number) =>
+      `Prêt à importer : ${plural(extendedHistory, "fichier")} d'historique étendu, ${plural(accountData, "fichier")} de données du compte`,
   },
   importHistory: {
     title: "Historique des imports",

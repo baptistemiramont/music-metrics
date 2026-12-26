@@ -5,7 +5,7 @@ import { selectImportStates } from "../../../../services/redux/modules/import/se
 import {
   cleanupImport,
   pauseImport,
-  startImportPrivacy,
+  startImport,
 } from "../../../../services/redux/modules/import/thunk";
 import ThreePoints from "../../../../components/ThreePoints";
 import { compact } from "../../../../services/tools";
@@ -25,7 +25,7 @@ export default function ImportHistory() {
   };
 
   const onImport = async (id: string) => {
-    await dispatch(startImportPrivacy({ id }));
+    await dispatch(startImport({ id }));
   };
 
   const onPause = async (id: string) => {

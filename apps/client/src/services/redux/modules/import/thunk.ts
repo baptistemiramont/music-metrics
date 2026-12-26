@@ -16,62 +16,15 @@ export const getImports = myAsyncThunk<
   return imports;
 });
 
-export const startImportPrivacy = myAsyncThunk<
+export const startImport = myAsyncThunk<
   void,
-  { files?: FileList; id?: string }
->("@import/privacy-start", async ({ files, id }, tapi) => {
+  { files: File[] } | { id: string }
+>("@import/start", async (given, tapi) => {
   try {
-    if (!id) {
-      if (!files) {
-        return;
-      }
-      const filesArray = Array.from(Array(files.length).keys())
-        .map((i) => files.item(i))
-        .filter((f) => f);
-      await api.doImportPrivacy(filesArray as File[]);
+    if ("files" in given) {
+      await api.doImport(given.files);
     } else {
-      await api.retryImport(id);
-    }
-    tapi.dispatch(getImports(true)).catch(console.error);
-    tapi.dispatch(
-      alertMessage({ level: "success", message: texts().import.started }),
-    );
-  } catch (e: any) {
-    if (e?.response?.data?.code === "ALREADY_IMPORTING") {
-      tapi.dispatch(
-        alertMessage({
-          level: "error",
-          message: texts().import.alreadyRunning,
-        }),
-      );
-    } else if (e?.response?.data?.code === "IMPORT_INIT_FAILED") {
-      tapi.dispatch(
-        alertMessage({ level: "error", message: texts().import.initFailed }),
-      );
-    } else {
-      tapi.dispatch(
-        alertMessage({ level: "error", message: texts().import.notStarted }),
-      );
-    }
-    console.error(e);
-  }
-});
-
-export const startImportFullPrivacy = myAsyncThunk<
-  void,
-  { files?: FileList; id?: string }
->("@import/full-privacy-start", async ({ files, id }, tapi) => {
-  try {
-    if (!id) {
-      if (!files) {
-        return;
-      }
-      const filesArray = Array.from(Array(files.length).keys())
-        .map((i) => files.item(i))
-        .filter((f) => f);
-      await api.doImportFullPrivacy(filesArray as File[]);
-    } else {
-      await api.retryImport(id);
+      await api.retryImport(given.id);
     }
     tapi.dispatch(getImports(true)).catch(console.error);
     tapi.dispatch(

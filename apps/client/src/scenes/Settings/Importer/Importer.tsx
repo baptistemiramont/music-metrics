@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  CircularProgress,
-  FormControl,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Select,
-} from "@mui/material";
+import { CircularProgress, LinearProgress } from "@mui/material";
 import { useSelector } from "react-redux";
 import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
-import { ImporterStateType } from "../../../services/redux/modules/import/types";
+import { AwaitedDetails } from "../../../services/redux/modules/import/types";
+import { api } from "../../../services/apis/api";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { DateFormatter } from "../../../services/date";
@@ -21,23 +15,15 @@ import {
 import TitleCard from "../../../components/TitleCard";
 import ImportHistory from "./ImportHistory";
 import s from "./index.module.css";
-import Privacy from "./Privacy";
-import FullPrivacy from "./FullPrivacy";
+import ExportFiles from "./ExportFiles";
 import { texts } from "../texts";
-
-const ImportTypeToComponent: Record<ImporterStateType, any> = {
-  privacy: Privacy,
-  "full-privacy": FullPrivacy,
-};
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
 
 export default function Importer() {
   const dispatch = useAppDispatch();
   const imports = useSelector(selectImportStates);
-  const [importType, setImportType] = useState<ImporterStateType>(
-    ImporterStateType.privacy,
-  );
+  const [awaited, setAwaited] = useState<AwaitedDetails>();
 
   const fetch = useCallback(
     (force = false) => dispatch(getImports(force)).catch(console.error),
@@ -49,7 +35,6 @@ export default function Importer() {
   }, [fetch]);
 
   const running = imports?.find((st) => st.status === "progress");
-  const Component = importType ? ImportTypeToComponent[importType] : null;
 
   const isAtLeastOneImportRunning = Boolean(running);
 
@@ -70,6 +55,14 @@ export default function Importer() {
 
     return () => clearTimeout(timeout.current);
   }, [fetch, isAtLeastOneImportRunning]);
+
+  // Read again as the import goes on, and once it ended.
+  useEffect(() => {
+    api
+      .getAwaitedDetails()
+      .then(({ data }) => setAwaited(data))
+      .catch(console.error);
+  }, [running?.current, isAtLeastOneImportRunning]);
 
   if (!imports) {
     return <CircularProgress />;
@@ -104,26 +97,11 @@ export default function Importer() {
           </div>
         )}
       </div>
-      {!running && (
-        <div>
-          <FormControl className={s.selectimport}>
-            <InputLabel id="import-type-select">{t.type}</InputLabel>
-            <Select
-              labelId="import-type-select"
-              value={importType}
-              label={t.type}
-              onChange={(ev) =>
-                setImportType(ev.target.value as ImporterStateType)
-              }>
-              {Object.values(ImporterStateType).map((typ) => (
-                <MenuItem value={typ} key={typ}>
-                  {t.types[typ]}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          {Component && <Component />}
-        </div>
+      {!running && <ExportFiles />}
+      {awaited && awaited.versions + awaited.artists > 0 && (
+        <Text className={s.detail} size="normal">
+          {t.awaited(awaited.versions, awaited.artists)}
+        </Text>
       )}
       {imports.length > 0 && <ImportHistory />}
     </TitleCard>
