@@ -115,6 +115,19 @@ describe("the calls that failed", () => {
       assert.equal(load.asked, 3);
     });
 
+    it("are left to the page when it tells this error itself", async () => {
+      const [missing, down] = [new Error("missing"), new Error("down")];
+      const isTold = (error) => error === missing;
+
+      forgets.push(loadOrNote(() => Promise.reject(missing), isTold));
+      await settled();
+      assert.equal(hasUntoldFailure(), false);
+
+      forgets.push(loadOrNote(() => Promise.reject(down), isTold));
+      await settled();
+      assert.equal(hasUntoldFailure(), true);
+    });
+
     it("are forgotten once the page no longer needs them", async () => {
       const load = failing(9);
       const stop = loadOrNote(load);

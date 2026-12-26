@@ -23,8 +23,12 @@ export function noteFailedCall(retry: () => void, told = false) {
 }
 
 // Loads what the page needs, and notes the load each time it fails, to be asked
-// again. Returns how to stop, once the page no longer needs it.
-export function loadOrNote(load: () => Promise<unknown>, told = false) {
+// again: isTold is whether the page tells this error by itself. Returns how to
+// stop, once the page no longer needs it.
+export function loadOrNote(
+  load: () => Promise<unknown>,
+  isTold: (error: unknown) => boolean = () => false,
+) {
   let stopped = false;
   let forget: (() => void) | undefined;
   const ask = () => {
@@ -33,7 +37,7 @@ export function loadOrNote(load: () => Promise<unknown>, told = false) {
     load().catch((error) => {
       console.error(error);
       if (!stopped) {
-        forget = noteFailedCall(ask, told);
+        forget = noteFailedCall(ask, isTold(error));
       }
     });
   };

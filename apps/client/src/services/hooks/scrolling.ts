@@ -2,6 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Timesplit } from "@music-metrics/contract";
 import { noteFailedCall } from "../failedCalls";
 import { Interval } from "../intervals";
+import { loadAnswer } from "../loadAnswer";
+import { freshAnswer, requestOf } from "../seenAnswers";
 
 // The items a page of an infinite list asks the server for.
 export const DEFAULT_ITEMS_TO_LOAD = 20;
@@ -25,7 +27,10 @@ interface Pages<T> {
 const NO_ITEMS: never[] = [];
 
 // The items of a list the server sends a page at a time, in the order asked
-// for, from the start again whenever the period or the order changes.
+// for, from the start again whenever the period or the order changes. The first
+// page of a list just seen is there at once, when its call is the same on every
+// render. One seen longer ago loads again rather than show and change: the
+// listens are selected by their places.
 export function useInfiniteScroll<T, O = undefined>(
   interval: Interval,
   call: (
@@ -40,10 +45,14 @@ export function useInfiniteScroll<T, O = undefined>(
   // The list by the period and the order it is for: a key that changes as the
   // list starts over.
   const listKey = JSON.stringify([interval.start, interval.end, order]);
-  const [pages, setPages] = useState<Pages<T>>({
-    listKey,
-    items: [],
-    hasMore: true,
+  const firstPage = requestOf(call, [listKey]);
+  const [pages, setPages] = useState<Pages<T>>(() => {
+    const items = freshAnswer<T[]>(firstPage)?.data ?? [];
+    return {
+      listKey,
+      items,
+      hasMore: items.length === 0 || items.length === DEFAULT_ITEMS_TO_LOAD,
+    };
   });
   // The pages kept are for a list another one replaced: it starts empty.
   const { items, hasMore } =
@@ -66,38 +75,40 @@ export function useInfiniteScroll<T, O = undefined>(
     const asked = list.current;
     loading.current = true;
     setFailure(undefined);
-    call(
-      interval.start,
-      interval.end,
-      DEFAULT_ITEMS_TO_LOAD,
-      isNew ? 0 : items.length,
-      order,
-    )
-      .then((result) => {
+    const askFrom = (offset: number) =>
+      call(interval.start, interval.end, DEFAULT_ITEMS_TO_LOAD, offset, order);
+    const page = isNew
+      ? loadAnswer(firstPage, () => askFrom(0))
+      : askFrom(items.length).then(({ data }) => data);
+    page
+      .then((received) => {
         if (asked !== list.current) return;
-        const more = result.data.length === DEFAULT_ITEMS_TO_LOAD;
+        // Before the items show, which may ask for the next ones at once
+        loading.current = false;
+        const more = received.length === DEFAULT_ITEMS_TO_LOAD;
         setPages((former) => ({
           listKey,
           items:
             isNew || former.listKey !== listKey
-              ? [...result.data]
-              : [...former.items, ...result.data],
+              ? received
+              : [...former.items, ...received],
           hasMore: more,
         }));
       })
       .catch((error) => {
         console.error(error);
         if (asked === list.current) {
-          setFailure({ listKey, isNew });
-        }
-      })
-      .finally(() => {
-        if (asked === list.current) {
           loading.current = false;
+          setFailure({ listKey, isNew });
         }
       });
   };
-  const startList = useEffectEvent(() => load(true));
+  const startList = useEffectEvent(() => {
+    // Not when the list opened on its first page
+    if (items.length === 0) {
+      load(true);
+    }
+  });
   const loadMore = useEffectEvent(() => load());
   const loadAgain = useEffectEvent(() => load(failure?.isNew));
 

@@ -3,37 +3,12 @@ import { MouseEvent, TouchEvent, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { loadOrNote } from "../failedCalls";
+import { loadAnswer } from "../loadAnswer";
 import { isMissing } from "../offline";
 import { selectUser } from "../redux/modules/user/selector";
+import { Answer, isAnswerTo, requestOf, seenAnswer } from "../seenAnswers";
 import { UnboxPromise } from "../types";
 import { useNavigate } from "./useNavigate";
-
-// A response with the request it answers: the call and its arguments.
-interface Answer<D> {
-  request: unknown[];
-  data: D;
-}
-
-// The call and its arguments as an effect compares them, a date by its time:
-// a period read from the link gives new ones at each render.
-function requestOf(call: unknown, args: unknown[]): unknown[] {
-  return [...args, call].map((value) =>
-    value instanceof Date ? value.getTime() : value,
-  );
-}
-
-// Whether the answer, or the failure, is to this request, compared as the
-// dependencies of an effect are.
-function answers<A extends { request: unknown[] }>(
-  answer: A | null,
-  request: unknown[],
-): answer is A {
-  return (
-    answer !== null &&
-    answer.request.length === request.length &&
-    answer.request.every((value, i) => Object.is(value, request[i]))
-  );
-}
 
 // A request that failed, with its error.
 interface Failure {
@@ -42,19 +17,25 @@ interface Failure {
 }
 
 // The latest answer to the request while it is on, kept as the next one loads
-// and forgotten as it goes off. A response to a request replaced since is
-// dropped. A request that fails is noted, to be asked again: told is whether the
-// page tells it by itself.
+// and forgotten as it goes off. One seen during the visit is there at once, and
+// asked for again when it is no longer fresh. A response to a request replaced
+// since is dropped. A request that fails is noted, to be asked again: isTold is
+// whether the page tells this error by itself.
 function useAnswer<D>(
   request: unknown[],
   on: boolean,
   ask: () => Promise<{ data: D }>,
-  told = false,
+  isTold?: (error: unknown) => boolean,
 ): { answer: Answer<D> | null; failure: Failure | null } {
   const [answer, setAnswer] = useState<Answer<D> | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   if (!on && answer !== null) {
     setAnswer(null);
+  }
+  const seen =
+    on && !isAnswerTo(answer, request) ? seenAnswer<D>(request) : null;
+  if (seen) {
+    setAnswer(seen);
   }
 
   useEffect(() => {
@@ -65,9 +46,9 @@ function useAnswer<D>(
     const stop = loadOrNote(async () => {
       setFailure(null);
       try {
-        const result = await ask();
+        const data = await loadAnswer(request, ask);
         if (!replaced) {
-          setAnswer({ request, data: result.data });
+          setAnswer({ request, data });
         }
       } catch (error) {
         if (!replaced) {
@@ -75,7 +56,7 @@ function useAnswer<D>(
         }
         throw error;
       }
-    }, told);
+    }, isTold);
     return () => {
       replaced = true;
       stop();
@@ -87,18 +68,20 @@ function useAnswer<D>(
 }
 
 // The data of the call, null until it answers and again as soon as its
-// arguments change. A response to arguments changed since is dropped.
+// arguments change, unless it was seen during the visit. A response to arguments
+// changed since is dropped.
 export function useAPI<Fn extends (...ags: any[]) => Promise<{ data: D }>, D>(
   call: Fn,
   ...args: Parameters<Fn>
 ): null | UnboxPromise<ReturnType<Fn>>["data"] {
   const request = requestOf(call, args);
   const { answer } = useAnswer(request, true, () => call(...args));
-  return answers(answer, request) ? answer.data : null;
+  return isAnswerTo(answer, request) ? answer.data : null;
 }
 
 // The data of the call a whole page stands on, as useAPI gives it, and how the
-// call failed: the page has to show it, in place of its data.
+// call failed: the page has to show it, in place of its data. Data seen before
+// stays when it only could not be updated.
 export function usePageAPI<
   Fn extends (...ags: any[]) => Promise<{ data: D }>,
   D,
@@ -115,13 +98,14 @@ export function usePageAPI<
     request,
     true,
     () => call(...args),
-    true,
+    (error) => isMissing(error) || seenAnswer(request) === null,
   );
+  const data = isAnswerTo(answer, request) ? answer.data : null;
+  const failed = isAnswerTo(failure, request);
+  const missing = failed && isMissing(failure.error);
   return {
-    data: answers(answer, request) ? answer.data : null,
-    failure: answers(failure, request)
-      ? { missing: isMissing(failure.error) }
-      : null,
+    data,
+    failure: missing || (failed && data === null) ? { missing } : null,
   };
 }
 
@@ -140,33 +124,26 @@ export function useConditionalAPI<
   if (!condition) {
     return [null, false];
   }
-  return [answer?.data ?? null, !answers(answer, request)];
+  return [answer?.data ?? null, !isAnswerTo(answer, request)];
 }
 
-// Loads the items of the given ids, all of them again as soon as one is
-// missing. fetchByIds is meant to be a method of api, the same on every render.
+// Loads the items of the given ids, all of them again as the ids change, those
+// known meanwhile. fetchByIds is meant to be a method of api, the same on every
+// render.
 export function useLoadByIds<T extends { id: string }>(
   ids: string[],
   fetchByIds: (ids: string[]) => Promise<{ data: T[] }>,
 ) {
-  const [items, setItems] = useState<Record<string, T>>({});
+  const { answer } = useAnswer(
+    requestOf(fetchByIds, [ids]),
+    ids.length > 0,
+    () => fetchByIds(ids),
+  );
 
-  const loaded = ids.length === 0 || ids.every((id) => id in items);
-
-  useEffect(() => {
-    if (loaded) {
-      return undefined;
-    }
-    return loadOrNote(async () => {
-      const { data } = await fetchByIds(ids);
-      setItems(
-        data.reduce<Record<string, T>>((acc, curr) => {
-          acc[curr.id] = curr;
-          return acc;
-        }, {}),
-      );
-    });
-  }, [fetchByIds, items, ids, loaded]);
+  const items: Record<string, T> = Object.fromEntries(
+    (answer?.data ?? []).map((item) => [item.id, item]),
+  );
+  const loaded = ids.every((id) => id in items);
 
   return { items, loaded };
 }
