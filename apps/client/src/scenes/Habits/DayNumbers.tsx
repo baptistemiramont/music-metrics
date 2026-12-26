@@ -1,6 +1,6 @@
 import { Grid, Link, Skeleton } from "@mui/material";
+import { ListeningDays } from "@music-metrics/contract";
 import TitleCard from "../../components/TitleCard";
-import { ListeningDays } from "../../services/apis/habits";
 import { sharedTexts } from "../../services/sharedTexts";
 import { Measure } from "../../services/timeline";
 import { Moment } from "../Recap/Moments";

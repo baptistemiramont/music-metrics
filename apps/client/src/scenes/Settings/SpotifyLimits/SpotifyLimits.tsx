@@ -1,8 +1,8 @@
 import { CircularProgress } from "@mui/material";
+import { SpotifyLimit } from "@music-metrics/contract";
 
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
-import { SpotifyLimit } from "../../../services/apis/admin";
 import { DateFormatter } from "../../../services/date";
 import { texts } from "../texts";
 

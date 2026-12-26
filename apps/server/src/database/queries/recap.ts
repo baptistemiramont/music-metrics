@@ -1,3 +1,4 @@
+import { Listened, RankedBy, RecapTotals } from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
 
 import { NotFoundError } from "../../tools/errors/error";
@@ -8,15 +9,13 @@ import {
 } from "../../tools/recapYear";
 import { InfosModel, RecapModel } from "../Models";
 import {
-  Listened,
-  RankedBy,
   Recap,
   RecapDiscovery,
   RecapLeftItem,
   RecapTopItem,
-  RecapTotals,
   StoredRecap,
 } from "../schemas/recap";
+import { LightSong } from "../schemas/types";
 import { User } from "../schemas/user";
 import { longestStreakOf, statsTimezone } from "./days";
 import { getReleases } from "./discoveries";
@@ -83,7 +82,11 @@ const asFacet = (stages: readonly PipelineStage[]) =>
 // The listens of the period, their time, and the songs and the artists they
 // count for, as the home page counts them.
 async function totalsOf(user: User, { start, end }: Period) {
-  const [result] = await InfosModel.aggregate([
+  const [result] = await InfosModel.aggregate<{
+    listens: Listened[];
+    songs: { count: number }[];
+    artists: { count: number }[];
+  }>([
     ...basicMatch(user._id, start, end),
     {
       $facet: {
@@ -106,10 +109,10 @@ async function totalsOf(user: User, { start, end }: Period) {
     },
   ]);
   return {
-    listens: result.listens[0]?.listens ?? 0,
-    durationMs: result.listens[0]?.durationMs ?? 0,
-    songs: result.songs[0]?.count ?? 0,
-    artists: result.artists[0]?.count ?? 0,
+    listens: result?.listens[0]?.listens ?? 0,
+    durationMs: result?.listens[0]?.durationMs ?? 0,
+    songs: result?.songs[0]?.count ?? 0,
+    artists: result?.artists[0]?.count ?? 0,
   } satisfies RecapTotals;
 }
 
@@ -243,15 +246,15 @@ async function ranksAmong(
 const topKinds = {
   songs: {
     itemType: ItemType.track,
-    shown: ({ track, album, artist }: any) => ({ track, album, artist }),
+    shown: ({ track, album, artist }: LightSong) => ({ track, album, artist }),
   },
   artists: {
     itemType: ItemType.artist,
-    shown: ({ artist }: any) => ({ artist }),
+    shown: ({ artist }: LightSong) => ({ artist }),
   },
   albums: {
     itemType: ItemType.album,
-    shown: ({ album, artist }: any) => ({ album, artist }),
+    shown: ({ album, artist }: LightSong) => ({ album, artist }),
   },
 };
 

@@ -1,9 +1,9 @@
+import { Timesplit } from "@music-metrics/contract";
 import { PipelineStage, Types } from "mongoose";
 
 import { getWithDefault } from "../../tools/env";
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
 import { LETTER_FOLDS } from "../../tools/text";
-import { Timesplit } from "../../tools/types";
 import { User } from "../schemas/user";
 
 // The album a listen was played from, set as album: the one at listenedField,

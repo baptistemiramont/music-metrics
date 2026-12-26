@@ -1,3 +1,5 @@
+import type { Instant, WaitReason } from "./common.ts";
+
 export type ImporterStateStatus =
   | "progress"
   | "paused"
@@ -19,29 +21,23 @@ export interface AwaitedDetails {
   artists: number;
 }
 
-export enum ImporterStateType {
-  privacy = "privacy",
-  fullPrivacy = "full-privacy",
-}
-
-export interface BaseImporterState {
+export interface ImporterState {
   _id: string;
-  createdAt: string;
+  createdAt: Instant;
   user: string;
-  type: string;
+  type: "privacy" | "full-privacy";
+  // The paths of its files
+  metadata: string[];
   current: number;
   total: number;
   status: ImporterStateStatus;
   lookups?: ImportLookups;
   // While the import waits for the Spotify quota to reset, or for the request
   // budget to have room again.
-  quotaWaitUntil?: string;
-  waitReason?: "quota" | "budget";
+  quotaWaitUntil?: Instant;
+  waitReason?: WaitReason;
 }
 
-export interface PrivacyImporterState extends BaseImporterState {
-  type: ImporterStateType.privacy;
-  metadata: string[];
+export interface ImportStarted {
+  code: "IMPORT_STARTED";
 }
-
-export type ImporterState = PrivacyImporterState;

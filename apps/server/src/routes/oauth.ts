@@ -1,3 +1,4 @@
+import { SpotifyMe } from "@music-metrics/contract";
 import { Request, Response, Router } from "express";
 import { decode, sign } from "jsonwebtoken";
 import { z } from "zod";
@@ -9,8 +10,8 @@ import {
   storeInUser,
 } from "../database";
 import { getPrivateData } from "../database/queries/privateData";
+import { answer } from "../tools/answer";
 import { requestSource } from "../tools/apis/requestSource";
-import { SpotifyMe } from "../tools/apis/spotifyApi";
 import { get, getWithDefault } from "../tools/env";
 import { MusicMetricsError } from "../tools/errors/error";
 import { logger } from "../tools/logger";
@@ -146,7 +147,7 @@ router.get("/spotify/me", logged, withHttpClient, async (req, res) => {
 
   try {
     const me = await client.me();
-    res.status(200).send(me);
+    answer<SpotifyMe>(res)(me);
   } catch (e) {
     throw new SpotifyAccountError("Spotify did not give the account", {
       cause: e,

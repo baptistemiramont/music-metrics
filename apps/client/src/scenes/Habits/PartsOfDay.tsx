@@ -1,15 +1,15 @@
 import { Skeleton, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { ShowAll, useUnfolding } from "../../components/ListCard";
-import Text from "../../components/Text";
-import TitleCard from "../../components/TitleCard";
-import { api } from "../../services/apis/api";
 import {
   PartList,
   PartOfDay,
   PartOfDayListening,
-} from "../../services/apis/habits";
+} from "@music-metrics/contract";
+import { ShowAll, useUnfolding } from "../../components/ListCard";
+import Text from "../../components/Text";
+import TitleCard from "../../components/TitleCard";
+import { api } from "../../services/apis/api";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import { Measure } from "../../services/timeline";
 import Row, { itemOf } from "../Recap/Row";

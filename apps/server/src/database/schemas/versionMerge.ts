@@ -1,6 +1,5 @@
+import { WAIT_REASONS, WaitReason } from "@music-metrics/contract";
 import { Schema, Types } from "mongoose";
-
-import { WAIT_REASONS, WaitReason } from "../../tools/apis/heldBack";
 
 // What Spotify answered for a version stored without an ISRC, null when it
 // gave none. Kept apart from the tracks until the merge: their ISRC is unique,

@@ -1,7 +1,9 @@
 // The typical week of a period against the usual week, the typical week of
 // the whole history: what stands out of it, in listens.
 
-import { PARTS_OF_DAY, PartOfDay, partOfHour } from "./partsOfDay";
+import { PartOfDay } from "@music-metrics/contract";
+
+import { PARTS_OF_DAY, partOfHour } from "./partsOfDay";
 
 // An hour of a weekday, from 1 on Monday to 7 on Sunday as $isoDayOfWeek
 // counts them, and its listens

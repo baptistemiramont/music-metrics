@@ -203,7 +203,7 @@ With Node.js 26 and pnpm 10, `pnpm install` then:
 
 | Command | Description |
 | --- | --- |
-| `pnpm --recursive typecheck` | TypeScript over the client and the server |
+| `pnpm --recursive typecheck` | TypeScript over the client, the server and their contract |
 | `pnpm --recursive test` | The tests of the client and the server |
 | `pnpm --filter @music-metrics/client build` | Production build of the client, and of the server with `@music-metrics/server` |
 
@@ -222,7 +222,8 @@ Takes the screenshots of this readme again, in light and dark, on invented artis
 ```text
 apps/client/       Web client: pages in src/scenes, service worker in public/
 apps/server/       API, Spotify polling and imports
-apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by both, screenshots of the readme
+apps/contract/     Answers of the API, the types the server and the client share
+apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by all, screenshots of the readme
 deploy/            Production services, nginx site, Docker daemon and their installation
 documents/         Importing past history, frequent questions, decisions in adr/
 .github/           Checks, deployment and Dependabot

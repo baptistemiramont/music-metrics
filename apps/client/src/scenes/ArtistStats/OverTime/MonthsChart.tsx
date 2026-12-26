@@ -1,12 +1,12 @@
 import { useRef } from "react";
 import clsx from "clsx";
 import { ReferenceArea } from "recharts";
+import { Timeline } from "@music-metrics/contract";
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
 import { DateFormatter } from "../../../services/date";
 import { useNavigate } from "../../../services/hooks/useNavigate";
-import { Timeline } from "../../../services/apis/artists";
 import { formatCompactNumber } from "../../../services/numbers";
 import { Measure, monthRows } from "../../../services/timeline";
 import { Story } from "./story";

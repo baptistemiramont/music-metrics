@@ -1,10 +1,9 @@
 import clsx from "clsx";
+import { RecapTopItem, SpotifyImage } from "@music-metrics/contract";
 import IdealImage from "../../components/IdealImage";
 import InlineAlbum from "../../components/InlineAlbum";
 import InlineArtist from "../../components/InlineArtist";
 import InlineTrack from "../../components/InlineTrack";
-import { RecapTopItem } from "../../services/apis/recap";
-import { SpotifyImage } from "../../services/types";
 import s from "./index.module.css";
 
 export type Kind = "songs" | "artists" | "albums";

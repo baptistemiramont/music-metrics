@@ -1,9 +1,9 @@
 import { Tab, Tabs } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { Timeline } from "@music-metrics/contract";
 import ChartCard from "../../../components/ChartCard";
 import LoadingImplementedChart from "../../../components/ImplementedCharts/LoadingImplementedChart";
-import { Timeline } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { selectStatMeasurement } from "../../../services/redux/modules/user/selector";
 import { weekdaysFrom, weekStartsOn } from "../../../services/week";

@@ -1,4 +1,4 @@
-import { NotificationLanguage } from "../../database/schemas/notifiedDevice";
+import { Language } from "@music-metrics/contract";
 
 // The texts of the notifications: the server writes them, as no page of the
 // client runs when a device receives one.
@@ -83,7 +83,4 @@ const fr: Texts = {
   },
 };
 
-export const notificationTexts: Record<NotificationLanguage, Texts> = {
-  en,
-  fr,
-};
+export const notificationTexts: Record<Language, Texts> = { en, fr };

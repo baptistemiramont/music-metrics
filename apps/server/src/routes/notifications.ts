@@ -1,9 +1,10 @@
+import { LANGUAGES, NotificationKey } from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
 import { forgetDevice, saveDevice } from "../database/queries/notifications";
 import { getVapidKeys } from "../database/queries/privateData";
-import { NOTIFICATION_LANGUAGES } from "../database/schemas/notifiedDevice";
+import { answer } from "../tools/answer";
 import { logged, validate } from "../tools/middleware";
 import { isPushEndpoint } from "../tools/notifications/push";
 import { LoggedRequest } from "../tools/types";
@@ -13,7 +14,7 @@ export const router = Router();
 // The key a browser needs to turn the notifications on
 router.get("/key", logged, async (_, res) => {
   const { publicKey } = await getVapidKeys();
-  res.status(200).send({ publicKey });
+  answer<NotificationKey>(res)({ publicKey });
 });
 
 const endpointSchema = z.string().max(2048);
@@ -29,7 +30,7 @@ const keyOf = (bytes: number) =>
 const deviceSchema = z.object({
   endpoint: endpointSchema.refine(isPushEndpoint),
   keys: z.object({ p256dh: keyOf(65), auth: keyOf(16) }),
-  language: z.enum(NOTIFICATION_LANGUAGES),
+  language: z.enum(LANGUAGES),
 });
 
 router.post("/devices", logged, async (req, res) => {

@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { SpotifyImage } from "../../../services/types";
+import { SpotifyImage } from "@music-metrics/contract";
 import TitleCard from "../../../components/TitleCard";
 import IdealImage from "../../../components/IdealImage";
 import ImageTwoLines from "../../../components/ImageTwoLines";

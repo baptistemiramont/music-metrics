@@ -1,8 +1,8 @@
+import { SpotifyImage } from "@music-metrics/contract";
 import { Schema } from "mongoose";
 
 import { Artist } from "./artist";
 import { Track } from "./track";
-import { SpotifyImage } from "./types";
 
 // A version on the tracklist of an album, with the ISRC that names its song.
 export interface TracklistVersion {

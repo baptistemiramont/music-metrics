@@ -1,12 +1,12 @@
 import { Skeleton } from "@mui/material";
 import { Fragment } from "react";
 import { useSelector } from "react-redux";
+import { Genres } from "@music-metrics/contract";
 import InlineArtist from "../../components/InlineArtist";
 import { ShowAll, useUnfolding } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
-import { Genres } from "../../services/apis/taste";
 import { formatPercent } from "../../services/numbers";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import { shareOf } from "../../services/taste";

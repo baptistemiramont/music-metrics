@@ -1,9 +1,16 @@
-import { PipelineStage } from "mongoose";
+import { Step, Timesplit } from "@music-metrics/contract";
+import { PipelineStage, Types } from "mongoose";
 
 import { UNIDENTIFIED_LOCAL_ID } from "../../tools/localFiles";
-import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
 import { notRemoved } from "../schemas/info";
+import {
+  LightSong,
+  StoredArtist,
+  StoredListen,
+  StoredTrack,
+  TrackWithAlbum,
+} from "../schemas/types";
 import { User } from "../schemas/user";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import { SearchHits } from "./searchHits";
@@ -184,6 +191,11 @@ export const ItemType = {
 
 const byRank: ListOrder = { sort: "rank", order: "asc" };
 
+// The counts of the items of a slice of the period, in their order
+interface StepCounts extends Step {
+  counts: number[];
+}
+
 // How the top of each slice of the period gives its items.
 interface TimesplitTop {
   // The field of a slice that holds its items.
@@ -196,7 +208,7 @@ interface TimesplitTop {
 
 // The items listened to most in each slice of the period, as many as the
 // account asks for, each with its count.
-const getTopPerTimesplit = async (
+const getTopPerTimesplit = <Top>(
   itemType: ItemType,
   { itemsField, count, details }: TimesplitTop,
   user: User,
@@ -204,7 +216,7 @@ const getTopPerTimesplit = async (
   end: Date,
   timeSplit: Timesplit,
 ) =>
-  InfosModel.aggregate([
+  InfosModel.aggregate<Top & StepCounts>([
     ...basicMatch(user._id, start, end),
     ...itemType.rows,
     {
@@ -263,9 +275,9 @@ export const getMostListenedSongs = (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.hour,
+  timeSplit: Timesplit = Timesplit.hour,
 ) =>
-  getTopPerTimesplit(
+  getTopPerTimesplit<{ tracks: TrackWithAlbum[] }>(
     ItemType.track,
     {
       itemsField: "tracks",
@@ -293,9 +305,9 @@ export const getMostListenedArtist = (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.hour,
+  timeSplit: Timesplit = Timesplit.hour,
 ) =>
-  getTopPerTimesplit(
+  getTopPerTimesplit<{ artists: StoredArtist[] }>(
     ItemType.artist,
     {
       itemsField: "artists",
@@ -312,9 +324,11 @@ export const getSongsPer = async (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.day,
+  timeSplit: Timesplit = Timesplit.day,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<
+    Step & { count: number; differents: number }
+  >([
     ...basicMatch(user._id, start, end),
     {
       $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
@@ -343,9 +357,9 @@ export const getTimePer = async (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.day,
+  timeSplit: Timesplit = Timesplit.day,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<Step & { count: number }>([
     ...basicMatch(user._id, start, end),
     {
       $project: {
@@ -369,12 +383,14 @@ export const albumDateRatio = async (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.day,
+  timeSplit: Timesplit = Timesplit.day,
 ) => {
   // infos already carries `albumId`, so the per-play `tracks` lookup is
   // unnecessary. Group by (timeBucket, albumId) first to collapse repeat
   // plays into a single row, then look the album up once per unique row.
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<
+    Step & { count: number; totalYear: number }
+  >([
     ...basicMatch(user._id, start, end),
     {
       $project: {
@@ -429,7 +445,10 @@ export const featRatio = async (
 ) => {
   // infos already carries `artistIds`, so the per-play `tracks` lookup is
   // unnecessary — compute the artist count from the denormalized field.
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<
+    Step &
+      Record<1 | 2 | 3 | 4 | 5 | "count" | "totalPeople" | "average", number>
+  >([
     ...basicMatch(user._id, start, end),
     identifiedMatch("primaryArtistId"),
     {
@@ -492,9 +511,11 @@ export const differentArtistsPer = async (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.day,
+  timeSplit: Timesplit = Timesplit.day,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<
+    StepCounts & { artists: StoredArtist[]; differents: number }
+  >([
     ...basicMatch(user._id, start, end),
     ...rankedCreditedArtists(user),
     {
@@ -536,7 +557,7 @@ export const differentArtistsPer = async (
 };
 
 export const getDayRepartition = async (user: User, start: Date, end: Date) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<{ _id: number; count: number }>([
     ...basicMatch(user._id, start, end),
     {
       $project: {
@@ -556,6 +577,26 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
   return res;
 };
 
+// An item of a top, with what it is ranked by and the song, the album and the
+// artist its row names
+interface BestItem extends LightSong {
+  _id: string;
+  duration_ms: number;
+  count: number;
+  trackId: string;
+  albumId: string;
+  artistId: string;
+  trackIds: string[];
+  listens: number;
+  listened_ms: number;
+  differents: number;
+  rank: number;
+  total_duration_ms: number;
+  total_count: number;
+  first_count: number;
+  first_duration_ms: number;
+}
+
 // The items of a top, each with its rank among all of them, sorted by a
 // column and narrowed to the ones searched for and to a genre, from the
 // offset on. Each carries the listens and the time of the number one of the
@@ -574,7 +615,7 @@ export const getBest = async (
   const rankedOn = getTrackSortType(user);
   const rankable = { $match: { _id: { $nin: itemType.unranked(user) } } };
 
-  return InfosModel.aggregate([
+  return InfosModel.aggregate<BestItem>([
     ...basicMatch(user._id, start, end),
     ...itemType.rows,
     {
@@ -660,13 +701,22 @@ export const getBest = async (
   ]);
 };
 
-export const getBestOfHour = async (
+interface HourItems {
+  _id: number;
+  hour: number;
+  total: number;
+  items: { itemId: string; total: number }[];
+}
+
+export const getBestOfHour = async <Item extends { id: string }>(
   itemType: ItemType,
   user: User,
   start: Date,
   end: Date,
 ) => {
-  const bestOfHour = await InfosModel.aggregate([
+  const bestOfHour = await InfosModel.aggregate<
+    HourItems & { full_items: Item[] }
+  >([
     ...basicMatch(user._id, start, end),
     ...itemType.rows,
     {
@@ -717,13 +767,20 @@ export const getBestOfHour = async (
     },
     { $sort: { _id: 1 } },
   ]);
-  bestOfHour.forEach((hour: any) => {
-    hour.full_items = Object.fromEntries(
-      hour.full_items.map((e: any) => [e.id, e]),
-    );
-  });
-  return bestOfHour;
+  return bestOfHour.map((hour) => ({
+    ...hour,
+    full_items: Object.fromEntries(
+      hour.full_items.map((item) => [item.id, item]),
+    ),
+  }));
 };
+
+interface Session {
+  _id: Types.ObjectId;
+  sessionLength: number;
+  distanceToLast: { distance: { subtract: number; info: StoredListen }[] };
+  full_tracks: StoredTrack[];
+}
 
 export const getLongestListeningSession = async (
   userId: string,
@@ -737,7 +794,7 @@ export const getLongestListeningSession = async (
   // then cumulative-sum the flags to assign a session id. This replaces an
   // earlier $reduce + $concatArrays implementation that was O(N²) in the
   // number of plays.
-  const longestSessions = await InfosModel.aggregate([
+  const longestSessions = await InfosModel.aggregate<Session>([
     ...basicMatch(userId, start, end),
     { $sort: { played_at: 1 } },
     {
@@ -827,24 +884,29 @@ export const getLongestListeningSession = async (
     },
   ]);
 
-  longestSessions.forEach((longestSession) => {
-    longestSession.full_tracks = Object.fromEntries(
-      longestSession.full_tracks.map((track: any) => [track.id, track]),
-    );
-  });
-
-  return longestSessions;
+  return longestSessions.map((session) => ({
+    ...session,
+    full_tracks: Object.fromEntries(
+      session.full_tracks.map((track) => [track.id, track]),
+    ),
+  }));
 };
 
 // The items sent around a ranked one, itself among them.
 const RANK_WINDOW = 3;
+
+interface Rank {
+  index: number;
+  windowStart: number;
+  results: { id: string; count: number }[];
+}
 
 export const getRankOf = async (
   itemType: ItemType,
   user: User,
   itemId: string,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<Rank>([
     { $match: { owner: user._id, ...notRemoved } },
     ...itemType.rows,
     identifiedMatch(itemType.field.slice(1)),
@@ -879,5 +941,7 @@ export const getRankOf = async (
       },
     },
   ]);
-  return res[0];
+  // No ranking without a listen: the item is nowhere in it, as one never
+  // listened to
+  return res[0] ?? { index: -1, windowStart: 0, results: [] };
 };

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircularProgress, LinearProgress } from "@mui/material";
 import { useSelector } from "react-redux";
+import { AwaitedDetails } from "@music-metrics/contract";
 import { getImports } from "../../../services/redux/modules/import/thunk";
 import { selectImportStates } from "../../../services/redux/modules/import/selector";
-import { AwaitedDetails } from "../../../services/redux/modules/import/types";
 import { api } from "../../../services/apis/api";
 import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";

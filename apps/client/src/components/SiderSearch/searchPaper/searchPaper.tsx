@@ -1,10 +1,3 @@
-import {
-  Album,
-  AlbumWithFullArtist,
-  Artist,
-  Track,
-  TrackWithFullArtistAlbum,
-} from "../../../services/types";
 import Text from "../../Text";
 import { Search } from "@mui/icons-material";
 import s from "./index.module.css";
@@ -15,6 +8,13 @@ import { useKeyNavigation } from "../../../services/hooks/useKeyNavigation";
 import { useRef } from "react";
 import { useMobile } from "../../../services/hooks/hooks";
 import { useSelector } from "react-redux";
+import {
+  Album,
+  AlbumWithFullArtist,
+  Artist,
+  Track,
+  TrackWithFullArtistAlbum,
+} from "@music-metrics/contract";
 import { selectBannedArtists } from "../../../services/redux/modules/user/selector";
 import BlockedTag from "../../BlockedTag";
 import { texts } from "../texts";
@@ -89,7 +89,7 @@ export function SearchPaper({
                 item.name,
                 item.full_artists.map((artist) => artist.name).join(", "),
               ]}
-              getImages={(item) => item.full_album.images}
+              getImages={(item) => item.full_album?.images ?? []}
               onClick={onTrackClick}
             />
             <Section

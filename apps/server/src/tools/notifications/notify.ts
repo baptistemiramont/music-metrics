@@ -1,3 +1,5 @@
+import { NotificationKind } from "@music-metrics/contract";
+
 import { getAllUsers, getUserFromField } from "../../database";
 import {
   dayIn,
@@ -13,7 +15,7 @@ import {
   noteNotified,
 } from "../../database/queries/notifications";
 import { NotifiedDevice } from "../../database/schemas/notifiedDevice";
-import { NotificationKind, User } from "../../database/schemas/user";
+import { User } from "../../database/schemas/user";
 import { logger } from "../logger";
 import { wait } from "../retry";
 import { push, PushedNotification } from "./push";

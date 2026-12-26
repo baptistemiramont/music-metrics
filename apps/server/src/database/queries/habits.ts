@@ -1,3 +1,9 @@
+import {
+  DateId,
+  Listened,
+  PartOfDay,
+  Timesplit,
+} from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
 
 import {
@@ -7,7 +13,7 @@ import {
   hooksCountedIn,
 } from "../../tools/hooks";
 import { findDives, listeningOf, MIN_DIVE_PLAYS } from "../../tools/deepDives";
-import { PARTS_OF_DAY, PartOfDay } from "../../tools/partsOfDay";
+import { PARTS_OF_DAY } from "../../tools/partsOfDay";
 import {
   CountedStretch,
   countedIn,
@@ -15,9 +21,7 @@ import {
   PlaysOnDay,
 } from "../../tools/stretches";
 import { comparedWeek, WeekHour } from "../../tools/usualWeek";
-import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
-import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import {
   currentStreakOf,
@@ -389,9 +393,9 @@ export const getVariety = async (
 ) => {
   const step = getGroupingByTimeSplit(timeSplit);
   const [result] = await InfosModel.aggregate<{
-    listens: { _id: unknown; listens: number }[];
-    songs: { _id: unknown; songs: number }[];
-    artists: { _id: unknown; artists: number }[];
+    listens: { _id: DateId | null; listens: number }[];
+    songs: { _id: DateId | null; songs: number }[];
+    artists: { _id: DateId | null; artists: number }[];
   }>([
     ...basicMatch(user._id, start, end),
     { $set: getGroupByDateProjection(statsTimezone(user)) },

@@ -1,9 +1,9 @@
+import { ImporterState } from "@music-metrics/contract";
 import { api } from "../../../apis/api";
 import { myAsyncThunk } from "../../tools";
 import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
 import { selectImportStates } from "./selector";
-import { ImporterState } from "./types";
 
 export const getImports = myAsyncThunk<
   ImporterState[] | null,

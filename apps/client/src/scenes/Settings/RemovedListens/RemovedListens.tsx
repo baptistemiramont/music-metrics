@@ -3,6 +3,7 @@ import RestoreIcon from "@mui/icons-material/RestoreRounded";
 import clsx from "clsx";
 import { useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { TrackInfoWithFullArtistAlbum } from "@music-metrics/contract";
 import Dialog from "../../../components/Dialog";
 import IdealImage from "../../../components/IdealImage";
 import InlineTrack from "../../../components/InlineTrack";
@@ -16,7 +17,6 @@ import { useAPI } from "../../../services/hooks/hooks";
 import { ALL_TIME, useInfiniteScroll } from "../../../services/hooks/scrolling";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../../services/redux/tools";
-import { TrackInfoWithFullArtistAlbum } from "../../../services/types";
 import { texts } from "../texts";
 import s from "./index.module.css";
 

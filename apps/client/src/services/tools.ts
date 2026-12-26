@@ -1,9 +1,9 @@
-import { Album, Artist, SpotifyImage } from "./types";
+import { Album, Artist, SpotifyImage } from "@music-metrics/contract";
 
 const NO_DATA_IMAGE = "/no_data_faded.png";
 const PIXEL_RATIO = window.devicePixelRatio ?? 1;
 
-export const getImage = (value: Artist | Album | undefined) =>
+export const getImage = (value: Pick<Artist | Album, "images"> | undefined) =>
   value?.images[0]?.url || NO_DATA_IMAGE;
 
 export function getAtLeastImage(images: SpotifyImage[], size: number) {

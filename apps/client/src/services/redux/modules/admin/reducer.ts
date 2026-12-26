@@ -1,12 +1,6 @@
 import { createReducer } from "@reduxjs/toolkit";
+import { AdminAccount } from "@music-metrics/contract";
 import { deleteUser, getAccounts, setAdmin } from "./thunk";
-
-export interface AdminAccount {
-  id: string;
-  username: string;
-  admin: boolean;
-  firstListenedAt: string;
-}
 
 interface SettingsReducer {
   accounts: AdminAccount[];

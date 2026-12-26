@@ -1,5 +1,6 @@
+import { Listened } from "@music-metrics/contract";
+
 import { InfosModel } from "../Models";
-import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { dayIn, dayOfListen, statsTimezone } from "./days";
 import { notBlacklisted } from "./eras";

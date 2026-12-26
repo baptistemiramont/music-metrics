@@ -1,7 +1,13 @@
+import {
+  Counts,
+  DateId,
+  Listened,
+  SharesStep,
+  Timesplit,
+} from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
-import { Timesplit } from "../../tools/types";
 import { InfosModel } from "../Models";
-import { Listened } from "../schemas/recap";
+import { StoredArtist } from "../schemas/types";
 import { User } from "../schemas/user";
 import { firstDayOfWeek, statsTimezone } from "./days";
 import { listensPerMainArtist } from "./genres";
@@ -23,7 +29,7 @@ import {
 const ARTISTS_PER_GENRE = 3;
 
 export interface ReleaseYears {
-  _id: Record<string, number> | null;
+  _id: DateId | null;
   years: { year: number; count: number; duration_ms: number }[];
 }
 
@@ -35,7 +41,7 @@ export const getReleaseYearsPer = (
   user: User,
   start: Date,
   end: Date,
-  timeSplit = Timesplit.day,
+  timeSplit: Timesplit = Timesplit.day,
 ) =>
   InfosModel.aggregate<ReleaseYears>([
     ...basicMatch(user._id, start, end),
@@ -94,12 +100,6 @@ export const getReleaseYearsPer = (
     ...sortByTimeSplit(timeSplit, "_id"),
   ]);
 
-// The listens counted, and their time, as the tops count them.
-interface Counts {
-  count: number;
-  duration_ms: number;
-}
-
 export interface Genres {
   listened: Counts;
   known: Counts;
@@ -109,7 +109,7 @@ export interface Genres {
     genre: string;
     rank: number;
     artists: (Counts & {
-      artist: { id: string; name: string; images: unknown[] };
+      artist: Pick<StoredArtist, "id" | "name" | "images">;
     })[];
   })[];
 }
@@ -197,10 +197,6 @@ export async function getGenres(
     genres: result?.genres ?? [],
   } satisfies Genres;
 }
-
-// The steps of the artist shares: few enough columns to read, with enough
-// listens in each
-export type SharesStep = "day" | "week" | "month" | "year";
 
 const DAY_MS = 86_400_000;
 // The days a period runs at most for each step, years past the last

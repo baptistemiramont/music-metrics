@@ -1,6 +1,6 @@
+import { DiveOfPeriod } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import WeeksCurve from "../../components/WeeksCurve";
-import { DiveOfPeriod } from "../../services/apis/discoveries";
 import { sharedTexts } from "../../services/sharedTexts";
 import { formatDate } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";

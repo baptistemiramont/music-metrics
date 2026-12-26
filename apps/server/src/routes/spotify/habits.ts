@@ -1,3 +1,13 @@
+import {
+  CountedList,
+  HooksOfPeriod,
+  ListeningDays,
+  PartArtist,
+  PartOfDayListening,
+  PartSong,
+  TypicalWeek,
+  VarietyStep,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -10,6 +20,7 @@ import {
   getVariety,
   PART_LISTS,
 } from "../../database/queries/habits";
+import { answer } from "../../tools/answer";
 import { isLoggedOrGuest, validate } from "../../tools/middleware";
 import { PARTS_OF_DAY } from "../../tools/partsOfDay";
 import { LoggedRequest } from "../../tools/types";
@@ -24,7 +35,7 @@ router.get("/habits/days", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getListeningDays(user, start, end, new Date());
-  res.status(200).send(result);
+  answer<ListeningDays>(res)(result);
 });
 
 // The listens of each hour of each weekday of the period, against the usual
@@ -34,7 +45,7 @@ router.get("/habits/week", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getTypicalWeek(user, start, end, new Date());
-  res.status(200).send(result);
+  answer<TypicalWeek>(res)(result);
 });
 
 // The songs and the artists of each part of the day the most listened to.
@@ -43,7 +54,7 @@ router.get("/habits/parts_of_day", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getPartsOfDay(user, start, end);
-  res.status(200).send(result);
+  answer<PartOfDayListening[]>(res)(result);
 });
 
 // A part of the day, and what its list holds
@@ -63,13 +74,13 @@ router.get(
     const { start, end, limit } = validate(req.query, countedList);
 
     const result = await getPartOfDay(user, start, end, part, type, limit);
-    res.status(200).send(result);
+    answer<CountedList<PartSong | PartArtist>>(res)(result);
   },
 );
 
 // The listens of each step of the period, and the different songs and artists
 // they went to.
-statsPerTimesplitRoute(router, "/habits/variety", getVariety);
+statsPerTimesplitRoute<VarietyStep[]>(router, "/habits/variety")(getVariety);
 
 // The songs that hooked or came back in the period, the strongest first.
 router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
@@ -77,5 +88,5 @@ router.get("/habits/hooks", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getHooksOfPeriod(user, start, end, new Date());
-  res.status(200).send(result);
+  answer<HooksOfPeriod>(res)(result);
 });

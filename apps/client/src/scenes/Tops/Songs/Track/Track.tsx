@@ -1,7 +1,12 @@
 import { Fragment } from "react";
 import clsx from "clsx";
+import {
+  ShownAlbum,
+  ShownArtist,
+  TopItemMeasures,
+  ShownTrack as TrackType,
+} from "@music-metrics/contract";
 import { msToDuration } from "../../../../services/stats";
-import { Artist, Album, Track as TrackType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import InlineTrack from "../../../../components/InlineTrack";
 import Text from "../../../../components/Text";
@@ -14,13 +19,12 @@ import LongClickableTrack from "../../../../components/LongClickableTrack";
 import s from "./index.module.css";
 import { useTrackGrid } from "./TrackGrid";
 import { pageOf } from "../../../../services/localFiles";
-import type { TopItemMeasures } from "../../../../services/topBar";
 import { useMeasureCells } from "../../measures";
 
 interface TrackProps {
   track: TrackType;
-  artists: Artist[];
-  album?: Album;
+  artists: ShownArtist[];
+  album?: ShownAlbum;
   playable?: boolean;
   /** Its listens and its time, against those of the period and of the
    * number one */

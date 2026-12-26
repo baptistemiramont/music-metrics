@@ -1,4 +1,4 @@
-import { RankedBy, Recap } from "../../services/apis/recap";
+import { RankedBy, Recap } from "@music-metrics/contract";
 import { translated } from "../../services/language";
 import {
   formatNumber,

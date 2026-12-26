@@ -1,6 +1,7 @@
 import { Button, CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
+import { VersionMergePlan, VersionMergeStatus } from "@music-metrics/contract";
 
 import Dialog from "../../../components/Dialog";
 import IdealImage from "../../../components/IdealImage";
@@ -9,10 +10,6 @@ import LoadingButton from "../../../components/LoadingButton";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { api } from "../../../services/apis/api";
-import {
-  VersionMergePlan,
-  VersionMergeStatus,
-} from "../../../services/apis/versions";
 import { DateFormatter } from "../../../services/date";
 import { formatNumber } from "../../../services/numbers";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";

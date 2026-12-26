@@ -1,11 +1,11 @@
 import { Close } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import { useSelector } from "react-redux";
+import { ReleaseYearList } from "@music-metrics/contract";
 import { LoadingList, ShowAll, useUnfolding } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
-import { ReleaseYearList } from "../../services/apis/taste";
 import { useAPI } from "../../services/hooks/hooks";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import { Measure } from "../../services/timeline";

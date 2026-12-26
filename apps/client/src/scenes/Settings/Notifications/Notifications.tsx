@@ -1,6 +1,7 @@
 import { Switch } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { NOTIFICATION_KINDS, NotificationKind } from "@music-metrics/contract";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { currentLanguage } from "../../../services/language";
@@ -13,10 +14,6 @@ import { NotificationState } from "../../../services/notificationState";
 import { alertMessage } from "../../../services/redux/modules/message/reducer";
 import { changeMutedNotifications } from "../../../services/redux/modules/settings/thunk";
 import { selectMutedNotifications } from "../../../services/redux/modules/user/selector";
-import {
-  NOTIFICATION_KINDS,
-  NotificationKind,
-} from "../../../services/redux/modules/user/types";
 import { useAppDispatch } from "../../../services/redux/tools";
 import SettingLine from "../SettingLine";
 import { texts } from "../texts";

@@ -1,6 +1,6 @@
+import { Recap } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Recap } from "../../services/apis/recap";
 import { sharedTexts } from "../../services/sharedTexts";
 import { formatDay } from "../../services/statsDays";
 import { formatHour, formatMinutes, shareOf, texts } from "./texts";

@@ -1,9 +1,11 @@
 import { createElement, Fragment, ReactNode } from "react";
-import { RequestSource } from "../../services/apis/admin";
-import { IsrcLookupState } from "../../services/apis/versions";
+import {
+  ImporterState,
+  IsrcLookupState,
+  RequestSource,
+} from "@music-metrics/contract";
 import { translated } from "../../services/language";
 import { formatNumber, formatPercent, plural } from "../../services/numbers";
-import { ImporterStateType } from "../../services/redux/modules/import/types";
 
 const en = {
   language: {
@@ -131,7 +133,7 @@ const en = {
   importHistory: {
     title: "Import history",
     importOf: (date: string) => `Import of ${date}`,
-    from: (type: ImporterStateType) => `from ${type}`,
+    from: (type: ImporterState["type"]) => `from ${type}`,
     pause: "Pause",
     resume: "Resume",
     retry: "Retry",
@@ -390,8 +392,8 @@ const fr: typeof en = {
   importHistory: {
     title: "Historique des imports",
     importOf: (date: string) => `Import : ${date}`,
-    from: (type: ImporterStateType) =>
-      type === ImporterStateType.fullPrivacy
+    from: (type: ImporterState["type"]) =>
+      type === "full-privacy"
         ? "depuis l'historique d'écoute étendu"
         : "depuis les données du compte",
     pause: "Mettre en pause",

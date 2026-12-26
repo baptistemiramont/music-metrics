@@ -1,6 +1,7 @@
 import { Grid, Tab, Tabs } from "@mui/material";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
+import { Eras, QUIET_FOR, QuietFor } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import InlineArtist from "../../components/InlineArtist";
 import ListCard, { LoadingList, useList } from "../../components/ListCard";
@@ -8,7 +9,6 @@ import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
-import { Eras, QuietFor } from "../../services/apis/journey";
 import { useAPI } from "../../services/hooks/hooks";
 import { selectStatMeasurement } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
@@ -27,9 +27,8 @@ const LIST = { xs: 12, lg: 6 };
 // The colours of the strip, given in turn
 const SERIES = 8;
 
-const QUIET: QuietFor[] = ["3m", "6m", "1y"];
 const isQuietFor = (value: string | null): value is QuietFor =>
-  QUIET.some((quiet) => quiet === value);
+  QUIET_FOR.some((quiet) => quiet === value);
 
 // A colour for each artist and each genre, in the order they first lead
 const colorsOf = (eras: Eras | null) => {
@@ -72,7 +71,7 @@ export default function Journey() {
       }}
       textColor="secondary"
       className={s.tabs}>
-      {QUIET.map((value) => (
+      {QUIET_FOR.map((value) => (
         <Tab
           key={value}
           label={t.quiet[value]}

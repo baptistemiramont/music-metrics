@@ -1,5 +1,5 @@
+import { AwaitedDetails, ImporterState } from "@music-metrics/contract";
 import { contentOf } from "../exportFiles";
-import { AwaitedDetails, ImporterState } from "../redux/modules/import/types";
 import { axios, delet, get, post } from "./http";
 
 export const importsApi = {

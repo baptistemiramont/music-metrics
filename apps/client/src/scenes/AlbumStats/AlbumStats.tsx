@@ -1,11 +1,11 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { TimelapseOutlined } from "@mui/icons-material";
+import { AlbumStatsResponse } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
 import { historyPath } from "../../services/itemHistory";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
-import { AlbumStatsResponse } from "../../services/apis/albums";
 import InlineArtist from "../../components/InlineArtist";
 import IdealImage from "../../components/IdealImage";
 import FirstAndLast from "../ArtistStats/FirstAndLast";
@@ -118,26 +118,28 @@ export default function AlbumStats({ albumId, stats }: AlbumStatsProps) {
                 />
               </TitleCard>
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <FirstAndLast
-                firstImages={stats.album.images}
-                lastImages={stats.album.images}
-                firstDate={new Date(stats.firstLast.first.played_at)}
-                lastDate={new Date(stats.firstLast.last.played_at)}
-                firstElement={
-                  <InlineTrack
-                    size="normal"
-                    track={stats.firstLast.first.track}
-                  />
-                }
-                lastElement={
-                  <InlineTrack
-                    size="normal"
-                    track={stats.firstLast.last.track}
-                  />
-                }
-              />
-            </Grid>
+            {stats.firstLast && (
+              <Grid size={{ xs: 12 }}>
+                <FirstAndLast
+                  firstImages={stats.album.images}
+                  lastImages={stats.album.images}
+                  firstDate={new Date(stats.firstLast.first.played_at)}
+                  lastDate={new Date(stats.firstLast.last.played_at)}
+                  firstElement={
+                    <InlineTrack
+                      size="normal"
+                      track={stats.firstLast.first.track}
+                    />
+                  }
+                  lastElement={
+                    <InlineTrack
+                      size="normal"
+                      track={stats.firstLast.last.track}
+                    />
+                  }
+                />
+              </Grid>
+            )}
           </Grid>
           <Grid size={{ xs: 12, lg: 6 }}>
             <TitleCard title={t.mostListened}>

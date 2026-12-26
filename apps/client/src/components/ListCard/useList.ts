@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CountedList } from "../../services/apis/discoveries";
+import { CountedList } from "@music-metrics/contract";
 import { useAPI, useConditionalAPI } from "../../services/hooks/hooks";
 
 // What a list shows at first

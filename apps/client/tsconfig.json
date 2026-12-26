@@ -2,9 +2,6 @@
   "extends": ["@music-metrics/dev/tsconfig.json"],
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
-    "jsx": "react-jsx",
-    // The modules the tests load as they are import each other with their
-    // extension
-    "allowImportingTsExtensions": true
+    "jsx": "react-jsx"
   }
 }

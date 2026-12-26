@@ -1,0 +1,4 @@
+{
+  "extends": "@music-metrics/dev/tsconfig.json",
+  "compilerOptions": { "types": [] }
+}

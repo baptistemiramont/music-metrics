@@ -1,9 +1,8 @@
 // The first day of the weeks of the statistics, as the account shown chose
-// it: Monday unless it chose Sunday. No import here: the tests load this file
-// as it is.
+// it: Monday unless it chose Sunday. No import but types and the contract here:
+// the tests load this file as it is.
 
-export const FIRST_DAYS_OF_WEEK = ["monday", "sunday"] as const;
-export type FirstDayOfWeek = (typeof FIRST_DAYS_OF_WEEK)[number];
+import type { FirstDayOfWeek } from "@music-metrics/contract";
 
 // The first day as a weekday number, 0 for Sunday, as date-fns counts them
 export type WeekStartsOn = 0 | 1;

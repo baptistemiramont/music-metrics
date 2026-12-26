@@ -1,4 +1,5 @@
 import { AlbumModel, ArtistModel, TrackModel } from "../Models";
+import { LightSong } from "../schemas/types";
 import {
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
@@ -7,12 +8,7 @@ import {
 
 // A song as the lists show it: its version, its album and its main artist
 export async function songsShown(ids: string[]) {
-  const songs = await TrackModel.aggregate<{
-    id: string;
-    track: unknown;
-    album: unknown;
-    artist: unknown;
-  }>([
+  const songs = await TrackModel.aggregate<LightSong & { id: string }>([
     { $match: { id: { $in: ids } } },
     { $project: { _id: 0, id: 1 } },
     { $lookup: lightTrackLookupPipeline() },

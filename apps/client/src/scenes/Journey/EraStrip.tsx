@@ -1,8 +1,8 @@
 import { Skeleton } from "@mui/material";
 import { Link } from "react-router-dom";
+import { Eras } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Eras } from "../../services/apis/journey";
 import { monthNumber } from "../../services/timeline";
 import { eraDates } from "../ArtistStats/OverTime/texts";
 import { texts } from "./texts";

@@ -1,5 +1,6 @@
+import { DateId } from "@music-metrics/contract";
 import { TitleFormatter } from "../components/Tooltip/Tooltip";
-import { DateId, Precision } from "./types";
+import { Precision } from "./types";
 import { DateFormatter } from "./date";
 import { texts } from "./texts";
 

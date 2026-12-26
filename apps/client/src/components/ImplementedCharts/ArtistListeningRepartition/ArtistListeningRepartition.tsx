@@ -8,6 +8,7 @@ import {
   Tooltip as ReTooltip,
   Area,
 } from "recharts";
+import { Artist, DateId } from "@music-metrics/contract";
 import { api } from "../../../services/apis/api";
 import { getColor, sortSeriesByWeight } from "../../../services/colors";
 import { useAPI } from "../../../services/hooks/hooks";
@@ -18,7 +19,6 @@ import {
   formatXAxisDateTooltip,
   useFormatXAxis,
 } from "../../../services/stats";
-import { Artist, DateId } from "../../../services/types";
 import ChartCard from "../../ChartCard";
 import { axisProps, chartMargin, gridProps } from "../../charts/chartStyle";
 import Tooltip from "../../Tooltip";

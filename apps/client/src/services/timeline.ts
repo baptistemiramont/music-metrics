@@ -5,7 +5,7 @@ import type {
   TimelineCount,
   TimelineCounts,
   Weeks,
-} from "./apis/artists";
+} from "@music-metrics/contract";
 import type { User } from "./redux/modules/user/types";
 import { type WeekStartsOn, weekStartOf } from "./week.ts";
 

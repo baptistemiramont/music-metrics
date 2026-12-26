@@ -1,8 +1,8 @@
 import { createSelector } from "@reduxjs/toolkit";
+import { NotificationKind } from "@music-metrics/contract";
 import { RootState } from "../..";
 import { getRawIntervalDetail, RawIntervalDetail } from "../../../intervals";
 import { browserLanguages, resolveLanguage } from "../../../language";
-import { NotificationKind } from "./types";
 import { fromReduxIntervalDetail } from "./utils";
 
 const selectUserState = (state: RootState) => state.user;

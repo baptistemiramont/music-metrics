@@ -1,10 +1,10 @@
 import { ReferenceLine } from "recharts";
+import { ReleaseYear } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import ChartValue from "../../components/ChartCard/ChartValue";
 import Bar from "../../components/charts/Bar";
 import { useHighlight } from "../../components/charts/useHighlight";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
-import { ReleaseYear } from "../../services/apis/taste";
 import { formatCompactNumber } from "../../services/numbers";
 import { everyYear, medianYear } from "../../services/taste";
 import { Measure } from "../../services/timeline";

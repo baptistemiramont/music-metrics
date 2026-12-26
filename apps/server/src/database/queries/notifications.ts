@@ -1,8 +1,9 @@
+import { Listened } from "@music-metrics/contract";
+
 import { midnightOf, recapBounds } from "../../tools/recapYear";
 import { dayNumber, dayOfNumber } from "../../tools/stretches";
 import { InfosModel, NotifiedDeviceModel, UserModel } from "../Models";
 import { NotifiedDevice } from "../schemas/notifiedDevice";
-import { Listened } from "../schemas/recap";
 import { User } from "../schemas/user";
 import { statsTimezone } from "./days";
 import { rankedAsTops } from "./ranking";

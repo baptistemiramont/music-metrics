@@ -1,8 +1,8 @@
 import { useSelector } from "react-redux";
+import { Timesplit } from "@music-metrics/contract";
 import { useAPI } from "../../services/hooks/hooks";
 import { previousPeriodOf } from "../../services/previousPeriod";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
-import { Timesplit } from "../../services/types";
 
 // A total of the period the statistics cover and the same total of its
 // Previous period, as a key number shows them: each null while it loads

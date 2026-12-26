@@ -1,15 +1,14 @@
 import { CircularProgress, Grid } from "@mui/material";
 import { useSelector } from "react-redux";
+import { ArtistStatsResponse, SpotifyImage } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
 import { historyPath } from "../../services/itemHistory";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import ListCard, { useList } from "../../components/ListCard";
 import { api } from "../../services/apis/api";
-import { ArtistStatsResponse } from "../../services/apis/artists";
 import { useAPI } from "../../services/hooks/hooks";
 import { sharedTexts } from "../../services/sharedTexts";
-import { SpotifyImage } from "../../services/types";
 import Text from "../../components/Text";
 import InlineTrack from "../../components/InlineTrack";
 import {
@@ -155,26 +154,28 @@ export default function ArtistStats({ artistId, stats }: ArtistStatsProps) {
                 }
               />
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <FirstAndLast
-                firstImages={stats.firstLast.first.track.album.images}
-                lastImages={stats.firstLast.last.track.album.images}
-                firstDate={new Date(stats.firstLast.first.played_at)}
-                lastDate={new Date(stats.firstLast.last.played_at)}
-                firstElement={
-                  <InlineTrack
-                    track={stats.firstLast.first.track}
-                    size="normal"
-                  />
-                }
-                lastElement={
-                  <InlineTrack
-                    track={stats.firstLast.last.track}
-                    size="normal"
-                  />
-                }
-              />
-            </Grid>
+            {stats.firstLast && (
+              <Grid size={{ xs: 12 }}>
+                <FirstAndLast
+                  firstImages={stats.firstLast.first.track.album.images}
+                  lastImages={stats.firstLast.last.track.album.images}
+                  firstDate={new Date(stats.firstLast.first.played_at)}
+                  lastDate={new Date(stats.firstLast.last.played_at)}
+                  firstElement={
+                    <InlineTrack
+                      track={stats.firstLast.first.track}
+                      size="normal"
+                    />
+                  }
+                  lastElement={
+                    <InlineTrack
+                      track={stats.firstLast.last.track}
+                      size="normal"
+                    />
+                  }
+                />
+              </Grid>
+            )}
           </Grid>
           <Grid container size={{ xs: 12, lg: 6 }} spacing={2}>
             <Grid size={{ xs: 12 }}>

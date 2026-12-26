@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Artist } from "@music-metrics/contract";
 
 import BlacklistArtistDialog from "../../../components/BlacklistArtistDialog";
 import ThreePoints from "../../../components/ThreePoints";
@@ -11,7 +12,6 @@ import {
 } from "../../../services/hooks/hooks";
 import { hasPage, isLocal } from "../../../services/localFiles";
 import { compact, conditionalEntry } from "../../../services/tools";
-import { Artist } from "../../../services/types";
 import LinkArtistDialog from "../LinkArtistDialog";
 import { texts } from "../texts";
 

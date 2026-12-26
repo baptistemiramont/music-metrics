@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { TimelineCount } from "@music-metrics/contract";
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import HoverReporter from "../../../components/charts/HoverReporter";
 import { useHighlight } from "../../../components/charts/useHighlight";
@@ -17,7 +18,6 @@ import {
   chartMargin,
   gridProps,
 } from "../../../components/charts/chartStyle";
-import { TimelineCount } from "../../../services/apis/artists";
 import { formatPercent } from "../../../services/numbers";
 import { Measure, shares } from "../../../services/timeline";
 import { texts } from "./texts";

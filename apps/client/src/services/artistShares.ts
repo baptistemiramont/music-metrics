@@ -1,7 +1,7 @@
 // The artist shares of a period: the series of the chart, each artist with
 // its colour, the share of each step that goes to each of them, and the name
 // of each step.
-import type { SharesOfStep, SharesStep } from "./apis/taste";
+import type { SharesOfStep, SharesStep } from "@music-metrics/contract";
 import { formatMonth, formatShortDay } from "./statsDays.ts";
 import { texts } from "./texts.ts";
 import type { Measure } from "./timeline";

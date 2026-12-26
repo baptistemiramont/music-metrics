@@ -1,6 +1,7 @@
 import { Grid } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { Timesplit } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
@@ -9,7 +10,6 @@ import {
   selectStatMeasurement,
 } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
-import { Timesplit } from "../../services/types";
 import ArtistShares from "./ArtistShares";
 import DecadesOverTime from "./DecadesOverTime";
 import MusicalAge from "./MusicalAge";

@@ -1,6 +1,7 @@
 import { ReactNode, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Button, Snackbar } from "@mui/material";
+import { TrackInfoWithFullArtistAlbum } from "@music-metrics/contract";
 import { api } from "../../services/apis/api";
 import Loader from "../../components/Loader";
 import { GridWrapper } from "../../components/Grid";
@@ -17,7 +18,6 @@ import { Alert } from "../../components/Message/Message";
 import { useIsGuest } from "../../services/hooks/hooks";
 import { alertMessage } from "../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../services/redux/tools";
-import { TrackInfoWithFullArtistAlbum } from "../../services/types";
 import TrackHeader from "./Track/TrackHeader";
 import Track from "./Track";
 import { texts } from "./texts";

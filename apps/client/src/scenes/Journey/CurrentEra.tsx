@@ -1,10 +1,10 @@
 import { Skeleton } from "@mui/material";
+import { Eras } from "@music-metrics/contract";
 import IdealImage from "../../components/IdealImage";
 import InlineArtist from "../../components/InlineArtist";
 import InlineTrack from "../../components/InlineTrack";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Eras } from "../../services/apis/journey";
 import { isOngoing } from "../../services/timeline";
 import { eraDates } from "../ArtistStats/OverTime/texts";
 import { formatShare } from "../Habits/texts";

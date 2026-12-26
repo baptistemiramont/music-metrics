@@ -99,5 +99,13 @@ describe(
         ids: ["only"],
       });
     });
+
+    it("is nowhere for an account without a listen", async () => {
+      const account = await accountListening({});
+
+      const rank = await getRankOf(ItemType.track, account, "first");
+
+      assert.deepEqual(rank, { index: -1, windowStart: 0, results: [] });
+    });
   },
 );

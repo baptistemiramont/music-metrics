@@ -1,4 +1,5 @@
 import { CircularProgress, Grid } from "@mui/material";
+import { TrackStatsResponse } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import HistoryLink from "../../components/HistoryLink";
 import { historyPath } from "../../services/itemHistory";
@@ -6,7 +7,6 @@ import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
 import { useAPI } from "../../services/hooks/hooks";
-import { TrackStatsResponse } from "../../services/apis/tracks";
 import { buildFromDateId } from "../../services/stats";
 import Text from "../../components/Text";
 import InlineArtist from "../../components/InlineArtist";

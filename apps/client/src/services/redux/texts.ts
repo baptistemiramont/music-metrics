@@ -1,5 +1,5 @@
+import { FirstDayOfWeek } from "@music-metrics/contract";
 import { translated } from "../language";
-import { FirstDayOfWeek } from "../week";
 
 // The messages the actions of the store show
 

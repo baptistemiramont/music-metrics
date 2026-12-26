@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
+import { SpotifyImage } from "@music-metrics/contract";
 import { enterClicks } from "../../../../services/html";
-import { SpotifyImage } from "../../../../services/types";
 import IdealImage from "../../../IdealImage";
 import Text from "../../../Text";
 import s from "./index.module.css";

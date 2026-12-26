@@ -1,6 +1,6 @@
+import { WAIT_REASONS } from "@music-metrics/contract";
 import { Schema } from "mongoose";
 
-import { WAIT_REASONS } from "../../tools/apis/heldBack";
 import { ImporterState } from "../../tools/importers/types";
 
 export const ImporterStateSchema = new Schema<ImporterState>(

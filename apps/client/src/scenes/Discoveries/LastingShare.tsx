@@ -1,6 +1,6 @@
 import clsx from "clsx";
+import { LastingDiscoveries } from "@music-metrics/contract";
 import Text from "../../components/Text";
-import { LastingDiscoveries } from "../../services/apis/discoveries";
 import { texts } from "./texts";
 import s from "./index.module.css";
 

@@ -1,4 +1,4 @@
-import type { Listened } from "../../services/apis/recap";
+import type { Listened } from "@music-metrics/contract";
 import { translated } from "../../services/language";
 import { formatNumber, formatPercent, plural } from "../../services/numbers";
 import { Measure } from "../../services/timeline";

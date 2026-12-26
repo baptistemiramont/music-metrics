@@ -7,12 +7,12 @@ import {
   startOfWeek,
   startOfYear,
 } from "date-fns";
+import { Account, Timesplit } from "@music-metrics/contract";
 import { getAppropriateTimesplitFromRange } from "./date";
 import { selectAccounts } from "./redux/modules/admin/selector";
 import { selectUser } from "./redux/modules/user/selector";
 import { texts } from "./texts";
 import { getMinOfArray } from "./tools";
-import { Timesplit } from "./types";
 import { getFirstListenedAt } from "./user";
 import { weekStartsOn } from "./week";
 
@@ -40,10 +40,14 @@ export interface CustomIntervalDetail {
   interval: Interval;
 }
 
+// An account, whose first listen starts its whole history, none yet for one
+// that never listened
+type Listener = Pick<Account, "firstListenedAt">;
+
 export interface UserBasedIntervalDetails {
   type: "userbased";
   name: string;
-  interval: (user: { firstListenedAt: string } | null) => Interval;
+  interval: (user: Listener | null) => Interval;
 }
 
 export type IntervalDetail =
@@ -94,9 +98,9 @@ export const defaultIntervalDetail = presetIntervals[1];
 
 // The whole listening history of the account, as the period All and the
 // profile cover it
-export function wholeHistory(user: { firstListenedAt: string } | null) {
+export function wholeHistory(user: Listener | null) {
   const start = getFirstListenedAt(
-    user ? new Date(user.firstListenedAt) : new Date(2010),
+    user?.firstListenedAt ? new Date(user.firstListenedAt) : new Date(2010),
   );
   return {
     timesplit: getAppropriateTimesplitFromRange(start, now),
@@ -142,7 +146,7 @@ export function optimisticGetIntervalDetailFromName(name: string) {
 
 export function getRawIntervalDetail(
   detail: IntervalDetail,
-  user: { firstListenedAt: string } | undefined,
+  user: Listener | undefined,
 ): RawIntervalDetail {
   if (detail.type === "preset") {
     return {
@@ -236,7 +240,9 @@ export function useOldestListenedAtFromUsers(
     [user?._id, ...userIds].includes(us.id),
   );
   const mins = getMinOfArray(filtered, (item) =>
-    new Date(item.firstListenedAt).getTime(),
+    item.firstListenedAt
+      ? new Date(item.firstListenedAt).getTime()
+      : Number.POSITIVE_INFINITY,
   );
   const account = filtered[mins?.minIndex ?? 0];
   const accountInterval = getRawIntervalDetail(detail, account);

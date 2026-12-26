@@ -1,5 +1,6 @@
 import { Skeleton } from "@mui/material";
 import { useSelector } from "react-redux";
+import { HookedSong, HooksOfPeriod, HookStep } from "@music-metrics/contract";
 import StackedBar from "../../components/charts/StackedBar";
 import InlineArtist from "../../components/InlineArtist";
 import { ShowAll, useUnfolding } from "../../components/ListCard";
@@ -9,11 +10,6 @@ import Tooltip from "../../components/Tooltip";
 import SeriesValue from "../../components/Tooltip/SeriesValue";
 import WeeksCurve from "../../components/WeeksCurve";
 import { api } from "../../services/apis/api";
-import {
-  HookedSong,
-  HooksOfPeriod,
-  HookStep,
-} from "../../services/apis/habits";
 import { getColor } from "../../services/colors";
 import { formatNumber } from "../../services/numbers";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";

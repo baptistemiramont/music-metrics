@@ -1,7 +1,4 @@
-// What the imports and the ISRC lookups wait for: the quota of Spotify, or
-// the request budget of the instance
-export const WAIT_REASONS = ["quota", "budget"] as const;
-export type WaitReason = (typeof WAIT_REASONS)[number];
+import { WaitReason } from "@music-metrics/contract";
 
 interface Wait {
   reason: WaitReason;

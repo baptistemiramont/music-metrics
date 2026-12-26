@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Artist } from "@music-metrics/contract";
 
 import Dialog from "../../../components/Dialog";
 import { SearchPaper } from "../../../components/SiderSearch/searchPaper/searchPaper";
@@ -7,7 +8,6 @@ import Text from "../../../components/Text";
 import { api } from "../../../services/apis/api";
 import { useConditionalAPI } from "../../../services/hooks/hooks";
 import { isLocal } from "../../../services/localFiles";
-import { Artist } from "../../../services/types";
 import { texts } from "../texts";
 
 interface LinkArtistDialogProps {

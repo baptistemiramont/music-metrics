@@ -1,10 +1,10 @@
 import { Button, OutlinedInput } from "@mui/material";
 import { useState } from "react";
+import { GlobalPreferences } from "@music-metrics/contract";
 import TitleCard from "../../../components/TitleCard";
 import { changeUsername } from "../../../services/redux/modules/user/thunk";
 import { User } from "../../../services/redux/modules/user/types";
 import { useAppDispatch } from "../../../services/redux/tools";
-import { GlobalPreferences } from "../../../services/types";
 import SettingLine from "../SettingLine";
 import { texts } from "../texts";
 import s from "./index.module.css";

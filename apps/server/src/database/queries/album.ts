@@ -3,6 +3,7 @@ import { primaryIdOf } from "../../tools/versions";
 import { AlbumModel, InfosModel } from "../Models";
 import { TracklistVersion } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
+import { FirstLastListen, StoredArtist, StoredTrack } from "../schemas/types";
 import { User } from "../schemas/user";
 import { weekStartsOn } from "./days";
 import { identified } from "./statsTools";
@@ -17,7 +18,7 @@ export const searchAlbum = (str: string) =>
   AlbumModel.find({
     name: { $regex: new RegExp(str, "i") },
     ...identified(),
-  }).populate("full_artists");
+  }).populate<{ full_artists: StoredArtist[] }>("full_artists");
 
 // A listen counts for the album it was played from: once its version is
 // merged, the album of the primary version it points to can be another one.
@@ -30,7 +31,7 @@ export const getFirstAndLastListenedAlbum = async (
   user: User,
   albumId: string,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<FirstLastListen<StoredTrack>>([
     { $match: { owner: user._id, albumId: albumId, ...notRemoved } },
     ...getAlbumInfos(albumId),
     { $sort: { played_at: 1 } },
@@ -91,7 +92,12 @@ const getSongIdsOfAlbum = async (user: User, albumId: string) => {
 // from, and those played from the album apart.
 export const getAlbumSongs = async (user: User, albumId: string) => {
   const songs = await getSongIdsOfAlbum(user, albumId);
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<{
+    _id: string;
+    count: number;
+    fromAlbum: number;
+    track: StoredTrack;
+  }>([
     { $match: { owner: user._id, id: { $in: songs }, ...notRemoved } },
     {
       $group: {

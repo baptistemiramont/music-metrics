@@ -1,9 +1,9 @@
 import { Button } from "@mui/material";
+import { GlobalPreferences } from "@music-metrics/contract";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { enableAffinity } from "../../../services/redux/modules/settings/thunk";
 import { useAppDispatch } from "../../../services/redux/tools";
-import { GlobalPreferences } from "../../../services/types";
 import SettingLine from "../SettingLine";
 import { texts } from "../texts";
 

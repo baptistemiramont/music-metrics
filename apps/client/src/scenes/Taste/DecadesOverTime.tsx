@@ -1,11 +1,11 @@
 import { useSelector } from "react-redux";
+import { DateId, ReleaseYears } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import StackedBar from "../../components/charts/StackedBar";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
 import Tooltip from "../../components/Tooltip";
 import { ValueFormatter } from "../../components/Tooltip/Tooltip";
 import SeriesValue from "../../components/Tooltip/SeriesValue";
-import { ReleaseYears } from "../../services/apis/taste";
 import { getColor } from "../../services/colors";
 import { formatPercent } from "../../services/numbers";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
@@ -17,7 +17,6 @@ import {
 } from "../../services/stats";
 import { decadesOverTime } from "../../services/taste";
 import { Measure } from "../../services/timeline";
-import { DateId } from "../../services/types";
 import { texts } from "./texts";
 import s from "./index.module.css";
 

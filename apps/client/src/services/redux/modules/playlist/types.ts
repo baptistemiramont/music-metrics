@@ -1,10 +1,4 @@
-import { CollaborativeMode, SpotifyImage } from "../../../types";
-
-export interface Playlist {
-  id: string;
-  name: string;
-  images: SpotifyImage[] | null;
-}
+import { CollaborativeMode } from "@music-metrics/contract";
 
 export interface PlaylistTopSongsContext {
   type: "top";

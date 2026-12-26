@@ -1,5 +1,6 @@
+import { SpotifyImage } from "@music-metrics/contract";
 import { getAtLeastImage } from "../../services/tools";
-import { HTMLProps, SpotifyImage } from "../../services/types";
+import { HTMLProps } from "../../services/types";
 import s from "./index.module.css";
 import { texts } from "./texts";
 

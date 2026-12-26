@@ -1,3 +1,11 @@
+import {
+  ArtistShares,
+  CountedList,
+  Genres,
+  ReleaseYears,
+  YearAlbum,
+  YearSong,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -8,6 +16,7 @@ import {
   getReleaseYearsPer,
   RELEASE_YEAR_LISTS,
 } from "../../database/queries/taste";
+import { answer } from "../../tools/answer";
 import { isLoggedOrGuest, validate } from "../../tools/middleware";
 import { LoggedRequest } from "../../tools/types";
 import { countedList, interval, toNumber } from "../../tools/zod";
@@ -22,10 +31,13 @@ router.get("/taste/genres", isLoggedOrGuest, async (req, res) => {
   const { start, end, limit } = validate(req.query, countedList);
 
   const result = await getGenres(user, start, end, limit);
-  res.status(200).send(result);
+  answer<Genres>(res)(result);
 });
 
-statsPerTimesplitRoute(router, "/taste/release_years_per", getReleaseYearsPer);
+statsPerTimesplitRoute<ReleaseYears[]>(
+  router,
+  "/taste/release_years_per",
+)(getReleaseYearsPer);
 
 // The listens of each step of the period and its main artists the most
 // listened to, the step chosen by the length of the period.
@@ -34,7 +46,7 @@ router.get("/taste/artist_shares", isLoggedOrGuest, async (req, res) => {
   const { start, end } = validate(req.query, interval);
 
   const result = await getArtistShares(user, start, end);
-  res.status(200).send(result);
+  answer<ArtistShares>(res)(result);
 });
 
 // A release year, and what its list holds
@@ -62,6 +74,6 @@ router.get(
       type,
       limit,
     );
-    res.status(200).send(result);
+    answer<CountedList<YearSong | YearAlbum>>(res)(result);
   },
 );

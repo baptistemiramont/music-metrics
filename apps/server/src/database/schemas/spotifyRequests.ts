@@ -1,10 +1,5 @@
+import { REQUEST_SOURCES, RequestSource } from "@music-metrics/contract";
 import { Schema } from "mongoose";
-
-import {
-  REQUEST_SOURCES,
-  RequestSource,
-  SentOutcome,
-} from "../../tools/apis/requestSource";
 
 // Kept as long as the settings show them, and a day more
 const KEPT_FOR = "8d";
@@ -22,8 +17,7 @@ export const SpotifyRequestMinuteSchema = new Schema<SpotifyRequestMinute>({
 
 // A rate limit or a quota a request met. The rate limits of a source on an
 // endpoint that follow each other closely are one, which counts them.
-export interface SpotifyLimit {
-  kind: Extract<SentOutcome, "rateLimited" | "quota">;
+export type SpotifyLimit = {
   source: RequestSource;
   endpoint: string;
   at: Date;
@@ -31,9 +25,8 @@ export interface SpotifyLimit {
   count: number;
   // The wait Spotify asked for the last time
   retryAfterMs?: number;
-  // When the quota is lifted
-  until?: Date;
-}
+  // until: when the quota is lifted
+} & ({ kind: "rateLimited" } | { kind: "quota"; until: Date });
 
 export const SpotifyLimitSchema = new Schema<SpotifyLimit>({
   kind: { type: String, enum: ["rateLimited", "quota"], required: true },

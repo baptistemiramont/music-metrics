@@ -1,4 +1,6 @@
-import { HeldBackError, WaitReason } from "../apis/heldBack";
+import { WaitReason } from "@music-metrics/contract";
+
+import { HeldBackError } from "../apis/heldBack";
 import { logger } from "../logger";
 import { wait } from "../retry";
 

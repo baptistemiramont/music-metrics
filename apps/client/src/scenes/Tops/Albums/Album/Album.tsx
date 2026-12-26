@@ -1,6 +1,10 @@
 import { Fragment } from "react";
+import {
+  ShownAlbum as AlbumType,
+  ShownArtist,
+  TopItemMeasures,
+} from "@music-metrics/contract";
 import s from "./index.module.css";
-import { Artist, Album as AlbumType } from "../../../../services/types";
 import InlineArtist from "../../../../components/InlineArtist";
 import Text from "../../../../components/Text";
 import { ColumnDescription, GridRowWrapper } from "../../../../components/Grid";
@@ -8,12 +12,11 @@ import IdealImage from "../../../../components/IdealImage";
 import { useAlbumGrid } from "./AlbumGrid";
 import InlineAlbum from "../../../../components/InlineAlbum";
 import { pageOf } from "../../../../services/localFiles";
-import type { TopItemMeasures } from "../../../../services/topBar";
 import { useMeasureCells } from "../../measures";
 import { texts } from "../../texts";
 
 interface AlbumProps {
-  artists: Artist[];
+  artists: ShownArtist[];
   album: AlbumType;
   /** Its listens and its time, against those of the period and of the
    * number one */

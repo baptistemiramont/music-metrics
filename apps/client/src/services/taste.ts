@@ -1,4 +1,4 @@
-import type { Counts, ReleaseYear } from "./apis/taste";
+import type { Counts, ReleaseYear } from "@music-metrics/contract";
 import type { Measure } from "./timeline";
 import { texts } from "./texts.ts";
 

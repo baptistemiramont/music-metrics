@@ -1,8 +1,8 @@
+import { AdminAccount } from "@music-metrics/contract";
 import { api } from "../../../apis/api";
 import { myAsyncThunk } from "../../tools";
 import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
-import { AdminAccount } from "./reducer";
 
 export const getAccounts = myAsyncThunk<AdminAccount[], void>(
   "@admin/getAccounts",

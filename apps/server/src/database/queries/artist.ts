@@ -2,9 +2,8 @@ import { PipelineStage } from "mongoose";
 
 import { findDives, listeningOf } from "../../tools/deepDives";
 import { ArtistModel, InfosModel } from "../Models";
-import { Album } from "../schemas/album";
 import { notRemoved } from "../schemas/info";
-import { Track } from "../schemas/track";
+import { FirstLastListen, StoredAlbum, TrackWithAlbum } from "../schemas/types";
 import { User } from "../schemas/user";
 import { statsTimezone, weekStartsOn } from "./days";
 import {
@@ -37,7 +36,7 @@ export const getArtistListens = (
 ) => getItemListens(user, listensOf(user, artistId), page);
 
 export const getFirstAndLastListened = async (user: User, artistId: string) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<FirstLastListen<TrackWithAlbum>>([
     listensOf(user, artistId),
     { $sort: { played_at: 1 } },
     // A listen whose track is missing is neither the first nor the last.
@@ -111,38 +110,37 @@ const itemsOfArtist = async <Item>(
 
 // The songs of an artist, as main or featured artist, each with its album
 export const getArtistSongs = (user: User, artistId: string, limit?: number) =>
-  itemsOfArtist<{ track: Track & { album: Album } }>(
-    user,
-    artistId,
-    "$id",
-    limit,
-    [
-      {
-        $lookup: {
-          from: "tracks",
-          localField: "_id",
-          foreignField: "id",
-          as: "track",
-        },
+  itemsOfArtist<{ track: TrackWithAlbum }>(user, artistId, "$id", limit, [
+    {
+      $lookup: {
+        from: "tracks",
+        localField: "_id",
+        foreignField: "id",
+        as: "track",
       },
-      { $unwind: "$track" },
-      {
-        $lookup: {
-          from: "albums",
-          localField: "track.album",
-          foreignField: "id",
-          as: "track.album",
-        },
+    },
+    { $unwind: "$track" },
+    {
+      $lookup: {
+        from: "albums",
+        localField: "track.album",
+        foreignField: "id",
+        as: "track.album",
       },
-      { $unwind: "$track.album" },
-    ],
-  );
+    },
+    { $unwind: "$track.album" },
+  ]);
 
 export const getTotalListeningOfArtist = async (
   user: User,
   artistId: string,
 ) => {
-  const res = await InfosModel.aggregate([
+  const res = await InfosModel.aggregate<{
+    _id: number;
+    count: number;
+    featured: number;
+    differents: number;
+  }>([
     listensOf(user, artistId),
     {
       $group: {
@@ -162,7 +160,7 @@ export const getTotalListeningOfArtist = async (
 // The albums the songs of an artist were played from, which a merged version
 // keeps
 export const getArtistAlbums = (user: User, artistId: string, limit?: number) =>
-  itemsOfArtist<{ album: Album }>(user, artistId, "$albumId", limit, [
+  itemsOfArtist<{ album: StoredAlbum }>(user, artistId, "$albumId", limit, [
     {
       $lookup: {
         from: "albums",

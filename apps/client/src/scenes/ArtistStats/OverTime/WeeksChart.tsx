@@ -1,7 +1,7 @@
+import { Weeks } from "@music-metrics/contract";
 import ChartValue from "../../../components/ChartCard/ChartValue";
 import Bar from "../../../components/charts/Bar";
 import { useHighlight } from "../../../components/charts/useHighlight";
-import { Weeks } from "../../../services/apis/artists";
 import { DateFormatter } from "../../../services/date";
 import { formatCompactNumber } from "../../../services/numbers";
 import { weekRows } from "../../../services/timeline";

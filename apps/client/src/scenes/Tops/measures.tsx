@@ -1,11 +1,12 @@
 import { useSelector } from "react-redux";
+import { TopItemMeasures } from "@music-metrics/contract";
 import ValueWithShare from "../../components/ValueWithShare";
 import { useMobile } from "../../services/hooks/hooks";
 import { formatNumber } from "../../services/numbers";
 import { selectStatMeasurement } from "../../services/redux/modules/user/selector";
 import { msToDuration } from "../../services/stats";
 import { texts } from "../../services/texts";
-import { barOf, TopItemMeasures } from "../../services/topBar";
+import { barOf } from "../../services/topBar";
 import { commonUnits } from "../../components/Grid/commonUnits";
 
 const MINUTE = 60_000;

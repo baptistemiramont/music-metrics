@@ -1,3 +1,14 @@
+import {
+  AlwaysThere,
+  CountedList,
+  Eras,
+  FastArtist,
+  ForgottenFavorite,
+  JOURNEY_ITEMS,
+  JourneyItems,
+  QUIET_FOR,
+  YearHooks,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -7,9 +18,8 @@ import {
   getFastestArtists,
   getForgottenFavorites,
   getHooksPerYear,
-  JOURNEY_ITEMS,
-  QUIET_FOR,
 } from "../../database/queries/journey";
+import { answer } from "../../tools/answer";
 import { isLoggedOrGuest, validate } from "../../tools/middleware";
 import { LoggedRequest } from "../../tools/types";
 import { listLimit } from "../../tools/zod";
@@ -26,7 +36,7 @@ router.get("/journey/eras", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
 
   const result = await getEras(user, new Date());
-  res.status(200).send(result);
+  answer<Eras>(res)(result);
 });
 
 // The songs or the artists once often played, and not for a while.
@@ -45,7 +55,7 @@ router.get("/journey/forgotten/:items", isLoggedOrGuest, async (req, res) => {
     new Date(),
     limit,
   );
-  res.status(200).send(result);
+  answer<CountedList<ForgottenFavorite<JourneyItems>>>(res)(result);
 });
 
 // The songs or the artists played in the most different months.
@@ -58,7 +68,7 @@ router.get(
     const { limit } = validate(req.query, wholeHistoryList);
 
     const result = await getAlwaysThere(user, items, new Date(), limit);
-    res.status(200).send(result);
+    answer<CountedList<AlwaysThere<JourneyItems>>>(res)(result);
   },
 );
 
@@ -68,7 +78,7 @@ router.get("/journey/fastest", isLoggedOrGuest, async (req, res) => {
   const { limit } = validate(req.query, wholeHistoryList);
 
   const result = await getFastestArtists(user, new Date(), limit);
-  res.status(200).send(result);
+  answer<CountedList<FastArtist>>(res)(result);
 });
 
 // The strongest hooks of each year.
@@ -76,5 +86,5 @@ router.get("/journey/hooks", isLoggedOrGuest, async (req, res) => {
   const { user } = req as LoggedRequest;
 
   const result = await getHooksPerYear(user, new Date());
-  res.status(200).send(result);
+  answer<YearHooks[]>(res)(result);
 });

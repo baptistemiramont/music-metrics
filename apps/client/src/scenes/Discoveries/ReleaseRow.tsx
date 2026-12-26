@@ -1,7 +1,6 @@
+import { RankedBy, Release } from "@music-metrics/contract";
 import InlineArtist from "../../components/InlineArtist";
 import Text from "../../components/Text";
-import { Release } from "../../services/apis/discoveries";
-import { RankedBy } from "../../services/apis/recap";
 import { formatRelease } from "../../services/statsDays";
 import Row, { itemOf } from "../Recap/Row";
 import { rankedValue } from "../Recap/texts";

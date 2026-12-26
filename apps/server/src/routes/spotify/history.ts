@@ -1,3 +1,8 @@
+import {
+  ListenCount,
+  ListeningSession,
+  TrackInfoWithFullArtistAlbum,
+} from "@music-metrics/contract";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -9,6 +14,7 @@ import {
   removeListens,
   restoreListens,
 } from "../../database";
+import { answer } from "../../tools/answer";
 import { isLoggedOrGuest, logged, validate } from "../../tools/middleware";
 import { LoggedRequest } from "../../tools/types";
 import { interval, listOrder, toDate, toNumber } from "../../tools/zod";
@@ -38,7 +44,7 @@ router.get("/gethistory", isLoggedOrGuest, async (req, res) => {
     start && end ? { start, end } : undefined,
     { sort, order, search, genre },
   );
-  res.status(200).send(tracks);
+  answer<TrackInfoWithFullArtistAlbum[]>(res)(tracks);
 });
 
 const pageSchema = gethistorySchema.pick({ number: true, offset: true });
@@ -49,14 +55,14 @@ router.get("/removed-listens", logged, async (req, res) => {
   const { number, offset } = validate(req.query, pageSchema);
 
   const listens = await getRemovedListens(user._id.toString(), offset, number);
-  res.status(200).send(listens);
+  answer<TrackInfoWithFullArtistAlbum[]>(res)(listens);
 });
 
 router.get("/removed-listens/count", logged, async (req, res) => {
   const { user } = req as LoggedRequest;
 
   const count = await countRemovedListens(user._id.toString());
-  res.status(200).send({ count });
+  answer<ListenCount>(res)({ count });
 });
 
 // The listens of the account to remove or to restore, the ones of other
@@ -100,5 +106,5 @@ router.get("/top/sessions", isLoggedOrGuest, async (req, res) => {
     start,
     end,
   );
-  res.status(200).send(result);
+  answer<ListeningSession[]>(res)(result);
 });
