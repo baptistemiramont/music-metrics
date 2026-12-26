@@ -108,9 +108,8 @@ const en = {
     title: "Import data",
     importing: (current: number, total: number, percent: number) =>
       `Importing ${current} of ${total}, ${formatPercent(percent)}`,
-    // What the imports left to ask Spotify for, over the next hours or days
-    awaited: (versions: number, artists: number) =>
-      `Details still to come from Spotify, the latest listens first: ${plural(versions, "track")}, ${plural(artists, "artist")}`,
+    // What the imports left to ask Spotify for, over the next days
+    details: "Details from Spotify",
     import: "Import",
     here: "here",
   },
@@ -368,8 +367,7 @@ const fr: typeof en = {
     title: "Importer des données",
     importing: (current: number, total: number, percent: number) =>
       `Import en cours : ${formatNumber(current)} sur ${formatNumber(total)}, ${formatPercent(percent)}`,
-    awaited: (versions: number, artists: number) =>
-      `Détails encore attendus de Spotify, des dernières écoutes aux plus anciennes : ${plural(versions, "titre")}, ${plural(artists, "artiste")}`,
+    details: "Détails venus de Spotify",
     import: "Importer",
     here: "ici",
   },

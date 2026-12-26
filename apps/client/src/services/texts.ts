@@ -63,6 +63,13 @@ const en = {
       `Waiting for the Spotify quota until ${time}, then goes on by itself`,
     budgetWait: (time: string) =>
       `The request budget is used up until ${time}, then goes on by itself`,
+    detailed: (completed: number, total: number, percent: number) =>
+      `${formatNumber(completed)} of ${plural(total, "listen")} with their details, ${formatPercent(percent)}`,
+    detailsLeft: (versions: number, artists: number) =>
+      `Still to come: ${plural(versions, "track")}, ${plural(artists, "artist")}`,
+    // The latest listens come first
+    detailsReached: (month: string) =>
+      `From the latest listens to the oldest, now in ${month}`,
   },
 };
 
@@ -109,6 +116,12 @@ const fr: typeof en = {
       `En attente du quota Spotify jusqu'à ${time}, puis reprend tout seul`,
     budgetWait: (time) =>
       `Budget de requêtes épuisé jusqu'à ${time}, puis reprend tout seul`,
+    detailed: (completed, total, percent) =>
+      `${formatNumber(completed)} sur ${plural(total, "écoute")} avec leurs détails, ${formatPercent(percent)}`,
+    detailsLeft: (versions, artists) =>
+      `Encore attendus : ${plural(versions, "titre")}, ${plural(artists, "artiste")}`,
+    detailsReached: (month) =>
+      `Des dernières écoutes aux plus anciennes, désormais en ${month}`,
   },
 };
 
