@@ -275,7 +275,7 @@ export const limitPending = (
 };
 
 class AffinityNotAllowedError extends MusicMetricsError {
-  type = "UNAUTHORIZED" as const;
+  type = "FORBIDDEN" as const;
   code = "AFFINITY_NOT_ALLOWED";
 
   constructor() {
