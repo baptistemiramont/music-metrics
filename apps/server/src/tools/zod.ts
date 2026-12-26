@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { Timesplit } from "./types";
+
 export function toBoolean(str: unknown) {
   if (typeof str === "boolean") {
     return str;
@@ -36,3 +38,33 @@ export const itemListensSchema = z.object({
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
     .optional(),
 });
+
+// The order a list is asked in: the column it is sorted by, which way, the
+// text its items are searched for and the genre they are narrowed to.
+export const listOrder = <S extends string>(
+  sorts: readonly [S, ...S[]],
+  order: "asc" | "desc",
+) =>
+  z.object({
+    sort: z.enum(sorts).default(sorts[0]),
+    order: z.enum(["asc", "desc"]).default(order),
+    search: z.string().trim().max(64).optional(),
+    genre: z.string().max(128).optional(),
+  });
+
+// The period of a statistic: from start to end, or to now.
+export const interval = z.object({
+  start: z.preprocess(toDate, z.date()),
+  end: z.preprocess(
+    toDate,
+    z.date().default(() => new Date()),
+  ),
+});
+
+export const intervalPerSchema = interval.extend({
+  timeSplit: z.enum(Timesplit).default(Timesplit.day),
+});
+
+// A list over a period, all its items counted, its limit first or all of
+// them without a limit.
+export const countedList = interval.extend(listLimit);
