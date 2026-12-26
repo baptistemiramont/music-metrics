@@ -5,7 +5,7 @@
     "start": "rsbuild dev --host",
     "build": "rsbuild build",
     "preview": "rsbuild preview",
-    "test": "node --test 'test/**/*.test.mjs'",
+    "test": "node --import ./test/setup.mjs --test 'test/**/*.test.mjs'",
     "lint": "oxlint -c ../dev/.oxlintrc.json . && oxfmt -c ../dev/.oxfmtrc.json --check .",
     "lint:fix": "oxlint -c ../dev/.oxlintrc.json --fix . && oxfmt -c ../dev/.oxfmtrc.json .",
     "typecheck": "tsc --noEmit"
