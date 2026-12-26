@@ -110,6 +110,10 @@ _Avoid_: ISO week, seven days (any seven days in a row)
 Days in a row with at least one **Listen** each, in the time zone of the statistics.
 _Avoid_: run, chain
 
+**Streak tier**:
+How far the current **Streak** has come, from 1, 7, 30, 100, 365 or 1000 days, each tier with a bigger flame.
+_Avoid_: level, badge, milestone
+
 **Part of the day**:
 The morning from 5 to 11, the afternoon from 11 to 17, the evening from 17 to 22 or the night from 22 to 5, in the time zone of the statistics.
 _Avoid_: time of day (an hour), moment
