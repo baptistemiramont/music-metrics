@@ -8,6 +8,7 @@ import Message from "./components/Message";
 import FailureBanner from "./components/FailureBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import PageBoundary from "./components/PageBoundary";
+import AffinityRoute from "./components/AffinityRoute";
 import PrivateRoute from "./components/PrivateRoute";
 import Wrapper from "./components/Wrapper";
 import { paintThemeColor, useTheme } from "./services/theme";
@@ -243,33 +244,33 @@ function App() {
                     <Route
                       path="/collaborative/affinity"
                       element={
-                        <PrivateRoute>
+                        <AffinityRoute>
                           <Affinity />
-                        </PrivateRoute>
+                        </AffinityRoute>
                       }
                     />
                     <Route
                       path="/collaborative/top/songs/:mode"
                       element={
-                        <PrivateRoute>
+                        <AffinityRoute>
                           <CollaborativeSongs />
-                        </PrivateRoute>
+                        </AffinityRoute>
                       }
                     />
                     <Route
                       path="/collaborative/top/albums/:mode"
                       element={
-                        <PrivateRoute>
+                        <AffinityRoute>
                           <CollaborativeAlbums />
-                        </PrivateRoute>
+                        </AffinityRoute>
                       }
                     />
                     <Route
                       path="/collaborative/top/artists/:mode"
                       element={
-                        <PrivateRoute>
+                        <AffinityRoute>
                           <CollaborativeArtists />
-                        </PrivateRoute>
+                        </AffinityRoute>
                       }
                     />
                     <Route
