@@ -21,8 +21,8 @@ import { longestStreakOf, statsTimezone } from "./days";
 import { getReleases } from "./discoveries";
 import { listensPerMainArtist } from "./genres";
 import { getDeepDives, getHookedSongs } from "./habits";
+import { ItemType } from "./itemType";
 import { measured, most, rankedByOf } from "./ranking";
-import { getBest, ItemType } from "./stats";
 import {
   basicMatch,
   getGroupByDateProjection,
@@ -34,6 +34,7 @@ import {
   ranked,
   rankedCreditedArtists,
 } from "./statsTools";
+import { getBest } from "./tops";
 
 // The items of each top of a recap but the genres, and of its top of genres.
 const TOP_SIZE = 50;

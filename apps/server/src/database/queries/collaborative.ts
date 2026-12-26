@@ -3,7 +3,7 @@ import { PipelineStage, Types } from "mongoose";
 
 import { InfosModel, UserModel } from "../Models";
 import { LightSong } from "../schemas/types";
-import { ItemType } from "./stats";
+import { ItemType } from "./itemType";
 import {
   basicMatchUsers,
   lightAlbumLookupPipeline,
