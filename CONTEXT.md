@@ -215,7 +215,7 @@ A refusal by Spotify of a request sent too soon after others, to send again a fe
 _Avoid_: throttling, 429 (also a **Quota**)
 
 **Quota**:
-A refusal by Spotify of the requests of the application until a time it gives, often hours later.
+A refusal by Spotify of one kind of requests of the application until a time it gives, often hours later.
 _Avoid_: ban, block
 
 **Request budget**:
@@ -236,7 +236,10 @@ _Avoid_: quota (Spotify's), daily limit
 - An **Imported listen** of the account data, known to the minute alone, is the play of the extended streaming history that ended in that minute, of the same **Song** if there is one, and takes its **Version** and its time
 - A **Listen** the extended streaming history holds takes the time it gives, and is then the same play as an **Imported listen** less than a minute apart only
 - A **Listen** of a **Version** with **Awaited details** counts everywhere under the names of its export, but where the missing details are needed, as its **Release year**
-- **Awaited details** are asked for the **Versions** listened to last first, then for the artists, within the **Request budget** (ADR 0004)
+- **Awaited details** are asked for the **Versions** listened to last first, and for the artists beside them, within the **Request budget** (ADR 0004)
+- **Awaited details** are those of the very **Version** played, never of another one the search gives for the same title
+- A **Quota** met by one way of asking for **Awaited details**, by id, by name or for the artists, holds back neither of the others
+- The **Awaited details** are not asked by name while an import runs, whose searches come first
 - A **Version** Spotify no longer has keeps its **Listens** and the names of its export
 - A **Listen** counts for each **Credited artist** of the **Version** it was played from, in every ranking and count of artists, even once that version is merged
 - A **Listen** whose **Main artist** is a **Blacklisted artist** counts nowhere, a **Recorded listen** and an **Imported listen** alike

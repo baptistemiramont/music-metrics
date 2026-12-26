@@ -26,11 +26,18 @@ export interface Track {
   // When it was last listened to, until Spotify gives its details: an import
   // stored it with what the export tells
   detailsAwaited?: Date;
+  // The search did not give its awaited details: only its id can
+  notFoundBySearch?: boolean;
 }
 
 export type SpotifyTrack = Omit<
   Track,
-  "artists" | "album" | "isrc" | "mergedInto" | "detailsAwaited"
+  | "artists"
+  | "album"
+  | "isrc"
+  | "mergedInto"
+  | "detailsAwaited"
+  | "notFoundBySearch"
 > & {
   artists: SpotifyArtist[];
   album: SpotifyAlbum;
@@ -61,6 +68,7 @@ export const TrackSchema = new Schema<Track>(
     isrc: String,
     mergedInto: { type: String, index: true },
     detailsAwaited: { type: Date, index: true, sparse: true },
+    notFoundBySearch: Boolean,
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );

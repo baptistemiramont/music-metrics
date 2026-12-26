@@ -7,12 +7,17 @@ import { Response, Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 
-import { countAwaited } from "../database/queries/awaitedDetails";
+import {
+  countAwaited,
+  countCompletedListens,
+  getReachedAt,
+} from "../database/queries/awaitedDetails";
 import {
   getImporterState,
   getUserImporterState,
 } from "../database/queries/importer";
 import { answer } from "../tools/answer";
+import { getDetailsWait } from "../tools/detailLookups";
 import {
   MalformedError,
   MusicMetricsError,
@@ -166,9 +171,22 @@ router.delete("/import/clean/:id", logged, async (req, res) => {
   res.status(204).end();
 });
 
-// What the imports left to ask Spotify for, whatever account they are from
-router.get("/imports/awaited", logged, async (_req, res) => {
-  answer<AwaitedDetails>(res)(await countAwaited());
+// What the imports left to ask Spotify for, whatever account they are from,
+// and how many listens of this one have their details
+router.get("/imports/awaited", logged, async (req, res) => {
+  const { user } = req as LoggedRequest;
+
+  const [awaited, listens, reachedAt] = await Promise.all([
+    countAwaited(),
+    countCompletedListens(user),
+    getReachedAt(),
+  ]);
+  answer<AwaitedDetails>(res)({
+    ...awaited,
+    listens,
+    reachedAt,
+    wait: getDetailsWait(awaited.versions > 0 ? "versions" : "artists"),
+  });
 });
 
 router.get("/imports", logged, async (req, res) => {

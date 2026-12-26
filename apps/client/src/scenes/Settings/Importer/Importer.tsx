@@ -10,6 +10,8 @@ import Text from "../../../components/Text";
 import { useAppDispatch } from "../../../services/redux/tools";
 import { DateFormatter } from "../../../services/date";
 import {
+  detailsPercent,
+  detailsProgress,
   importPercent,
   spotifyProgress,
 } from "../../../services/importProgress";
@@ -20,6 +22,7 @@ import ExportFiles from "./ExportFiles";
 import { texts } from "../texts";
 
 const REFRESH_IF_RUNNING_INTERVAL = 2000;
+const AWAITED_REFRESH_INTERVAL = 60 * 1000;
 
 export default function Importer() {
   const dispatch = useAppDispatch();
@@ -52,13 +55,24 @@ export default function Importer() {
     return () => clearTimeout(timeout.current);
   }, [dispatch, isAtLeastOneImportRunning]);
 
-  // Read again as the import goes on, and once it ended.
+  // Read again each minute, as the details come for days, and once an import
+  // started or ended.
   useEffect(() => {
-    return loadOrNote(async () => {
-      const { data } = await api.getAwaitedDetails();
-      setAwaited(data);
-    });
-  }, [running?.current, isAtLeastOneImportRunning]);
+    const read = () =>
+      loadOrNote(async () => {
+        const { data } = await api.getAwaitedDetails();
+        setAwaited(data);
+      });
+    let stopReading = read();
+    const interval = setInterval(() => {
+      stopReading();
+      stopReading = read();
+    }, AWAITED_REFRESH_INTERVAL);
+    return () => {
+      clearInterval(interval);
+      stopReading();
+    };
+  }, [isAtLeastOneImportRunning]);
 
   if (!imports) {
     return <CircularProgress />;
@@ -95,9 +109,25 @@ export default function Importer() {
       </div>
       {!running && <ExportFiles />}
       {awaited && awaited.versions + awaited.artists > 0 && (
-        <Text className={s.detail} size="normal">
-          {t.awaited(awaited.versions, awaited.artists)}
-        </Text>
+        <div className={s.awaited}>
+          <Text className={s.progress} element="h3" size="normal">
+            {t.details}
+          </Text>
+          <LinearProgress
+            variant="determinate"
+            value={detailsPercent(awaited)}
+            aria-label={t.details}
+          />
+          {detailsProgress(
+            awaited,
+            DateFormatter.toMonthStringYear,
+            DateFormatter.listenedAt,
+          ).map((detail) => (
+            <Text key={detail} className={s.detail} size="normal">
+              {detail}
+            </Text>
+          ))}
+        </div>
       )}
       {imports.length > 0 && <ImportHistory />}
     </TitleCard>

@@ -1,8 +1,12 @@
+import { WaitReason } from "@music-metrics/contract";
+
 import {
   deleteUnusedAwaited,
   getAwaitedVersion,
   getAwaitedVersions,
   getNamesOfAwaited,
+  getVersionToSearch,
+  markSearched,
   replaceAwaitedAlbum,
   replaceAwaitedArtist,
   stopAwaiting,
@@ -23,16 +27,18 @@ import { getAdminUser } from "../database/queries/tools";
 import { getStoredVersions } from "../database/queries/track";
 import { SpotifyTrack, Track } from "../database/schemas/track";
 import {
-  completeArtists,
+  completeArtist,
   DUPLICATE_KEY,
   toIncompleteArtist,
 } from "../spotify/dbTools";
 import { backgroundTurn } from "./apis/backgroundTurn";
 import { HeldBackError } from "./apis/heldBack";
+import { HttpError } from "./apis/queueHttpClient";
 import { requestSource } from "./apis/requestSource";
 import { SEVERAL_TRACKS_MAX, SpotifyAPI } from "./apis/spotifyApi";
 import { isAwaitedId } from "./awaitedDetails";
 import { uniqBy } from "./arrays";
+import { removeDiacritics } from "./importers/searchTerms";
 import { matchStoredListens } from "./importers/storedPlays";
 import { isrcOf } from "./isrc";
 import { longWriteDbLock } from "./lock";
@@ -40,11 +46,9 @@ import { logger } from "./logger";
 import { wait } from "./retry";
 import { primaryIdOf } from "./versions";
 
-const ARTISTS_AT_ONCE = 10;
 const IDLE_MS = 60 * 1000;
 // After a failure, an access Spotify refuses for one
 const FAILED_MS = 10 * 60 * 1000;
-const RESUME_MARGIN_MS = 5 * 1000;
 
 // The version the song of this ISRC already counts under, if another one.
 async function getPrimaryIdOfIsrc(id: string, isrc: string | undefined) {
@@ -173,16 +177,13 @@ export async function storeDetailsAtHand(spotifyTracks: SpotifyTrack[]) {
 // What completing the details asks of Spotify
 export type DetailsClient = Pick<
   SpotifyAPI,
-  "getSeveralTracks" | "getArtistIfAny"
+  "getSeveralTracks" | "searchTracks" | "getArtistIfAny"
 >;
 
-// Asks Spotify for the versions the imports stored with what their export
-// told, those listened to last first, then for the images of the artists.
-// Gives how many it asked for.
-export async function completeDetails(client: DetailsClient) {
+async function askSeveralVersions(client: DetailsClient) {
   const versions = await getAwaitedVersions(SEVERAL_TRACKS_MAX);
   if (versions.length === 0) {
-    return completeArtists(client, ARTISTS_AT_ONCE);
+    return 0;
   }
   const found = await client.getSeveralTracks(versions.map(({ id }) => id));
   await longWriteDbLock.lock();
@@ -206,31 +207,147 @@ export async function completeDetails(client: DetailsClient) {
   return versions.length;
 }
 
-async function completeDetailsForever() {
+// A name Spotify cannot read would be refused each time: it is not found.
+async function searchTracksOf(
+  client: DetailsClient,
+  ...names: [string, string]
+) {
+  try {
+    return await client.searchTracks(...names);
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 400) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+// Only the version itself is completed, never another one of the same title:
+// one the search does not give waits for its id to be asked.
+async function searchVersion(client: DetailsClient) {
+  const version = await getVersionToSearch();
+  if (!version) {
+    return 0;
+  }
+  const { artist } = await getNamesOfAwaited(
+    version.album,
+    version.artists[0] ?? "",
+  );
+  if (artist) {
+    await storeDetailsAtHand(
+      await searchTracksOf(
+        client,
+        removeDiacritics(version.name),
+        removeDiacritics(artist),
+      ),
+    );
+  }
+  await markSearched(version.id);
+  return 1;
+}
+
+// Gives how many versions or artists it asked for.
+type Lookup = (client: DetailsClient) => Promise<number>;
+
+interface Hold {
+  until: Date;
+  // None after a failure, which is asked again soon
+  reason?: WaitReason;
+}
+
+// Asks Spotify for what the imports stored with the names of their export,
+// the latest listens first. Spotify gives each endpoint a quota of its own,
+// that of the tracks asked by id running out after a few hundred of them: the
+// versions are searched by name too, and once an endpoint is held back the
+// others go on.
+export function createDetailLookups(now: () => number = Date.now) {
+  const lookups = {
+    versions: [askSeveralVersions, searchVersion],
+    artists: [completeArtist],
+  } satisfies Record<string, Lookup[]>;
+  const holds = new Map<Lookup, Hold>();
+  // How many each one asked for the last time
+  const lastAsked = new Map<Lookup, number>();
+
+  // Whatever the failure, the other lookups go on.
+  const hold = (lookup: Lookup, error: unknown) => {
+    logger.warn(
+      `[details] one kind of request waits: ${error instanceof Error ? error.message : error}`,
+    );
+    holds.set(
+      lookup,
+      error instanceof HeldBackError
+        ? { until: error.retryAt, reason: error.reason }
+        : { until: new Date(now() + FAILED_MS) },
+    );
+  };
+
+  return {
+    // One request of each kind that is not held back. Gives how many versions
+    // and artists it asked for. The searches of a running import come first:
+    // they share a quota.
+    async complete(client: DetailsClient, isImporting = false) {
+      let total = 0;
+      for (const lookup of [...lookups.versions, ...lookups.artists]) {
+        const held = holds.get(lookup);
+        if (held && now() < held.until.getTime()) {
+          continue;
+        }
+        holds.delete(lookup);
+        lastAsked.delete(lookup);
+        if (isImporting && lookup === searchVersion) {
+          continue;
+        }
+        try {
+          const asked = await lookup(client);
+          lastAsked.set(lookup, asked);
+          total += asked;
+        } catch (error) {
+          hold(lookup, error);
+        }
+      }
+      return total;
+    },
+    // Until when Spotify can be asked for none of these, if so. A failure is
+    // asked again too soon to tell.
+    getWait(left: keyof typeof lookups) {
+      const ways: Lookup[] = lookups[left];
+      if (ways.some((lookup) => (lastAsked.get(lookup) ?? 0) > 0)) {
+        return undefined;
+      }
+      const [first] = ways
+        .flatMap((lookup) => holds.get(lookup) ?? [])
+        .sort((a, b) => a.until.getTime() - b.until.getTime());
+      return first?.reason && { until: first.until, reason: first.reason };
+    },
+  };
+}
+
+const detailLookups = createDetailLookups();
+export const getDetailsWait = detailLookups.getWait;
+
+async function completeDetailsForever(isImporting: () => boolean) {
   while (true) {
-    let waitMs = IDLE_MS;
+    let asked = 0;
     try {
       const admin = await getAdminUser();
-      const asked = admin
-        ? await completeDetails(
-            new SpotifyAPI(admin._id.toString(), backgroundTurn),
-          )
-        : 0;
-      waitMs = asked > 0 ? 0 : IDLE_MS;
+      if (admin) {
+        asked = await detailLookups.complete(
+          new SpotifyAPI(admin._id.toString(), backgroundTurn),
+          isImporting(),
+        );
+      }
     } catch (error) {
-      logger.warn(
-        `[details] paused: ${error instanceof Error ? error.message : error}`,
-      );
-      waitMs =
-        error instanceof HeldBackError
-          ? error.retryAt.getTime() - Date.now() + RESUME_MARGIN_MS
-          : FAILED_MS;
+      logger.error("[details] could not be completed", error);
     }
-    await wait(Math.max(waitMs, 0));
+    // What is held back is asked again within a minute of the end of its wait
+    if (asked === 0) {
+      await wait(IDLE_MS);
+    }
   }
 }
 
 // Runs for good: what is left to ask is read from the database, so a restart
 // continues where the last run stopped. Its requests are those of the imports.
-export const detailLookupLoop = () =>
-  requestSource.run("imports", completeDetailsForever);
+export const detailLookupLoop = (isImporting: () => boolean) =>
+  requestSource.run("imports", () => completeDetailsForever(isImporting));

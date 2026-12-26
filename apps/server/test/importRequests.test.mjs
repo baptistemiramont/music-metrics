@@ -22,6 +22,10 @@ function fakeSpotify() {
       asked.versions.push(ids.length);
       return ids.map((id) => spotifyVersionOf(id));
     },
+    // Finds nothing: each version waits for its id to be asked
+    async searchTracks() {
+      return [];
+    },
     async getArtistIfAny(id) {
       asked.artists.push(id);
       return { id, name: id, genres: [], images: [] };
@@ -34,7 +38,7 @@ describe(
   { skip: withoutDatabase },
   () => {
     const { Types, UserModel } = queries ?? {};
-    const { FullPrivacyImporter, completeDetails, createImporterState } =
+    const { FullPrivacyImporter, createDetailLookups, createImporterState } =
       queries ?? {};
 
     const spotify = fakeSpotify();
@@ -61,7 +65,8 @@ describe(
       await importer.init(null, [file]);
       await importer.run(state._id.toString());
       assert.deepEqual(spotify.asked, { versions: [], artists: [] });
-      while ((await completeDetails(spotify)) > 0) {
+      const lookups = createDetailLookups();
+      while ((await lookups.complete(spotify)) > 0) {
         // Until nothing is left to ask
       }
     });

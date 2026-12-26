@@ -19,6 +19,14 @@ export interface ImportLookups {
 export interface AwaitedDetails {
   versions: number;
   artists: number;
+  // Those of the account that count, and those of them whose version has its
+  // details
+  listens: { total: number; completed: number };
+  // When the version asked for next was last listened to
+  reachedAt?: Instant;
+  // While Spotify can be asked for no version, or for no artist once only
+  // artists are left
+  wait?: { until: Instant; reason: WaitReason };
 }
 
 export interface ImporterState {

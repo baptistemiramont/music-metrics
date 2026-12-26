@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  detailsPercent,
+  detailsProgress,
   importPercent,
   importStatus,
   spotifyProgress,
@@ -128,6 +130,55 @@ describe("where a running import is with Spotify", () => {
         timeOf,
       ),
       [],
+    );
+  });
+});
+
+describe("the details the imports left to ask for", () => {
+  const awaited = (fields) => ({
+    versions: 1657,
+    artists: 1,
+    listens: { total: 2000, completed: 1199 },
+    ...fields,
+  });
+  const monthOf = (date) =>
+    `${date.getUTCMonth() + 1}/${date.getUTCFullYear()}`;
+
+  it("give the share of the listens that have theirs, rounded down", () => {
+    assert.equal(detailsPercent(awaited()), 59);
+    assert.equal(
+      detailsPercent(awaited({ listens: { total: 0, completed: 0 } })),
+      0,
+    );
+  });
+
+  it("tell what is left, the month reached and until when they wait", () => {
+    assert.deepEqual(
+      detailsProgress(
+        awaited({
+          reachedAt: "2026-08-05T18:29:46.000Z",
+          wait: { until: "2026-12-27T08:15:38.000Z", reason: "quota" },
+        }),
+        monthOf,
+        timeOf,
+      ),
+      [
+        "1,199 of 2,000 listens with their details, 59%",
+        "Still to come: 1,657 tracks, 1 artist",
+        "From the latest listens to the oldest, now in 8/2026",
+        "Waiting for the Spotify quota until 8:15, then goes on by itself",
+      ],
+    );
+  });
+
+  it("tell only what is left to an account without listens", () => {
+    assert.deepEqual(
+      detailsProgress(
+        awaited({ listens: { total: 0, completed: 0 } }),
+        monthOf,
+        timeOf,
+      ),
+      ["Still to come: 1,657 tracks, 1 artist"],
     );
   });
 });
