@@ -46,6 +46,32 @@ describe("the update a page left open finds", () => {
     assert.equal(findUpdate(head, page("dc890f40f1", "b83e6fe926")), null);
   });
 
+  it("ignores the script of a page opened since, which index.html fetches ahead", () => {
+    const withPage = running.replace(
+      "</head>",
+      `<link href="/static/js/async/7.30c961e813.js" rel="prefetch"></head>`,
+    );
+    const opened = withPage.replace(
+      "</head>",
+      `<script charset="utf-8" src="/static/js/async/7.30c961e813.js"></script></head>`,
+    );
+
+    assert.equal(findUpdate(opened, withPage), null);
+  });
+
+  it("finds one when only the script of a page changed", () => {
+    const withPage = (script) =>
+      running.replace(
+        "</head>",
+        `<link href="/static/js/async/7.${script}.js" rel="prefetch"></head>`,
+      );
+
+    assert.notEqual(
+      findUpdate(withPage("30c961e813"), withPage("88fcaba502")),
+      null,
+    );
+  });
+
   it("names an update by its files, whatever their order", () => {
     const reordered = `<head><link href="/static/css/index.018b9ac03d.css" rel="stylesheet"><script defer src="/static/js/index.19993dc78d.js"></script></head>`;
 

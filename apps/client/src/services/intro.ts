@@ -50,9 +50,9 @@ function endIntro() {
 }
 
 // The intro of the launch on a phone, drawn by index.html as the app loads
-// and started by public/intro.js, leaves once the page is ready to show, or
-// once the launch has lasted too long.
-export function useIntro(pageReady: boolean) {
+// and started by public/intro.js, leaves once the page is ready to show
+// (useIntroEnd), or once the launch has lasted too long.
+export function useLongestIntro() {
   useEffect(() => {
     const longest = setTimeout(
       endIntro,
@@ -60,7 +60,9 @@ export function useIntro(pageReady: boolean) {
     );
     return () => clearTimeout(longest);
   }, []);
+}
 
+export function useIntroEnd(pageReady: boolean) {
   useEffect(() => {
     if (pageReady) {
       endIntro();
