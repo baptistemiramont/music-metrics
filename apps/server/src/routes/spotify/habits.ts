@@ -1,5 +1,6 @@
 import {
   CountedList,
+  CurrentStreak,
   HooksOfPeriod,
   ListeningDays,
   PartArtist,
@@ -12,6 +13,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import {
+  getCurrentStreak,
   getHooksOfPeriod,
   getListeningDays,
   getPartOfDay,
@@ -36,6 +38,14 @@ router.get("/habits/days", isLoggedOrGuest, async (req, res) => {
 
   const result = await getListeningDays(user, start, end, new Date());
   answer<ListeningDays>(res)(result);
+});
+
+// The current streak, whatever the period.
+router.get("/habits/streak", isLoggedOrGuest, async (req, res) => {
+  const { user } = req as LoggedRequest;
+
+  const result = await getCurrentStreak(user, new Date());
+  answer<CurrentStreak>(res)(result);
 });
 
 // The listens of each hour of each weekday of the period, against the usual

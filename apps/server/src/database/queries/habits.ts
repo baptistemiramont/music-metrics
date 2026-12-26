@@ -1,4 +1,5 @@
 import {
+  CurrentStreak,
   DateId,
   Listened,
   PartOfDay,
@@ -69,6 +70,26 @@ const daysOfPeriod = (user: User, start: Date, end: Date, now: Date) => {
   };
 };
 
+// The days in a row with a listen up to today, in the time zone of the
+// statistics, or up to yesterday while today has none yet
+export const getCurrentStreak = async (
+  user: User,
+  now: Date,
+): Promise<CurrentStreak> => {
+  const timezone = statsTimezone(user);
+  const today = dayIn(timezone, now);
+  const listenedDays = await InfosModel.aggregate<{ _id: string }>([
+    ...basicMatch(user._id, new Date(0), now),
+    { $group: { _id: dayOfListen(timezone) } },
+    { $sort: { _id: -1 } },
+  ]);
+  const latestFirst = listenedDays.map(({ _id }) => _id);
+  return {
+    days: currentStreakOf(latestFirst, today),
+    listenedToday: latestFirst[0] === today,
+  };
+};
+
 // The listens of each day of the period, in the time zone of the statistics,
 // and what they tell: the busiest day, the longest streak in the period and
 // the current streak over the whole history. The days of the period run from
@@ -81,7 +102,7 @@ export const getListeningDays = async (
   now: Date,
 ) => {
   const { timezone, today, from, to } = daysOfPeriod(user, start, end, now);
-  const [days, listenedDays] = await Promise.all([
+  const [days, currentStreak] = await Promise.all([
     InfosModel.aggregate<Day>([
       ...basicMatch(user._id, start, end),
       {
@@ -94,11 +115,7 @@ export const getListeningDays = async (
       { $sort: { _id: 1 } },
       { $project: { _id: 0, day: "$_id", listens: 1, durationMs: 1 } },
     ]),
-    InfosModel.aggregate<{ _id: string }>([
-      ...basicMatch(user._id, new Date(0), now),
-      { $group: { _id: dayOfListen(timezone) } },
-      { $sort: { _id: -1 } },
-    ]),
+    getCurrentStreak(user, now),
   ]);
 
   return {
@@ -109,10 +126,7 @@ export const getListeningDays = async (
     days,
     busiestDay: most(days, rankedByOf(user)),
     longestStreak: longestStreakOf(days.map(({ day }) => day)),
-    currentStreak: currentStreakOf(
-      listenedDays.map(({ _id }) => _id),
-      today,
-    ),
+    currentStreak: currentStreak.days,
     periodDays: Math.max(0, dayNumber(to) - dayNumber(from) + 1),
   };
 };

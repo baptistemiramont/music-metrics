@@ -221,6 +221,49 @@ async function catalog(...songs) {
   );
 }
 
+describe("the current streak", { skip: withoutDatabase }, () => {
+  const { getCurrentStreak } = queries ?? {};
+
+  it("counts today once it has a listen", async () => {
+    const account = await accountListening(
+      atNoon("2026-02-26", "2026-02-28", "2026-03-01", "2026-03-02"),
+    );
+
+    assert.deepEqual(
+      await getCurrentStreak(account, new Date("2026-03-02T18:00:00Z")),
+      { days: 3, listenedToday: true },
+    );
+  });
+
+  it("holds from yesterday while today has no listen yet", async () => {
+    const account = await accountListening(atNoon("2026-03-01", "2026-03-02"));
+
+    assert.deepEqual(
+      await getCurrentStreak(account, new Date("2026-03-03T18:00:00Z")),
+      { days: 2, listenedToday: false },
+    );
+  });
+
+  it("turns to the next day at midnight in the time zone of the statistics", async () => {
+    const account = await accountListening(atNoon("2026-03-02"));
+
+    // 23:30 in UTC on 2 March is 00:30 on 3 March in Paris
+    assert.deepEqual(
+      await getCurrentStreak(account, new Date("2026-03-02T23:30:00Z")),
+      { days: 1, listenedToday: false },
+    );
+  });
+
+  it("is over once a whole day had no listen", async () => {
+    const account = await accountListening(atNoon("2026-03-01", "2026-03-02"));
+
+    assert.deepEqual(
+      await getCurrentStreak(account, new Date("2026-03-04T18:00:00Z")),
+      { days: 0, listenedToday: false },
+    );
+  });
+});
+
 describe("the parts of the day of a period", { skip: withoutDatabase }, () => {
   const { getPartOfDay, getPartsOfDay } = queries ?? {};
   const march = [parisDay("2026-03-01"), parisDay("2026-04-01")];
