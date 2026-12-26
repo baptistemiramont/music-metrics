@@ -6,6 +6,8 @@
 # The stages that install and build start from the base stage, which installs
 # pnpm and reads the manifests of the workspace. Those of production start
 # from a bare Node image, which only receives the build.
+# The tools installed with npm name their major version, for a new one to come
+# with a commit. Dependabot does not follow them.
 
 FROM node:26-alpine AS base
 
@@ -28,7 +30,7 @@ RUN CI=true pnpm install --frozen-lockfile
 
 FROM server-deps AS server-dev
 
-RUN npm install -g nodemon
+RUN npm install -g nodemon@3
 
 COPY apps/server/scripts apps/server/scripts
 COPY apps/contract/src apps/contract/src
@@ -97,7 +99,7 @@ FROM node:26-alpine AS web
 
 WORKDIR /app
 
-RUN npm install -g serve
+RUN npm install -g serve@14
 
 COPY apps/client/scripts apps/client/scripts
 COPY --from=web-build /app/apps/client/build apps/client/build
