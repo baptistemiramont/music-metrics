@@ -23,8 +23,7 @@ export type ImporterStateStatus =
   | "failure-removed";
 
 // What a run has to look up on Spotify, from where it started or resumed, and
-// what it has looked up: the versions of the extended streaming history, the
-// songs of the account data.
+// what it has looked up: the songs of the account data.
 // Failed or paused: its files are kept to resume it, until it is cleaned up.
 export const isResumable = (status: ImporterStateStatus) =>
   status === "failure" || status === "paused";
@@ -47,19 +46,10 @@ export interface BaseImporterState {
   quotaWaitUntil?: Date;
   waitReason?: WaitReason;
 }
-// From the first listen of the files to the end of the minute of their last.
-export interface ImportPeriod {
-  start: Date;
-  end: Date;
-}
 
 export interface PrivacyImporterState extends BaseImporterState {
   type: "privacy";
   metadata: string[];
-  // Of the account data, which the extended history then leaves out: the
-  // search of the account data may find another release of a track than the
-  // one the extended history names, whose listens would be counted twice.
-  period?: ImportPeriod;
 }
 
 export interface FullPrivacyImporterState extends BaseImporterState {

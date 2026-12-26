@@ -3,7 +3,7 @@ import { TracklistVersion } from "../database/schemas/album";
 import { SpotifyTrack } from "../database/schemas/track";
 import { requestSource } from "./apis/requestSource";
 import { isrcOf } from "./isrc";
-import { isLocalId } from "./localFiles";
+import { NOT_ON_SPOTIFY } from "./awaitedDetails";
 import { logger } from "./logger";
 
 // What listing the tracklist of an album asks of Spotify
@@ -16,7 +16,8 @@ export interface TracklistSource {
 // that names its song, and keeps it on the album. A failure keeps nothing, for
 // the next view of the album to ask again, and is not thrown: the album shows
 // the songs played from it meanwhile. An album of local files is not on
-// Spotify, and shows the songs played from it.
+// Spotify, nor is one Spotify is still to tell: they show the songs played
+// from them.
 export const keepTracklist = (spotify: TracklistSource, albumId: string) =>
   requestSource.run("tracklists", () =>
     fetchAndStoreTracklist(spotify, albumId),
@@ -26,7 +27,7 @@ async function fetchAndStoreTracklist(
   spotify: TracklistSource,
   albumId: string,
 ) {
-  if (isLocalId(albumId)) {
+  if (NOT_ON_SPOTIFY.test(albumId)) {
     return;
   }
   try {

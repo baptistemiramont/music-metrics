@@ -10,7 +10,7 @@ import { playsOf, spotifyVersionOf } from "./extendedHistory.mjs";
 const queries = await importQueries();
 
 // Versions neither stored nor met earlier in the history, by one singer
-// neither: the import asks Spotify for all of them.
+// neither: Spotify is asked for the details of all of them.
 const unknownIds = Array.from({ length: 120 }, (_, i) => `unknown-${i}`);
 
 // Answers as Spotify does, and keeps what each request asked for.
@@ -22,7 +22,7 @@ function fakeSpotify() {
       asked.versions.push(ids.length);
       return ids.map((id) => spotifyVersionOf(id));
     },
-    async getArtist(id) {
+    async getArtistIfAny(id) {
       asked.artists.push(id);
       return { id, name: id, genres: [], images: [] };
     },
@@ -30,11 +30,12 @@ function fakeSpotify() {
 }
 
 describe(
-  "the requests of an extended streaming history import",
+  "the requests for the details of an extended streaming history",
   { skip: withoutDatabase },
   () => {
     const { Types, UserModel } = queries ?? {};
-    const { FullPrivacyImporter, createImporterState } = queries ?? {};
+    const { FullPrivacyImporter, completeDetails, createImporterState } =
+      queries ?? {};
 
     const spotify = fakeSpotify();
     let directory;
@@ -59,14 +60,18 @@ describe(
       const importer = new FullPrivacyImporter(user, spotify);
       await importer.init(null, [file]);
       await importer.run(state._id.toString());
+      assert.deepEqual(spotify.asked, { versions: [], artists: [] });
+      while ((await completeDetails(spotify)) > 0) {
+        // Until nothing is left to ask
+      }
     });
     after(() => rm(directory, { recursive: true }));
 
-    it("ask Spotify for its unknown versions 50 at a time", () => {
+    it("ask for its unknown versions 50 at a time", () => {
       assert.deepEqual(spotify.asked.versions, [50, 50, 20]);
     });
 
-    it("ask for the artists of those versions through the same client", () => {
+    it("ask for the artists of those versions once", () => {
       assert.deepEqual(spotify.asked.artists, ["singer"]);
     });
   },

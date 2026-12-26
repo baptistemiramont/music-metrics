@@ -4,6 +4,10 @@ import { storeInUser } from "../database";
 import { TrackModel, AlbumModel, ArtistModel } from "../database/Models";
 import { shownGenres } from "../database/queries/genres";
 import { addListens, NewListen } from "../database/queries/listens";
+import {
+  createAlbumIfMissing,
+  createArtistIfMissing,
+} from "../database/queries/localFiles";
 import { getStoredVersions } from "../database/queries/track";
 import { Album, SpotifyAlbum } from "../database/schemas/album";
 import { Artist, SpotifyArtist } from "../database/schemas/artist";
@@ -69,7 +73,10 @@ export const getArtists = async (userId: string, ids: string[]) => {
   return spotifyArtists;
 };
 
-const toIncompleteArtist = (artist: SpotifyArtist): Artist => ({
+export const toIncompleteArtist = (
+  artist: SpotifyArtist,
+  detailsAwaited = new Date(),
+): Artist => ({
   external_urls: artist.external_urls,
   genres: [],
   href: artist.href,
@@ -79,6 +86,7 @@ const toIncompleteArtist = (artist: SpotifyArtist): Artist => ({
   type: artist.type,
   uri: artist.uri,
   incomplete: true,
+  detailsAwaited,
 });
 
 // Whoever asks Spotify for the artists, the polling or an import.
@@ -136,23 +144,26 @@ const getArtistsOrIncomplete = async (
   return [...artists, ...incompleteArtists];
 };
 
-// Fills in a few incomplete artists at a time, so that the quota stays
-// available for what is being listened to.
-export const completeArtists = async (userId: string, max: number) => {
+// Fills in a few incomplete artists, those listened to last first, and gives
+// how many it asked Spotify for.
+export const completeArtists = async (
+  client: Pick<SpotifyAPI, "getArtistIfAny">,
+  max: number,
+) => {
   const incompleteArtists: Artist[] = await ArtistModel.find({
     incomplete: true,
-  }).limit(max);
-  if (incompleteArtists.length === 0) {
-    return;
-  }
-
-  const client = new SpotifyAPI(userId);
+  })
+    .sort({ detailsAwaited: -1 })
+    .limit(max);
   let completed = 0;
   for (const { id } of incompleteArtists) {
-    const artist = await client.getArtist(id);
+    const artist = await client.getArtistIfAny(id);
     if (!artist) {
       // Spotify no longer returns it: it keeps what its tracks told about it.
-      await ArtistModel.updateOne({ id }, { $unset: { incomplete: 1 } });
+      await ArtistModel.updateOne(
+        { id },
+        { $unset: { incomplete: 1, detailsAwaited: 1 } },
+      );
       continue;
     }
     await ArtistModel.updateOne(
@@ -171,13 +182,16 @@ export const completeArtists = async (userId: string, max: number) => {
         },
         // MusicBrainz may have been asked while it was incomplete
         { $set: { genres: shownGenres } },
-        { $unset: "incomplete" },
+        { $unset: ["incomplete", "detailsAwaited"] },
       ],
       { updatePipeline: true },
     );
     completed += 1;
   }
-  logger.info(`Completed ${completed} artists stored without images`);
+  if (completed > 0) {
+    logger.info(`Completed ${completed} artists stored without images`);
+  }
+  return incompleteArtists.length;
 };
 
 // A stored version played again tells its ISRC, which spares looking it up.
@@ -308,7 +322,7 @@ export const getTracksAlbumsArtists = async (
   return { tracks, albums, artists, primaryIdOf };
 };
 
-const DUPLICATE_KEY = 11000;
+export const DUPLICATE_KEY = 11000;
 
 const insertIgnoringDuplicates = async (tracks: Track[]) => {
   try {
@@ -361,11 +375,12 @@ export async function storeTrackAlbumArtist({
   if (tracks) {
     await insertTracks(uniqBy(tracks, (item) => item.id));
   }
-  if (albums) {
-    await AlbumModel.create(uniqBy(albums, (item) => item.id));
+  // Another import or the details may have stored them meanwhile
+  for (const album of uniqBy(albums ?? [], (item) => item.id)) {
+    await createAlbumIfMissing(album);
   }
-  if (artists) {
-    await ArtistModel.create(uniqBy(artists, (item) => item.id));
+  for (const artist of uniqBy(artists ?? [], (item) => item.id)) {
+    await createArtistIfMissing(artist);
   }
 }
 
@@ -378,14 +393,15 @@ export async function storeIterationOfLoop(
   listens: NewListen[],
 ) {
   await longWriteDbLock.lock();
+  try {
+    await storeTrackAlbumArtist({ tracks, albums, artists });
 
-  await storeTrackAlbumArtist({ tracks, albums, artists });
+    await addListens(userId, listens);
 
-  await addListens(userId, listens);
-
-  await storeInUser("_id", new mongoose.Types.ObjectId(userId), {
-    lastTimestamp: iterationTimestamp,
-  });
-
-  longWriteDbLock.unlock();
+    await storeInUser("_id", new mongoose.Types.ObjectId(userId), {
+      lastTimestamp: iterationTimestamp,
+    });
+  } finally {
+    longWriteDbLock.unlock();
+  }
 }

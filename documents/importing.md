@@ -2,17 +2,20 @@
 
 Music Metrics only retrieves the listens of the last 24 hours once an account is registered, as Spotify gives no more. The earlier ones come from the files Spotify provides on request, in one of two forms.
 
-It is safer to import them when creating the account: duplicates are detected, but some may still be inserted.
+Both can go in the same import: in the **Settings** page of the app, add the folder of each, then start it. The app keeps the files it reads and leaves the others out, the videos and the podcasts among them.
+
+The listens of the extended streaming history show up within minutes, under the title, the artist and the album the export gives. Spotify is then asked for the rest, the covers, the featured artists, the durations and the release dates, for the versions listened to last first, then for the images of the artists. Until then, the statistics that need them, by release year for one, are incomplete.
+
+A play is counted once, whether it was recorded by the server, imported before or held by both exports, so the same files can be imported again. The two exports tell the same play by the minute it ended and how long it was played, even when Spotify renamed the song in between.
 
 ## Extended streaming history (recommended)
 
 The whole history since the creation of the Spotify account, which Spotify takes up to 30 days to send.
 
 1. Request the **Extended streaming history** on the [privacy page](https://www.spotify.com/us/account/privacy/) of Spotify.
-2. In the **Settings** page of the app, choose the **Extended streaming history** method.
-3. Give it the files starting with `Streaming_History_Audio_`, then start the import.
+2. In the **Settings** page of the app, add its folder, or its files starting with `Streaming_History_Audio_`, then start the import.
 
-Imported after the account data, it leaves out the period the account data covers: their search may have found another release of a track than the one the extended history names, and the same listen would then count twice. The local files are the exception, as their plays are matched to the ones already stored. The tracks already stored, by an earlier import or by the polling, are not asked of Spotify again, and the others are asked 50 at a time.
+Imported after the account data, it corrects the listens it holds too: they take the version Spotify names, where the search of the account data may have found another release, and the second they ended. A version Spotify no longer has keeps its listens, under the names of the export.
 
 ### Local files
 
@@ -23,8 +26,9 @@ A play of a local file whose line holds the URI the `Playlist` files give it, `s
 The history of the last year, which Spotify takes up to 5 days to send.
 
 1. Request the **Account data** on the [privacy page](https://www.spotify.com/us/account/privacy/) of Spotify.
-2. In the **Settings** page of the app, choose the **Account data** method.
-3. Give it the files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, and `YourLibrary.json` for the artists you told Spotify not to play, then start the import.
+2. In the **Settings** page of the app, add its folder, or its files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, and `YourLibrary.json` for the artists you told Spotify not to play, then start the import.
+
+It names no version, so each of its songs is searched on Spotify, but for the plays the extended streaming history already holds: given together, only the last days and the local files are left to it. Spotify allows far fewer searches a day than other requests, some 800 seen in December 2026.
 
 ### Local files
 
@@ -45,9 +49,9 @@ The artists you told Spotify not to play are listed in `YourLibrary.json`, and n
 
 ## How long an import takes
 
-The imports and the ISRC lookups running together share a request budget, 4500 requests over the last 24 hours unless an admin sets another in **Settings → Admin**: they spread over the day 90% of what the listens and the pages leave of it, about one request every 21 seconds, so that the listens of the day keep coming in under the quota Spotify gives personal applications. The extended streaming history asks for its versions 50 at a time, the account data searches each of its versions, and both ask for the artists they do not know one by one: years of extended history take a day or more, the year of the account data takes days. Imported listens show up as the import goes.
+The listens of the extended streaming history take minutes. What is asked of Spotify takes longer: the imports, the details they left to ask for and the ISRC lookups share a request budget, 4500 requests over the last 24 hours unless an admin sets another in **Settings → Admin**: they spread over the day 90% of what the listens and the pages leave of it, about one request every 21 seconds, so that the listens of the day keep coming in under the quota Spotify gives personal applications. The details of the versions are asked 50 at a time, and the artists one by one: those of years of history take a day or more. The account data alone searches each of its songs, which takes days for a year, and its listens show up as the import goes.
 
-The **Settings** page follows the import: the share of the listens of its files it has read, the versions of the extended streaming history or the songs of the account data it has looked up on Spotify, out of those it has to since it started or resumed, and until when it waits for the quota or the budget.
+The **Settings** page follows the import: the share of the listens of its files it has read, the songs of the account data it has looked up on Spotify, out of those it has to since it started or resumed, until when it waits for the quota or the budget, and the details still to come once it ended.
 
 ## When an import stops
 
@@ -56,6 +60,6 @@ The **Settings** page follows the import: the share of the listens of its files 
 - **You pause it**: from its menu in the **Settings** page. It stops before its next request to Spotify, even while it waits for the quota, and keeps its place in the files until it is resumed or cleaned up from the same menu.
 - **The server restarts**: the import resumes where it stopped, unless it was paused, as long as the uploaded files are still there. They are stored in `/tmp/imports`: mount a volume on it, as [`compose.yaml`](../compose.yaml) does, to keep them when the container is recreated. Those that no import needs any more are removed when the server starts.
 - **The import does not start**: its files cannot be read, for instance. They are removed from the server at once: upload them again to retry.
-- **A request keeps failing**: the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there. With the extended streaming history, a version that Spotify does not have is skipped.
+- **A request keeps failing**: the import fails after 10 attempts in a row, and can be retried from the **Settings** page until it is cleaned there.
 
 Imports keep the tracks they looked up in memory, to request each of them only once. `MAX_IMPORT_CACHE_SIZE` limits how many.

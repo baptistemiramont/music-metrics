@@ -105,12 +105,15 @@ export {
   getTracksAlbumsArtists,
   storeIterationOfLoop,
 } from "../src/spotify/dbTools";
-export { clearCache, setToCacheString } from "../src/tools/importers/cache";
+export { clearCache } from "../src/tools/importers/cache";
 export { FullPrivacyImporter } from "../src/tools/importers/full_privacy";
 export { PrivacyImporter } from "../src/tools/importers/privacy";
 export { SpotifyAPI } from "../src/tools/apis/spotifyApi";
 export { BudgetUsedUpError } from "../src/tools/apis/backgroundTurn";
-export { QuotaExceededError } from "../src/tools/apis/queueHttpClient";
+export {
+  HttpError,
+  QuotaExceededError,
+} from "../src/tools/apis/queueHttpClient";
 export {
   canUserImport,
   cleanupImport,
@@ -119,6 +122,11 @@ export {
   runImporter,
   startImporter,
 } from "../src/tools/importers/importer";
+export {
+  completeDetails,
+  storeDetailsAtHand,
+} from "../src/tools/detailLookups";
+export { countAwaited } from "../src/database/queries/awaitedDetails";
 export { lookUpGenres } from "../src/tools/genreLookups";
 export { keepTracklist } from "../src/tools/tracklist";
 export { newImportMemory, storeListens } from "../src/tools/importers/listens";

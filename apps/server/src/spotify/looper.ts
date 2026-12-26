@@ -1,24 +1,20 @@
 import { mongo } from "mongoose";
 
 import { getCloseTrackId, getUser, getUserCount } from "../database";
-import { getAdminUser } from "../database/queries/tools";
 import { NewListen } from "../database/queries/listens";
 import { RecentlyPlayedTrack } from "../database/schemas/track";
 import { User } from "../database/schemas/user";
 import { HttpError, QuotaExceededError } from "../tools/apis/queueHttpClient";
 import { requestSource } from "../tools/apis/requestSource";
 import { SpotifyAPI } from "../tools/apis/spotifyApi";
+import { storeDetailsAtHand } from "../tools/detailLookups";
 import { logger } from "../tools/logger";
 import {
   notifyAccessRefused,
   rearmAccessRefused,
 } from "../tools/notifications/notify";
 import { retryPromise, wait } from "../tools/retry";
-import {
-  completeArtists,
-  getTracksAlbumsArtists,
-  storeIterationOfLoop,
-} from "./dbTools";
+import { getTracksAlbumsArtists, storeIterationOfLoop } from "./dbTools";
 
 const RETRY = 10;
 
@@ -59,6 +55,7 @@ const loop = async (user: User) => {
   }
 
   const spotifyTracks = items.map((e) => e.track);
+  await storeDetailsAtHand(spotifyTracks);
   const { tracks, albums, artists, primaryIdOf } = await getTracksAlbumsArtists(
     user._id.toString(),
     spotifyTracks,
@@ -92,29 +89,12 @@ const loop = async (user: User) => {
   );
 };
 
-// How often the listens are retrieved, and the incomplete artists completed.
+// How often the listens are retrieved.
 // Spotify returns the last 50 listens, hours of music: every 10 minutes misses
 // none of them while requests go through, for a fifth of the requests of the
 // former 2 minutes, under which the Spotify quota of /me once ran out for 14
 // hours.
 const LOOP_INTERVAL_MS = 10 * 60 * 1000;
-const ARTISTS_COMPLETED_PER_LOOP = 20;
-
-const completeIncompleteArtists = async () => {
-  const admin = await getAdminUser();
-  if (!admin) {
-    return;
-  }
-  try {
-    await completeArtists(admin._id.toString(), ARTISTS_COMPLETED_PER_LOOP);
-  } catch (error) {
-    if (error instanceof QuotaExceededError) {
-      logger.debug(`Incomplete artists wait: ${error.message}`);
-      return;
-    }
-    logger.error("Could not complete artists", error);
-  }
-};
 
 export const isDatabaseUnreachable = (error: unknown) =>
   error instanceof mongo.MongoServerSelectionError;
@@ -157,7 +137,6 @@ const recordListens = async () => {
           }
         }
       }
-      await completeIncompleteArtists();
     } catch (error) {
       logger.error(error);
       // Docker restarts the server, which resumes the imports it interrupted.
@@ -170,6 +149,5 @@ const recordListens = async () => {
   }
 };
 
-// Its requests count for the recording of the listens, the artists it
-// completes included
+// Its requests count for the recording of the listens
 export const dbLoop = () => requestSource.run("listens", recordListens);

@@ -131,6 +131,7 @@ describe("the routes of the server", () => {
       "POST /import/retry",
       "POST /import/pause/:id",
       "DELETE /import/clean/:id",
+      "GET /imports/awaited",
       "GET /imports",
       "GET /metrics",
     ]);

@@ -23,11 +23,14 @@ export interface Track {
   // The version it was merged into, for a version that is not the primary one
   // of its song
   mergedInto?: string;
+  // When it was last listened to, until Spotify gives its details: an import
+  // stored it with what the export tells
+  detailsAwaited?: Date;
 }
 
 export type SpotifyTrack = Omit<
   Track,
-  "artists" | "album" | "isrc" | "mergedInto"
+  "artists" | "album" | "isrc" | "mergedInto" | "detailsAwaited"
 > & {
   artists: SpotifyArtist[];
   album: SpotifyAlbum;
@@ -57,6 +60,7 @@ export const TrackSchema = new Schema<Track>(
     uri: String,
     isrc: String,
     mergedInto: { type: String, index: true },
+    detailsAwaited: { type: Date, index: true, sparse: true },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );

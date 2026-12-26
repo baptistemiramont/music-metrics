@@ -16,27 +16,19 @@ import {
 import { backgroundTurn } from "../apis/backgroundTurn";
 import { WaitReason } from "../apis/heldBack";
 import { SpotifyAPI } from "../apis/spotifyApi";
+import { storeDetailsAtHand } from "../detailLookups";
 import { logger } from "../logger";
 import { retryPromise } from "../retry";
 import { Listen, newImportMemory, storeListens } from "./listens";
 import { ImportPausedError } from "./pause";
 import { waitWhileHeldBack } from "./quota";
-import {
-  HistoryImporter,
-  ImporterStateFromType,
-  ImporterStateType,
-  ImportLookups,
-} from "./types";
+import { HistoryImporter, ImporterStateType, ImportLookups } from "./types";
 
 // What an import asks Spotify for
-export type ImportClient = Pick<
-  SpotifyAPI,
-  "getSeveralTracks" | "search" | "getArtist"
->;
+export type ImportClient = Pick<SpotifyAPI, "search" | "getArtist">;
 
-// The listens of the files Spotify exports on request, the account data or
-// the extended streaming history: their tracks are asked to Spotify, and
-// their listens stored a batch at a time. Every request of an import waits
+// The listens of an export that names no version: their tracks are asked to
+// Spotify, and their listens stored a batch at a time. Every request of an import waits
 // its turn in the request budget, shared with the ISRC lookups.
 export abstract class SpotifyExportImporter<
   T extends ImporterStateType,
@@ -52,6 +44,9 @@ export abstract class SpotifyExportImporter<
 
   // The index of the element read last.
   protected currentItem = 0;
+
+  // The elements of the import read before these, those of another export.
+  protected readBefore = 0;
 
   // Kept from one batch to the next, lost when the import resumes.
   private memory = newImportMemory();
@@ -120,6 +115,7 @@ export abstract class SpotifyExportImporter<
   // version each one counts under, its ISRC included.
   protected storeTracks = (spotifyTracks: SpotifyTrack[]) =>
     waitWhileHeldBack(async () => {
+      await storeDetailsAtHand(spotifyTracks);
       const { tracks, albums, artists, primaryIdOf } =
         await getTracksAlbumsArtists(
           this.userId,
@@ -133,13 +129,13 @@ export abstract class SpotifyExportImporter<
   // The import moves on once the batch is stored: stopped in between, it
   // stores the batch again, and its listens are then left out as duplicates.
   // An interrupted import resumes from the first element whose listens are not
-  // stored yet, the one after the element read last unless told otherwise.
-  protected storeBatch = async (
-    listens: Listen[],
-    resumeFrom = this.currentItem + 1,
-  ) => {
+  // stored yet, the one after the element read last.
+  protected storeBatch = async (listens: Listen[]) => {
     await storeListens(this.userId, listens, this.memory);
-    await setImporterStateCurrent(this.id, resumeFrom);
+    await setImporterStateCurrent(
+      this.id,
+      this.readBefore + this.currentItem + 1,
+    );
   };
 
   protected initWithJSONContent = (content: unknown[]) => {
@@ -156,7 +152,7 @@ export abstract class SpotifyExportImporter<
   };
 
   init = async (
-    existingState: ImporterStateFromType<T> | null,
+    existingState: { current: number } | null,
     filePaths: string[],
   ) => {
     try {

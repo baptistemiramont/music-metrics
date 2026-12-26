@@ -1,6 +1,8 @@
 import { Types } from "mongoose";
 
 import { minOfArray } from "../../tools/arrays";
+import { StoredListen } from "../../tools/importers/storedPlays";
+import { LOCAL_ID } from "../../tools/localFiles";
 import { InfosModel, UserModel } from "../Models";
 import { Infos, removed } from "../schemas/info";
 import { storeFirstListenedAtIfLess } from "./user";
@@ -27,7 +29,7 @@ const blacklistOf = async (userId: string) =>
 // blacklisted counts nowhere.
 export const addListens = async (userId: string, listens: NewListen[]) => {
   const blacklist = await blacklistOf(userId);
-  const stored = await InfosModel.create(
+  const stored = await InfosModel.insertMany(
     listens.flatMap((listen) => {
       const [primaryArtistId] = listen.artistIds;
       if (!primaryArtistId) {
@@ -112,7 +114,7 @@ export const restoreListens = (userId: string, listenIds?: string[]) =>
 
 // The listens of the versions the artist is the main artist of count nowhere
 // while the account blacklists them, but on the artist's own page.
-const markListensOfArtist = (
+export const markListensOfArtist = (
   userId: string,
   artistId: string,
   blacklisted: boolean,
@@ -170,5 +172,54 @@ export const correctListen = (
 export const creditListensOf = (
   userId: string,
   versionId: string,
-  credits: Pick<NewListen, "albumId" | "artistIds">,
+  credits: Pick<NewListen, "albumId" | "artistIds"> &
+    Partial<Pick<NewListen, "durationMs">>,
 ) => rewriteListens(userId, { id: versionId }, credits);
+
+// The listens of the account over this time, but those of local files.
+export const getListensBetween = (userId: string, start: Date, end: Date) =>
+  InfosModel.find(
+    {
+      owner: userId,
+      played_at: { $gte: start, $lte: end },
+      id: { $not: LOCAL_ID },
+    },
+    { id: 1, played_at: 1, playedMs: 1 },
+  ).lean<(StoredListen & Pick<Infos, "id"> & { _id: Types.ObjectId })[]>();
+
+// Its listens, whoever listened to it, get what Spotify tells about it.
+export const creditEveryListenOf = async (
+  versionId: string,
+  credits: Pick<Infos, "albumId" | "artistIds" | "durationMs">,
+) => {
+  for (const owner of await InfosModel.distinct("owner", { id: versionId })) {
+    await creditListensOf(owner.toString(), versionId, credits);
+  }
+};
+
+export const moveListensTo = (versionId: string, primaryId: string) =>
+  InfosModel.updateMany({ id: versionId }, { $set: { id: primaryId } });
+
+// The time an export gives a listen the server recorded: with how long it was
+// played, it names the same play in every export.
+export const timeListens = (
+  listens: { _id: unknown; playedAt: Date; playedMs: number }[],
+) =>
+  InfosModel.bulkWrite(
+    listens.map(({ _id, playedAt, playedMs }) => ({
+      updateOne: {
+        filter: { _id: _id as Types.ObjectId },
+        update: { $set: { played_at: playedAt, playedMs } },
+      },
+    })),
+  );
+
+// The listens of these versions, whoever listened to them.
+export const getEveryListenOf = (versionId: string) =>
+  InfosModel.find(
+    { id: versionId },
+    { owner: 1, id: 1, played_at: 1, playedMs: 1 },
+  ).lean();
+
+export const deleteListens = (ids: Types.ObjectId[]) =>
+  InfosModel.deleteMany({ _id: { $in: ids } });

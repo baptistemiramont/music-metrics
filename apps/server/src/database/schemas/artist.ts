@@ -15,6 +15,9 @@ export interface Artist {
   // Stored from a track while the Spotify quota was exceeded: no images nor
   // genres yet.
   incomplete?: boolean;
+  // When it was last listened to, for the incomplete ones to be completed the
+  // latest first
+  detailsAwaited?: Date;
   // The Spotify artist a user linked this local one to: its files count for
   // that artist.
   linkedTo?: string;
@@ -36,7 +39,8 @@ export const ArtistSchema = new Schema<Artist>(
     name: String,
     type: String,
     uri: String,
-    incomplete: Boolean,
+    incomplete: { type: Boolean, index: true, sparse: true },
+    detailsAwaited: Date,
     linkedTo: { type: String, index: true },
     spotifyGenres: { type: [String], default: undefined },
     musicBrainzGenres: { type: [String], default: undefined },

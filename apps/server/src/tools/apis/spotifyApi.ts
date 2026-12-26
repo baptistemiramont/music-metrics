@@ -20,6 +20,13 @@ const REFUSAL_STATUSES = [400, 403, 404];
 const isRefusal = (error: unknown): error is HttpError =>
   error instanceof HttpError && REFUSAL_STATUSES.includes(error.status);
 
+// What Spotify answers to an id it does not have, unlike an access it refuses,
+// an account's or an endpoint's: that tells nothing about the id
+const isMissing = (error: unknown) =>
+  isRefusal(error) &&
+  error.status !== 403 &&
+  !error.body.includes("invalid_grant");
+
 // The player of Spotify refuses a play with a reason the client tells apart,
 // such as no active device or no premium account.
 class PlayerRefusedError extends MusicMetricsError {
@@ -208,20 +215,20 @@ export class SpotifyAPI {
           `Spotify refused ${ids.length} tracks at once (${error.status}), asking them one by one`,
         );
         for (const id of ids) {
-          tracks.push(await this.getTrackOrRefusal(id));
+          tracks.push(await this.getTrackIfAny(id));
         }
       }
     }
     return tracks;
   }
 
-  private async getTrackOrRefusal(id: string) {
+  private async getTrackIfAny(id: string) {
     try {
       const client = await this.checkToken();
       const res = await client.get(`/tracks/${id}`);
       return res.data as SpotifyTrack;
     } catch (error) {
-      if (isRefusal(error)) {
+      if (isMissing(error)) {
         return undefined;
       }
       throw error;
@@ -290,6 +297,21 @@ export class SpotifyAPI {
         throw error;
       }
       return undefined;
+    }
+  }
+
+  // An artist Spotify does not have is undefined, any other failure is thrown,
+  // for the artist to be asked again later.
+  async getArtistIfAny(id: string) {
+    try {
+      const client = await this.checkToken();
+      const res = await client.get(`/artists/${id}`);
+      return res.data as SpotifyArtist;
+    } catch (error) {
+      if (isMissing(error)) {
+        return undefined;
+      }
+      throw error;
     }
   }
 

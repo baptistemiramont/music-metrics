@@ -4,8 +4,6 @@ import {
   ImporterStateStatus,
   ImporterStateType,
   ImportLookups,
-  ImportPeriod,
-  PrivacyImporterState,
 } from "../../tools/importers/types";
 import { WaitReason } from "../../tools/apis/heldBack";
 import { ImporterStateModel } from "../Models";
@@ -37,9 +35,6 @@ export const getImporterState = <T extends ImporterStateType>(id: string) =>
 export const setImporterStateCurrent = (id: string, current: number) =>
   ImporterStateModel.findByIdAndUpdate(id, { current });
 
-export const setImporterStatePeriod = (id: string, period: ImportPeriod) =>
-  ImporterStateModel.findByIdAndUpdate(id, { period });
-
 export const setImporterStateLookups = (id: string, lookups: ImportLookups) =>
   ImporterStateModel.findByIdAndUpdate(id, { lookups });
 
@@ -54,20 +49,6 @@ export const setImporterStateWait = (
       ? { quotaWaitUntil: until, waitReason: reason }
       : { $unset: { quotaWaitUntil: 1, waitReason: 1 } },
   );
-
-// A failed import keeps its listens and may be retried. Once cleaned, its files
-// are gone and the rest of its period would never be imported.
-export const getAccountDataPeriods = async (userId: string) => {
-  const states = await ImporterStateModel.find<PrivacyImporterState>({
-    user: userId,
-    type: "privacy",
-    status: { $ne: "failure-removed" },
-  });
-  return {
-    periods: states.flatMap((state) => (state.period ? [state.period] : [])),
-    withoutPeriod: states.filter((state) => !state.period).length,
-  };
-};
 
 export const getUserImporterState = async (userId: string) =>
   ImporterStateModel.find({ user: userId }).sort({ createdAt: -1 });

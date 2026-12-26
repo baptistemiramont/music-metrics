@@ -3,7 +3,7 @@ import { readFile } from "fs/promises";
 import { z } from "zod";
 
 import { setUserBannedArtists } from "../../database";
-import { setImporterStatePeriod } from "../../database/queries/importer";
+import { getListensBetween } from "../../database/queries/listens";
 import { SpotifyTrack } from "../../database/schemas/track";
 import { User } from "../../database/schemas/user";
 import {
@@ -20,14 +20,15 @@ import {
   playlistFileSchema,
   readLocalFiles,
 } from "../localFiles";
+import { minOfArray } from "../arrays";
 import { logger } from "../logger";
 import { beforeParenthesis, removeDiacritics } from "./searchTerms";
 import { Unpack } from "../types";
 import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { fromSpotify } from "./listens";
 import { storeLocalPlays } from "./localPlays";
-import { periodOfAccountData } from "./period";
 import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
+import { storedFromExtendedHistory } from "./storedPlays";
 
 const privacyFileSchema = z.array(
   z.object({
@@ -38,12 +39,24 @@ const privacyFileSchema = z.array(
   }),
 );
 
+const MINUTE_MS = 60 * 1000;
+
 export type PrivacyItem = Unpack<z.infer<typeof privacyFileSchema>>;
 
 // Looked up by name, an untitled play would be taken for a version that bears
 // its placeholder title, and a short one does not count.
 const isLeftOut = (content: PrivacyItem) =>
   isUntitled(content) || content.msPlayed < MIN_PLAYED_MS;
+
+// The minute of the account data is in UTC, which it does not say.
+const playedAtOf = ({ endTime }: PrivacyItem) => new Date(`${endTime}Z`);
+
+// The histories of the podcasts and of the audiobooks hold no song.
+const isOfPodcasts = ([first]: unknown[]) =>
+  typeof first === "object" &&
+  first !== null &&
+  "msPlayed" in first &&
+  !("trackName" in first);
 
 // The songs to search for, once each.
 const countSearched = (contents: PrivacyItem[]) =>
@@ -100,7 +113,9 @@ export class PrivacyImporter extends SpotifyExportImporter<
       } else if (libraryFile.success) {
         libraries.push(libraryFile.data);
       } else if (Array.isArray(content)) {
-        totalContent.push(...content);
+        if (!isOfPodcasts(content)) {
+          totalContent.push(...content);
+        }
       } else {
         // Asked for along the history, a file read wrong must not stop it.
         logger.warn("A file of the account data was not recognized, left out");
@@ -141,33 +156,55 @@ export class PrivacyImporter extends SpotifyExportImporter<
     return { exists: true, track: found };
   };
 
-  run = async (id: string) => {
+  // The plays the extended streaming history stored need no search.
+  private getStoredPlays = async (contents: PrivacyItem[]) => {
+    const plays = contents.map((content) => ({
+      content,
+      playedAt: playedAtOf(content),
+      msPlayed: content.msPlayed,
+    }));
+    const first = minOfArray(plays, ({ playedAt }) => playedAt.getTime());
+    const last = minOfArray(plays, ({ playedAt }) => -playedAt.getTime());
+    if (!first || !last) {
+      return new Set<PrivacyItem>();
+    }
+    const listens = await getListensBetween(
+      this.userId,
+      new Date(first.min),
+      new Date(MINUTE_MS - last.min),
+    );
+    const stored = storedFromExtendedHistory(plays, listens);
+    return new Set([...stored].map(({ content }) => content));
+  };
+
+  // readBefore: the elements of the import read before this account data.
+  run = async (id: string, readBefore = 0) => {
     this.id = id;
+    this.readBefore = readBefore;
     let found: FoundListen[] = [];
     if (!this.elements) {
       return false;
     }
-    // On every run, so that an import started before the period was kept gets
-    // it when it resumes.
-    const period = periodOfAccountData(
-      this.elements.map((element) => element.endTime),
-    );
-    if (period) {
-      await setImporterStatePeriod(id, period);
-    }
-    const kept = this.elements
+    const counted = this.elements
       .slice(this.currentItem)
       .filter((content) => !isLeftOut(content));
-    const leftOut = this.elements.length - this.currentItem - kept.length;
+    const stored = await this.getStoredPlays(counted);
+    const kept = counted.filter((content) => !stored.has(content));
+    const leftOut = this.elements.length - this.currentItem - counted.length;
     if (leftOut > 0) {
       logger.info(`${leftOut} untitled or too short plays left out`);
+    }
+    if (stored.size > 0) {
+      logger.info(
+        `${stored.size} plays already stored from the extended streaming history`,
+      );
     }
     await this.startLookups(countSearched(kept));
     for (let i = this.currentItem; i < this.elements.length; i += 1) {
       this.stopIfPaused();
       this.currentItem = i;
       const content = this.elements[i]!;
-      if (isLeftOut(content)) {
+      if (isLeftOut(content) || stored.has(content)) {
         continue;
       }
       let item = getFromCache(
@@ -197,11 +234,7 @@ export class PrivacyImporter extends SpotifyExportImporter<
       logger.info(
         `Adding ${item.track.name} - ${item.track.artists[0]?.name} from data (${i}/${this.elements.length})`,
       );
-      // The minute of the account data is in UTC, which it does not say.
-      found.push({
-        track: item.track,
-        playedAt: new Date(`${content.endTime}Z`),
-      });
+      found.push({ track: item.track, playedAt: playedAtOf(content) });
       if (found.length >= 20) {
         await this.storeFound(found);
         found = [];
