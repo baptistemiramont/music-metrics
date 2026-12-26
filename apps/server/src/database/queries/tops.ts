@@ -6,8 +6,8 @@ import { byCounts, ColumnSort, ItemType } from "./itemType";
 import { direction, findNarrowing, ListOrder } from "./listOrder";
 import {
   basicMatch,
-  getGroupByDateProjection,
   getTrackSortType,
+  hourOfListen,
   identifiedMatch,
   lightAlbumLookupPipeline,
   lightArtistLookupPipeline,
@@ -163,7 +163,7 @@ export const getBestOfHour = async <Item extends { id: string }>(
     {
       $group: {
         _id: {
-          hour: getGroupByDateProjection(user.settings.timezone).hour,
+          hour: hourOfListen(user.settings.timezone),
           itemId: itemType.field,
         },
         total: { $sum: 1 },

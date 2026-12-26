@@ -174,38 +174,37 @@ export const sortByTimeSplit = (
   return [];
 };
 
-export const getGroupByDateProjection = (userTimezone: string | undefined) => ({
-  year: {
-    $year: {
-      date: "$played_at",
-      timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
-    },
-  },
-  month: {
-    $month: {
-      date: "$played_at",
-      timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
-    },
-  },
-  day: {
-    $dayOfMonth: {
-      date: "$played_at",
-      timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
-    },
-  },
-  week: {
-    $week: {
-      date: "$played_at",
-      timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
-    },
-  },
-  hour: {
-    $hour: {
-      date: "$played_at",
-      timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
-    },
+// A field of the date of a listen, as its year or its hour, in the time zone
+// of the statistics.
+const dateField = (operator: string, userTimezone: string | undefined) => ({
+  [operator]: {
+    date: "$played_at",
+    timezone: userTimezone ?? getWithDefault("TIMEZONE", "Europe/Paris"),
   },
 });
+
+export const hourOfListen = (userTimezone: string | undefined) =>
+  dateField("$hour", userTimezone);
+
+// The fields of the date of a listen that this time split groups by, and no
+// other: each one is computed for every listen of the period, and takes longer
+// than adding the listens up.
+export const getGroupByDateProjection = (
+  userTimezone: string | undefined,
+  timeSplit: Timesplit,
+) => {
+  const fields = {
+    year: dateField("$year", userTimezone),
+    month: dateField("$month", userTimezone),
+    day: dateField("$dayOfMonth", userTimezone),
+    week: dateField("$week", userTimezone),
+    hour: hourOfListen(userTimezone),
+  };
+  const grouping = getGroupingByTimeSplit(timeSplit) ?? {};
+  return Object.fromEntries(
+    Object.entries(fields).filter(([field]) => field in grouping),
+  );
+};
 
 // Spotify dates some albums 0000, and nothing it plays came out before.
 const FIRST_RELEASE_YEAR = 1900;

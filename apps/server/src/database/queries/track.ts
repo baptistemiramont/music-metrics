@@ -81,7 +81,10 @@ export const bestPeriodOfTrack = async (user: User, trackId: string) => {
   }>([
     { $match: { owner: user._id, id: trackId, ...notRemoved } },
     {
-      $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
+      $project: {
+        ...getGroupByDateProjection(user.settings.timezone, Timesplit.month),
+        id: 1,
+      },
     },
     {
       $group: { _id: null, items: { $push: "$$CURRENT" }, total: { $sum: 1 } },

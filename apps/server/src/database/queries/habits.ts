@@ -412,7 +412,13 @@ export const getVariety = async (
     artists: { _id: DateId | null; artists: number }[];
   }>([
     ...basicMatch(user._id, start, end),
-    { $set: getGroupByDateProjection(statsTimezone(user)) },
+    {
+      $project: {
+        ...getGroupByDateProjection(statsTimezone(user), timeSplit),
+        id: 1,
+        artistIds: 1,
+      },
+    },
     {
       $facet: {
         listens: [
