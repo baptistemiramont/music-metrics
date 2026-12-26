@@ -195,7 +195,7 @@ describe("the playlist routes", { skip: withoutDatabase }, () => {
 
       assert.deepEqual(
         { status, body },
-        { status: 401, body: { code: "AFFINITY_NOT_ALLOWED" } },
+        { status: 403, body: { code: "AFFINITY_NOT_ALLOWED" } },
       );
       assert.deepEqual(received, []);
     });
@@ -215,7 +215,7 @@ describe("the playlist routes", { skip: withoutDatabase }, () => {
 
       assert.deepEqual(
         answers,
-        Array(3).fill({ status: 401, body: { code: "AFFINITY_NOT_ALLOWED" } }),
+        Array(3).fill({ status: 403, body: { code: "AFFINITY_NOT_ALLOWED" } }),
       );
     });
 

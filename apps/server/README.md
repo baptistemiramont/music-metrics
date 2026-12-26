@@ -341,7 +341,8 @@ Create a new Spotify playlist, a private one, or add songs to an existing playli
 
 - `204`: Successfully created or updated playlist
 - `400`: Invalid request, or `{ "code": "NO_SPOTIFY_TRACKS" }`, the tracks to add are all local files
-- `401`: Not logged in, or `{ "code": "AFFINITY_NOT_ALLOWED" }`, an affinity playlist while an admin disabled the affinity
+- `401`: Not logged in
+- `403`: `{ "code": "AFFINITY_NOT_ALLOWED" }`, an affinity playlist while an admin disabled the affinity
 - `404`: Artist not found
 - `500`: Server error
 
@@ -1455,6 +1456,7 @@ Get shared top songs between multiple users.
 **Response:**
 
 - `200`: Array of shared top songs
+- `403`: `{ "code": "AFFINITY_NOT_ALLOWED" }`, an admin disabled the affinity
 
 #### `GET /spotify/collaborative/top/albums`
 
@@ -1471,6 +1473,7 @@ Get shared top albums between multiple users.
 **Response:**
 
 - `200`: Array of shared top albums
+- `403`: `{ "code": "AFFINITY_NOT_ALLOWED" }`, an admin disabled the affinity
 
 #### `GET /spotify/collaborative/top/artists`
 
@@ -1487,6 +1490,7 @@ Get shared top artists between multiple users.
 **Response:**
 
 - `200`: Array of shared top artists
+- `403`: `{ "code": "AFFINITY_NOT_ALLOWED" }`, an admin disabled the affinity
 
 ### Recap
 
