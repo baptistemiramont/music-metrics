@@ -1,6 +1,6 @@
+import { Recap } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Recap } from "../../services/apis/recap";
 import Row from "./Row";
 import { rankedValue, texts } from "./texts";
 import { Movement } from "./Top";

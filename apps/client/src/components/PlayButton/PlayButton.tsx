@@ -1,9 +1,9 @@
 import { PlayArrow } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import clsx from "clsx";
+import { SpotifyImage } from "@music-metrics/contract";
 import { playTrack } from "../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../services/redux/tools";
-import { SpotifyImage } from "../../services/types";
 import IdealImage from "../IdealImage";
 import s from "./index.module.css";
 

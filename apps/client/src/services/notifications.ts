@@ -1,6 +1,6 @@
+import { Language } from "@music-metrics/contract";
 import { api } from "./apis/api";
 import { isInstalled } from "./gestures";
-import { Language } from "./language";
 import { isAppleMobile, notificationStateOf } from "./notificationState";
 
 // The notifications of this device: its browser subscribes to its push

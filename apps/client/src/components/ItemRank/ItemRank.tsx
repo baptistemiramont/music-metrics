@@ -1,9 +1,10 @@
 import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { ReactNode } from "react";
+import { RankResponse } from "@music-metrics/contract";
 import Text from "../Text";
 import { useAPI, useLoadByIds } from "../../services/hooks/hooks";
-import { getRankPlace, RankResponse } from "../../services/rank";
+import { getRankPlace } from "../../services/rank";
 import s from "./index.module.css";
 import { texts } from "./texts";
 

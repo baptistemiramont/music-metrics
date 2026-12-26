@@ -1,7 +1,7 @@
 import { MenuItem, Select } from "@mui/material";
 import { useSelector } from "react-redux";
+import { LanguageSetting } from "@music-metrics/contract";
 import TitleCard from "../../../components/TitleCard";
-import { LanguageSetting } from "../../../services/language";
 import { changeLanguage } from "../../../services/redux/modules/settings/thunk";
 import { selectLanguageSetting } from "../../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../../services/redux/tools";

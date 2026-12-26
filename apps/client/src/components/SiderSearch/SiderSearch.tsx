@@ -3,9 +3,9 @@ import { Popover, Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Album, Artist, Track } from "@music-metrics/contract";
 import { api } from "../../services/apis/api";
 import { useConditionalAPI } from "../../services/hooks/hooks";
-import { Album, Artist, Track } from "../../services/types";
 import {
   stringifySequence,
   useRegisterShortcut,

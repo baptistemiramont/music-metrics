@@ -1,7 +1,7 @@
 // The letter of a recap: its recap year told in a few sentences, each left
 // out when its numbers are missing, to read at the end of its page or to
 // copy.
-import type { RankedBy, Recap } from "./apis/recap";
+import type { RankedBy, Recap } from "@music-metrics/contract";
 import { translated } from "./language.ts";
 import { formatPercent, plural } from "./numbers.ts";
 import { formatDay } from "./statsDays.ts";

@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { Artist, HTMLTag } from "../../services/types";
+import { Artist } from "@music-metrics/contract";
+import { HTMLTag } from "../../services/types";
 import { hasPage } from "../../services/localFiles";
 import { selectBannedArtist } from "../../services/redux/modules/user/selector";
 import BlockedTag from "../BlockedTag";
@@ -9,7 +10,7 @@ import { TextProps } from "../Text/Text";
 import s from "./index.module.css";
 
 type InlineArtistProps<T extends HTMLTag> = Omit<TextProps<T>, "children"> & {
-  artist: Artist;
+  artist: Pick<Artist, "id" | "name">;
 };
 
 export default function InlineArtist<T extends HTMLTag = "div">({

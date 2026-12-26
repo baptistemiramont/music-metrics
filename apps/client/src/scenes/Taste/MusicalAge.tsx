@@ -1,7 +1,7 @@
 import { Skeleton } from "@mui/material";
+import { ReleaseYear } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { ReleaseYear } from "../../services/apis/taste";
 import { medianYear, musicalAge, REMINISCENCE_AGE } from "../../services/taste";
 import { Measure } from "../../services/timeline";
 import { texts } from "./texts";

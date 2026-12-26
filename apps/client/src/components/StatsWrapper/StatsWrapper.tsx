@@ -1,5 +1,6 @@
 import { CircularProgress } from "@mui/material";
 import { ReactNode } from "react";
+import { NeverListened } from "@music-metrics/contract";
 import { useParams } from "react-router-dom";
 import { useAPI } from "../../services/hooks/hooks";
 import FullscreenCentered from "../FullscreenCentered";
@@ -7,7 +8,7 @@ import Text from "../Text";
 import { texts } from "./texts";
 
 interface StatsWrapperProps<S extends object> {
-  getStats: (id: string) => Promise<{ data: S | { code: "NEVER_LISTENED" } }>;
+  getStats: (id: string) => Promise<{ data: S | NeverListened }>;
   size: "normal" | "big";
   neverListenedMessage: string;
   children: (stats: S, id: string) => ReactNode;

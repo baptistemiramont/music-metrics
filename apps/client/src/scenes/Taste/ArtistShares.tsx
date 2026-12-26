@@ -17,14 +17,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ArtistShares as Shares, SharesOfStep } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import Tooltip from "../../components/Tooltip";
 import SeriesValue from "../../components/Tooltip/SeriesValue";
-import {
-  ArtistShares as Shares,
-  SharesOfStep,
-} from "../../services/apis/taste";
 import {
   listeningOf,
   OTHERS,

@@ -45,15 +45,12 @@ export default createReducer(initialState, (builder) => {
   });
 
   builder.addCase(checkLogged.fulfilled, (state, { payload }) => {
-    state.user = payload;
     state.loaded = true;
     state.unreachable = false;
     // A token the server no longer knows shows no account: the tab forgets it
     // and shows the session, if any, as its own.
     state.publicToken = recognizedToken(state.publicToken, payload);
-    if (state.user) {
-      state.user.isGuest = !!state.publicToken;
-    }
+    state.user = payload && { ...payload, isGuest: !!state.publicToken };
   });
 
   builder.addCase(checkLogged.rejected, (state) => {

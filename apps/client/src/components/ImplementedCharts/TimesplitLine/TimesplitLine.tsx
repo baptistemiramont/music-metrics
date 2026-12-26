@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { DateId, Timesplit } from "@music-metrics/contract";
 import { useAPI } from "../../../services/hooks/hooks";
 import { selectRawIntervalDetail } from "../../../services/redux/modules/user/selector";
 import {
@@ -6,7 +7,6 @@ import {
   formatDateWithPrecisionToString,
   useFormatXAxis,
 } from "../../../services/stats";
-import { DateId, Timesplit } from "../../../services/types";
 import ChartCard from "../../ChartCard";
 import ChartValue from "../../ChartCard/ChartValue";
 import Line from "../../charts/Line";

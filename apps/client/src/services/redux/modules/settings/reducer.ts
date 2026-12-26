@@ -1,5 +1,5 @@
 import { createReducer } from "@reduxjs/toolkit";
-import { GlobalPreferences } from "../../../types";
+import { GlobalPreferences } from "@music-metrics/contract";
 import { changeRegistrations, enableAffinity, getSettings } from "./thunk";
 
 interface SettingsReducer {

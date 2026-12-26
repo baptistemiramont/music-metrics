@@ -1,10 +1,10 @@
+import { Me, SpotifyMe } from "@music-metrics/contract";
 import { User } from "../redux/modules/user/types";
-import { SpotifyMe } from "../types";
 import { axios, get, post, put } from "./http";
 
 export const accountApi = {
   logout: () => axios.post("/logout"),
-  me: () => get<{ status: true; user: User } | { status: false }>("/me"),
+  me: () => get<Me>("/me"),
   sme: () => get<SpotifyMe>("/oauth/spotify/me"),
   rename: (newName: string) => put("/rename", { newName }),
   setSetting: (settingName: keyof User["settings"], settingValue: any) =>

@@ -1,6 +1,7 @@
 import { createAction, createReducer } from "@reduxjs/toolkit";
+import { Playlist } from "@music-metrics/contract";
 import { addToPlaylist, fetchPlaylists } from "./thunk";
-import { Playlist, PlaylistContext } from "./types";
+import { PlaylistContext } from "./types";
 
 interface PlaylistReducer {
   playlists: Playlist[] | null;

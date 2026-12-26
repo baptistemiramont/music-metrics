@@ -1,11 +1,14 @@
+import {
+  FirstDayOfWeek,
+  GlobalPreferences,
+  LanguageSetting,
+  NotificationKind,
+} from "@music-metrics/contract";
 import { api } from "../../../apis/api";
-import { LanguageSetting } from "../../../language";
-import { FirstDayOfWeek } from "../../../week";
-import { GlobalPreferences } from "../../../types";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
 import { checkLogged } from "../user/thunk";
-import { NotificationKind, User } from "../user/types";
+import { User } from "../user/types";
 import { texts } from "../../texts";
 
 export const getSettings = myAsyncThunk<GlobalPreferences | null, void>(

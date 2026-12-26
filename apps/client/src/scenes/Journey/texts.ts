@@ -1,4 +1,4 @@
-import { QuietFor } from "../../services/apis/journey";
+import { QuietFor } from "@music-metrics/contract";
 import { translated } from "../../services/language";
 import { formatNumber, plural } from "../../services/numbers";
 

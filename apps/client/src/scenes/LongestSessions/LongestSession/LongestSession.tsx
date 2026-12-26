@@ -2,6 +2,7 @@ import { ExpandMore } from "@mui/icons-material";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import clsx from "clsx";
 import { useState } from "react";
+import { Track, TrackInfo } from "@music-metrics/contract";
 import ImageTwoLines from "../../../components/ImageTwoLines";
 import InlineArtist from "../../../components/InlineArtist";
 import InlineTrack from "../../../components/InlineTrack";
@@ -13,7 +14,6 @@ import {
 } from "../../../services/date";
 import { api } from "../../../services/apis/api";
 import { useLoadByIds } from "../../../services/hooks/hooks";
-import { Track, TrackInfo } from "../../../services/types";
 import { texts } from "../texts";
 import s from "./index.module.css";
 

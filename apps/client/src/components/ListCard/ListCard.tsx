@@ -1,7 +1,7 @@
 import { Button, Skeleton } from "@mui/material";
+import { CountedList } from "@music-metrics/contract";
 import Text from "../Text";
 import TitleCard from "../TitleCard";
-import { CountedList } from "../../services/apis/discoveries";
 import { sharedTexts } from "../../services/sharedTexts";
 import { ListState, SHOWN } from "./useList";
 import s from "./index.module.css";

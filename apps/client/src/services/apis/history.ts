@@ -1,4 +1,8 @@
-import { Track, TrackInfo, TrackInfoWithFullArtistAlbum } from "../types";
+import {
+  ListenCount,
+  ListeningSession,
+  TrackInfoWithFullArtistAlbum,
+} from "@music-metrics/contract";
 import { HistoryItem } from "../itemHistory";
 import { ListOrder, Sorting } from "../listOrder";
 import { get, post } from "./http";
@@ -40,13 +44,7 @@ export const historyApi = {
       ...order,
     }),
   getLongestSessions: (start: Date, end: Date) =>
-    get<
-      {
-        sessionLength: number;
-        full_tracks: Record<string, Track>;
-        distanceToLast: { distance: { subtract: number; info: TrackInfo }[] };
-      }[]
-    >("/spotify/top/sessions", { start, end }),
+    get<ListeningSession[]>("/spotify/top/sessions", { start, end }),
   // The listens the account removed from its statistics, the latest first.
   getRemovedListens: (number: number, offset: number) =>
     get<TrackInfoWithFullArtistAlbum[]>("/spotify/removed-listens", {
@@ -54,7 +52,7 @@ export const historyApi = {
       offset,
     }),
   getRemovedListensCount: () =>
-    get<{ count: number }>("/spotify/removed-listens/count"),
+    get<ListenCount>("/spotify/removed-listens/count"),
   removeListens: (ids: string[]) => post("/spotify/listens/remove", { ids }),
   restoreListens: (ids: string[]) => post("/spotify/listens/restore", { ids }),
   restoreAllListens: () => post("/spotify/listens/restore-all"),

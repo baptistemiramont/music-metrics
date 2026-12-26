@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Timesplit } from "@music-metrics/contract";
 import { Interval } from "../intervals";
-import { Timesplit } from "../types";
 
 // The items a page of an infinite list asks the server for.
 export const DEFAULT_ITEMS_TO_LOAD = 20;

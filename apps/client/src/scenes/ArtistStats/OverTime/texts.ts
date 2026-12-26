@@ -2,9 +2,9 @@ import {
   ArtistWeeks,
   DeepDive,
   Era,
+  Hook,
   Stretch,
-} from "../../../services/apis/artists";
-import { Hook } from "../../../services/apis/tracks";
+} from "@music-metrics/contract";
 import { translated } from "../../../services/language";
 import { formatNumber, formatPercent, plural } from "../../../services/numbers";
 import { formatMonthInSentence } from "../../../services/statsDays";

@@ -1,8 +1,8 @@
+import { Timesplit } from "@music-metrics/contract";
 import { instantsOfDay } from "../calendar";
 import { setDataInterval } from "../redux/modules/user/reducer";
 import { intervalDetailToRedux } from "../redux/modules/user/utils";
 import { useAppDispatch } from "../redux/tools";
-import { Timesplit } from "../types";
 import { useNavigate } from "./useNavigate";
 
 // The tops of the app over a day, "YYYY-MM-DD" of the time zone of the

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { SpotifyImage } from "@music-metrics/contract";
 import Header from "../../../components/Header";
 import IdealImage from "../../../components/IdealImage";
 import { MonthFilter } from "../../../components/ListFilters";
@@ -18,7 +19,6 @@ import {
 import { changeAddress, historyColumns } from "../../../services/listOrder";
 import { sharedTexts } from "../../../services/sharedTexts";
 import { formatMonthInSentence } from "../../../services/statsDays";
-import { SpotifyImage } from "../../../services/types";
 import Listens from "../Listens";
 import { texts } from "../texts";
 import s from "./index.module.css";

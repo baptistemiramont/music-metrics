@@ -1,7 +1,7 @@
 import { MenuItem, Select, Skeleton } from "@mui/material";
 import { useLayoutEffect, useRef, useState } from "react";
+import { ListeningDay, ListeningDays } from "@music-metrics/contract";
 import TitleCard from "../../components/TitleCard";
-import { ListeningDay, ListeningDays } from "../../services/apis/habits";
 import { calendarOf, calendarYears } from "../../services/calendar";
 import { Measure } from "../../services/timeline";
 import { formatDate, formatMonth } from "../../services/statsDays";

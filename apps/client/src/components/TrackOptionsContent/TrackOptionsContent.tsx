@@ -1,14 +1,14 @@
+import { ShownTrack } from "@music-metrics/contract";
 import { useMobile } from "../../services/hooks/hooks";
 import { setPlaylistContext } from "../../services/redux/modules/playlist/reducer";
 import { playTrack } from "../../services/redux/modules/user/thunk";
 import { useAppDispatch } from "../../services/redux/tools";
-import { Track } from "../../services/types";
 import { MenuItem } from "../ui/MenuItem/MenuItem";
 import { texts } from "./texts";
 
 interface TrackOptionsContentProps {
   onClose: () => void;
-  track: Track;
+  track: ShownTrack;
   // On a listen of the history: takes it out of the statistics
   onRemove?: () => void;
 }

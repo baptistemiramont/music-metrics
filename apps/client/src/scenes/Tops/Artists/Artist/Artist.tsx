@@ -1,4 +1,7 @@
-import { Artist as ArtistType } from "../../../../services/types";
+import {
+  ShownArtist as ArtistType,
+  TopItemMeasures,
+} from "@music-metrics/contract";
 import InlineArtist from "../../../../components/InlineArtist";
 import Text from "../../../../components/Text";
 import { useMobile } from "../../../../services/hooks/hooks";
@@ -7,7 +10,6 @@ import IdealImage from "../../../../components/IdealImage";
 import s from "./index.module.css";
 import { useArtistGrid } from "./ArtistGrid";
 import { pageOf } from "../../../../services/localFiles";
-import type { TopItemMeasures } from "../../../../services/topBar";
 import { useMeasureCells } from "../../measures";
 import { texts } from "../../texts";
 

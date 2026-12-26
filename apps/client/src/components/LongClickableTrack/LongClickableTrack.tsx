@@ -1,12 +1,12 @@
 import { cloneElement, ReactElement } from "react";
+import { ShownTrack } from "@music-metrics/contract";
 import { useBooleanState, useLongPress } from "../../services/hooks/hooks";
-import { Track } from "../../services/types";
 import Dialog from "../Dialog";
 import TrackOptionsContent from "../TrackOptionsContent";
 
 interface LongClickableTrackProps {
   children: ReactElement;
-  track: Track;
+  track: ShownTrack;
   onRemove?: () => void;
 }
 

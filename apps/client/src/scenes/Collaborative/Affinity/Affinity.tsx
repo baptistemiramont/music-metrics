@@ -1,9 +1,8 @@
 import { Button, Checkbox, MenuItem, Select } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { AdminAccount } from "../../../services/redux/modules/admin/reducer";
+import { AdminAccount, CollaborativeMode } from "@music-metrics/contract";
 import { selectAccounts } from "../../../services/redux/modules/admin/selector";
-import { CollaborativeMode } from "../../../services/types";
 import { selectUser } from "../../../services/redux/modules/user/selector";
 import { IntervalSelector } from "../../../components/IntervalSelector";
 import Text from "../../../components/Text";
@@ -24,7 +23,7 @@ export default function Affinity() {
   const navigate = useNavigateAndSearch();
   const user = useSelector(selectUser);
   const [ids, setIds] = useState<Set<string>>(new Set());
-  const [mode, setMode] = useState(CollaborativeMode.MINIMA);
+  const [mode, setMode] = useState<CollaborativeMode>(CollaborativeMode.MINIMA);
   const [statType, setStatType] = useState("songs");
   const [dataInterval, setDataInterval] = useState<IntervalDetail>(
     presetIntervals[1],

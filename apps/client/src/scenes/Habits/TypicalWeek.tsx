@@ -1,9 +1,9 @@
 import { Skeleton, Tab, Tabs } from "@mui/material";
 import clsx from "clsx";
 import { useState } from "react";
+import { ComparedHour, TypicalWeek as Week } from "@music-metrics/contract";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { ComparedHour, TypicalWeek as Week } from "../../services/apis/habits";
 import { levelsAmong } from "../../services/calendar";
 import { formatNumber } from "../../services/numbers";
 import { sharedTexts } from "../../services/sharedTexts";

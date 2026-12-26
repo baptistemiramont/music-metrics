@@ -1,10 +1,10 @@
 import { useSelector } from "react-redux";
+import { ReleaseYears } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import ChartValue from "../../components/ChartCard/ChartValue";
 import Line from "../../components/charts/Line";
 import { useHighlight } from "../../components/charts/useHighlight";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
-import { ReleaseYears } from "../../services/apis/taste";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import {
   buildXYDataObjSpread,

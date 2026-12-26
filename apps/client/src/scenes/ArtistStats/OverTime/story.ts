@@ -1,8 +1,8 @@
 import {
   ArtistTimelineResponse,
+  SongTimelineResponse,
   Stretch,
-} from "../../../services/apis/artists";
-import { SongTimelineResponse } from "../../../services/apis/tracks";
+} from "@music-metrics/contract";
 import { startsEra, stretchMonths } from "../../../services/timeline";
 import { weekStartsOn } from "../../../services/week";
 import { divesText, erasText, hooksText, texts } from "./texts";

@@ -3,15 +3,14 @@ import { Link } from "react-router-dom";
 import { Button } from "@mui/material";
 import { ContentCopy } from "@mui/icons-material";
 import clsx from "clsx";
+import { Recap, SpotifyImage } from "@music-metrics/contract";
 import IdealImage from "../../components/IdealImage";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Recap } from "../../services/apis/recap";
 import { letterText, Part, recapLetter } from "../../services/recapLetter";
 import { alertMessage } from "../../services/redux/modules/message/reducer";
 import { useAppDispatch } from "../../services/redux/tools";
 import { compact } from "../../services/tools";
-import { SpotifyImage } from "../../services/types";
 import { texts } from "./texts";
 import s from "./index.module.css";
 

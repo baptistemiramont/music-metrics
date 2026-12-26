@@ -1,14 +1,14 @@
 import { MenuItem, Select } from "@mui/material";
 import { useSelector } from "react-redux";
+import {
+  FIRST_DAYS_OF_WEEK,
+  FirstDayOfWeek as Day,
+} from "@music-metrics/contract";
 import Text from "../../../components/Text";
 import TitleCard from "../../../components/TitleCard";
 import { changeFirstDayOfWeek } from "../../../services/redux/modules/settings/thunk";
 import { selectFirstDayOfWeek } from "../../../services/redux/modules/user/selector";
 import { useAppDispatch } from "../../../services/redux/tools";
-import {
-  FIRST_DAYS_OF_WEEK,
-  FirstDayOfWeek as Day,
-} from "../../../services/week";
 import SettingLine from "../SettingLine";
 import { texts } from "../texts";
 import s from "./index.module.css";

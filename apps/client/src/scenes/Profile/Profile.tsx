@@ -1,5 +1,6 @@
 import { Grid, Skeleton } from "@mui/material";
 import { useSelector } from "react-redux";
+import { Timesplit } from "@music-metrics/contract";
 import Avatar from "../../components/Avatar";
 import Header from "../../components/Header";
 import Text from "../../components/Text";
@@ -13,7 +14,6 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { sharedTexts } from "../../services/sharedTexts";
 import { formatDate } from "../../services/statsDays";
-import { Timesplit } from "../../services/types";
 import { LongestStreak } from "../Habits/DayNumbers";
 import { texts as habitsTexts } from "../Habits/texts";
 import MusicalAge from "../Taste/MusicalAge";

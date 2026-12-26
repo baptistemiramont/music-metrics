@@ -1,11 +1,10 @@
 import { useSelector } from "react-redux";
+import { ExplorationStep, Listened } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import ChartValue from "../../components/ChartCard/ChartValue";
 import Line from "../../components/charts/Line";
 import { useHighlight } from "../../components/charts/useHighlight";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
-import { ExplorationStep } from "../../services/apis/discoveries";
-import { Listened } from "../../services/apis/recap";
 import { formatPercent } from "../../services/numbers";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
 import {

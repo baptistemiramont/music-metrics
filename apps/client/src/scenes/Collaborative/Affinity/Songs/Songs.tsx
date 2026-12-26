@@ -2,6 +2,7 @@ import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { useSelector } from "react-redux";
 import { useParams, useSearchParams } from "react-router-dom";
+import { AdminAccount, CollaborativeMode } from "@music-metrics/contract";
 import AddToPlaylist from "../../../../components/AddToPlaylist";
 import Header from "../../../../components/Header";
 import InlineArtist from "../../../../components/InlineArtist";
@@ -14,11 +15,9 @@ import { api } from "../../../../services/apis/api";
 import { intervalToDisplay } from "../../../../services/date";
 import { useAPI } from "../../../../services/hooks/hooks";
 import { useOldestListenedAtFromUsers } from "../../../../services/intervals";
-import { AdminAccount } from "../../../../services/redux/modules/admin/reducer";
 import { selectAccounts } from "../../../../services/redux/modules/admin/selector";
 import { selectUser } from "../../../../services/redux/modules/user/selector";
 import { compact } from "../../../../services/tools";
-import { CollaborativeMode } from "../../../../services/types";
 import { useRowLink } from "../../../../components/Grid";
 import { pageOf } from "../../../../services/localFiles";
 import { AFFINITY_PREFIX } from "../types";
@@ -94,7 +93,7 @@ export default function Songs() {
           <AddToPlaylist context={context} />
         </div>
         {result?.map((res, index) => {
-          const listened = realIds.map((id) => res[id]);
+          const listened = realIds.map((id) => res[id] as number);
 
           let maxIndex = 0;
           let max = 0;

@@ -1,5 +1,5 @@
+import { CollaborativeMode } from "@music-metrics/contract";
 import { translated } from "../../../services/language";
-import { CollaborativeMode } from "../../../services/types";
 
 const en = {
   // The explanation of the modes, with the words in bold apart

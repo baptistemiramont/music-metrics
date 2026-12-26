@@ -1,10 +1,10 @@
 import { useSelector } from "react-redux";
+import { DateId, VarietyStep } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import BarAndLines, { Series } from "../../components/charts/BarAndLines";
 import LoadingImplementedChart from "../../components/ImplementedCharts/LoadingImplementedChart";
 import Tooltip from "../../components/Tooltip";
 import SeriesValue from "../../components/Tooltip/SeriesValue";
-import { VarietyStep } from "../../services/apis/habits";
 import { getColor } from "../../services/colors";
 import { formatCompactNumber, formatNumber } from "../../services/numbers";
 import { selectRawIntervalDetail } from "../../services/redux/modules/user/selector";
@@ -14,7 +14,6 @@ import {
   formatDateWithPrecisionToString,
   useFormatXAxis,
 } from "../../services/stats";
-import { DateId } from "../../services/types";
 import { SeriesLegend } from "./Legends";
 import { texts } from "./texts";
 import s from "./index.module.css";

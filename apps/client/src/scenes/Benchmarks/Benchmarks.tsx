@@ -9,13 +9,13 @@ import {
 } from "@mui/material";
 import { PlayArrow } from "@mui/icons-material";
 import { ReactNode, useState } from "react";
+import { Timesplit } from "@music-metrics/contract";
 import Header from "../../components/Header";
 import {
   selectRawIntervalDetail,
   selectUser,
 } from "../../services/redux/modules/user/selector";
 import { api } from "../../services/apis/api";
-import { Timesplit } from "../../services/types";
 import TitleCard from "../../components/TitleCard";
 import Text from "../../components/Text";
 import { texts } from "./texts";

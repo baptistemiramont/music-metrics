@@ -1,3 +1,4 @@
+import { Account, DarkModeType } from "@music-metrics/contract";
 import { api } from "../../../apis/api";
 import { DateFormatter } from "../../../date";
 import { recognizedToken } from "../../../keptToken";
@@ -12,9 +13,8 @@ import { myAsyncThunk } from "../../tools";
 import { texts } from "../../texts";
 import { alertMessage } from "../message/reducer";
 import { selectIsPublic, selectPublicToken } from "./selector";
-import { DarkModeType, User } from "./types";
 
-export const checkLogged = myAsyncThunk<User | null, void>(
+export const checkLogged = myAsyncThunk<Account | null, void>(
   "@user/checklogged",
   async (_, tapi) => {
     try {

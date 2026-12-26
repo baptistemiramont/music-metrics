@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import clsx from "clsx";
+import { Album, Artist, Track as TrackType } from "@music-metrics/contract";
 import { msToDuration } from "../../../services/stats";
-import { Album, Artist, Track as TrackType } from "../../../services/types";
 import InlineArtist from "../../../components/InlineArtist";
 import Text from "../../../components/Text";
 import TrackOptions from "../../../components/TrackOptions";

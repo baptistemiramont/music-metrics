@@ -1,11 +1,11 @@
 import { Grid, Skeleton } from "@mui/material";
-import TitleCard from "../../components/TitleCard";
 import {
   CountedList,
   NewArtist,
   NewSongs,
   Returns,
-} from "../../services/apis/discoveries";
+} from "@music-metrics/contract";
+import TitleCard from "../../components/TitleCard";
 import { formatNumber } from "../../services/numbers";
 import { Measure } from "../../services/timeline";
 import { formatShare, measuredOf } from "../Habits/texts";

@@ -1,6 +1,6 @@
+import { Timesplit } from "@music-metrics/contract";
 import { currentLocale } from "./language";
 import { texts } from "./texts";
-import { Timesplit } from "./types";
 import { formatRangeInLetters, formatSinceInLetters } from "./datesInLetters";
 
 export function getAppropriateTimesplitFromRange(start: Date, end: Date) {

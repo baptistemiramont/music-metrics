@@ -1,5 +1,5 @@
+import { SpotifyMe } from "@music-metrics/contract";
 import TitleCard from "../../../components/TitleCard";
-import { SpotifyMe } from "../../../services/types";
 import SettingLine from "../SettingLine";
 import { texts } from "../texts";
 

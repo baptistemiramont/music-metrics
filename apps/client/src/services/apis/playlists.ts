@@ -1,4 +1,5 @@
-import { Playlist, PlaylistContext } from "../redux/modules/playlist/types";
+import { Playlist } from "@music-metrics/contract";
+import { PlaylistContext } from "../redux/modules/playlist/types";
 import { axios, get, post } from "./http";
 
 // What the server makes a playlist of: the songs of a list are sent one by

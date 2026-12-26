@@ -1,9 +1,9 @@
 import { Grid } from "@mui/material";
+import { Eras } from "@music-metrics/contract";
 import InlineArtist from "../../components/InlineArtist";
 import { LoadingList } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import { Eras } from "../../services/apis/journey";
 import { eraDates } from "../ArtistStats/OverTime/texts";
 import { formatShare } from "../Habits/texts";
 import Row from "../Recap/Row";

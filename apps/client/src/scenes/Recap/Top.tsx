@@ -1,14 +1,10 @@
 import { Button } from "@mui/material";
 import { ArrowDownward, ArrowUpward } from "@mui/icons-material";
 import clsx from "clsx";
+import { RankedBy, RecapLeftItem, RecapTopItem } from "@music-metrics/contract";
 import { ShowAll, useShownList } from "../../components/ListCard";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
-import {
-  RankedBy,
-  RecapLeftItem,
-  RecapTopItem,
-} from "../../services/apis/recap";
 import { sharedTexts } from "../../services/sharedTexts";
 import { FIRST } from "./RecapList";
 import Row, { itemOf, Kind } from "./Row";

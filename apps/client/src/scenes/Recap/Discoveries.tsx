@@ -1,5 +1,5 @@
+import { RecapDiscovery } from "@music-metrics/contract";
 import Text from "../../components/Text";
-import { RecapDiscovery } from "../../services/apis/recap";
 import { sharedTexts } from "../../services/sharedTexts";
 import { formatDay } from "../../services/statsDays";
 import RecapList from "./RecapList";

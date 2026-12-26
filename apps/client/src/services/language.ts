@@ -1,12 +1,12 @@
 // The language of the interface, English or French, and the locale its dates
-// and numbers are written in. No import here: the tests load this file as it
-// is, and so the files that import it with its extension.
+// and numbers are written in. No import but the contract here: the tests
+// load this file as it is, and so the files that import it with its extension.
 
-export const LANGUAGES = ["en", "fr"] as const;
-export type Language = (typeof LANGUAGES)[number];
-
-// The language chosen in the settings, or "follow" for the browser's
-export type LanguageSetting = "follow" | Language;
+import {
+  type Language,
+  LANGUAGES,
+  type LanguageSetting,
+} from "@music-metrics/contract";
 
 // The locale of each language when the browser has none for it
 const OWN_LOCALES: Record<Language, string> = { en: "en-US", fr: "fr-FR" };

@@ -1,8 +1,8 @@
 import { MenuItem, Select } from "@mui/material";
 import { useSelector } from "react-redux";
+import { DarkModeType } from "@music-metrics/contract";
 import { selectDarkMode } from "../../../../services/redux/modules/user/selector";
 import { setDarkMode } from "../../../../services/redux/modules/user/thunk";
-import { DarkModeType } from "../../../../services/redux/modules/user/types";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { texts } from "../../texts";
 

@@ -1,6 +1,7 @@
 import { Link } from "@mui/material";
 import clsx from "clsx";
 import { useSelector } from "react-redux";
+import { YearOnThisDay } from "@music-metrics/contract";
 import { useRowLink } from "../../components/Grid";
 import Header from "../../components/Header";
 import IdealImage from "../../components/IdealImage";
@@ -11,7 +12,6 @@ import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import TitleCard from "../../components/TitleCard";
 import { api } from "../../services/apis/api";
-import { YearOnThisDay } from "../../services/apis/onThisDay";
 import { useAPI } from "../../services/hooks/hooks";
 import { useOpenDay } from "../../services/hooks/useOpenDay";
 import { pageOf } from "../../services/localFiles";

@@ -1,14 +1,14 @@
 import { MouseEvent, useRef } from "react";
 import { IconButton, Popover } from "@mui/material";
 import { MoreVert } from "@mui/icons-material";
-import { Track } from "../../services/types";
+import { ShownTrack } from "@music-metrics/contract";
 import { useBooleanState, useIsGuest } from "../../services/hooks/hooks";
 import TrackOptionsContent from "../TrackOptionsContent";
 import { MenuTitle } from "../MenuTitle/MenuTitle";
 import s from "./index.module.css";
 
 interface TrackOptionsProps {
-  track: Track;
+  track: ShownTrack;
   onRemove?: () => void;
 }
 

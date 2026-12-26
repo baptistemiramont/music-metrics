@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Grid, MenuItem, Select } from "@mui/material";
 import { IosShare, Refresh } from "@mui/icons-material";
+import {
+  Recap as RecapData,
+  RecapAnswer,
+  RecapTotals,
+  Timesplit,
+} from "@music-metrics/contract";
 import Header from "../../components/Header";
 import KeyNumber from "../../components/ImplementedCards/KeyNumber";
 import Loader from "../../components/Loader";
@@ -9,11 +15,6 @@ import LoadingButton from "../../components/LoadingButton";
 import SongsToPlaylist from "../../components/SongsToPlaylist";
 import Text from "../../components/Text";
 import { api } from "../../services/apis/api";
-import {
-  Recap as RecapData,
-  RecapAnswer,
-  RecapTotals,
-} from "../../services/apis/recap";
 import { DateFormatter } from "../../services/date";
 import { useIsGuest } from "../../services/hooks/hooks";
 import { useNavigate } from "../../services/hooks/useNavigate";
@@ -24,7 +25,6 @@ import { intervalDetailToRedux } from "../../services/redux/modules/user/utils";
 import { useAppDispatch } from "../../services/redux/tools";
 import { sharedTexts } from "../../services/sharedTexts";
 import { msToMinutes } from "../../services/stats";
-import { Timesplit } from "../../services/types";
 import DiveRow from "../Discoveries/DiveRow";
 import ReleaseRow from "../Discoveries/ReleaseRow";
 import { texts as cardTexts } from "../../components/ImplementedCards/texts";

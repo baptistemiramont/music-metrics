@@ -1,8 +1,8 @@
+import { Recap } from "@music-metrics/contract";
 import ChartCard from "../../components/ChartCard";
 import ChartValue from "../../components/ChartCard/ChartValue";
 import Bar from "../../components/charts/Bar";
 import { useHighlight } from "../../components/charts/useHighlight";
-import { Recap } from "../../services/apis/recap";
 import { formatCompactNumber, formatNumber } from "../../services/numbers";
 import { sharedTexts } from "../../services/sharedTexts";
 import { msToMinutes } from "../../services/stats";

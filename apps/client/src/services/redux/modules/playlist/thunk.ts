@@ -1,8 +1,9 @@
+import { Playlist } from "@music-metrics/contract";
 import { api } from "../../../apis/api";
 import { texts } from "../../texts";
 import { myAsyncThunk } from "../../tools";
 import { alertMessage } from "../message/reducer";
-import { Playlist, PlaylistContext } from "./types";
+import { PlaylistContext } from "./types";
 
 export const fetchPlaylists = myAsyncThunk<Playlist[] | null, void>(
   "@playlist/fetch",

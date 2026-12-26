@@ -1,4 +1,5 @@
-import { type Language, languageOf } from "./language.ts";
+import type { Language } from "@music-metrics/contract";
+import { languageOf } from "./language.ts";
 import { texts } from "./texts.ts";
 
 // The dates with their month in letters, as Intl writes them, but for their

@@ -1,7 +1,7 @@
 import type {
   ImporterState,
   ImporterStateStatus,
-} from "./redux/modules/import/types";
+} from "@music-metrics/contract";
 import { texts } from "./texts.ts";
 
 // The share of the listens of its files an import has read, rounded down, and
