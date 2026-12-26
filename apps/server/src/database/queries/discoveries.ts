@@ -216,7 +216,7 @@ export const getExploration = (
     { $match: { played_at: { $gt: start } } },
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         id: 1,
         durationMs: 1,
         played_at: 1,

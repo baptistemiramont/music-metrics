@@ -10,6 +10,7 @@ import {
   getGroupByDateProjection,
   getGroupingByTimeSplit,
   getTrackSumType,
+  hourOfListen,
   identifiedMatch,
   rankedCreditedArtists,
   sortByTimeSplit,
@@ -49,7 +50,7 @@ const getTopPerTimesplit = <Top>(
     },
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         item: itemType.field,
         durationMs: 1,
       },
@@ -156,20 +157,21 @@ export const getSongsPer = async (
   >([
     ...basicMatch(user._id, start, end),
     {
-      $project: { ...getGroupByDateProjection(user.settings.timezone), id: 1 },
-    },
-    {
-      $group: {
-        _id: getGroupingByTimeSplit(timeSplit),
-        count: { $sum: 1 },
-        differents: { $addToSet: "$id" },
+      $project: {
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
+        id: 1,
       },
     },
-    { $unwind: "$differents" },
     {
       $group: {
-        _id: "$_id",
-        count: { $first: "$count" },
+        _id: { step: getGroupingByTimeSplit(timeSplit), song: "$id" },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $group: {
+        _id: "$_id.step",
+        count: { $sum: "$count" },
         differents: { $sum: 1 },
       },
     },
@@ -188,9 +190,8 @@ export const getTimePer = async (
     ...basicMatch(user._id, start, end),
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         durationMs: 1,
-        id: 1,
       },
     },
     {
@@ -219,7 +220,7 @@ export const albumDateRatio = async (
     ...basicMatch(user._id, start, end),
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         albumId: 1,
       },
     },
@@ -278,7 +279,7 @@ export const featRatio = async (
     identifiedMatch("primaryArtistId"),
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         artistsSize: { $size: { $ifNull: ["$artistIds", []] } },
       },
     },
@@ -338,43 +339,21 @@ export const differentArtistsPer = async (
   end: Date,
   timeSplit: Timesplit = Timesplit.day,
 ) => {
-  const res = await InfosModel.aggregate<
-    StepCounts & { artists: StoredArtist[]; differents: number }
-  >([
+  const res = await InfosModel.aggregate<Step & { differents: number }>([
     ...basicMatch(user._id, start, end),
     ...rankedCreditedArtists(user),
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         artistIds: 1,
-        durationMs: 1,
-        id: 1,
       },
     },
     {
       $group: {
-        _id: { ...getGroupingByTimeSplit(timeSplit), artistId: "$artistIds" },
-        count: { $sum: 1 },
+        _id: { step: getGroupingByTimeSplit(timeSplit), artist: "$artistIds" },
       },
     },
-    { $sort: { count: -1, "_id.artistId": 1 } },
-    {
-      $lookup: {
-        from: "artists",
-        localField: "_id.artistId",
-        foreignField: "id",
-        as: "artist",
-      },
-    },
-    { $unwind: "$artist" },
-    {
-      $group: {
-        _id: getGroupingByTimeSplit(timeSplit, "_id"),
-        artists: { $push: "$artist" },
-        differents: { $sum: 1 },
-        counts: { $push: "$count" },
-      },
-    },
+    { $group: { _id: "$_id.step", differents: { $sum: 1 } } },
     ...sortByTimeSplit(timeSplit, "_id"),
   ]);
 
@@ -385,15 +364,8 @@ export const getDayRepartition = async (user: User, start: Date, end: Date) => {
   const res = await InfosModel.aggregate<{ _id: number; count: number }>([
     ...basicMatch(user._id, start, end),
     {
-      $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
-        durationMs: 1,
-        id: 1,
-      },
-    },
-    {
       $group: {
-        _id: "$hour",
+        _id: hourOfListen(user.settings.timezone),
         count: { $sum: getTrackSumType(user, "$durationMs") },
       },
     },

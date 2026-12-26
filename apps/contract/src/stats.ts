@@ -38,8 +38,6 @@ export interface AlbumDateRatio extends Step {
 }
 
 export interface DifferentArtistsPer extends Step {
-  artists: Artist[];
-  counts: number[];
   differents: number;
 }
 

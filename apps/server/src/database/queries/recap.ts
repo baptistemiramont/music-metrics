@@ -1,4 +1,9 @@
-import { Listened, RankedBy, RecapTotals } from "@music-metrics/contract";
+import {
+  Listened,
+  RankedBy,
+  RecapTotals,
+  Timesplit,
+} from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
 
 import { NotFoundError } from "../../tools/errors/error";
@@ -144,7 +149,8 @@ async function daysAndHoursOf(user: User, { start, end }: Period) {
     ...basicMatch(user._id, start, end),
     {
       $project: {
-        ...getGroupByDateProjection(statsTimezone(user)),
+        // By hour, whose fields hold those of the day too
+        ...getGroupByDateProjection(statsTimezone(user), Timesplit.hour),
         durationMs: 1,
       },
     },

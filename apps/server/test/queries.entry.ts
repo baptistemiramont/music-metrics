@@ -69,8 +69,12 @@ export { findSearchHits } from "../src/database/queries/searchHits";
 export { ItemType } from "../src/database/queries/itemType";
 export {
   albumDateRatio,
+  differentArtistsPer,
+  getDayRepartition,
   getMostListenedArtist,
   getMostListenedSongs,
+  getSongsPer,
+  getTimePer,
 } from "../src/database/queries/overTime";
 export { getBest, getRankOf } from "../src/database/queries/tops";
 export {

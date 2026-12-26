@@ -47,7 +47,7 @@ export const getReleaseYearsPer = (
     ...basicMatch(user._id, start, end),
     {
       $project: {
-        ...getGroupByDateProjection(user.settings.timezone),
+        ...getGroupByDateProjection(user.settings.timezone, timeSplit),
         id: 1,
         durationMs: 1,
       },
