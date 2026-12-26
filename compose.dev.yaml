@@ -14,6 +14,7 @@ services:
       LOG_LEVEL: debug
     volumes:
       - ./apps/server/src:/app/apps/server/src
+      - ./apps/contract/src:/app/apps/contract/src
 
   web:
     extends:
@@ -23,6 +24,7 @@ services:
       target: web-dev
     volumes:
       - ./apps/client/src:/app/apps/client/src
+      - ./apps/contract/src:/app/apps/contract/src
       - ./apps/client/public:/app/apps/client/public
 
   mongo:

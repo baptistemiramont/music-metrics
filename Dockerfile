@@ -17,6 +17,7 @@ RUN npm install -g pnpm@10
 
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
 COPY apps/dev/package.json apps/dev/tsconfig.json apps/dev/
+COPY apps/contract/package.json apps/contract/tsconfig.json apps/contract/
 
 
 FROM base AS server-deps
@@ -30,6 +31,7 @@ FROM server-deps AS server-dev
 RUN npm install -g nodemon
 
 COPY apps/server/scripts apps/server/scripts
+COPY apps/contract/src apps/contract/src
 COPY apps/server/src apps/server/src
 
 ENTRYPOINT [ "sh", "/app/apps/server/scripts/run/run_dev.sh" ]
@@ -37,6 +39,7 @@ ENTRYPOINT [ "sh", "/app/apps/server/scripts/run/run_dev.sh" ]
 
 FROM server-deps AS server-build
 
+COPY apps/contract/src apps/contract/src
 COPY apps/server/src apps/server/src
 
 WORKDIR /app/apps/server
@@ -68,6 +71,7 @@ FROM web-deps AS web-dev
 
 COPY apps/client/scripts apps/client/scripts
 COPY apps/client/public apps/client/public
+COPY apps/contract/src apps/contract/src
 COPY apps/client/src apps/client/src
 
 # variables.sh then writes the API endpoint into public/, which the
@@ -80,6 +84,7 @@ ENTRYPOINT [ "sh", "/app/apps/client/scripts/run/run_dev.sh" ]
 FROM web-deps AS web-build
 
 COPY apps/client/public apps/client/public
+COPY apps/contract/src apps/contract/src
 COPY apps/client/src apps/client/src
 
 WORKDIR /app/apps/client
