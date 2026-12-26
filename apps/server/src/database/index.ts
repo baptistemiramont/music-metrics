@@ -4,7 +4,10 @@ import { getWithDefault } from "../tools/env";
 import { logger } from "../tools/logger";
 import { wait } from "../tools/retry";
 
-export * from "./queries/stats";
+export * from "./queries/itemType";
+export * from "./queries/tops";
+export * from "./queries/overTime";
+export * from "./queries/sessions";
 export * from "./queries/user";
 export * from "./queries/global";
 export * from "./queries/artist";

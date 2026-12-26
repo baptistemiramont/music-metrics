@@ -65,14 +65,13 @@ export {
 } from "../src/database/queries/listens";
 export { generateRecap, getRecap } from "../src/database/queries/recap";
 export { findSearchHits } from "../src/database/queries/searchHits";
+export { ItemType } from "../src/database/queries/itemType";
 export {
   albumDateRatio,
-  getBest,
   getMostListenedArtist,
   getMostListenedSongs,
-  getRankOf,
-  ItemType,
-} from "../src/database/queries/stats";
+} from "../src/database/queries/overTime";
+export { getBest, getRankOf } from "../src/database/queries/tops";
 export {
   getAlwaysThere,
   getEras,
