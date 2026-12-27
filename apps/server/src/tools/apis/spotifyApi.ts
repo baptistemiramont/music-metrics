@@ -61,6 +61,10 @@ interface SpotifyPlaylist {
   owner: { id: string };
 }
 
+interface WithCovers {
+  images?: SpotifyImage[];
+}
+
 export class SpotifyAPI {
   // A paced client, an import's or the ISRC lookups', waits its turn in the
   // request budget before each of its requests, as the quota is the
@@ -219,11 +223,17 @@ export class SpotifyAPI {
     return tracks;
   }
 
-  private async getTrackIfAny(id: string) {
+  private getTrackIfAny(id: string) {
+    return this.getIfAny<SpotifyTrack>(`/tracks/${id}`);
+  }
+
+  // What Spotify has at this path, undefined when it has nothing there. Any
+  // other failure is thrown, to ask again later.
+  private async getIfAny<T>(path: string) {
     try {
       const client = await this.checkToken();
-      const res = await client.get(`/tracks/${id}`);
-      return res.data as SpotifyTrack;
+      const res = await client.get(path);
+      return res.data as T;
     } catch (error) {
       if (isMissing(error)) {
         return undefined;
@@ -299,17 +309,23 @@ export class SpotifyAPI {
 
   // An artist Spotify does not have is undefined, any other failure is thrown,
   // for the artist to be asked again later.
-  async getArtistIfAny(id: string) {
-    try {
-      const client = await this.checkToken();
-      const res = await client.get(`/artists/${id}`);
-      return res.data as SpotifyArtist;
-    } catch (error) {
-      if (isMissing(error)) {
-        return undefined;
-      }
-      throw error;
-    }
+  getArtistIfAny(id: string) {
+    return this.getIfAny<SpotifyArtist>(`/artists/${id}`);
+  }
+
+  // The covers of the podcast of an episode, undefined for an episode Spotify
+  // does not have.
+  async getEpisodeCovers(id: string) {
+    const episode = await this.getIfAny<{ show?: WithCovers }>(
+      `/episodes/${id}`,
+    );
+    return episode?.show?.images;
+  }
+
+  // Undefined too for an audiobook Spotify does not sell in the country of the
+  // account.
+  async getAudiobookCovers(id: string) {
+    return (await this.getIfAny<WithCovers>(`/audiobooks/${id}`))?.images;
   }
 
   async getArtists(spotifyIds: string[]) {

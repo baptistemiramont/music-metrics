@@ -1,4 +1,4 @@
-import { WaitReason } from "@music-metrics/contract";
+import { SPOKEN_KINDS, SpokenKind, WaitReason } from "@music-metrics/contract";
 
 import {
   deleteUnusedAwaited,
@@ -23,6 +23,11 @@ import {
   moveListensTo,
   timeListens,
 } from "../database/queries/listens";
+import {
+  getTitleAwaitingCover,
+  postponeCover,
+  storeCover,
+} from "../database/queries/spoken";
 import { getAdminUser } from "../database/queries/tools";
 import { getStoredVersions } from "../database/queries/track";
 import { SpotifyTrack, Track } from "../database/schemas/track";
@@ -49,6 +54,8 @@ import { primaryIdOf } from "./versions";
 const IDLE_MS = 60 * 1000;
 // After a failure, an access Spotify refuses for one
 const FAILED_MS = 10 * 60 * 1000;
+// A cover Spotify refuses may be refused for good
+const COVER_FAILED_MS = 24 * 60 * 60 * 1000;
 
 // The version the song of this ISRC already counts under, if another one.
 async function getPrimaryIdOfIsrc(id: string, isrc: string | undefined) {
@@ -177,7 +184,11 @@ export async function storeDetailsAtHand(spotifyTracks: SpotifyTrack[]) {
 // What completing the details asks of Spotify
 export type DetailsClient = Pick<
   SpotifyAPI,
-  "getSeveralTracks" | "searchTracks" | "getArtistIfAny"
+  | "getSeveralTracks"
+  | "searchTracks"
+  | "getArtistIfAny"
+  | "getEpisodeCovers"
+  | "getAudiobookCovers"
 >;
 
 async function askSeveralVersions(client: DetailsClient) {
@@ -246,7 +257,30 @@ async function searchVersion(client: DetailsClient) {
   return 1;
 }
 
-// Gives how many versions or artists it asked for.
+// The cover of a podcast or of an audiobook. One Spotify does not have keeps
+// none, and one it fails to give leaves the next ones their turn.
+async function askCover(client: DetailsClient, kind: SpokenKind, now: Date) {
+  const title = await getTitleAwaitingCover(kind, now);
+  if (!title) {
+    return 0;
+  }
+  const { _id, spotifyId } = title;
+  try {
+    const covers =
+      kind === "podcast"
+        ? await client.getEpisodeCovers(spotifyId)
+        : await client.getAudiobookCovers(spotifyId);
+    await storeCover(_id, covers ?? []);
+  } catch (error) {
+    if (!(error instanceof HeldBackError)) {
+      await postponeCover(_id, new Date(now.getTime() + COVER_FAILED_MS));
+    }
+    throw error;
+  }
+  return 1;
+}
+
+// Gives how many versions, artists or covers it asked for.
 type Lookup = (client: DetailsClient) => Promise<number>;
 
 interface Hold {
@@ -264,6 +298,11 @@ export function createDetailLookups(now: () => number = Date.now) {
   const lookups = {
     versions: [askSeveralVersions, searchVersion],
     artists: [completeArtist],
+    // Apart, as each kind has its own endpoint
+    covers: SPOKEN_KINDS.map(
+      (kind) => (client: DetailsClient) =>
+        askCover(client, kind, new Date(now())),
+    ),
   } satisfies Record<string, Lookup[]>;
   const holds = new Map<Lookup, Hold>();
   // How many each one asked for the last time
@@ -283,12 +322,12 @@ export function createDetailLookups(now: () => number = Date.now) {
   };
 
   return {
-    // One request of each kind that is not held back. Gives how many versions
-    // and artists it asked for. The searches of a running import come first:
+    // One request of each kind that is not held back. Gives how many versions,
+    // artists and covers it asked for. The searches of a running import come first:
     // they share a quota.
     async complete(client: DetailsClient, isImporting = false) {
       let total = 0;
-      for (const lookup of [...lookups.versions, ...lookups.artists]) {
+      for (const lookup of Object.values(lookups).flat()) {
         const held = holds.get(lookup);
         if (held && now() < held.until.getTime()) {
           continue;

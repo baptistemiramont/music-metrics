@@ -67,7 +67,7 @@ describe("the podcasts and the audiobooks", { skip: withoutDatabase }, () => {
     queries ?? {};
   const { createImporterState, FullPrivacyImporter, PrivacyImporter } =
     queries ?? {};
-  const { deleteUser } = queries ?? {};
+  const { createDetailLookups, deleteUser, HttpError } = queries ?? {};
   const { getSpokenPlays, getSpokenSummary, getSpokenTitles } = queries ?? {};
 
   let directory;
@@ -301,6 +301,95 @@ describe("the podcasts and the audiobooks", { skip: withoutDatabase }, () => {
       parts: 0,
       lastPlayedAt: null,
     });
+  });
+
+  // Gives the covers it has, and keeps what it was asked for.
+  const answering = (covers) => {
+    const asked = [];
+    const give = async (id) => {
+      asked.push(id);
+      return covers[id];
+    };
+    return { asked, getEpisodeCovers: give, getAudiobookCovers: give };
+  };
+  const coversShown = async (kind) =>
+    (await getSpokenTitles(user, kind, START, END)).items.map(
+      ({ name, images }) => [name, images.map(({ url }) => url)],
+    );
+
+  it("asks Spotify once for each cover, by the episode played last", async () => {
+    const files = [
+      episode("Talk", "Pilot", "2026-03-01T12:00:00Z", 50),
+      episode("Talk", "Second", "2026-03-03T12:00:00Z", 5),
+      episode("Gone", "Removed", "2026-03-04T12:00:00Z", 5),
+      chapter("Novel", "Chapter 1", "2026-03-02T12:00:10Z", 20),
+    ];
+    await importExtended(files);
+    const client = answering({
+      Second: [{ url: "talk-cover", width: 640, height: 640 }],
+      Novel: [{ url: "novel-cover", width: 640, height: 640 }],
+    });
+    const lookups = createDetailLookups();
+    while ((await lookups.complete(client)) > 0);
+    // Imported again, they are known, even the one Spotify does not have
+    await importExtended(files);
+    await lookups.complete(client);
+
+    assert.deepEqual(client.asked.sort(), ["Novel", "Removed", "Second"]);
+    assert.deepEqual(await coversShown("podcast"), [
+      ["Talk", ["talk-cover"]],
+      ["Gone", []],
+    ]);
+    assert.deepEqual(await coversShown("audiobook"), [
+      ["Novel", ["novel-cover"]],
+    ]);
+  });
+
+  it("goes on with the other covers when Spotify refuses one, asked again a day later", async () => {
+    await importExtended([
+      episode("Refused", "First", "2026-03-04T12:00:00Z", 50),
+      episode("Talk", "Pilot", "2026-03-01T12:00:00Z", 5),
+      chapter("Novel", "Chapter 1", "2026-03-02T12:00:10Z", 20),
+    ]);
+    const client = answering({
+      First: [{ url: "refused-cover" }],
+      Pilot: [{ url: "talk-cover" }],
+      Novel: [{ url: "novel-cover" }],
+    });
+    let refusing = true;
+    const { getEpisodeCovers } = client;
+    client.getEpisodeCovers = async (id) => {
+      const covers = await getEpisodeCovers(id);
+      if (refusing && id === "First") {
+        throw new HttpError({ status: 403, statusText: "", body: "" });
+      }
+      return covers;
+    };
+    let now = new Date("2026-03-05T12:00:00Z").getTime();
+    const lookups = createDetailLookups(() => now);
+    const completeFor = async (minutes) => {
+      for (let i = 0; i < minutes; i += 10) {
+        await lookups.complete(client);
+        now += 10 * MINUTE;
+      }
+    };
+
+    await completeFor(60);
+    assert.deepEqual(await coversShown("podcast"), [
+      ["Refused", []],
+      ["Talk", ["talk-cover"]],
+    ]);
+    assert.deepEqual(await coversShown("audiobook"), [
+      ["Novel", ["novel-cover"]],
+    ]);
+    assert.equal(client.asked.filter((id) => id === "First").length, 1);
+
+    refusing = false;
+    await completeFor(24 * 60);
+    assert.deepEqual(await coversShown("podcast"), [
+      ["Refused", ["refused-cover"]],
+      ["Talk", ["talk-cover"]],
+    ]);
   });
 
   it("goes with its account, the covers others play left", async () => {
