@@ -247,7 +247,7 @@ _Avoid_: quota (Spotify's), daily limit
 - The two exports hold the same play when it ended in the same minute after as long, whatever name each gives its **Song**
 - An **Imported listen** of the account data, known to the minute alone, is the play of the extended streaming history that ended in that minute, of the same **Song** if there is one, and takes its **Version** and its time
 - A **Listen** the extended streaming history holds takes the time it gives, and is then the same play as an **Imported listen** less than a minute apart only
-- A **Spoken play** is never a **Listen**: it counts on the pages of the podcasts and of the audiobooks only, and in no statistic of the music (ADR 0006)
+- A **Spoken play** is never a **Listen**: it counts on the pages of the podcasts and of the audiobooks and apart from the **Listens** in a **Recap** only, and in no statistic of the music (ADR 0006)
 - A **Spoken play** comes from an export only, as Spotify lists no podcast nor audiobook as recently played
 - **Spoken titles** are ranked by the time their **Spoken plays** lasted, never by their number, as a **Part** is often played in several times
 - Two **Spoken plays** of the same **Part** that overlap by more than a minute are one, the longest
@@ -294,8 +294,9 @@ _Avoid_: quota (Spotify's), daily limit
 - A total of a period is compared with its **Previous period** only when the **Previous period** has a **Listen**
 - A **Listen** falls in exactly one **Recap year**
 - A **Recap** opens once its **Recap year** is over, on 1 December, never before
-- A **Recap** counts the **Listens** known when it was generated, until it is generated again
-- A **Recap** keeps its whole lists as it counted them: its tops up to 50 items with their **Rank change**, the items of the top 10 of the year before that left them, its **Discoveries**, its **Hooks**, its **Deep dives** and its **Releases**
+- A **Recap** counts the **Listens** and the **Spoken plays** known when it was generated, until it is generated again
+- A **Recap** tells the podcasts, and the audiobooks, only when some were played in its **Recap year**, and its **Recap letter** leaves them out
+- A **Recap** keeps its whole lists as it counted them: its tops up to 50 items with their **Rank change**, the items of the top 10 of the year before that left them, its **Discoveries**, its **Hooks**, its **Deep dives**, its **Releases** and up to 50 podcasts and 50 audiobooks
 - The **Releases** of a **Recap** are those out in its **Recap year** and listened to in it
 - A **Recap letter** tells only what its **Recap** counted, each sentence left out when its numbers are missing
 - **On this day** shows each earlier year in which a **Song** was listened to on today's date, with the **Song** listened the most that day, as the account measures it, and all the **Listens** of the day
