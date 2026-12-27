@@ -1451,7 +1451,7 @@ Today's date in each earlier year with a listen of an identified song on it, the
 
 ### Podcasts and audiobooks
 
-`kind` is `podcast` or `audiobook`. Their plays come from the imports only and count in no other route. One lasts 30 seconds at least, and the period keeps those that ended in it.
+`kind` is `podcast` or `audiobook`. Their plays come from the imports only and count in no other route but the `spoken` of the recap. One lasts 30 seconds at least, and the period keeps those that ended in it.
 
 #### `GET /spotify/spoken/:kind`
 
@@ -1633,7 +1633,22 @@ A recap, as it was generated.
     "leftTops": { "songs": [], "artists": [], "albums": [] },
     "hooks": [],
     "deepDives": [],
-    "releases": []
+    "releases": [],
+    "spoken": {
+      "podcast": {
+        "durationMs": 127920000,
+        "parts": 66,
+        "top": [
+          {
+            "name": "Podcast",
+            "images": [],
+            "durationMs": 111840000,
+            "parts": 43
+          }
+        ]
+      },
+      "audiobook": { "durationMs": 0, "parts": 0, "top": [] }
+    }
   }
 }
 ```
@@ -1651,13 +1666,14 @@ A recap, as it was generated.
 - `discoveries`: the songs and artists first heard in the recap year and still played 30 days after their first listen, the most listened first, each with `firstListenedOn`, the day of its first listen
 - `leftTops`: the songs, artists and albums of the top 10 of the recap year before that are not in `tops`, each with its `previousRank` and its `rank` in the recap year, `null` when it was not listened to
 - `hooks`, `deepDives`, `releases`: all the items of the recap year, as `/spotify/discoveries/hooked`, `/spotify/discoveries/dives` and `/spotify/discoveries/releases` list them, the hooks and the deep dives that start in it, found over all the listens known when the recap was generated, those after it too
-- `leftTops`, `hooks`, `deepDives` and `releases` are missing from a recap generated before they were, until it is generated again
+- `spoken`: the podcasts and the audiobooks of the recap year, counted in nothing else of the recap: the time played, the episodes or chapters, each counted once, and the 50 longest played, as `/spotify/spoken/:kind/titles` lists them
+- `leftTops`, `hooks`, `deepDives`, `releases` and `spoken` are missing from a recap generated before they were, until it is generated again
 - `{ "years": [], "underWay": 2027, "recap": null }` when no recap is open yet, `underWay` being the recap year under way, whose recap opens at its end
 - `404`: `{ "code": "RECAP_NOT_OPEN" }` for a year whose recap is not open
 
 #### `POST /spotify/recap/:year/generate`
 
-Counts the recap of the year again, with the listens imported since, in place of the one stored. Refused to a public link.
+Counts the recap of the year again, with the listens, the podcasts and the audiobooks imported since, in place of the one stored. Refused to a public link.
 
 **Parameters:**
 

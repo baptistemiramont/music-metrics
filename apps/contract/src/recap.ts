@@ -2,6 +2,7 @@ import type { Instant, Listened } from "./common.ts";
 import type { DiveOfPeriod, Release } from "./discoveries.ts";
 import type { HookedSong } from "./habits.ts";
 import type { ShownAlbum, ShownArtist, ShownTrack } from "./items.ts";
+import type { SpokenKind, SpokenTitle } from "./spoken.ts";
 
 // What the tops and the moments of a recap rank by: the listens or the time,
 // as the account measured its statistics when the recap was generated.
@@ -51,6 +52,14 @@ export interface RecapDiscovery {
   artist?: ShownArtist;
 }
 
+// The podcasts, or the audiobooks, of the recap year, apart from its listens:
+// the time and the episodes or chapters of all of them, and the longest played.
+export interface RecapSpoken {
+  durationMs: number;
+  parts: number;
+  top: SpokenTitle[];
+}
+
 export interface Recap {
   start: Instant;
   end: Instant;
@@ -91,6 +100,7 @@ export interface Recap {
   hooks?: HookedSong[];
   deepDives?: DiveOfPeriod[];
   releases?: Release[];
+  spoken?: Record<SpokenKind, RecapSpoken>;
 }
 
 // The recap years whose recap can be read, the latest first, and the recap

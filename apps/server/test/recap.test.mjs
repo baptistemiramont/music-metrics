@@ -49,6 +49,7 @@ describe("a recap", { skip: withoutDatabase }, () => {
   const { AlbumModel, ArtistModel, InfosModel, TrackModel, Types } =
     queries ?? {};
   const { UserModel, deleteUser, generateRecap, getRecap } = queries ?? {};
+  const { SpokenPlayModel, SpokenTitleModel } = queries ?? {};
 
   before(async () => {
     const artists = Object.values(songs).flatMap((song) => song.artists);
@@ -564,6 +565,73 @@ describe("a recap", { skip: withoutDatabase }, () => {
     assert.equal(again.recap.totals.listens, 2);
     assert.deepEqual(again.generatedAt, first.generatedAt);
     assert.equal(generated.recap.totals.listens, 3);
+  });
+
+  // Each play lasts these minutes, and ends at this instant.
+  const addSpoken = (account, kind, plays) =>
+    SpokenPlayModel.insertMany(
+      plays.map(([title, part, at, minutes]) => ({
+        owner: account._id,
+        kind,
+        title,
+        part,
+        playedAt: new Date(at),
+        playedMs: minutes * 60_000,
+      })),
+    );
+
+  it("tells the podcasts and the audiobooks of its recap year, apart from its listens", async () => {
+    const account = await accountListening(twoYears);
+    const images = [{ url: "talk-cover", width: 640, height: 640 }];
+    await SpokenTitleModel.create({
+      kind: "podcast",
+      name: "Talk",
+      spotifyId: "talk",
+      images,
+    });
+    await addSpoken(account, "podcast", [
+      // The day before the recap year, then its first instant, in Paris
+      ["Talk", "Before", "2025-11-30T22:59:00Z", 90],
+      ["Talk", "Pilot", "2025-11-30T23:00:00Z", 10],
+      ["Talk", "Pilot", "2026-01-06T12:00:00Z", 20],
+      ["Talk", "Second", "2026-01-07T12:00:00Z", 15],
+      ["Stories", "Long", "2026-11-30T22:59:00Z", 60],
+      ["Stories", "After", "2026-11-30T23:00:00Z", 90],
+    ]);
+
+    const { recap } = await getRecap(account, 2026, afterRecap2026);
+
+    assert.deepEqual(recap.spoken, {
+      podcast: {
+        durationMs: 105 * 60_000,
+        parts: 3,
+        top: [
+          { name: "Stories", images: [], durationMs: 60 * 60_000, parts: 1 },
+          { name: "Talk", images, durationMs: 45 * 60_000, parts: 2 },
+        ],
+      },
+      audiobook: { durationMs: 0, parts: 0, top: [] },
+    });
+    assert.equal(recap.totals.listens, 10);
+    assert.equal(recap.totals.durationMs, 1_800_000);
+  });
+
+  it("keeps the podcasts as it counted them until it is generated again", async () => {
+    const account = await accountListening(twoYears);
+    await getRecap(account, 2026, afterRecap2026);
+    await addSpoken(
+      account,
+      "podcast",
+      numbers.map((n) => [`podcast-${n}`, "Pilot", "2026-01-06T12:00:00Z", 1]),
+    );
+
+    const again = await getRecap(account, 2026, afterRecap2026);
+    const generated = await generateRecap(account, 2026, afterRecap2026);
+
+    assert.equal(again.recap.spoken.podcast.parts, 0);
+    // All counted, the first 50 listed, as the tops
+    assert.equal(generated.recap.spoken.podcast.parts, 60);
+    assert.equal(generated.recap.spoken.podcast.top.length, 50);
   });
 
   it("goes with its account", async () => {
