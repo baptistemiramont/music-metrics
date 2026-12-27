@@ -17,11 +17,17 @@ import { ArtistIds, ExtendedPlay, storeExtendedPlays } from "./extendedPlays";
 import { storeLocalPlays } from "./localPlays";
 import { ImportPausedError } from "./pause";
 import { PrivacyImporter } from "./privacy";
+import {
+  ImportedSpokenPlay,
+  spokenLineSchema,
+  spokenPlayOf,
+  storeSpokenPlays,
+} from "./spokenPlays";
 import { ImportClient } from "./spotifyExport";
 import { FullPrivacyImporterState, HistoryImporter } from "./types";
 
 const fullPrivacyFileSchema = z.array(
-  z.object({
+  spokenLineSchema.extend({
     ts: z.string(),
     ms_played: z.number(),
     spotify_track_uri: z.string().nullable(),
@@ -41,8 +47,8 @@ const isExtendedHistory = (content: unknown) =>
   (content.length === 0 || content[0]?.ms_played !== undefined);
 
 // The play a line of the history counts for, none for one the import leaves
-// out: a short one, one Spotify lost the title of, or one of a local file,
-// which its URI names instead of an id.
+// out: a short one, one Spotify lost the title of, one of a local file, which
+// its URI names instead of an id, or one of a podcast or an audiobook.
 const playOf = (line: FullPrivacyItem): ExtendedPlay | undefined => {
   const uri = line.spotify_track_uri;
   const title = line.master_metadata_track_name;
@@ -160,6 +166,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
   private storeHistory = async (id: string) => {
     const artistIds: ArtistIds = new Map();
     const localLines: ExtendedHistoryLine[] = [];
+    const spokenPlays: ImportedSpokenPlay[] = [];
     let read = 0;
     for (const { path, lines } of this.files) {
       this.pauseController.signal.throwIfAborted();
@@ -180,6 +187,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       localLines.push(
         ...history.filter((line) => isLocalUri(line.spotify_track_uri)),
       );
+      spokenPlays.push(...history.flatMap((line) => spokenPlayOf(line) ?? []));
       read += lines;
       await setImporterStateCurrent(id, read);
     }
@@ -189,6 +197,7 @@ export class FullPrivacyImporter implements HistoryImporter<"full-privacy"> {
       this.user,
       getLocalPlaysOfExtendedHistory(localLines),
     );
+    await storeSpokenPlays(this.userId, spokenPlays);
   };
 
   run = async (id: string) => {

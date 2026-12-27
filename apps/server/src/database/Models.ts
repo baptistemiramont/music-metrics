@@ -9,6 +9,7 @@ import { MigrationSchema } from "./schemas/migration";
 import { NotifiedDeviceSchema } from "./schemas/notifiedDevice";
 import { PrivateDataSchema } from "./schemas/privateData";
 import { RecapSchema } from "./schemas/recap";
+import { SpokenPlaySchema, SpokenTitleSchema } from "./schemas/spoken";
 import {
   SpotifyLimitSchema,
   SpotifyRequestMinuteSchema,
@@ -37,6 +38,8 @@ export const NotifiedDeviceModel = model(
 );
 export const PrivateDataModel = model("PrivateData", PrivateDataSchema);
 export const RecapModel = model("Recap", RecapSchema);
+export const SpokenPlayModel = model("SpokenPlay", SpokenPlaySchema);
+export const SpokenTitleModel = model("SpokenTitle", SpokenTitleSchema);
 export const IsrcLookupModel = model("IsrcLookup", IsrcLookupSchema);
 export const VersionMergeJobModel = model(
   "VersionMergeJob",

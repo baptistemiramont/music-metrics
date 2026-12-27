@@ -9,6 +9,8 @@ export {
   ArtistModel,
   GlobalPreferencesModel,
   InfosModel,
+  SpokenPlayModel,
+  SpokenTitleModel,
   TrackModel,
   UserModel,
 } from "../src/database/Models";
@@ -90,6 +92,11 @@ export {
   getReleaseYearList,
   getReleaseYearsPer,
 } from "../src/database/queries/taste";
+export {
+  getSpokenPlays,
+  getSpokenSummary,
+  getSpokenTitles,
+} from "../src/database/queries/spoken";
 export { getOnThisDay } from "../src/database/queries/onThisDay";
 export {
   getListenedAlbumsOfTrack,

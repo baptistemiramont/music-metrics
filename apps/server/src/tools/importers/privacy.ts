@@ -28,6 +28,11 @@ import { getFromCache, setToCache, SpotifyTrackCacheItem } from "./cache";
 import { fromSpotify } from "./listens";
 import { storeLocalPlays } from "./localPlays";
 import { ImportClient, SpotifyExportImporter } from "./spotifyExport";
+import {
+  ImportedSpokenPlay,
+  readSpokenFile,
+  storeSpokenPlays,
+} from "./spokenPlays";
 import { storedFromExtendedHistory } from "./storedPlays";
 
 const privacyFileSchema = z.array(
@@ -51,8 +56,8 @@ const isLeftOut = (content: PrivacyItem) =>
 // The minute of the account data is in UTC, which it does not say.
 const playedAtOf = ({ endTime }: PrivacyItem) => new Date(`${endTime}Z`);
 
-// The histories of the podcasts and of the audiobooks hold no song.
-const isOfPodcasts = ([first]: unknown[]) =>
+// A history of something else than songs, which Spotify may add.
+const isWithoutSongs = ([first]: unknown[]) =>
   typeof first === "object" &&
   first !== null &&
   "msPlayed" in first &&
@@ -78,6 +83,9 @@ export class PrivacyImporter extends SpotifyExportImporter<
 > {
   // Of the playlists given along the history.
   private localFiles: LocalFile[] = [];
+
+  // Of the podcasts and the audiobooks, which have their own files.
+  private spokenPlays: ImportedSpokenPlay[] = [];
 
   constructor(user: User, client?: ImportClient) {
     super(user, privacyFileSchema, client);
@@ -108,14 +116,15 @@ export class PrivacyImporter extends SpotifyExportImporter<
     for (const content of filesContent) {
       const playlistFile = playlistFileSchema.safeParse(content);
       const libraryFile = libraryFileSchema.safeParse(content);
+      const spokenPlays = readSpokenFile(content);
       if (playlistFile.success) {
         playlists.push(playlistFile.data);
       } else if (libraryFile.success) {
         libraries.push(libraryFile.data);
-      } else if (Array.isArray(content)) {
-        if (!isOfPodcasts(content)) {
-          totalContent.push(...content);
-        }
+      } else if (spokenPlays) {
+        this.spokenPlays.push(...spokenPlays);
+      } else if (Array.isArray(content) && !isWithoutSongs(content)) {
+        totalContent.push(...content);
       } else {
         // Asked for along the history, a file read wrong must not stop it.
         logger.warn("A file of the account data was not recognized, left out");
@@ -185,6 +194,8 @@ export class PrivacyImporter extends SpotifyExportImporter<
     if (!this.elements) {
       return false;
     }
+    // Before the songs, whose search can last days
+    await storeSpokenPlays(this.userId, this.spokenPlays);
     const counted = this.elements
       .slice(this.currentItem)
       .filter((content) => !isLeftOut(content));

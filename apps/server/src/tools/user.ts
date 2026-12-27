@@ -5,6 +5,7 @@ import {
 } from "../database";
 import { forgetDevicesOf } from "../database/queries/notifications";
 import { deleteRecapsOf } from "../database/queries/recap";
+import { deleteSpokenPlaysOf } from "../database/queries/spoken";
 import { deleteImportsOf, withoutImports } from "./importers/importer";
 import { longWriteDbLock } from "./lock";
 import { logger } from "./logger";
@@ -16,6 +17,7 @@ export const deleteUser = (userId: string) =>
     try {
       await deleteImportsOf(userId);
       await deleteAllInfosFromUserId(userId);
+      await deleteSpokenPlaysOf(userId);
       await deleteRecapsOf(userId);
       await forgetDevicesOf(userId);
       await dbDeleteUser(userId);

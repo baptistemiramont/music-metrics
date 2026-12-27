@@ -17,6 +17,7 @@ export * from "./onThisDay.ts";
 export * from "./playlists.ts";
 export * from "./recap.ts";
 export * from "./search.ts";
+export * from "./spoken.ts";
 export * from "./stats.ts";
 export * from "./taste.ts";
 export * from "./timeline.ts";
