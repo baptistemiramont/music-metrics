@@ -45,6 +45,8 @@ interface RowProps {
   // A row shows a cover, but for a genre
   cover?: boolean;
   images?: SpotifyImage[];
+  // In place of the cover of an item that has none
+  icon?: React.ReactNode;
   round?: boolean;
   name: React.ReactNode;
   detail?: React.ReactNode;
@@ -59,6 +61,7 @@ export default function Row({
   place,
   cover = true,
   images,
+  icon,
   round,
   name,
   detail,
@@ -76,7 +79,11 @@ export default function Row({
       {place !== undefined && <span className={s.place}>{place}</span>}
       {cover && (
         <div className={clsx(s.cover, round && s.round)}>
-          <IdealImage images={images ?? null} size={48} />
+          {icon && !images?.length ? (
+            <div className={s.icon}>{icon}</div>
+          ) : (
+            <IdealImage images={images ?? null} size={48} />
+          )}
         </div>
       )}
       <div className={s.names}>

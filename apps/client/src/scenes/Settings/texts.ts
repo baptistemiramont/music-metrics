@@ -1,4 +1,3 @@
-import { createElement, Fragment, ReactNode } from "react";
 import {
   ImporterState,
   IsrcLookupState,
@@ -111,17 +110,10 @@ const en = {
     // What the imports left to ask Spotify for, over the next days
     details: "Details from Spotify",
     import: "Import",
-    here: "here",
   },
   exportFiles: {
-    explain: (here: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Import the history Spotify sends on request. You can ask for it ",
-        here,
-        ": the account data for the last year, the extended streaming history for all the years before too. Add the folder of each once received, both in the same import if you have them.",
-      ),
+    explain:
+      "Import the history Spotify sends on request, podcasts and audiobooks included: the account data for the last year, the extended streaming history for all the years before too. Add the folder of each once received, both in the same import if you have them.",
     addFolder: "Add a folder",
     addFiles: "Add files",
     clear: "Clear",
@@ -369,17 +361,10 @@ const fr: typeof en = {
       `Import en cours : ${formatNumber(current)} sur ${formatNumber(total)}, ${formatPercent(percent)}`,
     details: "Détails venus de Spotify",
     import: "Importer",
-    here: "ici",
   },
   exportFiles: {
-    explain: (here: ReactNode) =>
-      createElement(
-        Fragment,
-        null,
-        "Importe l'historique que Spotify envoie sur demande. Tu peux le demander ",
-        here,
-        " : les données du compte pour la dernière année, l'historique d'écoute étendu pour toutes les années d'avant aussi. Ajoute le dossier de chacun une fois reçu, les deux dans le même import si tu les as.",
-      ),
+    explain:
+      "Importe l'historique que Spotify envoie sur demande, podcasts et livres audio compris : les données du compte pour la dernière année, l'historique d'écoute étendu pour toutes les années d'avant aussi. Ajoute le dossier de chacun une fois reçu, les deux dans le même import si tu les as.",
     addFolder: "Ajouter un dossier",
     addFiles: "Ajouter des fichiers",
     clear: "Effacer",

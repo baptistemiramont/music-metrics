@@ -75,6 +75,16 @@
   object-fit: cover;
 }
 
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-grey);
+  background-color: var(--hover);
+}
+
 .round {
   border-radius: 50%;
 }
@@ -173,6 +183,13 @@
     grid-template-areas:
       "place names movement"
       "place value movement";
+  }
+
+  .unplaced {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cover names movement"
+      "cover value movement";
   }
 
   .cover {

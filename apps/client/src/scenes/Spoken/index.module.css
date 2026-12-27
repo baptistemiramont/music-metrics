@@ -1,0 +1,12 @@
+.content {
+  padding: var(--page-padding);
+}
+
+.card {
+  height: 100%;
+}
+
+.explain {
+  display: block;
+  margin-bottom: 16px;
+}

@@ -6,6 +6,7 @@ import { router as habitsRouter } from "./habits";
 import { router as discoveriesRouter } from "./discoveries";
 import { router as journeyRouter } from "./journey";
 import { router as onThisDayRouter } from "./onThisDay";
+import { router as spokenRouter } from "./spoken";
 import { router as recapRouter } from "./recap";
 import { router as playlistsRouter } from "./playlists";
 
@@ -21,6 +22,7 @@ export const spotifyRouters = [
   discoveriesRouter,
   journeyRouter,
   onThisDayRouter,
+  spokenRouter,
   recapRouter,
   playlistsRouter,
 ];

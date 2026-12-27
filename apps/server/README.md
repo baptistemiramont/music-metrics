@@ -1449,6 +1449,79 @@ Today's date in each earlier year with a listen of an identified song on it, the
 }
 ```
 
+### Podcasts and audiobooks
+
+`kind` is `podcast` or `audiobook`. Their plays come from the imports only and count in no other route. One lasts 30 seconds at least, and the period keeps those that ended in it.
+
+#### `GET /spotify/spoken/:kind`
+
+The time played over the period, how many podcasts or audiobooks, and how many of their episodes or chapters, each counted once. `lastPlayedAt` is the end of the last play of the whole history, `null` when no import brought any.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+
+**Response:**
+
+```json
+{
+  "durationMs": 4500000,
+  "titles": 2,
+  "parts": 3,
+  "lastPlayedAt": "2026-12-01T08:20:14.000Z"
+}
+```
+
+#### `GET /spotify/spoken/:kind/titles`
+
+The podcasts or the audiobooks of the period, the longest played first. `images` is empty until Spotify gives the cover, or when it has none.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Podcasts or audiobooks listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 2,
+  "items": [
+    { "name": "Podcast", "images": [], "durationMs": 3600000, "parts": 1 }
+  ]
+}
+```
+
+#### `GET /spotify/spoken/:kind/plays`
+
+The plays of the period, the latest first, each at the time it ended.
+
+**Query Parameters:**
+
+- `start`: date - Start date
+- `end`: date - End date (defaults to current time)
+- `limit`: number - Plays listed (optional, all by default)
+
+**Response:**
+
+```json
+{
+  "count": 4,
+  "items": [
+    {
+      "_id": "mongo-id",
+      "title": "Podcast",
+      "part": "Episode",
+      "images": [],
+      "playedAt": "2026-03-04T12:00:00.000Z",
+      "playedMs": 3600000
+    }
+  ]
+}
+```
+
 ### Collaborative Features
 
 #### `GET /spotify/collaborative/top/songs`
@@ -1999,7 +2072,7 @@ The listens of the song, whatever album they were played from, a page at a time,
 
 #### `POST /import/privacy`
 
-Import privacy data.
+Import privacy data. The plays of its podcasts and audiobooks are stored apart from the listens.
 
 **Body:**
 
@@ -2014,7 +2087,7 @@ Import privacy data.
 
 #### `POST /import/full-privacy`
 
-Import the extended streaming history, along with the files of the account data or without them, with the body and the responses of `POST /import/privacy`. Its listens are stored without a request to Spotify, which is asked for the details of their versions later.
+Import the extended streaming history, along with the files of the account data or without them, with the body and the responses of `POST /import/privacy`. Its listens are stored without a request to Spotify, which is asked for the details of their versions later. So are the plays of its podcasts and audiobooks, apart from the listens, and Spotify is asked for their covers later.
 
 #### `POST /import/retry`
 
@@ -2070,7 +2143,7 @@ Get the imports of the account, the latest first. Each has its `status` (`progre
 
 #### `GET /imports/awaited`
 
-Get what the imports of the instance left to ask Spotify for: the details of `versions`, and the images of `artists`. `listens` counts those of the account, and those of them whose version has its details. `reachedAt` is when the version asked for next was last listened to, and `wait` is there while Spotify can be asked for no version, or for no artist once only artists are left.
+Get what the imports of the instance left to ask Spotify for: the details of `versions`, and the images of `artists`. The covers of the podcasts and audiobooks are not counted. `listens` counts those of the account, and those of them whose version has its details. `reachedAt` is when the version asked for next was last listened to, and `wait` is there while Spotify can be asked for no version, or for no artist once only artists are left.
 
 **Response:**
 
