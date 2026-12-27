@@ -32,7 +32,7 @@ const en = {
     countedOn: (date: string) =>
       `Counted on ${date}, with the listens known then`,
     countAgain: "Count again",
-    nothing: "Nothing was listened to in this recap year.",
+    nothing: "No song was listened to in this recap year.",
     new: (count: number) => `${formatNumber(count)} new`,
   },
   // "18% of the listens"
@@ -123,7 +123,7 @@ const fr: typeof en = {
     countedOn: (date) =>
       `Calculé le ${date}, avec les écoutes connues à ce moment-là`,
     countAgain: "Recalculer",
-    nothing: "Rien n'a été écouté pendant cette année du bilan.",
+    nothing: "Aucun titre n'a été écouté pendant cette année du bilan.",
     new: (count) => plural(count, "nouveau", "nouveaux"),
   },
   shareOf: (rankedBy, percent) =>

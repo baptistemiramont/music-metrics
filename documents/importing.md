@@ -19,7 +19,7 @@ Imported after the account data, it corrects the listens it holds too: they take
 
 ### Podcasts and audiobooks
 
-The same files hold the podcasts and the audiobooks, among the songs. They show up on the **Podcasts** and **Audiobooks** pages, and count in no statistic of the music. Files imported before the app read them can be imported again: the songs are not counted twice.
+The same files hold the podcasts and the audiobooks, among the songs. They show up on the **Podcasts** and **Audiobooks** pages, and count in no statistic of the music. The recap of a year with some has a card for each, once it is counted again after the import. Files imported before the app read them can be imported again: the songs are not counted twice.
 
 - **Only an import brings them**: Spotify lists none as recently played, so both pages stop at the last play of the last export imported, and say when it was.
 - **A play under 30 seconds is left out**, as for the songs, and the plays of an episode that overlap by more than a minute count once.

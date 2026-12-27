@@ -208,6 +208,11 @@
   }
 }
 
+/* Above the podcasts or the audiobooks of the recap year */
+.spokenTotal {
+  margin-bottom: 12px;
+}
+
 /* Above the items of the top of the recap year before that left the top,
    or telling how many while the top is folded */
 .leftTitle {
