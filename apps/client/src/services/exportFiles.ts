@@ -2,9 +2,12 @@
 const isExtendedHistory = (name: string) =>
   /^Streaming_History_Audio.*\.json$/.test(name);
 
-// The podcasts and the audiobooks have their own files, without songs.
+// The podcasts and the audiobooks have their own files, unlike in the extended
+// history.
 const isAccountData = (name: string) =>
-  /^(StreamingHistory(_music_)?\d*|Playlist.*|YourLibrary)\.json$/.test(name);
+  /^(StreamingHistory(_(music|podcast|audiobook)_)?\d*|Playlist.*|YourLibrary)\.json$/.test(
+    name,
+  );
 
 type Named = Pick<File, "name" | "size">;
 

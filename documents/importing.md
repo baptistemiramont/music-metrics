@@ -2,7 +2,7 @@
 
 Music Metrics only retrieves the listens of the last 24 hours once an account is registered, as Spotify gives no more. The earlier ones come from the files Spotify provides on request, in one of two forms.
 
-Both can go in the same import: in the **Settings** page of the app, add the folder of each, then start it. The app keeps the files it reads and leaves the others out, the videos and the podcasts among them.
+Both can go in the same import: in the **Settings** page of the app, add the folder of each, then start it. The app keeps the files it reads and leaves the others out, the videos among them.
 
 The listens of the extended streaming history show up within minutes, under the title, the artist and the album the export gives. Spotify is then asked for the rest, the covers, the featured artists, the durations and the release dates, for the versions listened to last first, then for the images of the artists. Until then, the statistics that need them, by release year for one, are incomplete.
 
@@ -17,6 +17,14 @@ The whole history since the creation of the Spotify account, which Spotify takes
 
 Imported after the account data, it corrects the listens it holds too: they take the version Spotify names, where the search of the account data may have found another release, and the second they ended. A version Spotify no longer has keeps its listens, under the names of the export.
 
+### Podcasts and audiobooks
+
+The same files hold the podcasts and the audiobooks, among the songs. They show up on the **Podcasts** and **Audiobooks** pages, and count in no statistic of the music. Files imported before the app read them can be imported again: the songs are not counted twice.
+
+- **Only an import brings them**: Spotify lists none as recently played, so both pages stop at the last play of the last export imported, and say when it was.
+- **A play under 30 seconds is left out**, as for the songs, and the plays of an episode that overlap by more than a minute count once.
+- **The covers come later**, one request each, within the request budget. An icon stands for those Spotify does not give: audiobooks are only served in some countries.
+
 ### Local files
 
 A play of a local file whose line holds the URI the `Playlist` files give it, `spotify:local:` followed by its artist, its album, its title and its duration, counts under that title, that artist and that album, as in the account data below. No export has shown such a line yet: a play whose line holds neither URI nor title is skipped, as the plays Spotify lost the title of.
@@ -26,7 +34,7 @@ A play of a local file whose line holds the URI the `Playlist` files give it, `s
 The history of the last year, which Spotify takes up to 5 days to send.
 
 1. Request the **Account data** on the [privacy page](https://www.spotify.com/us/account/privacy/) of Spotify.
-2. In the **Settings** page of the app, add its folder, or its files starting with `StreamingHistory`, along with the ones starting with `Playlist` if you added local files to Spotify, and `YourLibrary.json` for the artists you told Spotify not to play, then start the import.
+2. In the **Settings** page of the app, add its folder, or its files starting with `StreamingHistory`, those of the podcasts and the audiobooks included, along with the ones starting with `Playlist` if you added local files to Spotify, and `YourLibrary.json` for the artists you told Spotify not to play, then start the import.
 
 It names no version, so each of its songs is searched on Spotify, but for the plays the extended streaming history already holds: given together, only the last days and the local files are left to it. Spotify allows far fewer searches a day than other requests, some 800 seen in December 2026.
 

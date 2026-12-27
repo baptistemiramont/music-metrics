@@ -22,7 +22,7 @@ describe("the files chosen for an import", () => {
     assert.deepEqual(contentOf(both), { extendedHistory: 2, accountData: 2 });
   });
 
-  it("are those that hold songs, among all those of the folders", () => {
+  it("are those an import reads, among all those of the folders", () => {
     assert.deepEqual(
       namesOf(
         withFiles(
@@ -41,6 +41,8 @@ describe("the files chosen for an import", () => {
         ),
       ),
       [
+        "StreamingHistory_podcast_0.json",
+        "StreamingHistory_audiobook_0.json",
         "StreamingHistory_music_0.json",
         "StreamingHistory0.json",
         "YourLibrary.json",
