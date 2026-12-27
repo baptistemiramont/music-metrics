@@ -2,6 +2,7 @@ import { ChangeEvent, InputHTMLAttributes, useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
 import { startImport } from "../../../../services/redux/modules/import/thunk";
 import { contentOf, withFiles } from "../../../../services/exportFiles";
+import ExportRequest from "../../../../components/ExportRequest";
 import Text from "../../../../components/Text";
 import { useAppDispatch } from "../../../../services/redux/tools";
 import { texts } from "../../texts";
@@ -37,15 +38,9 @@ export default function ExportFiles() {
   return (
     <div>
       <Text className={s.import} size="normal">
-        {t.exportFiles.explain(
-          <a
-            target="_blank"
-            href="https://www.spotify.com/account/privacy/"
-            rel="noreferrer">
-            {t.importer.here}
-          </a>,
-        )}
+        {t.exportFiles.explain}
       </Text>
+      <ExportRequest />
       <Button component="label" disabled={loading}>
         {t.exportFiles.addFolder}
         <input {...folder} type="file" hidden onChange={onChoose} />
