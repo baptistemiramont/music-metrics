@@ -29,8 +29,20 @@ A **Listen** read from an export the account asked Spotify for, at the time the 
 _Avoid_: exported listen, backfilled listen
 
 **Awaited details**:
-What Spotify is still to tell of a **Version** or an artist that an import stored with the names its export gives.
+What Spotify is still to tell of a **Version**, an artist or a **Spoken title** that an import stored with the names its export gives.
 _Avoid_: pending track, placeholder, incomplete version
+
+**Spoken play**:
+One play of a **Part** of a **Spoken title** by an account, for 30 seconds at least.
+_Avoid_: podcast listen (a **Listen** is of a song), stream
+
+**Spoken title**:
+A podcast or an audiobook, known by the name the exports give it.
+_Avoid_: show, program
+
+**Part**:
+An episode of a podcast or a chapter of an audiobook.
+_Avoid_: track, item
 
 **Removed listen**:
 A **Listen** the account took out of its statistics, and can restore.
@@ -235,10 +247,14 @@ _Avoid_: quota (Spotify's), daily limit
 - The two exports hold the same play when it ended in the same minute after as long, whatever name each gives its **Song**
 - An **Imported listen** of the account data, known to the minute alone, is the play of the extended streaming history that ended in that minute, of the same **Song** if there is one, and takes its **Version** and its time
 - A **Listen** the extended streaming history holds takes the time it gives, and is then the same play as an **Imported listen** less than a minute apart only
+- A **Spoken play** is never a **Listen**: it counts on the pages of the podcasts and of the audiobooks only, and in no statistic of the music (ADR 0006)
+- A **Spoken play** comes from an export only, as Spotify lists no podcast nor audiobook as recently played
+- **Spoken titles** are ranked by the time their **Spoken plays** lasted, never by their number, as a **Part** is often played in several times
+- Two **Spoken plays** of the same **Part** that overlap by more than a minute are one, the longest
 - A **Listen** of a **Version** with **Awaited details** counts everywhere under the names of its export, but where the missing details are needed, as its **Release year**
 - **Awaited details** are asked for the **Versions** listened to last first, and for the artists beside them, within the **Request budget** (ADR 0004)
 - **Awaited details** are those of the very **Version** played, never of another one the search gives for the same title
-- A **Quota** met by one way of asking for **Awaited details**, by id, by name or for the artists, holds back neither of the others
+- A **Quota** met by one way of asking for **Awaited details**, by id, by name, for the artists or for the covers of the podcasts or of the audiobooks, holds back none of the others
 - The **Awaited details** are not asked by name while an import runs, whose searches come first
 - A **Version** Spotify no longer has keeps its **Listens** and the names of its export
 - A **Listen** counts for each **Credited artist** of the **Version** it was played from, in every ranking and count of artists, even once that version is merged
@@ -309,6 +325,7 @@ _Avoid_: quota (Spotify's), daily limit
 
 ## Flagged ambiguities
 
+- "listen" could mean a play of an episode as well as of a song: resolved, a **Listen** is of a **Song** and a **Spoken play** of a **Part**.
 - "track" meant both the Spotify object and the song heard: resolved, a **Version** is the Spotify object and a **Song** is what is heard.
 - "featuring" meant a guest named after "feat." in a title, while Spotify credits a guest and a second headliner alike: resolved, a **Featured artist** is any credited artist but the first.
 - "blocked" and "blacklisted" both meant an artist left aside: resolved, two concepts, a **Blocked artist** is still counted and a **Blacklisted artist** is not.
