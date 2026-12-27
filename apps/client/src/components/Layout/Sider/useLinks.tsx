@@ -32,6 +32,10 @@ import {
   InterestsOutlined,
   Today,
   TodayOutlined,
+  Podcasts,
+  PodcastsOutlined,
+  MenuBook,
+  MenuBookOutlined,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import { compact } from "../../../services/tools";
@@ -106,6 +110,18 @@ export function useLinks() {
           link: "/taste",
           icon: <InterestsOutlined />,
           iconOn: <Interests />,
+        },
+        {
+          label: pages.podcasts,
+          link: "/podcasts",
+          icon: <PodcastsOutlined />,
+          iconOn: <Podcasts />,
+        },
+        {
+          label: pages.audiobooks,
+          link: "/audiobooks",
+          icon: <MenuBookOutlined />,
+          iconOn: <MenuBook />,
         },
         // Last of the general pages, a category of its own costing the
         // sider more height than its one page

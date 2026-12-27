@@ -13,6 +13,7 @@ import { onThisDayApi } from "./onThisDay";
 import { playlistsApi } from "./playlists";
 import { recapApi } from "./recap";
 import { searchApi } from "./search";
+import { spokenApi } from "./spoken";
 import { statsApi } from "./stats";
 import { tasteApi } from "./taste";
 import { tracksApi } from "./tracks";
@@ -37,6 +38,7 @@ export const api = {
   ...discoveriesApi,
   ...journeyApi,
   ...onThisDayApi,
+  ...spokenApi,
   ...notificationsApi,
   ...versionsApi,
 };

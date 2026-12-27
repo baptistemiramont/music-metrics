@@ -40,6 +40,7 @@ const Home = lazy(() => import("./scenes/Home"));
 const Logout = lazy(() => import("./scenes/Logout"));
 const Recap = lazy(() => import("./scenes/Recap"));
 const Settings = lazy(() => import("./scenes/Settings"));
+const Spoken = lazy(() => import("./scenes/Spoken"));
 const Taste = lazy(() => import("./scenes/Taste"));
 const Albums = lazy(() => import("./scenes/Tops/Albums"));
 const Artists = lazy(() => import("./scenes/Tops/Artists"));
@@ -196,6 +197,22 @@ function App() {
                       element={
                         <PrivateRoute>
                           <Taste />
+                        </PrivateRoute>
+                      }
+                    />
+                    <Route
+                      path="/podcasts"
+                      element={
+                        <PrivateRoute>
+                          <Spoken kind="podcast" />
+                        </PrivateRoute>
+                      }
+                    />
+                    <Route
+                      path="/audiobooks"
+                      element={
+                        <PrivateRoute>
+                          <Spoken kind="audiobook" />
                         </PrivateRoute>
                       }
                     />
