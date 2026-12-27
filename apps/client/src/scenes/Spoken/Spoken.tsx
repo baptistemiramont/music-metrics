@@ -1,5 +1,4 @@
 import { Button, Grid, Skeleton } from "@mui/material";
-import { MenuBookOutlined, PodcastsOutlined } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { SpokenKind, SpokenSummary } from "@music-metrics/contract";
@@ -17,22 +16,13 @@ import { sharedTexts } from "../../services/sharedTexts";
 import { Moment } from "../Recap/Moments";
 import Row from "../Recap/Row";
 import { formatMinutes } from "../Recap/texts";
+import { icons, pageOf } from "./kinds";
+import SpokenTitleRow from "./SpokenTitleRow";
 import { texts } from "./texts";
 import s from "./index.module.css";
 
 const NUMBER = { xs: 12, md: 4 };
 const LIST = { xs: 12, lg: 6 };
-
-// Where Spotify has no cover
-const icons = {
-  podcast: <PodcastsOutlined />,
-  audiobook: <MenuBookOutlined />,
-} satisfies Record<SpokenKind, React.ReactNode>;
-
-const pageOf = {
-  podcast: "podcasts",
-  audiobook: "audiobooks",
-} as const satisfies Record<SpokenKind, string>;
 
 interface SpokenProps {
   kind: SpokenKind;
@@ -125,23 +115,12 @@ function Lists({ kind }: SpokenProps) {
           info={t.topInfo}
           empty={t.empty[kind]}
           state={titles}
-          row={({ name, images, durationMs, parts }, place) => (
-            <Row
-              key={name}
+          row={(title, place) => (
+            <SpokenTitleRow
+              key={title.name}
+              kind={kind}
+              title={title}
               place={place}
-              images={images}
-              icon={icons[kind]}
-              name={
-                <Text title={name} size="normal" element="div">
-                  {name}
-                </Text>
-              }
-              detail={
-                <Text size="small" greyed element="div">
-                  {t.countOfParts[kind](parts)}
-                </Text>
-              }
-              value={formatMinutes(durationMs)}
             />
           )}
         />

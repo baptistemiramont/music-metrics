@@ -6,6 +6,7 @@ import {
   Recap as RecapData,
   RecapAnswer,
   RecapTotals,
+  SPOKEN_KINDS,
   Timesplit,
 } from "@music-metrics/contract";
 import Header from "../../components/Header";
@@ -32,6 +33,7 @@ import { texts as cardTexts } from "../../components/ImplementedCards/texts";
 import { texts as discoveriesTexts } from "../Discoveries/texts";
 import { HookRow } from "../Habits/Hooks";
 import { texts as habitsTexts } from "../Habits/texts";
+import { pageOf } from "../Spoken/kinds";
 import Discoveries from "./Discoveries";
 import Genres from "./Genres";
 import Letter from "./Letter";
@@ -39,6 +41,7 @@ import Moments from "./Moments";
 import Months from "./Months";
 import RecapList from "./RecapList";
 import { renderRecapImage, shareRecapImage } from "./recapImage";
+import SpokenTop from "./SpokenTop";
 import { imageOf, recapRange, texts } from "./texts";
 import Top from "./Top";
 import s from "./index.module.css";
@@ -178,6 +181,28 @@ export default function Recap() {
     <SongsToPlaylist name={`${title}, ${t.title(year)}`} songs={() => songs} />
   );
 
+  // On a row of their own: side by side, or alone over its whole width
+  const spokenTops = (
+    <Grid container size={12} spacing={2}>
+      {SPOKEN_KINDS.map((kind) => {
+        const spoken = recap.spoken?.[kind];
+        return (
+          !!spoken?.top.length && (
+            <Grid key={kind} size={{ xs: 12, md: "grow" }}>
+              <SpokenTop
+                kind={kind}
+                spoken={spoken}
+                onSeeAll={() => seeAll(recap, `/${pageOf[kind]}`)}
+              />
+            </Grid>
+          )
+        );
+      })}
+    </Grid>
+  );
+  // A recap counted again, or another one, starts folded
+  const foldKey = `${year} ${generatedAt}`;
+
   return (
     <Page
       title={t.title(year)}
@@ -222,11 +247,15 @@ export default function Recap() {
         )}
       </div>
       {!listened ? (
-        <Text size="normal">{t.nothing}</Text>
+        <>
+          <Text size="normal">{t.nothing}</Text>
+          <Grid key={foldKey} container spacing={2} sx={{ marginTop: 2 }}>
+            {spokenTops}
+          </Grid>
+        </>
       ) : (
         <Grid
-          // A recap counted again, or another one, starts folded
-          key={`${year} ${generatedAt}`}
+          key={foldKey}
           container
           spacing={2}
           sx={{ alignItems: "stretch" }}>
@@ -345,6 +374,7 @@ export default function Recap() {
               />
             </Grid>
           )}
+          {spokenTops}
           <Grid size={12}>
             <Letter year={year} recap={recap} />
           </Grid>

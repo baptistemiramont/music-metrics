@@ -10,7 +10,7 @@ export type RecapTopItem = Recap["tops"]["songs"][number];
 export type RecapLeftItem = NonNullable<Recap["leftTops"]>["songs"][number];
 export type RecapDiscovery = Recap["discoveries"]["songs"][number];
 
-// A recap as it was generated: it counts the listens known then, until it is
+// A recap as it was generated: it counts what was known then, until it is
 // generated again.
 export interface StoredRecap {
   owner: Types.ObjectId;

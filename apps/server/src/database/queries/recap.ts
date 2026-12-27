@@ -2,6 +2,7 @@ import {
   Listened,
   RankedBy,
   RecapTotals,
+  SpokenKind,
   Timesplit,
 } from "@music-metrics/contract";
 import { PipelineStage } from "mongoose";
@@ -28,6 +29,7 @@ import { listensPerMainArtist } from "./genres";
 import { getDeepDives, getHookedSongs } from "./habits";
 import { ItemType } from "./itemType";
 import { measured, most, rankedByOf } from "./ranking";
+import { getSpokenSummary, getSpokenTitles } from "./spoken";
 import {
   basicMatch,
   getGroupByDateProjection,
@@ -41,7 +43,8 @@ import {
 } from "./statsTools";
 import { getBest } from "./tops";
 
-// The items of each top of a recap but the genres, and of its top of genres.
+// The items of each top of a recap but the genres, those of the podcasts and
+// of the audiobooks too, and of its top of genres.
 const TOP_SIZE = 50;
 const TOP_GENRES = 5;
 // The items of the top of the recap year before that a recap tells left its
@@ -470,6 +473,15 @@ async function discoveriesOf(
   return { count: result?.count[0]?.count ?? 0, kept: result?.kept ?? [] };
 }
 
+// The podcasts or the audiobooks of the period, the longest played first.
+async function spokenOf(user: User, kind: SpokenKind, { start, end }: Period) {
+  const [{ durationMs, parts }, { items: top }] = await Promise.all([
+    getSpokenSummary(user, kind, start, end),
+    getSpokenTitles(user, kind, start, end, TOP_SIZE),
+  ]);
+  return { durationMs, parts, top };
+}
+
 async function computeRecap(
   user: User,
   year: number,
@@ -493,6 +505,8 @@ async function computeRecap(
     hooks,
     deepDives,
     releases,
+    podcast,
+    audiobook,
   ] = await Promise.all([
     totalsOf(user, period),
     totalsOf(user, previousPeriod),
@@ -506,6 +520,8 @@ async function computeRecap(
     getHookedSongs(user, period.start, period.end, now),
     getDeepDives(user, period.start, period.end, now),
     getReleases(user, period.start, period.end),
+    spokenOf(user, "podcast", period),
+    spokenOf(user, "audiobook", period),
   ]);
   return {
     ...bounds,
@@ -536,6 +552,7 @@ async function computeRecap(
     hooks: hooks.items,
     deepDives: deepDives.items,
     releases: releases.items,
+    spoken: { podcast, audiobook },
   };
 }
 
