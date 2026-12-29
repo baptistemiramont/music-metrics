@@ -1,4 +1,3 @@
-import { ReactNode } from "react";
 import { Tooltip } from "@mui/material";
 import clsx from "clsx";
 import { Link } from "react-router-dom";
@@ -13,18 +12,15 @@ interface SiderFooterProps {
   pathname: string;
   profile: SiderLink;
   links: SiderLink[];
-  search: ReactNode;
 }
 
 // The foot of the sider on desktop: the name of the account, which opens its
-// profile, then the search and the links of the account as icons, which their
-// tooltips name
+// profile, then the links of the account as icons, which their tooltips name
 export default function SiderFooter({
   username,
   pathname,
   profile,
   links,
-  search,
 }: SiderFooterProps) {
   // Lit on every tab of the settings, as the profile on its page
   const isOpen = (link: SiderLink) => section(pathname) === section(link.link);
@@ -46,7 +42,6 @@ export default function SiderFooter({
         </Link>
       </Tooltip>
       <div className={s.icons}>
-        {search}
         {links.map((link) => {
           const active = isOpen(link);
           return (

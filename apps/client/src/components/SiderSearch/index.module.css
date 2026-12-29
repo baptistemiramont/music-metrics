@@ -2,9 +2,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-height: 44px;
   padding: 0 12px;
   margin-bottom: 24px;
+  font-size: inherit;
   color: var(--text-grey);
   background-color: var(--background);
   border: var(--content-border);
@@ -14,6 +16,11 @@
 
 .input:hover {
   background-color: var(--hover);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .label {
