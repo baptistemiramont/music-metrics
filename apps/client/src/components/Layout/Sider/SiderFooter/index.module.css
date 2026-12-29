@@ -6,7 +6,7 @@
   border-top: 1px solid var(--divider);
 }
 
-/* The avatar of 24px centred above the first icon below it, the magnifier:
+/* The avatar of 24px centred above the first icon below it, GitHub:
    (36 - 24) / 2 on its left, an .icon-button being 36px wide */
 .account {
   display: flex;
