@@ -57,28 +57,22 @@ export default function Sider({ className, inSheet }: SiderProps) {
     return null;
   }
 
-  // A field in the sheet, a magnifier at the foot of the sider on desktop
-  const search = (
-    <SiderSearch
-      iconOnly={!inSheet}
-      showShortcut={!inSheet}
-      onTrackClick={goToTrack}
-      onAlbumClick={goToAlbum}
-      onArtistClick={goToArtist}
-    />
-  );
-
   return (
     // The sider is dark in both themes, as the white points of the logo need
     <div className={clsx(s.root, "dark-vars", className, inSheet && s.sheet)}>
       {/* In the sheet, the brand is of no use and Home is a tab */}
-      {inSheet ? (
-        search
-      ) : (
+      {!inSheet && (
         <div className={s.title}>
           <SiderTitle />
         </div>
       )}
+      <SiderSearch
+        inputClassname={inSheet ? undefined : s.search}
+        showShortcut={!inSheet}
+        onTrackClick={goToTrack}
+        onAlbumClick={goToAlbum}
+        onArtistClick={goToArtist}
+      />
       <nav className={s.nav}>
         {links.map((category) => (
           <SiderCategory
@@ -96,7 +90,6 @@ export default function Sider({ className, inSheet }: SiderProps) {
           pathname={location.pathname}
           profile={profileLink()}
           links={accountLinks()}
-          search={search}
         />
       )}
     </div>

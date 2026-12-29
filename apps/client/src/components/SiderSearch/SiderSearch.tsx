@@ -1,15 +1,12 @@
 import { Search } from "@mui/icons-material";
-import { Popover, Tooltip } from "@mui/material";
+import { Popover } from "@mui/material";
 import clsx from "clsx";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Album, Artist, Track } from "@music-metrics/contract";
 import { api } from "../../services/apis/api";
 import { useConditionalAPI } from "../../services/hooks/hooks";
-import {
-  stringifySequence,
-  useRegisterShortcut,
-} from "../../services/shortcuts";
+import { useRegisterShortcut } from "../../services/shortcuts";
 import s from "./index.module.css";
 import { SearchPaper } from "./searchPaper/searchPaper";
 import { Shortcut } from "../shortcut/shortcut";
@@ -22,8 +19,6 @@ interface SiderSearchProps {
   onAlbumClick?: (album: Album) => void;
   inputClassname?: string;
   showShortcut: boolean;
-  // A magnifier, which its tooltip names, rather than a field
-  iconOnly?: boolean;
 }
 
 export default function SiderSearch({
@@ -32,7 +27,6 @@ export default function SiderSearch({
   onAlbumClick,
   inputClassname,
   showShortcut,
-  iconOnly,
 }: SiderSearchProps) {
   const [search, setSearch] = useState("");
   const [results, loading] = useConditionalAPI(
@@ -75,32 +69,14 @@ export default function SiderSearch({
 
   return (
     <>
-      {iconOnly ? (
-        <Tooltip
-          placement="top"
-          title={
-            showShortcut
-              ? `${sharedTexts().search} (${stringifySequence("Meta+k")})`
-              : sharedTexts().search
-          }>
-          <button
-            type="button"
-            aria-label={sharedTexts().search}
-            className="no-button icon-button"
-            onClick={() => setOpen(true)}>
-            <Search />
-          </button>
-        </Tooltip>
-      ) : (
-        <div
-          className={clsx(s.input, inputClassname)}
-          role="button"
-          onClick={() => setOpen(true)}>
-          <Search fontSize="small" />
-          <span className={s.label}>{sharedTexts().search}</span>
-          {showShortcut && <Shortcut sequence="Meta+k" />}
-        </div>
-      )}
+      <button
+        type="button"
+        className={clsx(s.input, inputClassname)}
+        onClick={() => setOpen(true)}>
+        <Search fontSize="small" />
+        <span className={s.label}>{sharedTexts().search}</span>
+        {showShortcut && <Shortcut sequence="Meta+k" />}
+      </button>
 
       {/* Out of the menu, so that a sheet left moved by a glide does not move
           it: the search stands 200 pixels from the top of the screen */}

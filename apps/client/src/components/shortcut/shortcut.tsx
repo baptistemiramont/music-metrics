@@ -8,10 +8,10 @@ interface ShortcutProps {
 
 export function Shortcut({ sequence }: ShortcutProps) {
   return (
-    <div className={s.root}>
+    <span className={s.root}>
       <Text size="small" onDark>
         {stringifySequence(sequence)}
       </Text>
-    </div>
+    </span>
   );
 }

@@ -1,5 +1,5 @@
-/* On desktop, the brand and the foot stay in place while the pages scroll,
-   in a window lower than the sider */
+/* On desktop, the brand, the search and the foot stay in place while the
+   pages scroll, in a window lower than the sider */
 .root {
   display: flex;
   flex-direction: column;
@@ -42,4 +42,10 @@
   display: block;
   margin-bottom: 12px;
   margin-left: 8px;
+}
+
+/* As tight on desktop as the rows of the pages */
+.root .search {
+  min-height: 36px;
+  margin-bottom: 12px;
 }
