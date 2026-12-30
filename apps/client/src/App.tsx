@@ -9,6 +9,7 @@ import FailureBanner from "./components/FailureBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import PageBoundary from "./components/PageBoundary";
 import AffinityRoute from "./components/AffinityRoute";
+import FrenchLanding from "./components/FrenchLanding";
 import PrivateRoute from "./components/PrivateRoute";
 import Wrapper from "./components/Wrapper";
 import { paintThemeColor, useTheme } from "./services/theme";
@@ -224,6 +225,7 @@ function App() {
                         </PrivateRoute>
                       }
                     />
+                    <Route path="/fr" element={<FrenchLanding />} />
                     <Route path="logout" element={<Logout />} />
                     <Route path="login" element={<Login />} />
                     <Route

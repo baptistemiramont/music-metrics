@@ -4,12 +4,11 @@ import clsx from "clsx";
 import { Link } from "react-router-dom";
 import Avatar from "../../../Avatar";
 import Text from "../../../Text";
+import { REPOSITORY } from "../../../../services/repository";
 import { section } from "../../../../services/tabs";
 import { texts } from "../../texts";
 import { SiderLink } from "../types";
 import s from "./index.module.css";
-
-const REPOSITORY = "https://github.com/baptistemiramont/music-metrics";
 
 interface SiderFooterProps {
   username: string;

@@ -1,6 +1,7 @@
 import { defineConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 import { pluginBabel } from "@rsbuild/plugin-babel";
+import { pluginLanding } from "./landing/plugin.ts";
 
 export default defineConfig({
   html: { template: "./public/index.html" },
@@ -24,6 +25,7 @@ export default defineConfig({
   },
   plugins: [
     pluginReact({ fastRefresh: true }),
+    pluginLanding(),
     pluginBabel({
       include: /\.(?:jsx|tsx)$/,
       babelLoaderOptions(opts) {

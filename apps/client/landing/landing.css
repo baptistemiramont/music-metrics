@@ -1,0 +1,258 @@
+/* The landing page, written in the head of its page with the colors of the app
+   (plugin.ts): it takes nothing else from the styles of the app. */
+body {
+  margin: 0;
+}
+.landing-shows #root,
+.landing-skipped #landing,
+#landing .offer {
+  display: none;
+}
+#landing {
+  --gutter: clamp(20px, 5vw, 64px);
+  box-sizing: border-box;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(var(--gutter), env(safe-area-inset-left));
+  font: 400 17px/1.6 var(--font);
+  color: var(--text-on-light);
+  background-color: var(--content-background);
+  -webkit-font-smoothing: antialiased;
+  user-select: text;
+}
+#landing * {
+  box-sizing: border-box;
+  user-select: inherit;
+}
+#landing :is(header, main, footer) {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+#landing a {
+  color: inherit;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 4px;
+}
+#landing a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+#landing :is(h1, h2, h3, p, dl, dd, ol) {
+  margin: 0;
+}
+#landing :is(h1, h2, h3, dt) {
+  font-family: var(--font-title);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+#landing h1 {
+  max-width: 25ch;
+  font-size: clamp(34px, 5.4vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+#landing h2 {
+  font-size: clamp(25px, 3.2vw, 36px);
+  line-height: 1.16;
+}
+#landing :is(h3, dt) {
+  font-size: 17px;
+  line-height: 1.35;
+}
+#landing :is(.lead, .shown p, dd, li p, footer, .note) {
+  color: var(--text-grey);
+  text-wrap: pretty;
+}
+#landing :is(dd, li p) {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+#landing header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(18px + env(safe-area-inset-top)) 0 18px;
+}
+#landing .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 16px/1 var(--font-title);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#landing nav {
+  display: flex;
+  gap: clamp(14px, 3vw, 28px);
+  font-size: 15px;
+  white-space: nowrap;
+}
+#landing nav a {
+  padding: 10px 0;
+  text-decoration: none;
+}
+#landing nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+}
+/* Shown to a browser that prefers French (landing.js) */
+.landing-offers-french #landing .offer {
+  display: block;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 10px 20px;
+  font-size: 15px;
+  text-align: center;
+  background-color: var(--background);
+  border-bottom: var(--content-border);
+}
+
+#landing .opening {
+  padding-top: clamp(36px, 7vw, 88px);
+}
+#landing .lead {
+  max-width: 58ch;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.7vw, 20px);
+}
+#landing .login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  margin-top: 30px;
+  padding: 0 28px;
+  font-weight: 600;
+  color: var(--on-accent);
+  text-decoration: none;
+  background-color: var(--accent);
+  border-radius: 12px;
+}
+#landing .login:hover {
+  filter: brightness(0.94);
+}
+#landing .note {
+  max-width: 62ch;
+  margin-top: 14px;
+  font-size: 15px;
+}
+#landing picture {
+  display: block;
+}
+#landing img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: var(--background);
+  border: var(--content-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--hardshadow);
+}
+#landing .screen {
+  margin-top: clamp(36px, 5vw, 64px);
+}
+
+/* Side by side when the page is wide enough, their screens starting level */
+#landing .shown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(28px, 4vw, 56px);
+  padding-top: clamp(80px, 11vw, 144px);
+}
+#landing .shown article {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+#landing .shown h2 {
+  font-size: clamp(21px, 2vw, 25px);
+}
+#landing .shown p {
+  margin-top: 12px;
+  font-size: 16px;
+}
+#landing .phone {
+  margin-top: 28px;
+}
+#landing .phone img {
+  border-radius: 32px;
+}
+
+#landing :is(.also, .how) {
+  padding-top: clamp(80px, 11vw, 144px);
+}
+#landing dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  column-gap: clamp(32px, 6vw, 80px);
+  margin-top: 28px;
+}
+#landing dl > div {
+  padding: 20px 0;
+  border-top: var(--content-border);
+}
+#landing ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 28px clamp(28px, 4vw, 56px);
+  margin-top: 32px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+#landing li {
+  counter-increment: step;
+}
+#landing li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 10px;
+  font: 600 30px/1 var(--font-title);
+  color: var(--primary);
+}
+
+#landing footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: clamp(80px, 10vw, 128px);
+  padding: 26px 0 32px;
+  font-size: 15px;
+  border-top: var(--content-border);
+}
+
+@media (max-width: 860px) {
+  #landing .shown {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #landing .shown article {
+    display: block;
+  }
+  #landing .shown article + article {
+    margin-top: 72px;
+  }
+  #landing .phone {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+}
+/* The button is right under the header there */
+@media (max-width: 480px) {
+  #landing nav a[rel] {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  #landing .screen {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+  #landing .screen img {
+    border-radius: 32px;
+  }
+}

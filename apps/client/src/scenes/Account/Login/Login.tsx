@@ -10,6 +10,7 @@ import s from "../index.module.css";
 import { LocalStorage, REMEMBER_ME_KEY } from "../../../services/storage";
 import { useNavigate } from "../../../services/hooks/useNavigate";
 import { LoginFailure, readLoginFailure } from "../../../services/loginFailure";
+import { GETTING_STARTED } from "../../../services/repository";
 import { currentLocale } from "../../../services/language";
 import { texts } from "../texts";
 
@@ -26,7 +27,7 @@ function describeFailure(failure: LoginFailure) {
     });
     return t.quota(until);
   }
-  return t.failed;
+  return t[failure.reason];
 }
 
 export default function Login() {
@@ -68,6 +69,12 @@ export default function Login() {
       {failure && (
         <Text size="normal" className={s.failure}>
           {describeFailure(failure)}
+          {failure.reason === "refused" && (
+            <>
+              {" "}
+              <a href={GETTING_STARTED}>{t.hostYourOwn}</a>
+            </>
+          )}
         </Text>
       )}
       <div>

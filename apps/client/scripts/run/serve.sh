@@ -1,7 +1,9 @@
 #!/bin/sh
 
-# -s means that all 404's will be redirected to index.html, so that react can handle router
+# The rewrites of serve.json answer index.html for any address without a file,
+# so that react can handle router. They leave out /fr, the landing page in
+# French, which the -s option would hide.
 # -l 0.0.0.0 means that it's hosted on all the interfaces
 # build/ is the output of the package built at build-time
 
-exec serve -c /app/apps/client/scripts/run/serve.json -s -l tcp://0.0.0.0:3000 /app/apps/client/build/
+exec serve -c /app/apps/client/scripts/run/serve.json -l tcp://0.0.0.0:3000 /app/apps/client/build/

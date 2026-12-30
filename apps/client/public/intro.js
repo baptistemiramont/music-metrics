@@ -16,6 +16,8 @@ const INTRO_GROUND = "#1a1a1a";
 // the page.
 function startsIntro(window) {
   if (
+    // The landing page (landing/landing.js)
+    window.document.documentElement.classList.contains("landing-shows") ||
     !window.matchMedia("(max-width: 900px)").matches ||
     window.sessionStorage.getItem(PLAYED_KEY)
   ) {

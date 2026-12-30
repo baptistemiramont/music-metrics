@@ -25,6 +25,10 @@ describe("the login page, sent back to by a login Spotify did not complete", () 
     );
   });
 
+  it("reads that Spotify does not open the app to the account", () => {
+    assert.deepEqual(read("?error=refused"), { reason: "refused" });
+  });
+
   it("reads any other failure without an end", () => {
     assert.deepEqual(read("?error=failed"), { reason: "failed" });
   });

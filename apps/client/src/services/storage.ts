@@ -29,4 +29,5 @@ export const SessionStorage: KeyValueStorage = {
   },
 };
 
+// Also named in landing/landing.js.
 export const REMEMBER_ME_KEY = "remember-me";

@@ -3,7 +3,8 @@ export const TOKEN_WORD = "token";
 
 // The tab keeps the token of the public link it shows the account of under
 // this key, so that a reload, or an address typed in it, still shows that
-// account. A new tab opens without it, unless it copies another.
+// account. A new tab opens without it, unless it copies another. Also named in
+// landing/landing.js.
 export const KEPT_TOKEN_KEY = "publicToken";
 
 // The token of the public link a page opens on: the one of its address, else

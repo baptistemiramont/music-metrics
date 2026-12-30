@@ -52,6 +52,7 @@ services:
       API_ENDPOINT: *api-endpoint
       FRAME_ANCESTORS: ${FRAME_ANCESTORS:-}
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      LANDING_URL: ${LANDING_URL:-}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
       interval: 30s

@@ -127,6 +127,9 @@ router.get(
         },
       );
       storeTokenInCookie(req, res, token);
+      // The landing page would show again until the account is known
+      // (apps/client/landing/landing.js)
+      redirectUrl = `${get("CLIENT_ENDPOINT")}/?logged-in`;
     } catch (e) {
       logger.error(e);
       redirectUrl = loginFailureUrl(e);

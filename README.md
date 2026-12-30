@@ -172,7 +172,7 @@ Spotify only gives the listens of the last 24 hours: [import your history](docum
 
 ### Configuration
 
-The server reads these variables, except `FRAME_ANCESTORS` and `GOOGLE_SITE_VERIFICATION`, which the web client reads along with `API_ENDPOINT`. They go in the `.env` file, where `compose.yaml` finds them. When it leaves out `API_ENDPOINT` and `CLIENT_ENDPOINT`, they are `http://127.0.0.1:8080` and `http://127.0.0.1:3000`:
+The server reads these variables, except `FRAME_ANCESTORS`, `GOOGLE_SITE_VERIFICATION` and `LANDING_URL`, which the web client reads along with `API_ENDPOINT`. They go in the `.env` file, where `compose.yaml` finds them. When it leaves out `API_ENDPOINT` and `CLIENT_ENDPOINT`, they are `http://127.0.0.1:8080` and `http://127.0.0.1:3000`:
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -188,6 +188,7 @@ The server reads these variables, except `FRAME_ANCESTORS` and `GOOGLE_SITE_VERI
 | `CORS` | `CLIENT_ENDPOINT` | Origins allowed to call the server, separated by commas. Only needed with several clients |
 | `FRAME_ANCESTORS` | none | Sites allowed to frame the app, separated by commas |
 | `GOOGLE_SITE_VERIFICATION` | none | Token of the HTML tag that proves to Google Search Console that the site is yours |
+| `LANDING_URL` | none | Address of the web client, to show a page that presents the app to visitors and search engines. Without it, they get the login |
 | `LOG_LEVEL` | `info` | `debug` helps to understand an issue |
 | `PROMETHEUS_USERNAME`, `PROMETHEUS_PASSWORD` | none | Credentials of the [metrics](apps/server/README.md#prometheus) |
 
@@ -217,15 +218,15 @@ The tests of the queries of the server fill the MongoDB database that `MONGO_TES
 pnpm --filter @music-metrics/dev screenshots
 ```
 
-Takes the screenshots of this readme again, in light and dark, on invented artists and listens. It builds the app, fills a disposable MongoDB in Docker, starts the server logged in without Spotify and shoots its pages with Chrome, or the browser at `CHROME_PATH`.
+Takes the screenshots of this readme and of the landing page again, in light and dark, on invented artists and listens. It builds the app, fills a disposable MongoDB in Docker, starts the server logged in without Spotify and shoots its pages with Chrome, or the browser at `CHROME_PATH`.
 
 ## Project structure
 
 ```text
-apps/client/       Web client: pages in src/scenes, service worker in public/
+apps/client/       Web client: pages in src/scenes, service worker in public/, landing page in landing/
 apps/server/       API, Spotify polling and imports
 apps/contract/     Answers of the API, the types the server and the client share
-apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by all, screenshots of the readme
+apps/dev/          TypeScript, Oxlint and Oxfmt configuration shared by all, screenshots of the readme and the landing page
 deploy/            Production services, nginx site, Docker daemon and their installation
 documents/         Importing past history, frequent questions, decisions in adr/
 .github/           Checks, deployment and Dependabot
