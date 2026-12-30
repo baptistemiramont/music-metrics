@@ -1,9 +1,10 @@
-// Takes the screenshots of the readme again, on invented listens: builds the
-// app, fills a disposable MongoDB, starts the server logged in without
-// Spotify, and shoots its pages with Chrome in light and dark. Needs Docker
-// and Chrome, found where Playwright looks or at CHROME_PATH.
+// Takes the screenshots of the readme and of the landing page again, on
+// invented listens: builds the app, fills a disposable MongoDB, starts the
+// server logged in without Spotify, and shoots its pages with Chrome in light
+// and dark. Needs Docker and Chrome, found where Playwright looks or at
+// CHROME_PATH.
 import { spawn } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { extname, join, resolve } from "node:path";
 import { MongoClient, ObjectId } from "mongodb";
@@ -15,6 +16,7 @@ const root = resolve(import.meta.dirname, "../../..");
 const clientBuild = join(root, "apps/client/build");
 const serverEntry = join(root, "apps/server/build/index.js");
 const output = join(root, ".github/readme");
+const landingOutput = join(root, "apps/client/landing/images");
 const TIMEZONE = "Europe/Paris";
 const PERIOD_QUERY = "gname=This%20year";
 
@@ -29,6 +31,8 @@ const PHONE = {
 const SCREEN_WIDTH = 480;
 const SCREEN_GAP = 32;
 const SCREEN_RADIUS = 36;
+// The landing page shows the app in the language it is written in
+const LANDING_LOCALES = { en: "en-GB", fr: "fr-FR" };
 
 const CONTENT_TYPES = {
   ".css": "text/css",
@@ -207,9 +211,9 @@ async function serveClient(context, { origin, api, builtApi, pictures }) {
 
 async function shoot(browser, options, app, paths) {
   const context = await browser.newContext({
+    locale: "en-GB",
     ...options,
     timezoneId: TIMEZONE,
-    locale: "en-GB",
     serviceWorkers: "block",
     // The page is served by Playwright, out of the loopback the server is on
     permissions: ["local-network-access"],
@@ -232,6 +236,10 @@ async function shoot(browser, options, app, paths) {
     );
     // The charts draw themselves in
     await page.waitForTimeout(2000);
+    // A call that failed leaves a hole in the page, and a banner that tells it
+    if (await page.locator(".MuiSnackbar-root, .MuiSkeleton-root").count()) {
+      throw new Error(`${path} did not load whole, take the screenshots again`);
+    }
     shots.push(await page.screenshot());
     await page.close();
   }
@@ -274,6 +282,38 @@ async function compose(browser, shots, { width, height, radius }) {
   );
   await page.close();
   return Buffer.from(image.split(",")[1], "base64");
+}
+
+const phoneFrame = {
+  width: SCREEN_WIDTH,
+  height: Math.round(
+    (PHONE.viewport.height * SCREEN_WIDTH) / PHONE.viewport.width,
+  ),
+};
+
+// The landing page rounds its screens itself
+async function shootLanding(browser, app, artist, language, colorScheme) {
+  const options = { colorScheme, locale: LANDING_LOCALES[language] };
+  const phones = { home: "/", recap: "/recap", artist, taste: "/taste" };
+  const [desktop] = await shoot(browser, { ...DESKTOP, ...options }, app, [
+    "/",
+  ]);
+  const screens = await shoot(
+    browser,
+    { ...PHONE, ...options },
+    app,
+    Object.values(phones),
+  );
+  const write = async (name, shot, frame) =>
+    writeFile(
+      join(landingOutput, `${name}-${language}-${colorScheme}.webp`),
+      await compose(browser, [shot], { ...frame, radius: 0 }),
+    );
+  await write("desktop", desktop, DESKTOP.viewport);
+  for (const [i, name] of Object.keys(phones).entries()) {
+    await write(`phone-${name}`, screens[i], phoneFrame);
+  }
+  console.log(`landing: ${language}, ${colorScheme}`);
 }
 
 async function main() {
@@ -329,18 +369,19 @@ async function main() {
       "/all",
       artist,
     ]);
-    const scale = SCREEN_WIDTH / PHONE.viewport.width;
     await writeFile(
       join(output, `screens-${colorScheme}.webp`),
-      await compose(browser, screens, {
-        width: SCREEN_WIDTH,
-        height: Math.round(PHONE.viewport.height * scale),
-        radius: SCREEN_RADIUS,
-      }),
+      await compose(browser, screens, { ...phoneFrame, radius: SCREEN_RADIUS }),
     );
     console.log(
       `${colorScheme}: home-${colorScheme}.webp, screens-${colorScheme}.webp`,
     );
+  }
+  await mkdir(landingOutput, { recursive: true });
+  for (const language of Object.keys(LANDING_LOCALES)) {
+    for (const colorScheme of ["light", "dark"]) {
+      await shootLanding(browser, app, artist, language, colorScheme);
+    }
   }
 }
 
