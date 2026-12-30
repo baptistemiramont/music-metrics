@@ -49,10 +49,16 @@ function keptKey(url, now = Date.now()) {
 
 // The files index.html loads from its own origin: the scripts, the styles,
 // variables.js, the manifest, the icons and the font. The service worker keeps
-// them, and forgets those of an older version.
+// them, and forgets those of an older version. The links and the screens of the
+// landing page are not files of the app.
 function shellAssets(html, origin) {
   const assets = new Set();
-  for (const [, path] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
+  for (const [tag, path] of html.matchAll(
+    /<(?:script|link)\s(?:[^>]*\s)?(?:src|href)="([^"]+)"[^>]*>/g,
+  )) {
+    if (/\srel="(?:canonical|alternate)"/.test(tag)) {
+      continue;
+    }
     const asset = new URL(path, origin);
     if (asset.origin === origin) {
       assets.add(asset.href);

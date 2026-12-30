@@ -7,11 +7,16 @@ const require = createRequire(import.meta.url);
 const { startsIntro } = require("../public/intro.js");
 
 // A browser tab, on a phone or on a screen wide enough for the sider, with a
-// storage of the session of its own.
-function tab({ phone }) {
+// storage of the session of its own, the landing page shown or not.
+function tab({ phone, landing = false }) {
   const kept = new Map();
   return {
     matchMedia: () => ({ matches: phone }),
+    document: {
+      documentElement: {
+        classList: { contains: (name) => landing && name === "landing-shows" },
+      },
+    },
     sessionStorage: {
       getItem: (key) => kept.get(key) ?? null,
       setItem: (key, value) => kept.set(key, value),
@@ -32,6 +37,12 @@ describe("the intro of the launch", () => {
 
   it("does not play on a screen as wide as the sider needs", () => {
     assert.equal(startsIntro(tab({ phone: false })), false);
+  });
+
+  it("leaves the landing page alone, and still plays once logged in", () => {
+    const visitor = tab({ phone: true, landing: true });
+    assert.equal(startsIntro(visitor), false);
+    assert.equal(visitor.sessionStorage.getItem("intro-played"), null);
   });
 
   it("draws the logo of logo.svg", () => {

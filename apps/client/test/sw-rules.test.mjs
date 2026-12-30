@@ -36,6 +36,18 @@ describe("shellAssets", () => {
     ]);
   });
 
+  it("leaves out the links and the screens of the landing page", () => {
+    const landing = `<link rel="canonical" href="https://music.example/fr">
+<link rel="alternate" hreflang="en" href="https://music.example/">
+<script src="/landing.js"></script></head>
+<a class="login" href="https://music.example/api/oauth/spotify">Log in</a>
+<img src="/images/desktop-en-light.webp">`;
+
+    assert.deepEqual(shellAssets(landing, "https://music.example"), [
+      "https://music.example/landing.js",
+    ]);
+  });
+
   it("leaves out the files of another origin", () => {
     const withFont = `<link href="https://fonts.example/font.css" rel="stylesheet"><script src="/variables.js"></script>`;
 

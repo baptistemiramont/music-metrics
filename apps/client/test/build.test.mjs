@@ -81,6 +81,72 @@ describe("the production build of the client", () => {
     assert.ok(sizeOf(built(".js")) < MOST_SCRIPTS);
   });
 
+  describe("the landing page", () => {
+    const read = (name) => readFile(join(distPath, "landing", name), "utf8");
+    const ofLanguage = {
+      en: { file: "index.html", url: "__LANDING_URL__/" },
+      fr: { file: "fr.html", url: "__LANDING_URL__/fr" },
+    };
+
+    for (const [language, { file, url }] of Object.entries(ofLanguage)) {
+      it(`reads without a script, at its own address, in ${language}`, async () => {
+        const page = await read(file);
+
+        assert.match(page, new RegExp(`<html lang="${language}">`));
+        assert.equal(page.match(/<h1>/g).length, 1);
+        assert.match(page, /<meta name="google-site-verification" content="">/);
+        assert.ok(page.includes(`<link rel="canonical" href="${url}">`));
+        for (const other of Object.keys(ofLanguage)) {
+          assert.ok(
+            page.includes(
+              `hreflang="${other}" href="${ofLanguage[other].url}"`,
+            ),
+          );
+        }
+      });
+
+      it(`loads the app and nothing else to keep offline, in ${language}`, async () => {
+        const page = await read(file);
+
+        assert.deepEqual(
+          shellAssets(page, origin).filter(
+            (path) => !path.endsWith("/landing.js"),
+          ),
+          shellAssets(html, origin),
+        );
+      });
+
+      it(`names only screens it has, in ${language}`, async () => {
+        const images = [
+          ...(await read(file)).matchAll(/(?:src|srcset)="\/images\/([^"]+)"/g),
+        ].map(([, name]) => name);
+
+        assert.ok(images.length > 0);
+        const kept = await readdir(join(distPath, "landing", "images"));
+        assert.deepEqual(
+          images.filter((name) => !kept.includes(name)),
+          [],
+        );
+      });
+    }
+
+    it("is told to the search engines in both languages", async () => {
+      const sitemap = await read("sitemap.xml");
+      assert.deepEqual(
+        [...sitemap.matchAll(/<loc>([^<]+)</g)].map(([, url]) => url),
+        [ofLanguage.en.url, ofLanguage.fr.url],
+      );
+      assert.match(
+        await read("robots.txt"),
+        /^Sitemap: __LANDING_URL__\/sitemap\.xml$/m,
+      );
+    });
+
+    it("leaves index.html without it, for the instances that show the login", () => {
+      assert.doesNotMatch(html, /id="landing"|landing\.js/);
+    });
+  });
+
   // In several files, their order would follow the pages visited, and with it
   // which of two rules wins
   it("holds its styles in a single file", () => {

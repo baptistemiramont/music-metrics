@@ -21,11 +21,32 @@ fi
 echo "Setting API Endpoint to '$API_ENDPOINT'"
 sed -i "s;__API_ENDPOINT__;$API_ENDPOINT;g" "$VAR_PATH/variables.js"
 
+# The landing page (landing/plugin.ts) takes the place of index.html where its
+# address is given, and is not served elsewhere. Kept out of the folder served,
+# it is put back whole by a restart.
+LANDING_PATH="/app/apps/client/landing-build"
+PAGES="$VAR_PATH/index.html"
+
+if [[ -d "$VAR_PATH/landing" ]]
+then
+    rm -rf "$LANDING_PATH"
+    mv "$VAR_PATH/landing" "$LANDING_PATH"
+fi
+
+if [[ -n "$LANDING_URL" && -d "$LANDING_PATH" ]]
+then
+    LANDING_URL=${LANDING_URL%/}
+    echo "Showing the landing page at '$LANDING_URL'"
+    cp -R "$LANDING_PATH/." "$VAR_PATH/"
+    PAGES="$PAGES $VAR_PATH/fr.html"
+    sed -i -e "s;__LANDING_URL__;$LANDING_URL;g" -e "s;__API_ENDPOINT__;$API_ENDPOINT;g" $PAGES "$VAR_PATH/robots.txt" "$VAR_PATH/sitemap.xml"
+fi
+
 # Editing meta image urls
-sed -i "s;image\" content=\"\(.[^\"]*\);image\" content=\"$API_ENDPOINT/static/music_metrics_1200.png;g" "$VAR_PATH/index.html"
+sed -i "s;image\" content=\"\(.[^\"]*\);image\" content=\"$API_ENDPOINT/static/music_metrics_1200.png;g" $PAGES
 
 # Proving the ownership of the site to Google Search Console, left empty by default
-sed -i "s;google-site-verification\" content=\"[^\"]*;google-site-verification\" content=\"$GOOGLE_SITE_VERIFICATION;g" "$VAR_PATH/index.html"
+sed -i "s;google-site-verification\" content=\"[^\"]*;google-site-verification\" content=\"$GOOGLE_SITE_VERIFICATION;g" $PAGES
 
 # Restricting connect-src to API_ENDPOINT with a trailing /, or to * if hostname has an _
 CSP_CONNECT_SRC=$API_ENDPOINT
@@ -38,7 +59,7 @@ then
     CSP_CONNECT_SRC="$CSP_CONNECT_SRC/"
 fi
 
-sed -i "s#connect-src \(.*\);#connect-src 'self' $CSP_CONNECT_SRC;#g" "$VAR_PATH/index.html"
+sed -i "s#connect-src \(.*\);#connect-src 'self' $CSP_CONNECT_SRC;#g" $PAGES
 
 # Handling frame-ancestors preferences
 SERVE_CONFIG_PATH="/app/apps/client/scripts/run/serve.json"

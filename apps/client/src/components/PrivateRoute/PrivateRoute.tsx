@@ -8,6 +8,7 @@ import {
 } from "../../services/redux/modules/user/selector";
 import { selectAccounts } from "../../services/redux/modules/admin/selector";
 import { useNavigate } from "../../services/hooks/useNavigate";
+import { landingShows } from "../../services/landing";
 import Unreachable from "../Unreachable";
 
 interface PrivateRouteProps {
@@ -24,8 +25,9 @@ export default function PrivateRoute({
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Offline, the login would send to Spotify for nothing.
-    if (loaded && !user && !unreachable) {
+    // Offline, the login would send to Spotify for nothing. The landing page
+    // holds its own link to it.
+    if (loaded && !user && !unreachable && !landingShows()) {
       navigate("/login");
     }
   }, [loaded, navigate, unreachable, user]);

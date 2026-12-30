@@ -12,6 +12,7 @@ import {
   openingToken,
   TOKEN_WORD,
 } from "../../services/keptToken";
+import { leaveLanding } from "../../services/landing";
 import { keepDeviceNotified } from "../../services/notifications";
 import { getAccounts } from "../../services/redux/modules/admin/thunk";
 import { getSettings } from "../../services/redux/modules/settings/thunk";
@@ -48,6 +49,8 @@ export default function Wrapper() {
     );
     const fieldsToDelete = [
       TOKEN_WORD,
+      // Told by the server as a login completes, for landing/landing.js
+      "logged-in",
       `${GLOBAL_PREFIX}type`,
       `${GLOBAL_PREFIX}start`,
       `${GLOBAL_PREFIX}end`,
@@ -75,6 +78,7 @@ export default function Wrapper() {
       await dispatch(getAccounts());
     }
     if (user) {
+      leaveLanding();
       init().catch(console.error);
     }
   }, [dispatch, user]);

@@ -8,7 +8,7 @@ import { getApiEndpoint } from "./tools";
 const KEPT_RESPONSES_CACHE = "api";
 // Set by public/sw.js on a response it kept, to when it was received.
 const KEPT_AT_HEADER = "x-kept-at";
-// The account whose responses are kept.
+// The account whose responses are kept. Also named in landing/landing.js.
 const KEPT_ACCOUNT_KEY = "kept-account";
 
 export function registerServiceWorker() {

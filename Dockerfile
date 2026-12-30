@@ -73,6 +73,7 @@ FROM web-deps AS web-dev
 
 COPY apps/client/scripts apps/client/scripts
 COPY apps/client/public apps/client/public
+COPY apps/client/landing apps/client/landing
 COPY apps/contract/src apps/contract/src
 COPY apps/client/src apps/client/src
 
@@ -86,6 +87,7 @@ ENTRYPOINT [ "sh", "/app/apps/client/scripts/run/run_dev.sh" ]
 FROM web-deps AS web-build
 
 COPY apps/client/public apps/client/public
+COPY apps/client/landing apps/client/landing
 COPY apps/contract/src apps/contract/src
 COPY apps/client/src apps/client/src
 
