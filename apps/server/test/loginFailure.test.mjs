@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { importBuilt } from "./server.mjs";
 
-const { QuotaExceededError, loginFailureUrl } = await importBuilt(
+const { HttpError, QuotaExceededError, loginFailureUrl } = await importBuilt(
   "./test/loginFailure.entry.ts",
 );
 
@@ -20,6 +20,17 @@ describe("a login Spotify does not complete", () => {
     );
     assert.equal(address.searchParams.get("error"), "quota");
     assert.equal(address.searchParams.get("until"), "2026-12-16T17:27:06.413Z");
+  });
+
+  it("sends back to the login page as refused, when Spotify does not know the account", () => {
+    const refusal = new HttpError({
+      status: 403,
+      statusText: "Forbidden",
+      body: "Check settings on developer.spotify.com/dashboard, the user may not be registered.",
+    });
+    const address = new URL(loginFailureUrl(refusal));
+
+    assert.equal(address.searchParams.get("error"), "refused");
   });
 
   it("sends back to the login page with a failure, for any other error", () => {

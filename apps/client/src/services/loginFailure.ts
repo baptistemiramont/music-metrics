@@ -1,5 +1,6 @@
 export type LoginFailure =
   | { reason: "quota"; until: Date }
+  | { reason: "refused" }
   | { reason: "failed" };
 
 // From the address the server sends back to when Spotify did not complete the
@@ -17,5 +18,5 @@ export function readLoginFailure(
     // The page opened again past the quota logs in as usual.
     return until > now ? { reason: "quota", until } : null;
   }
-  return { reason: "failed" };
+  return { reason: error === "refused" ? "refused" : "failed" };
 }
