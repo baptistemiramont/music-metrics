@@ -24,6 +24,9 @@ sed -i "s;__API_ENDPOINT__;$API_ENDPOINT;g" "$VAR_PATH/variables.js"
 # Editing meta image urls
 sed -i "s;image\" content=\"\(.[^\"]*\);image\" content=\"$API_ENDPOINT/static/music_metrics_1200.png;g" "$VAR_PATH/index.html"
 
+# Proving the ownership of the site to Google Search Console, left empty by default
+sed -i "s;google-site-verification\" content=\"[^\"]*;google-site-verification\" content=\"$GOOGLE_SITE_VERIFICATION;g" "$VAR_PATH/index.html"
+
 # Restricting connect-src to API_ENDPOINT with a trailing /, or to * if hostname has an _
 CSP_CONNECT_SRC=$API_ENDPOINT
 if [[ "$CSP_CONNECT_SRC" == *_*.*.* ]]
