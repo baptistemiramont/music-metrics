@@ -172,7 +172,7 @@ Spotify only gives the listens of the last 24 hours: [import your history](docum
 
 ### Configuration
 
-The server reads these variables, except `FRAME_ANCESTORS`, which the web client reads along with `API_ENDPOINT`. They go in the `.env` file, where `compose.yaml` finds them. When it leaves out `API_ENDPOINT` and `CLIENT_ENDPOINT`, they are `http://127.0.0.1:8080` and `http://127.0.0.1:3000`:
+The server reads these variables, except `FRAME_ANCESTORS` and `GOOGLE_SITE_VERIFICATION`, which the web client reads along with `API_ENDPOINT`. They go in the `.env` file, where `compose.yaml` finds them. When it leaves out `API_ENDPOINT` and `CLIENT_ENDPOINT`, they are `http://127.0.0.1:8080` and `http://127.0.0.1:3000`:
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -187,6 +187,7 @@ The server reads these variables, except `FRAME_ANCESTORS`, which the web client
 | `PORT` | `8080` | Port of the server, to leave as it is in Docker |
 | `CORS` | `CLIENT_ENDPOINT` | Origins allowed to call the server, separated by commas. Only needed with several clients |
 | `FRAME_ANCESTORS` | none | Sites allowed to frame the app, separated by commas |
+| `GOOGLE_SITE_VERIFICATION` | none | Token of the HTML tag that proves to Google Search Console that the site is yours |
 | `LOG_LEVEL` | `info` | `debug` helps to understand an issue |
 | `PROMETHEUS_USERNAME`, `PROMETHEUS_PASSWORD` | none | Credentials of the [metrics](apps/server/README.md#prometheus) |
 

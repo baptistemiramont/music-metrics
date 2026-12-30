@@ -64,6 +64,8 @@ services:
       - 127.0.0.1:3200:3000
     environment:
       API_ENDPOINT: https://music-metrics.baptistemiramont.fr/api
+      # Not a secret: the page shows it to Google.
+      GOOGLE_SITE_VERIFICATION: E44nyDWoVX1w5Ym1kTpehjhdUY04z8f0m1NzyVK0VRs
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
       interval: 30s

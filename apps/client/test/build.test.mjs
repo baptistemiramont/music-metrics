@@ -72,6 +72,11 @@ describe("the production build of the client", () => {
     );
   });
 
+  // variables.sh fills it there, with the token the deployment sets
+  it("leaves the verification of Google empty, for no instance to carry another's", () => {
+    assert.match(html, /<meta name="google-site-verification" content="">/);
+  });
+
   it("does not repeat the libraries from a page to another", () => {
     assert.ok(sizeOf(built(".js")) < MOST_SCRIPTS);
   });
